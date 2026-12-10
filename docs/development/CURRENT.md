@@ -575,3 +575,5 @@ R319 以同一候選集檢驗五條規則，完整處理 R318 的 1,836 格。�
 ### R320 Census 原件綁定
 
 沿用截日 2026-12-01，對固定 R319 餘額逐格保留原件讀取和關卡結果。研究後續輪次以 `census bind-evidence-loop --checkpoint` 自前一不可變候選繼續，並以同版 CAS 與規則指紋識別重複的零進展工作。[輪次摘要](../research/round_summary_r320.json) · [重播指令及原件對照](../research/census_field_binding_loop_r320.md)
+
+R321 續跑前一候選，增加 677 個首次處理格位。原件缺口以 SHA、網址和受影響格位存證。[輪次摘要](../research/round_summary_r321.json) · [研究回報與重播](../research/census_field_binding_loop_r321.md)

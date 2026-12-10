@@ -1,0 +1,5216 @@
+{
+  "audit": {
+    "completed": 0,
+    "miss_rate": null,
+    "missed": 0,
+    "missed_cells": [],
+    "outcomes": [],
+    "sample": [],
+    "sample_size": 0,
+    "seed": 20261210,
+    "status": "NOT_RUN"
+  },
+  "base_commit": "64e3940a04acbe0e57d7965fefbc2cd01618aefc",
+  "before_after": {
+    "changed_cells": [
+      {
+        "column": "mi_ore_mt",
+        "id": "AU-4ec1fb08563b42352d29",
+        "numeric": false,
+        "page": 16,
+        "project": "Cowalinya Rare Earth Project",
+        "quote": "All Inferred ~1.51 400.0 158.9 631.8 870.3 632.4 237.9 241.5",
+        "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "state": "NOT_APPLICABLE",
+        "values": []
+      },
+      {
+        "column": "mi_treo_grade",
+        "id": "AU-4ec1fb08563b42352d29",
+        "numeric": false,
+        "page": 16,
+        "project": "Cowalinya Rare Earth Project",
+        "quote": "All Inferred ~1.51 400.0 158.9 631.8 870.3 632.4 237.9 241.5",
+        "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "state": "NOT_APPLICABLE",
+        "values": []
+      },
+      {
+        "column": "mi_treo_kt",
+        "id": "AU-4ec1fb08563b42352d29",
+        "numeric": false,
+        "page": 16,
+        "project": "Cowalinya Rare Earth Project",
+        "quote": "All Inferred ~1.51 400.0 158.9 631.8 870.3 632.4 237.9 241.5",
+        "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "state": "NOT_APPLICABLE",
+        "values": []
+      }
+    ],
+    "display_coverage": {
+      "exclude_reviewed_no_mre": {
+        "by_column": {
+          "coordinates": [
+            23,
+            93
+          ],
+          "deposit_type": [
+            40,
+            93
+          ],
+          "developer": [
+            93,
+            93
+          ],
+          "development_stage": [
+            60,
+            93
+          ],
+          "el_ceo2": [
+            21,
+            80
+          ],
+          "el_dy2o3": [
+            25,
+            80
+          ],
+          "el_er2o3": [
+            18,
+            80
+          ],
+          "el_eu2o3": [
+            18,
+            80
+          ],
+          "el_gd2o3": [
+            18,
+            80
+          ],
+          "el_ho2o3": [
+            17,
+            80
+          ],
+          "el_la2o3": [
+            20,
+            80
+          ],
+          "el_lu2o3": [
+            17,
+            80
+          ],
+          "el_nd2o3": [
+            26,
+            80
+          ],
+          "el_pr6o11": [
+            26,
+            80
+          ],
+          "el_sm2o3": [
+            20,
+            80
+          ],
+          "el_tb4o7": [
+            25,
+            80
+          ],
+          "el_tm2o3": [
+            18,
+            80
+          ],
+          "el_y2o3": [
+            21,
+            80
+          ],
+          "el_yb2o3": [
+            18,
+            80
+          ],
+          "elements_reported": [
+            43,
+            80
+          ],
+          "forecast_annual_output": [
+            21,
+            93
+          ],
+          "hree_dytb": [
+            12,
+            80
+          ],
+          "inf_ore_mt": [
+            39,
+            80
+          ],
+          "inf_treo_grade": [
+            29,
+            80
+          ],
+          "inf_treo_kt": [
+            17,
+            80
+          ],
+          "issuer_website": [
+            74,
+            93
+          ],
+          "latest_announcement": [
+            84,
+            93
+          ],
+          "latest_study": [
+            22,
+            93
+          ],
+          "listing": [
+            84,
+            93
+          ],
+          "location": [
+            93,
+            93
+          ],
+          "magnet_reo": [
+            17,
+            80
+          ],
+          "mi_ore_mt": [
+            18,
+            75
+          ],
+          "mi_treo_grade": [
+            13,
+            75
+          ],
+          "mi_treo_kt": [
+            8,
+            75
+          ],
+          "mre_cutoff": [
+            43,
+            80
+          ],
+          "mre_date": [
+            43,
+            80
+          ],
+          "mre_scope": [
+            44,
+            80
+          ],
+          "mre_status": [
+            58,
+            93
+          ],
+          "ndpr": [
+            17,
+            80
+          ],
+          "notes": [
+            93,
+            93
+          ],
+          "planned_start": [
+            6,
+            93
+          ],
+          "product": [
+            24,
+            93
+          ],
+          "project_name": [
+            93,
+            93
+          ],
+          "state": [
+            93,
+            93
+          ],
+          "tenements": [
+            60,
+            93
+          ]
+        },
+        "by_project": {
+          "AU-0098e17a63e7c05c213f": [
+            24,
+            44
+          ],
+          "AU-02d486d425ca0792bdc5": [
+            9,
+            44
+          ],
+          "AU-0832169526bb5ec07626": [
+            8,
+            44
+          ],
+          "AU-1103c5aa8bb63077ac61": [
+            9,
+            44
+          ],
+          "AU-12cc237ae66c7a6508ca": [
+            36,
+            44
+          ],
+          "AU-1345edd8165c10930e94": [
+            39,
+            44
+          ],
+          "AU-14f7cb8ca1fcd58f536c": [
+            9,
+            16
+          ],
+          "AU-176852ef1348ac10d154": [
+            30,
+            41
+          ],
+          "AU-1c907e00c797bf8b3ce1": [
+            10,
+            44
+          ],
+          "AU-203b4d90e5c23a323610": [
+            9,
+            44
+          ],
+          "AU-216d0983f6892f9b58f9": [
+            27,
+            44
+          ],
+          "AU-2262a37ca19531f08da3": [
+            24,
+            44
+          ],
+          "AU-2a3a86a4d971e9f9838d": [
+            21,
+            44
+          ],
+          "AU-2ab3e8eb7b5784e64f9b": [
+            10,
+            16
+          ],
+          "AU-2af694147ae21c393820": [
+            8,
+            44
+          ],
+          "AU-2cfeb25aefee0c4f95fb": [
+            39,
+            44
+          ],
+          "AU-2fc429d0556dfa0b95c4": [
+            26,
+            44
+          ],
+          "AU-329908ab8d4c1d1d3e03": [
+            14,
+            44
+          ],
+          "AU-3651cf8448b9227adcf5": [
+            32,
+            41
+          ],
+          "AU-3a0020b6daf659f62138": [
+            9,
+            44
+          ],
+          "AU-3eaa906d8230334ef698": [
+            9,
+            16
+          ],
+          "AU-3eb7131e4daea18a60a0": [
+            22,
+            44
+          ],
+          "AU-410159af7b79ea498ec2": [
+            33,
+            41
+          ],
+          "AU-41ee0148c804293cfc39": [
+            9,
+            44
+          ],
+          "AU-4286ab9c245effb445ff": [
+            21,
+            44
+          ],
+          "AU-430f216ca620b69af5f9": [
+            7,
+            16
+          ],
+          "AU-447261eed0e81eae88bf": [
+            38,
+            44
+          ],
+          "AU-47d12ebe6b66df8e5936": [
+            10,
+            44
+          ],
+          "AU-49b538453133bd968e8d": [
+            36,
+            44
+          ],
+          "AU-4ec1fb08563b42352d29": [
+            34,
+            41
+          ],
+          "AU-524c37fc04cf47bf8dca": [
+            35,
+            44
+          ],
+          "AU-557f0c9ad81bf84bbb6d": [
+            10,
+            44
+          ],
+          "AU-574465211976ec57b1ef": [
+            4,
+            44
+          ],
+          "AU-5ea2535a2de9a1a3327e": [
+            9,
+            44
+          ],
+          "AU-630885ed0d74d8641d6c": [
+            11,
+            44
+          ],
+          "AU-645024d708baf5b52bc2": [
+            7,
+            44
+          ],
+          "AU-68da41afe874c3bd66d4": [
+            8,
+            44
+          ],
+          "AU-6a5615e0ed95d955c2dd": [
+            8,
+            44
+          ],
+          "AU-6d807eb7caec9db0f35e": [
+            31,
+            44
+          ],
+          "AU-6f0ecda27d291720036d": [
+            9,
+            44
+          ],
+          "AU-70cc41e3a7106f983f73": [
+            8,
+            44
+          ],
+          "AU-70fc8a7de18ad8209c32": [
+            6,
+            16
+          ],
+          "AU-7135b2eb1d3f193da9a6": [
+            9,
+            16
+          ],
+          "AU-7157ac0201b7d1e93ff7": [
+            10,
+            44
+          ],
+          "AU-73549b8a9b1c6faf55eb": [
+            17,
+            44
+          ],
+          "AU-7537d9555628040fab40": [
+            12,
+            44
+          ],
+          "AU-75fe0f1a81005bd19586": [
+            9,
+            16
+          ],
+          "AU-785536db5ff12c25350d": [
+            20,
+            44
+          ],
+          "AU-794821a2df9b7a244f96": [
+            10,
+            44
+          ],
+          "AU-7c198d219aa1db3e291f": [
+            15,
+            41
+          ],
+          "AU-81b21bdd06796fa2217d": [
+            9,
+            44
+          ],
+          "AU-88dfe58aac214c33e576": [
+            10,
+            16
+          ],
+          "AU-8c5887498873bf838e09": [
+            10,
+            44
+          ],
+          "AU-8f3fe174a998d20ee4cf": [
+            18,
+            44
+          ],
+          "AU-908fd6f4461622e89548": [
+            21,
+            44
+          ],
+          "AU-97137ef07af49e3607b2": [
+            7,
+            16
+          ],
+          "AU-9b667066e6eb66753005": [
+            39,
+            44
+          ],
+          "AU-9bd8e5ed8408cd84d876": [
+            38,
+            44
+          ],
+          "AU-9d967ecaac6e02fc76a5": [
+            8,
+            44
+          ],
+          "AU-a8258e4989c7bd95b7af": [
+            16,
+            44
+          ],
+          "AU-a9b72e86940271be45a3": [
+            6,
+            44
+          ],
+          "AU-ad64122c217f0dbfabc8": [
+            34,
+            44
+          ],
+          "AU-af44c2bd1173b453953f": [
+            18,
+            44
+          ],
+          "AU-b2dadf9c8046c3c68a02": [
+            9,
+            44
+          ],
+          "AU-b31d00e2272ffa6ccbd3": [
+            10,
+            44
+          ],
+          "AU-b3ae34ac85d16018bd4b": [
+            8,
+            44
+          ],
+          "AU-b50a5b57669586191c33": [
+            7,
+            44
+          ],
+          "AU-bb565f5348679a46d4a0": [
+            20,
+            44
+          ],
+          "AU-c4391f8d2a6690076436": [
+            12,
+            16
+          ],
+          "AU-c5e94422a89a23f82408": [
+            9,
+            44
+          ],
+          "AU-cae6c11543b0da5f840d": [
+            19,
+            44
+          ],
+          "AU-cc4e217a90b7123dce0a": [
+            33,
+            44
+          ],
+          "AU-cefbde90dc34312547d3": [
+            10,
+            44
+          ],
+          "AU-d0827cf51def7e0014fc": [
+            10,
+            16
+          ],
+          "AU-d0ce731e1d8198ffaf58": [
+            24,
+            44
+          ],
+          "AU-d1394abdef4c8d971c78": [
+            9,
+            44
+          ],
+          "AU-d1aeb21e18e60fe8e32e": [
+            32,
+            44
+          ],
+          "AU-d1e3e2803f3c4287f6db": [
+            6,
+            44
+          ],
+          "AU-d28382dfa82f1664065e": [
+            20,
+            44
+          ],
+          "AU-d2cd77f89298d6dae330": [
+            16,
+            44
+          ],
+          "AU-d99cf357d160df73387c": [
+            9,
+            16
+          ],
+          "AU-d9fb1b1e3e2ec9fa0851": [
+            21,
+            44
+          ],
+          "AU-dac3c8e40326b8244cdb": [
+            42,
+            44
+          ],
+          "AU-e50ba6a268ea89226495": [
+            10,
+            44
+          ],
+          "AU-e6d859a831ed5954b440": [
+            11,
+            16
+          ],
+          "AU-ee34781b030807146e64": [
+            7,
+            44
+          ],
+          "AU-ee5ca893d12883df35f1": [
+            25,
+            44
+          ],
+          "AU-efff91a06cf344122d88": [
+            23,
+            44
+          ],
+          "AU-f46f6d53e7196650495d": [
+            11,
+            44
+          ],
+          "AU-f81823bd8ba271840345": [
+            7,
+            44
+          ],
+          "AU-fb4e914f86102baa414a": [
+            16,
+            44
+          ],
+          "AU-fe65cb1bd28eacb7a67f": [
+            15,
+            44
+          ],
+          "AU-ff758cad5beb276d327d": [
+            34,
+            44
+          ]
+        },
+        "core_determined": [
+          1529,
+          2697
+        ],
+        "core_present": [
+          1271,
+          2513
+        ],
+        "expanded_present": [
+          1579,
+          3713
+        ],
+        "full_grid_present": [
+          1672,
+          4185
+        ]
+      },
+      "include_reviewed_no_mre": {
+        "by_column": {
+          "coordinates": [
+            23,
+            93
+          ],
+          "deposit_type": [
+            40,
+            93
+          ],
+          "developer": [
+            93,
+            93
+          ],
+          "development_stage": [
+            60,
+            93
+          ],
+          "el_ceo2": [
+            21,
+            93
+          ],
+          "el_dy2o3": [
+            25,
+            93
+          ],
+          "el_er2o3": [
+            18,
+            93
+          ],
+          "el_eu2o3": [
+            18,
+            93
+          ],
+          "el_gd2o3": [
+            18,
+            93
+          ],
+          "el_ho2o3": [
+            17,
+            93
+          ],
+          "el_la2o3": [
+            20,
+            93
+          ],
+          "el_lu2o3": [
+            17,
+            93
+          ],
+          "el_nd2o3": [
+            26,
+            93
+          ],
+          "el_pr6o11": [
+            26,
+            93
+          ],
+          "el_sm2o3": [
+            20,
+            93
+          ],
+          "el_tb4o7": [
+            25,
+            93
+          ],
+          "el_tm2o3": [
+            18,
+            93
+          ],
+          "el_y2o3": [
+            21,
+            93
+          ],
+          "el_yb2o3": [
+            18,
+            93
+          ],
+          "elements_reported": [
+            43,
+            93
+          ],
+          "forecast_annual_output": [
+            21,
+            93
+          ],
+          "hree_dytb": [
+            12,
+            93
+          ],
+          "inf_ore_mt": [
+            39,
+            93
+          ],
+          "inf_treo_grade": [
+            29,
+            93
+          ],
+          "inf_treo_kt": [
+            17,
+            93
+          ],
+          "issuer_website": [
+            74,
+            93
+          ],
+          "latest_announcement": [
+            84,
+            93
+          ],
+          "latest_study": [
+            22,
+            93
+          ],
+          "listing": [
+            84,
+            93
+          ],
+          "location": [
+            93,
+            93
+          ],
+          "magnet_reo": [
+            17,
+            93
+          ],
+          "mi_ore_mt": [
+            18,
+            88
+          ],
+          "mi_treo_grade": [
+            13,
+            88
+          ],
+          "mi_treo_kt": [
+            8,
+            88
+          ],
+          "mre_cutoff": [
+            43,
+            93
+          ],
+          "mre_date": [
+            43,
+            93
+          ],
+          "mre_scope": [
+            44,
+            93
+          ],
+          "mre_status": [
+            58,
+            93
+          ],
+          "ndpr": [
+            17,
+            93
+          ],
+          "notes": [
+            93,
+            93
+          ],
+          "planned_start": [
+            6,
+            93
+          ],
+          "product": [
+            24,
+            93
+          ],
+          "project_name": [
+            93,
+            93
+          ],
+          "state": [
+            93,
+            93
+          ],
+          "tenements": [
+            60,
+            93
+          ]
+        },
+        "by_project": {
+          "AU-0098e17a63e7c05c213f": [
+            24,
+            44
+          ],
+          "AU-02d486d425ca0792bdc5": [
+            9,
+            44
+          ],
+          "AU-0832169526bb5ec07626": [
+            8,
+            44
+          ],
+          "AU-1103c5aa8bb63077ac61": [
+            9,
+            44
+          ],
+          "AU-12cc237ae66c7a6508ca": [
+            36,
+            44
+          ],
+          "AU-1345edd8165c10930e94": [
+            39,
+            44
+          ],
+          "AU-14f7cb8ca1fcd58f536c": [
+            9,
+            44
+          ],
+          "AU-176852ef1348ac10d154": [
+            30,
+            41
+          ],
+          "AU-1c907e00c797bf8b3ce1": [
+            10,
+            44
+          ],
+          "AU-203b4d90e5c23a323610": [
+            9,
+            44
+          ],
+          "AU-216d0983f6892f9b58f9": [
+            27,
+            44
+          ],
+          "AU-2262a37ca19531f08da3": [
+            24,
+            44
+          ],
+          "AU-2a3a86a4d971e9f9838d": [
+            21,
+            44
+          ],
+          "AU-2ab3e8eb7b5784e64f9b": [
+            10,
+            44
+          ],
+          "AU-2af694147ae21c393820": [
+            8,
+            44
+          ],
+          "AU-2cfeb25aefee0c4f95fb": [
+            39,
+            44
+          ],
+          "AU-2fc429d0556dfa0b95c4": [
+            26,
+            44
+          ],
+          "AU-329908ab8d4c1d1d3e03": [
+            14,
+            44
+          ],
+          "AU-3651cf8448b9227adcf5": [
+            32,
+            41
+          ],
+          "AU-3a0020b6daf659f62138": [
+            9,
+            44
+          ],
+          "AU-3eaa906d8230334ef698": [
+            9,
+            44
+          ],
+          "AU-3eb7131e4daea18a60a0": [
+            22,
+            44
+          ],
+          "AU-410159af7b79ea498ec2": [
+            33,
+            41
+          ],
+          "AU-41ee0148c804293cfc39": [
+            9,
+            44
+          ],
+          "AU-4286ab9c245effb445ff": [
+            21,
+            44
+          ],
+          "AU-430f216ca620b69af5f9": [
+            7,
+            44
+          ],
+          "AU-447261eed0e81eae88bf": [
+            38,
+            44
+          ],
+          "AU-47d12ebe6b66df8e5936": [
+            10,
+            44
+          ],
+          "AU-49b538453133bd968e8d": [
+            36,
+            44
+          ],
+          "AU-4ec1fb08563b42352d29": [
+            34,
+            41
+          ],
+          "AU-524c37fc04cf47bf8dca": [
+            35,
+            44
+          ],
+          "AU-557f0c9ad81bf84bbb6d": [
+            10,
+            44
+          ],
+          "AU-574465211976ec57b1ef": [
+            4,
+            44
+          ],
+          "AU-5ea2535a2de9a1a3327e": [
+            9,
+            44
+          ],
+          "AU-630885ed0d74d8641d6c": [
+            11,
+            44
+          ],
+          "AU-645024d708baf5b52bc2": [
+            7,
+            44
+          ],
+          "AU-68da41afe874c3bd66d4": [
+            8,
+            44
+          ],
+          "AU-6a5615e0ed95d955c2dd": [
+            8,
+            44
+          ],
+          "AU-6d807eb7caec9db0f35e": [
+            31,
+            44
+          ],
+          "AU-6f0ecda27d291720036d": [
+            9,
+            44
+          ],
+          "AU-70cc41e3a7106f983f73": [
+            8,
+            44
+          ],
+          "AU-70fc8a7de18ad8209c32": [
+            6,
+            44
+          ],
+          "AU-7135b2eb1d3f193da9a6": [
+            9,
+            44
+          ],
+          "AU-7157ac0201b7d1e93ff7": [
+            10,
+            44
+          ],
+          "AU-73549b8a9b1c6faf55eb": [
+            17,
+            44
+          ],
+          "AU-7537d9555628040fab40": [
+            12,
+            44
+          ],
+          "AU-75fe0f1a81005bd19586": [
+            9,
+            44
+          ],
+          "AU-785536db5ff12c25350d": [
+            20,
+            44
+          ],
+          "AU-794821a2df9b7a244f96": [
+            10,
+            44
+          ],
+          "AU-7c198d219aa1db3e291f": [
+            15,
+            41
+          ],
+          "AU-81b21bdd06796fa2217d": [
+            9,
+            44
+          ],
+          "AU-88dfe58aac214c33e576": [
+            10,
+            44
+          ],
+          "AU-8c5887498873bf838e09": [
+            10,
+            44
+          ],
+          "AU-8f3fe174a998d20ee4cf": [
+            18,
+            44
+          ],
+          "AU-908fd6f4461622e89548": [
+            21,
+            44
+          ],
+          "AU-97137ef07af49e3607b2": [
+            7,
+            44
+          ],
+          "AU-9b667066e6eb66753005": [
+            39,
+            44
+          ],
+          "AU-9bd8e5ed8408cd84d876": [
+            38,
+            44
+          ],
+          "AU-9d967ecaac6e02fc76a5": [
+            8,
+            44
+          ],
+          "AU-a8258e4989c7bd95b7af": [
+            16,
+            44
+          ],
+          "AU-a9b72e86940271be45a3": [
+            6,
+            44
+          ],
+          "AU-ad64122c217f0dbfabc8": [
+            34,
+            44
+          ],
+          "AU-af44c2bd1173b453953f": [
+            18,
+            44
+          ],
+          "AU-b2dadf9c8046c3c68a02": [
+            9,
+            44
+          ],
+          "AU-b31d00e2272ffa6ccbd3": [
+            10,
+            44
+          ],
+          "AU-b3ae34ac85d16018bd4b": [
+            8,
+            44
+          ],
+          "AU-b50a5b57669586191c33": [
+            7,
+            44
+          ],
+          "AU-bb565f5348679a46d4a0": [
+            20,
+            44
+          ],
+          "AU-c4391f8d2a6690076436": [
+            12,
+            44
+          ],
+          "AU-c5e94422a89a23f82408": [
+            9,
+            44
+          ],
+          "AU-cae6c11543b0da5f840d": [
+            19,
+            44
+          ],
+          "AU-cc4e217a90b7123dce0a": [
+            33,
+            44
+          ],
+          "AU-cefbde90dc34312547d3": [
+            10,
+            44
+          ],
+          "AU-d0827cf51def7e0014fc": [
+            10,
+            44
+          ],
+          "AU-d0ce731e1d8198ffaf58": [
+            24,
+            44
+          ],
+          "AU-d1394abdef4c8d971c78": [
+            9,
+            44
+          ],
+          "AU-d1aeb21e18e60fe8e32e": [
+            32,
+            44
+          ],
+          "AU-d1e3e2803f3c4287f6db": [
+            6,
+            44
+          ],
+          "AU-d28382dfa82f1664065e": [
+            20,
+            44
+          ],
+          "AU-d2cd77f89298d6dae330": [
+            16,
+            44
+          ],
+          "AU-d99cf357d160df73387c": [
+            9,
+            44
+          ],
+          "AU-d9fb1b1e3e2ec9fa0851": [
+            21,
+            44
+          ],
+          "AU-dac3c8e40326b8244cdb": [
+            42,
+            44
+          ],
+          "AU-e50ba6a268ea89226495": [
+            10,
+            44
+          ],
+          "AU-e6d859a831ed5954b440": [
+            11,
+            44
+          ],
+          "AU-ee34781b030807146e64": [
+            7,
+            44
+          ],
+          "AU-ee5ca893d12883df35f1": [
+            25,
+            44
+          ],
+          "AU-efff91a06cf344122d88": [
+            23,
+            44
+          ],
+          "AU-f46f6d53e7196650495d": [
+            11,
+            44
+          ],
+          "AU-f81823bd8ba271840345": [
+            7,
+            44
+          ],
+          "AU-fb4e914f86102baa414a": [
+            16,
+            44
+          ],
+          "AU-fe65cb1bd28eacb7a67f": [
+            15,
+            44
+          ],
+          "AU-ff758cad5beb276d327d": [
+            34,
+            44
+          ]
+        },
+        "core_determined": [
+          1360,
+          2697
+        ],
+        "core_present": [
+          1271,
+          2682
+        ],
+        "expanded_present": [
+          1579,
+          4077
+        ],
+        "full_grid_present": [
+          1672,
+          4185
+        ]
+      }
+    },
+    "present": [
+      1672,
+      1672
+    ]
+  },
+  "by_column": {
+    "coordinates": {
+      "has_candidate": 47,
+      "input": 66,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "deposit_type": {
+      "has_candidate": 49,
+      "input": 53,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "development_stage": {
+      "has_candidate": 23,
+      "input": 32,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_ceo2": {
+      "has_candidate": 14,
+      "input": 71,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_dy2o3": {
+      "has_candidate": 16,
+      "input": 67,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_er2o3": {
+      "has_candidate": 15,
+      "input": 74,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_eu2o3": {
+      "has_candidate": 15,
+      "input": 74,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_gd2o3": {
+      "has_candidate": 13,
+      "input": 74,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_ho2o3": {
+      "has_candidate": 15,
+      "input": 75,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_la2o3": {
+      "has_candidate": 12,
+      "input": 72,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_lu2o3": {
+      "has_candidate": 15,
+      "input": 75,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_nd2o3": {
+      "has_candidate": 18,
+      "input": 66,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_pr6o11": {
+      "has_candidate": 13,
+      "input": 66,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_sm2o3": {
+      "has_candidate": 12,
+      "input": 72,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_tb4o7": {
+      "has_candidate": 13,
+      "input": 67,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_tm2o3": {
+      "has_candidate": 15,
+      "input": 74,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_y2o3": {
+      "has_candidate": 23,
+      "input": 71,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "el_yb2o3": {
+      "has_candidate": 15,
+      "input": 74,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "elements_reported": {
+      "has_candidate": 4,
+      "input": 49,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "forecast_annual_output": {
+      "has_candidate": 16,
+      "input": 72,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "hree_dytb": {
+      "has_candidate": 18,
+      "input": 81,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "inf_ore_mt": {
+      "has_candidate": 7,
+      "input": 53,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "inf_treo_grade": {
+      "has_candidate": 7,
+      "input": 63,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "inf_treo_kt": {
+      "has_candidate": 0,
+      "input": 11,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "issuer_website": {
+      "has_candidate": 14,
+      "input": 15,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "latest_announcement": {
+      "has_candidate": 8,
+      "input": 9,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "latest_study": {
+      "has_candidate": 35,
+      "input": 71,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "listing": {
+      "has_candidate": 4,
+      "input": 5,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "magnet_reo": {
+      "has_candidate": 10,
+      "input": 75,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "mi_ore_mt": {
+      "has_candidate": 9,
+      "input": 70,
+      "numeric_written": 0,
+      "passed": 1,
+      "written": 0
+    },
+    "mi_treo_grade": {
+      "has_candidate": 13,
+      "input": 75,
+      "numeric_written": 0,
+      "passed": 1,
+      "written": 0
+    },
+    "mi_treo_kt": {
+      "has_candidate": 2,
+      "input": 80,
+      "numeric_written": 0,
+      "passed": 1,
+      "written": 0
+    },
+    "mre_cutoff": {
+      "has_candidate": 23,
+      "input": 49,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "mre_date": {
+      "has_candidate": 32,
+      "input": 50,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "mre_scope": {
+      "has_candidate": 46,
+      "input": 48,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "mre_status": {
+      "has_candidate": 34,
+      "input": 34,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "ndpr": {
+      "has_candidate": 14,
+      "input": 75,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "planned_start": {
+      "has_candidate": 51,
+      "input": 87,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "product": {
+      "has_candidate": 15,
+      "input": 64,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "tenements": {
+      "has_candidate": 28,
+      "input": 33,
+      "numeric_written": 0,
+      "passed": 0,
+      "written": 0
+    }
+  },
+  "candidate_id": "9d3c5e6470339db58fe16691994f0dbc6f8c3b6936e6844b89a315d46a6e7257",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "64e3940a04acbe0e57d7965fefbc2cd01618aefc",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48518799737/job/149055805414",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48518798265/job/149055789162",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48518798422/job/149055789266",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48518798265/job/149055789587",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48518798265/job/149055789608",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48518804296/job/149055820290"
+    ]
+  },
+  "cohort": {
+    "mre_projects_diagnosed": 9,
+    "no_attempts": 0,
+    "ocr_page_outcomes": {
+      "NOT_RUN": 1482,
+      "OCR_UNREADABLE": 2,
+      "READ": 196
+    },
+    "processed_cells": 2392,
+    "target_cells": 2516
+  },
+  "completion": {
+    "R319_baseline_control": {
+      "achieved": 0,
+      "reason": "B0 reproduces R319 A zero writes.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Desktop and mobile website plus offline HTML, including original applicability evidence.",
+      "status": "PASS"
+    },
+    "candidate_cold_replay": {
+      "achieved": 10,
+      "reason": "The offline CAS inputs yield identical candidate artifact bytes.",
+      "status": "PASS"
+    },
+    "current_pr_checks": {
+      "achieved": null,
+      "reason": "This immutable research receipt was written before GitHub checks on its own commit.",
+      "status": "NOT_RUN"
+    },
+    "fixed_input_cells": {
+      "achieved": 2392,
+      "reason": "Each processed cell has original attempts or a recorded source failure.",
+      "status": "PASS"
+    },
+    "formal_release": {
+      "achieved": false,
+      "reason": "F5 remains blocked by the lack of a demonstrated independent backup domain.",
+      "status": "BLOCKED"
+    },
+    "inferred_only_controls": {
+      "achieved": 3,
+      "reason": "Mount Ridley and Lyons each expose three N/A values backed by their original estimate.",
+      "status": "PASS"
+    },
+    "loop_stop": {
+      "achieved": 2498,
+      "reason": "Unsettled cells require source review and documented selection evidence.",
+      "status": "BLOCKED"
+    },
+    "mount_ridley_table3": {
+      "achieved": true,
+      "reason": "15 native oxide columns sum to the displayed TREO interval. Ce2O3 is tracked as printed.",
+      "status": "PASS"
+    },
+    "preserve_formal_and_mcda": {
+      "achieved": 91,
+      "reason": "Verified all formal values, data rows, migration facts and science summary against the frozen baseline.",
+      "status": "PASS"
+    },
+    "same_snapshot_ablation": {
+      "achieved": 11,
+      "reason": "A, B0 and nine leave-one-out scenarios use the same candidate pool.",
+      "status": "PASS"
+    },
+    "settled_terminal_audit": {
+      "achieved": 0,
+      "reason": "No unverified negative terminal labels are published if the alternate method audit is unavailable.",
+      "status": "NOT_RUN"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1672
+  },
+  "cutoff": "2026-12-01",
+  "decision_queue": [],
+  "decisions": {
+    "R-BIND-COORD-PAIR": {
+      "in_scope": 47,
+      "passed": 0
+    },
+    "R-BIND-DESCRIPTIVE": {
+      "in_scope": 189,
+      "passed": 0
+    },
+    "R-BIND-TENEMENT": {
+      "in_scope": 28,
+      "passed": 4
+    },
+    "R-CUTOFF-AS-REPORTED": {
+      "in_scope": 19,
+      "passed": 13
+    },
+    "R-DATE-UPPER-BOUND": {
+      "in_scope": 33,
+      "passed": 0
+    },
+    "R-EVID-LABEL-IMAGE": {
+      "in_scope": 51,
+      "passed": 0
+    },
+    "R-MI-NA-INFERRED-ONLY": {
+      "in_scope": 3,
+      "passed": 3
+    },
+    "R-SCOPE-PROJECT-TOTAL": {
+      "in_scope": 266,
+      "passed": 6
+    },
+    "R-SRC-RESTATEMENT": {
+      "in_scope": 4,
+      "passed": 0
+    }
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1288,
+      1288
+    ],
+    "max_ast_branch_score": 49,
+    "module_count": [
+      203,
+      203
+    ],
+    "private_references": 0,
+    "receipt_mb": 1.328392,
+    "src_python_loc": 0,
+    "tests_python_loc": 0,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "64e3940a04acbe0e57d7965fefbc2cd01618aefc",
+  "file_lifecycle": {
+    "added": {
+      "docs/research/census_binding_missing_sources_r321.json": "SHA and URL inventory with exact referenced unresolved cells.",
+      "docs/research/census_field_binding_loop_r321.json.gz": "Full row-level evidence, diagnosis, OCR and immutable classification ledger.",
+      "docs/research/census_field_binding_loop_r321.md": "Condensed scientific findings and reproducibility instructions.",
+      "docs/research/decision_queue_r321.json": "Deduplicated rule policy queue with dry-run evidence, when available.",
+      "docs/research/round_summary_r321.json": "Numerical progress, terminal counts, ablation and local validation."
+    },
+    "archived": {
+      "CAS objects/434a26a9b70e124febb795284c3304cf92d3307dd336b19ad00416d8a1d512a6": "Receipt is retained by content hash and verified on readback."
+    },
+    "merged": {},
+    "modified": {
+      "docs/development/CURRENT.md": "Link to the immutable Census binding-loop candidate and receipt."
+    },
+    "removed": {}
+  },
+  "final_audit": {
+    "completed": 0,
+    "miss_rate": null,
+    "missed": 0,
+    "missed_cells": [],
+    "outcomes": [],
+    "sample": [],
+    "sample_size": 0,
+    "seed": 20261211,
+    "status": "NOT_RUN"
+  },
+  "forecast": {
+    "R-BIND-COORD-PAIR": 47,
+    "R-BIND-DESCRIPTIVE": 190,
+    "R-BIND-TENEMENT": 30,
+    "R-MI-NA-INFERRED-ONLY": 27
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "historical_aggregate_note": "worklist_1180 and gaps_67 are retained historical fields; terminal_states is the current 93×45 grid.",
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "missing_originals": {
+    "affected_cells": 617,
+    "path": "docs/research/census_binding_missing_sources_r321.json",
+    "sha_count": 13
+  },
+  "numeric_history": [
+    0,
+    0,
+    0
+  ],
+  "phase_measurement_note": "Full timing sums the longer concurrent cold replay and the local unit wall time. Parsing is included in cold replay. Quick, development and reporting were not measured separately.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 299.483,
+    "parse": 0,
+    "quick": 0,
+    "reporting": 0
+  },
+  "progress_numeric_present": 0,
+  "rule_comparison": {
+    "active_increment": 0,
+    "by_rule": {
+      "R-BIND-COORD-PAIR": {
+        "independent_non_present": 0,
+        "independent_writes": 0
+      },
+      "R-BIND-DESCRIPTIVE": {
+        "independent_non_present": 0,
+        "independent_writes": 0
+      },
+      "R-BIND-TENEMENT": {
+        "independent_non_present": 0,
+        "independent_writes": 0
+      },
+      "R-CUTOFF-AS-REPORTED": {
+        "independent_non_present": 0,
+        "independent_writes": 0
+      },
+      "R-DATE-UPPER-BOUND": {
+        "independent_non_present": 0,
+        "independent_writes": 0
+      },
+      "R-EVID-LABEL-IMAGE": {
+        "independent_non_present": 0,
+        "independent_writes": 0
+      },
+      "R-MI-NA-INFERRED-ONLY": {
+        "independent_non_present": 3,
+        "independent_writes": 0
+      },
+      "R-SCOPE-PROJECT-TOTAL": {
+        "independent_non_present": 0,
+        "independent_writes": 0
+      },
+      "R-SRC-RESTATEMENT": {
+        "independent_non_present": 0,
+        "independent_writes": 0
+      }
+    },
+    "overlaps": {},
+    "scenarios": {
+      "A": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-DESCRIPTIVE",
+          "R-BIND-TENEMENT",
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B0": {
+        "enabled": [],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "terminalized": 0,
+        "written": 0
+      },
+      "B1": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-DESCRIPTIVE",
+          "R-BIND-TENEMENT",
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B2": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-DESCRIPTIVE",
+          "R-BIND-TENEMENT",
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SCOPE-PROJECT-TOTAL"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B3": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-DESCRIPTIVE",
+          "R-BIND-TENEMENT",
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B4": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-DESCRIPTIVE",
+          "R-BIND-TENEMENT",
+          "R-CUTOFF-AS-REPORTED",
+          "R-EVID-LABEL-IMAGE",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B5": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-DESCRIPTIVE",
+          "R-BIND-TENEMENT",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B6": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-TENEMENT",
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B7": {
+        "enabled": [
+          "R-BIND-DESCRIPTIVE",
+          "R-BIND-TENEMENT",
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B8": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-DESCRIPTIVE",
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-MI-NA-INFERRED-ONLY",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "25f29f80595b7b0d7738f17848c6573382bf860e2367f5d4174811eef4854a54",
+        "terminalized": 3,
+        "written": 0
+      },
+      "B9": {
+        "enabled": [
+          "R-BIND-COORD-PAIR",
+          "R-BIND-DESCRIPTIVE",
+          "R-BIND-TENEMENT",
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "terminalized": 0,
+        "written": 0
+      }
+    }
+  },
+  "rule_samples": {
+    "R-BIND-COORD-PAIR": {
+      "blocked": 47,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "",
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "candidate_value": "easting",
+          "classification": null,
+          "clause": null,
+          "column_id": "coordinates",
+          "label_text_as_read": {
+            "column": [
+              "easting"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 24, line 80, folded span 2:9",
+          "page": 24,
+          "passed": {},
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "published_at": null,
+          "quote": "o easting and northing of the definition.",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [],
+          "rule_id": "R-BIND-COORD-PAIR",
+          "scope_text": null,
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "",
+          "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+          "candidate_value": "Easting",
+          "classification": null,
+          "clause": null,
+          "column_id": "coordinates",
+          "label_text_as_read": {
+            "column": [
+              "Easting"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 12, line 11, folded span 2:9",
+          "page": 12,
+          "passed": {},
+          "project_id": "AU-0832169526bb5ec07626",
+          "published_at": "2022-07-29",
+          "quote": "– Easting and northing of the drill hole collar • All holes were drilled vertically.",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [],
+          "rule_id": "R-BIND-COORD-PAIR",
+          "scope_text": null,
+          "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 0,
+      "top_blockers": {
+        "LOCATION_UNBOUND": 11,
+        "PROJECT_SCOPE_UNBOUND": 11,
+        "PUBLICATION_DATE_UNBOUND": 25
+      },
+      "touched": 47,
+      "write_examples": []
+    },
+    "R-BIND-DESCRIPTIVE": {
+      "blocked": 189,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "",
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "candidate_value": "clay-hosted",
+          "classification": null,
+          "clause": null,
+          "column_id": "deposit_type",
+          "label_text_as_read": {
+            "column": [
+              "clay-hosted"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 13, line 18, folded span 17:28",
+          "page": 13,
+          "passed": {},
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "published_at": null,
+          "quote": "excavation-based clay-hosted REE projects because the Wudinna Mineral Resource is being assessed for both",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [],
+          "rule_id": "R-BIND-DESCRIPTIVE",
+          "scope_text": null,
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "",
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "candidate_value": "Scoping Study",
+          "classification": null,
+          "clause": null,
+          "column_id": "development_stage",
+          "label_text_as_read": {
+            "column": [
+              "Scoping Study"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 1, line 24, folded span 76:89",
+          "page": 1,
+          "passed": {},
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "published_at": null,
+          "quote": "150 Mt MRE with significant growth potential to underpin Wudinna Rare Earth Scoping Study",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [],
+          "rule_id": "R-BIND-DESCRIPTIVE",
+          "scope_text": null,
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 0,
+      "top_blockers": {
+        "PROJECT_SCOPE_UNBOUND": 77,
+        "PUBLICATION_DATE_UNBOUND": 94,
+        "VOCABULARY_UNMATCHED": 18
+      },
+      "touched": 189,
+      "write_examples": []
+    },
+    "R-BIND-TENEMENT": {
+      "blocked": 24,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "",
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "candidate_value": "EL23655",
+          "classification": null,
+          "clause": null,
+          "column_id": "tenements",
+          "label_text_as_read": {
+            "column": [
+              "EL23655"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 2, line 7, folded span 74:81",
+          "page": 2,
+          "passed": {},
+          "project_id": "AU-0832169526bb5ec07626",
+          "published_at": null,
+          "quote": "The Reynolds Range Project consists of four granted Exploration Licences (EL23655, EL23888,",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [],
+          "rule_id": "R-BIND-TENEMENT",
+          "scope_text": null,
+          "sha256": "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "",
+          "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+          "candidate_value": "EL6419",
+          "classification": null,
+          "clause": null,
+          "column_id": "tenements",
+          "label_text_as_read": {
+            "column": [
+              "EL6419"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 14, line 18, folded span 1:7",
+          "page": 14,
+          "passed": {},
+          "project_id": "AU-176852ef1348ac10d154",
+          "published_at": "2026-09-09",
+          "quote": "(EL6419, EL6664, EL6666 and EL6769), Retention Licence RL006806 and Mining Licence",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [],
+          "rule_id": "R-BIND-TENEMENT",
+          "scope_text": null,
+          "sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 4,
+      "top_blockers": {
+        "FIELD_BINDING_UNBOUND": 1,
+        "PROJECT_SCOPE_UNBOUND": 6,
+        "PUBLICATION_DATE_UNBOUND": 17
+      },
+      "touched": 28,
+      "write_examples": []
+    },
+    "R-CUTOFF-AS-REPORTED": {
+      "blocked": 6,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "REUSED_R319_RULE_CHECK",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_cutoff",
+          "label_text_as_read": {
+            "column": [
+              "cut-off"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 6, line 9, folded span 6:13",
+          "page": 6,
+          "passed": {},
+          "project_id": "AU-0832169526bb5ec07626",
+          "published_at": null,
+          "quote": "lower cut-off has been defined across the three project areas (ASX Release, 19-Oct-21, Replacement Prospectus).",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-CUTOFF-AS-REPORTED",
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "rule_id": "R-CUTOFF-AS-REPORTED",
+          "scope_text": null,
+          "sha256": "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "REUSED_R319_RULE_CHECK",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_cutoff",
+          "label_text_as_read": {
+            "column": [
+              "Cut off Grade"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 6, line 15, folded span 0:13",
+          "page": 6,
+          "passed": {},
+          "project_id": "AU-203b4d90e5c23a323610",
+          "published_at": "2026-10-27",
+          "quote": "Cut off Grade Grade Contained Contained",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-CUTOFF-AS-REPORTED",
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "rule_id": "R-CUTOFF-AS-REPORTED",
+          "scope_text": null,
+          "sha256": "762d2adeee010bbd382ae9407b1a295bf71fff53e713b2acfdf44da2149b92f0",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 13,
+      "top_blockers": {
+        "REUSED_R319_RULE_CHECK": 6
+      },
+      "touched": 19,
+      "write_examples": []
+    },
+    "R-DATE-UPPER-BOUND": {
+      "blocked": 33,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "REUSED_R319_RULE_CHECK",
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_date",
+          "label_text_as_read": {
+            "column": [
+              "as of"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 3, line 12, folded span 124:129",
+          "page": 3,
+          "passed": {},
+          "project_id": "AU-02d486d425ca0792bdc5",
+          "published_at": null,
+          "quote": "contingencies, many of which are outside the control of, and maybe unknown to, PTR Minerals. In particular, they speak only as of the date of this Footnotes",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-DATE-UPPER-BOUND",
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "rule_id": "R-DATE-UPPER-BOUND",
+          "scope_text": null,
+          "sha256": "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "REUSED_R319_RULE_CHECK",
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_date",
+          "label_text_as_read": {
+            "column": [
+              "effective"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 5, line 24, folded span 23:32",
+          "page": 5,
+          "passed": {},
+          "project_id": "AU-0832169526bb5ec07626",
+          "published_at": null,
+          "quote": "develop rapid and cost-effective analytical techniques and explore beneficiation and marketing strategies with",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-DATE-UPPER-BOUND",
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "rule_id": "R-DATE-UPPER-BOUND",
+          "scope_text": null,
+          "sha256": "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 0,
+      "top_blockers": {
+        "REUSED_R319_RULE_CHECK": 33
+      },
+      "touched": 33,
+      "write_examples": []
+    },
+    "R-EVID-LABEL-IMAGE": {
+      "blocked": 51,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "OCR_REQUIRES_INDEPENDENT_VALUE_CHECK",
+          "blocking_reason": "COLUMN_ROLE",
+          "candidate_value": null,
+          "classification": "Total",
+          "column_id": "el_ceo2",
+          "label_text_as_read": {
+            "column": [
+              "CeO2"
+            ],
+            "row": "Total"
+          },
+          "locator": "OCR page 16, line 1, folded span 49:53",
+          "page": 16,
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "published_at": null,
+          "quote": "+ TREO - Total Rare Earth oxides (Y203 + La203 + CeO2 + Pr6011 + Nd203 + Sm203 + Eu203 + Gd203 + Tb407 +",
+          "read_method": [
+            "ocr"
+          ],
+          "rule_id": "R-EVID-LABEL-IMAGE",
+          "scope_text": null,
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "OCR_REQUIRES_INDEPENDENT_VALUE_CHECK",
+          "blocking_reason": "COLUMN_ROLE",
+          "candidate_value": "EL 6715",
+          "classification": null,
+          "column_id": "tenements",
+          "label_text_as_read": {
+            "column": [
+              "EL 6715"
+            ],
+            "row": ""
+          },
+          "locator": "OCR page 12, line 23, folded span 11:18",
+          "page": 12,
+          "project_id": "AU-02d486d425ca0792bdc5",
+          "published_at": "2024-09-30",
+          "quote": "earn-in to EL 6715 (‘Sturt EL’), a large 324km? ground position adjoining PTR’s northern Muckanippie Project area (Figure",
+          "read_method": [
+            "ocr"
+          ],
+          "rule_id": "R-EVID-LABEL-IMAGE",
+          "scope_text": null,
+          "sha256": "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 0,
+      "top_blockers": {
+        "OCR_REQUIRES_INDEPENDENT_VALUE_CHECK": 51
+      },
+      "touched": 51,
+      "write_examples": []
+    },
+    "R-MI-NA-INFERRED-ONLY": {
+      "blocked": 0,
+      "blocked_examples": [],
+      "passed": 3,
+      "top_blockers": {},
+      "touched": 3,
+      "write_examples": [
+        {
+          "column_id": "mi_ore_mt",
+          "evidence": {
+            "classification": "INFERRED_ONLY",
+            "decision_detail": "INFERRED_ONLY_MRE",
+            "locator": "PDF page 16, line 13, columns 76-80; Table 3: Estimate of Mineral Resources for Cowalinya Rare Earth Project.; All Inferred; Tonnes",
+            "page": 16,
+            "published_at": "",
+            "quote": "All Inferred ~1.51 400.0 158.9 631.8 870.3 632.4 237.9 241.5",
+            "rule_id": "R-MI-NA-INFERRED-ONLY",
+            "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+            "url": "https://announcements.asx.com.au/asxpdf/20231003/pdf/05vm5l8tqfcgzg.pdf"
+          },
+          "project_id": "AU-4ec1fb08563b42352d29",
+          "rules": [
+            "R-MI-NA-INFERRED-ONLY"
+          ],
+          "state": "NOT_APPLICABLE"
+        },
+        {
+          "column_id": "mi_treo_grade",
+          "evidence": {
+            "classification": "INFERRED_ONLY",
+            "decision_detail": "INFERRED_ONLY_MRE",
+            "locator": "PDF page 16, line 13, columns 76-80; Table 3: Estimate of Mineral Resources for Cowalinya Rare Earth Project.; All Inferred; Tonnes",
+            "page": 16,
+            "published_at": "",
+            "quote": "All Inferred ~1.51 400.0 158.9 631.8 870.3 632.4 237.9 241.5",
+            "rule_id": "R-MI-NA-INFERRED-ONLY",
+            "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+            "url": "https://announcements.asx.com.au/asxpdf/20231003/pdf/05vm5l8tqfcgzg.pdf"
+          },
+          "project_id": "AU-4ec1fb08563b42352d29",
+          "rules": [
+            "R-MI-NA-INFERRED-ONLY"
+          ],
+          "state": "NOT_APPLICABLE"
+        },
+        {
+          "column_id": "mi_treo_kt",
+          "evidence": {
+            "classification": "INFERRED_ONLY",
+            "decision_detail": "INFERRED_ONLY_MRE",
+            "locator": "PDF page 16, line 13, columns 76-80; Table 3: Estimate of Mineral Resources for Cowalinya Rare Earth Project.; All Inferred; Tonnes",
+            "page": 16,
+            "published_at": "",
+            "quote": "All Inferred ~1.51 400.0 158.9 631.8 870.3 632.4 237.9 241.5",
+            "rule_id": "R-MI-NA-INFERRED-ONLY",
+            "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+            "url": "https://announcements.asx.com.au/asxpdf/20231003/pdf/05vm5l8tqfcgzg.pdf"
+          },
+          "project_id": "AU-4ec1fb08563b42352d29",
+          "rules": [
+            "R-MI-NA-INFERRED-ONLY"
+          ],
+          "state": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    "R-SCOPE-PROJECT-TOTAL": {
+      "blocked": 260,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "REUSED_R319_RULE_CHECK",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": "total",
+          "column_id": "el_ceo2",
+          "label_text_as_read": {
+            "column": [
+              "CeO2"
+            ],
+            "row": "total"
+          },
+          "locator": "PDF page 3, line 22, folded span 34:38",
+          "page": 3,
+          "passed": {},
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "published_at": null,
+          "quote": "· TREO = total rare earth oxides (CeO2, Dy2O3, Er2O3, Eu2O3, Gd2O3, Ho2O3, La2O3, Lu2O3, Nd2O3, Pr6O11, Sm2O3, Tb4O7, Tm2O3,",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "rule_id": "R-SCOPE-PROJECT-TOTAL",
+          "scope_text": null,
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "REUSED_R319_RULE_CHECK",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": "total",
+          "column_id": "el_er2o3",
+          "label_text_as_read": {
+            "column": [
+              "Er2O3"
+            ],
+            "row": "total"
+          },
+          "locator": "PDF page 3, line 22, folded span 47:52",
+          "page": 3,
+          "passed": {},
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "published_at": null,
+          "quote": "· TREO = total rare earth oxides (CeO2, Dy2O3, Er2O3, Eu2O3, Gd2O3, Ho2O3, La2O3, Lu2O3, Nd2O3, Pr6O11, Sm2O3, Tb4O7, Tm2O3,",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "rule_id": "R-SCOPE-PROJECT-TOTAL",
+          "scope_text": null,
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 6,
+      "top_blockers": {
+        "REUSED_R319_RULE_CHECK": 260
+      },
+      "touched": 266,
+      "write_examples": []
+    },
+    "R-SRC-RESTATEMENT": {
+      "blocked": 4,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "REUSED_R319_RULE_CHECK",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_date",
+          "label_text_as_read": {
+            "column": [
+              "as of"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 30, line 34, folded span 33:38",
+          "page": 30,
+          "passed": {},
+          "project_id": "AU-6a5615e0ed95d955c2dd",
+          "published_at": "2023-08-30",
+          "quote": "The Mineral Resource is reported as of 30 June 2023 and is unchanged from the Mineral Resource table previously",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-DATE-UPPER-BOUND",
+            "R-SCOPE-PROJECT-TOTAL",
+            "R-SRC-RESTATEMENT"
+          ],
+          "rule_id": "R-SRC-RESTATEMENT",
+          "scope_text": null,
+          "sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a",
+          "source_role": "RESTATEMENT",
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "binding_detail": "REUSED_R319_RULE_CHECK",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_scope",
+          "label_text_as_read": {
+            "column": [
+              "Mineral Resource"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 30, line 34, folded span 4:20",
+          "page": 30,
+          "passed": {},
+          "project_id": "AU-6a5615e0ed95d955c2dd",
+          "published_at": "2023-08-30",
+          "quote": "The Mineral Resource is reported as of 30 June 2023 and is unchanged from the Mineral Resource table previously",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-SCOPE-PROJECT-TOTAL",
+            "R-SRC-RESTATEMENT"
+          ],
+          "rule_id": "R-SRC-RESTATEMENT",
+          "scope_text": null,
+          "sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a",
+          "source_role": "RESTATEMENT",
+          "unit": null
+        }
+      ],
+      "passed": 0,
+      "top_blockers": {
+        "REUSED_R319_RULE_CHECK": 4
+      },
+      "touched": 4,
+      "write_examples": []
+    }
+  },
+  "schema": "round-summary-v1",
+  "stop_check": {
+    "all_cells_settled": false,
+    "final_audit_at_most_five_percent": false,
+    "last_audit_at_most_five_percent": false,
+    "last_two_rounds_zero_numeric": true
+  },
+  "terminal_states": {
+    "by_column": {
+      "coordinates": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "deposit_type": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 40,
+        "UNRESOLVED": 53
+      },
+      "developer": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "development_stage": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 60,
+        "UNRESOLVED": 33
+      },
+      "el_ceo2": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_dy2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 68
+      },
+      "el_er2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 18,
+        "UNRESOLVED": 75
+      },
+      "el_eu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 18,
+        "UNRESOLVED": 75
+      },
+      "el_gd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 18,
+        "UNRESOLVED": 75
+      },
+      "el_ho2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 76
+      },
+      "el_la2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_lu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 76
+      },
+      "el_nd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "el_pr6o11": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "el_sm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_tb4o7": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 68
+      },
+      "el_tm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 18,
+        "UNRESOLVED": 75
+      },
+      "el_y2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_yb2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 18,
+        "UNRESOLVED": 75
+      },
+      "elements_reported": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "forecast_annual_output": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "hree_dytb": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 12,
+        "UNRESOLVED": 81
+      },
+      "inf_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 39,
+        "UNRESOLVED": 54
+      },
+      "inf_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "inf_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 76
+      },
+      "issuer_website": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 74,
+        "UNRESOLVED": 19
+      },
+      "latest_announcement": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 84,
+        "UNRESOLVED": 9
+      },
+      "latest_study": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 22,
+        "UNRESOLVED": 71
+      },
+      "listing": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 84,
+        "UNRESOLVED": 9
+      },
+      "location": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "magnet_reo": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 76
+      },
+      "mi_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 5,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 18,
+        "UNRESOLVED": 70
+      },
+      "mi_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 5,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 13,
+        "UNRESOLVED": 75
+      },
+      "mi_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 5,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 8,
+        "UNRESOLVED": 80
+      },
+      "mre_cutoff": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "mre_date": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "mre_scope": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_status": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 58,
+        "UNRESOLVED": 35
+      },
+      "ndpr": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 76
+      },
+      "notes": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "planned_start": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 6,
+        "UNRESOLVED": 87
+      },
+      "product": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "project_name": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "state": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "tenements": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 60,
+        "UNRESOLVED": 33
+      }
+    },
+    "counts": {
+      "NEEDS_RESEARCHER_DECISION": 0,
+      "NOT_APPLICABLE": 15,
+      "NOT_IN_SOURCES": 0,
+      "PRESENT": 1672,
+      "UNRESOLVED": 2498
+    },
+    "total": 4185
+  },
+  "verification": {
+    "chromium": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 8,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 8,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 8,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 8,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "dual_cold_replays": {
+      "artifacts": {
+        "census.csv": "07855ce7a3a9ccd0416ac9511ee60cf1ac873ff0561790ff5845574aa8a58243",
+        "census.json": "d81b2c32833e164cf7f6ae268f5ad91951f4584fa7fbe8fc0720151c3d8b599f",
+        "census_evidence_rule_trial.json.gz": "4a9ea241ed916e41406a28c074e90b8f2bdbac99f713ffc6fe17e5398f19d0fd",
+        "census_field_binding_loop.json.gz": "434a26a9b70e124febb795284c3304cf92d3307dd336b19ad00416d8a1d512a6",
+        "census_long.csv": "84521896941e6af8c40b563ee43865612203dcb83aac1307c05aeb94c2aa3cb3",
+        "decision_queue.json": "0c2f3c9b52bd29e09c13157f1f0715da0c31adefd04f29dcd94f8181cfa7bf5d",
+        "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+        "manifest.json": "823c0a316938ec640a62ca4f0db57535c829d37e0db067a0e87c34abc71a1055",
+        "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f",
+        "researcher_rebinding.json.gz": "6b9c9ca1de27dc9eb0d5241603b9666c48f2c4ad1f8d09cd66af3449f5ba10d1"
+      },
+      "cases": {
+        "a": {
+          "exit": 2,
+          "peak_rss_kib": 577356,
+          "seconds": 275.175
+        },
+        "b": {
+          "exit": 2,
+          "peak_rss_kib": 578112,
+          "seconds": 273.891
+        }
+      },
+      "status": "PASS"
+    },
+    "frozen_science": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "mount_ridley_table3": {
+      "classification": "INFERRED_ONLY",
+      "location": "PDF page 6, line 35, columns 31-35",
+      "original_anchors": [
+        {
+          "header": {
+            "end_column": 35,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 31-35",
+            "physical_page": 6,
+            "start_column": 31,
+            "text": "Ce2O3"
+          },
+          "species": "Ce2O3",
+          "unit": {
+            "end_column": 33,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 31-33",
+            "physical_page": 6,
+            "start_column": 31,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 35,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 31-35",
+            "physical_page": 6,
+            "start_column": 31,
+            "text": "168.7"
+          }
+        },
+        {
+          "header": {
+            "end_column": 43,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 39-43",
+            "physical_page": 6,
+            "start_column": 39,
+            "text": "Dy2O3"
+          },
+          "species": "Dy2O3",
+          "unit": {
+            "end_column": 42,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 40-42",
+            "physical_page": 6,
+            "start_column": 40,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 43,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 40-43",
+            "physical_page": 6,
+            "start_column": 40,
+            "text": "34.9"
+          }
+        },
+        {
+          "header": {
+            "end_column": 52,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 48-52",
+            "physical_page": 6,
+            "start_column": 48,
+            "text": "Er2O3"
+          },
+          "species": "Er2O3",
+          "unit": {
+            "end_column": 50,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 48-50",
+            "physical_page": 6,
+            "start_column": 48,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 51,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 48-51",
+            "physical_page": 6,
+            "start_column": 48,
+            "text": "20.0"
+          }
+        },
+        {
+          "header": {
+            "end_column": 60,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 56-60",
+            "physical_page": 6,
+            "start_column": 56,
+            "text": "Eu2O3"
+          },
+          "species": "Eu2O3",
+          "unit": {
+            "end_column": 59,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 57-59",
+            "physical_page": 6,
+            "start_column": 57,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 60,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 57-60",
+            "physical_page": 6,
+            "start_column": 57,
+            "text": "13.3"
+          }
+        },
+        {
+          "header": {
+            "end_column": 71,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 67-71",
+            "physical_page": 6,
+            "start_column": 67,
+            "text": "Gd2O3"
+          },
+          "species": "Gd2O3",
+          "unit": {
+            "end_column": 70,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 68-70",
+            "physical_page": 6,
+            "start_column": 68,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 71,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 68-71",
+            "physical_page": 6,
+            "start_column": 68,
+            "text": "38.4"
+          }
+        },
+        {
+          "header": {
+            "end_column": 82,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 78-82",
+            "physical_page": 6,
+            "start_column": 78,
+            "text": "Ho2O3"
+          },
+          "species": "Ho2O3",
+          "unit": {
+            "end_column": 81,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 79-81",
+            "physical_page": 6,
+            "start_column": 79,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 82,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 80-82",
+            "physical_page": 6,
+            "start_column": 80,
+            "text": "7.2"
+          }
+        },
+        {
+          "header": {
+            "end_column": 92,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 88-92",
+            "physical_page": 6,
+            "start_column": 88,
+            "text": "La2O3"
+          },
+          "species": "La2O3",
+          "unit": {
+            "end_column": 91,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 89-91",
+            "physical_page": 6,
+            "start_column": 89,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 92,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 88-92",
+            "physical_page": 6,
+            "start_column": 88,
+            "text": "128.0"
+          }
+        },
+        {
+          "header": {
+            "end_column": 103,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 99-103",
+            "physical_page": 6,
+            "start_column": 99,
+            "text": "Lu2O3"
+          },
+          "species": "Lu2O3",
+          "unit": {
+            "end_column": 101,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 99-101",
+            "physical_page": 6,
+            "start_column": 99,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 102,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 100-102",
+            "physical_page": 6,
+            "start_column": 100,
+            "text": "2.6"
+          }
+        },
+        {
+          "header": {
+            "end_column": 111,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 107-111",
+            "physical_page": 6,
+            "start_column": 107,
+            "text": "Nd2O3"
+          },
+          "species": "Nd2O3",
+          "unit": {
+            "end_column": 109,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 107-109",
+            "physical_page": 6,
+            "start_column": 107,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 111,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 107-111",
+            "physical_page": 6,
+            "start_column": 107,
+            "text": "154.7"
+          }
+        },
+        {
+          "header": {
+            "end_column": 122,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 117-122",
+            "physical_page": 6,
+            "start_column": 117,
+            "text": "Pr6O11"
+          },
+          "species": "Pr6O11",
+          "unit": {
+            "end_column": 120,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 118-120",
+            "physical_page": 6,
+            "start_column": 118,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 121,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 118-121",
+            "physical_page": 6,
+            "start_column": 118,
+            "text": "37.4"
+          }
+        },
+        {
+          "header": {
+            "end_column": 131,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 127-131",
+            "physical_page": 6,
+            "start_column": 127,
+            "text": "Sm2O3"
+          },
+          "species": "Sm2O3",
+          "unit": {
+            "end_column": 131,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 129-131",
+            "physical_page": 6,
+            "start_column": 129,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 132,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 129-132",
+            "physical_page": 6,
+            "start_column": 129,
+            "text": "36.2"
+          }
+        },
+        {
+          "header": {
+            "end_column": 142,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 138-142",
+            "physical_page": 6,
+            "start_column": 138,
+            "text": "Tb4O7"
+          },
+          "species": "Tb4O7",
+          "unit": {
+            "end_column": 140,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 138-140",
+            "physical_page": 6,
+            "start_column": 138,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 141,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 139-141",
+            "physical_page": 6,
+            "start_column": 139,
+            "text": "5.9"
+          }
+        },
+        {
+          "header": {
+            "end_column": 150,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 146-150",
+            "physical_page": 6,
+            "start_column": 146,
+            "text": "Tm2O3"
+          },
+          "species": "Tm2O3",
+          "unit": {
+            "end_column": 148,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 146-148",
+            "physical_page": 6,
+            "start_column": 146,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 149,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 147-149",
+            "physical_page": 6,
+            "start_column": 147,
+            "text": "2.9"
+          }
+        },
+        {
+          "header": {
+            "end_column": 161,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 158-161",
+            "physical_page": 6,
+            "start_column": 158,
+            "text": "Y2O3"
+          },
+          "species": "Y2O3",
+          "unit": {
+            "end_column": 160,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 158-160",
+            "physical_page": 6,
+            "start_column": 158,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 161,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 157-161",
+            "physical_page": 6,
+            "start_column": 157,
+            "text": "222.6"
+          }
+        },
+        {
+          "header": {
+            "end_column": 171,
+            "line": 31,
+            "locator": "PDF page 6, line 31, columns 167-171",
+            "physical_page": 6,
+            "start_column": 167,
+            "text": "Yb2O3"
+          },
+          "species": "Yb2O3",
+          "unit": {
+            "end_column": 169,
+            "line": 32,
+            "locator": "PDF page 6, line 32, columns 167-169",
+            "physical_page": 6,
+            "start_column": 167,
+            "text": "ppm"
+          },
+          "value": {
+            "end_column": 170,
+            "line": 35,
+            "locator": "PDF page 6, line 35, columns 167-170",
+            "physical_page": 6,
+            "start_column": 167,
+            "text": "16.2"
+          }
+        }
+      ],
+      "page": 6,
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "scope": "Table 3 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by individual Rare                                           Earth Oxide grades (using a >300 ppm TREO cut-off)            Block Id            Ce2O3   Dy2O3    Er2O3   Eu2O3      Gd2O3      Ho2O3     La2O3      Lu2O3   Nd2O3     Pr6O11    Sm2O3      Tb4O7   Tm2O3       Y2O3     Yb2O3",
+      "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "species_count": 15,
+      "value_check": {
+        "method": "PRINTED_PRECISION_SUM_VS_TREO",
+        "oxide_interval_ppm": [
+          "888.25",
+          "889.75"
+        ],
+        "status": "PASS",
+        "sum_ppm": "889.0",
+        "treo_interval_ppm": [
+          "888.5",
+          "889.5"
+        ]
+      },
+      "values": {
+        "Ce2O3": "168.7",
+        "Dy2O3": "34.9",
+        "Er2O3": "20.0",
+        "Eu2O3": "13.3",
+        "Gd2O3": "38.4",
+        "Ho2O3": "7.2",
+        "La2O3": "128.0",
+        "Lu2O3": "2.6",
+        "Nd2O3": "154.7",
+        "Pr6O11": "37.4",
+        "Sm2O3": "36.2",
+        "Tb4O7": "5.9",
+        "Tm2O3": "2.9",
+        "Y2O3": "222.6",
+        "Yb2O3": "16.2"
+      }
+    },
+    "new_intakes": 0,
+    "past_ci_only": true,
+    "round_proof": {
+      "path": "docs/research/census_field_binding_loop_r321.json.gz",
+      "sha256": "434a26a9b70e124febb795284c3304cf92d3307dd336b19ad00416d8a1d512a6",
+      "size_bytes": 1328392
+    },
+    "unit": {
+      "passed": 1139,
+      "ran": 1264,
+      "seconds": 24.308,
+      "skipped": 125
+    }
+  },
+  "work_groups": [
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "coordinates",
+      "locations": 47,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "deposit_type",
+      "locations": 45,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "deposit_type",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "development_stage",
+      "locations": 23,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_ceo2",
+      "locations": 8,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_ceo2",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_ceo2",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_dy2o3",
+      "locations": 7,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_dy2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_dy2o3",
+      "locations": 7,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_er2o3",
+      "locations": 6,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_er2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_er2o3",
+      "locations": 7,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_eu2o3",
+      "locations": 7,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_eu2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_eu2o3",
+      "locations": 6,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_gd2o3",
+      "locations": 5,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_gd2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_gd2o3",
+      "locations": 6,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_ho2o3",
+      "locations": 6,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_ho2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_ho2o3",
+      "locations": 7,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_la2o3",
+      "locations": 5,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_la2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_la2o3",
+      "locations": 5,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_lu2o3",
+      "locations": 5,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_lu2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_lu2o3",
+      "locations": 8,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_nd2o3",
+      "locations": 7,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_nd2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_nd2o3",
+      "locations": 9,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_pr6o11",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_pr6o11",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_pr6o11",
+      "locations": 9,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_sm2o3",
+      "locations": 5,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_sm2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_sm2o3",
+      "locations": 5,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_tb4o7",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_tb4o7",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_tb4o7",
+      "locations": 7,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_tm2o3",
+      "locations": 6,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_tm2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_tm2o3",
+      "locations": 7,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_y2o3",
+      "locations": 9,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_y2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_y2o3",
+      "locations": 12,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_yb2o3",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_yb2o3",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "el_yb2o3",
+      "locations": 9,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "elements_reported",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "elements_reported",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "APPLICABILITY_UNPROVEN",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "forecast_annual_output",
+      "locations": 12,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "forecast_annual_output",
+      "locations": 3,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "forecast_annual_output",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "hree_dytb",
+      "locations": 15,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "hree_dytb",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "hree_dytb",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "inf_ore_mt",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "inf_ore_mt",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "inf_ore_mt",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "inf_treo_grade",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "inf_treo_grade",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "inf_treo_grade",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "inf_treo_kt",
+      "locations": 0,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "issuer_website",
+      "locations": 14,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "latest_announcement",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "latest_announcement",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "latest_study",
+      "locations": 34,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "latest_study",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "listing",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "magnet_reo",
+      "locations": 9,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "magnet_reo",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_ore_mt",
+      "locations": 3,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_ore_mt",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_ore_mt",
+      "locations": 0,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_ore_mt",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_treo_grade",
+      "locations": 5,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_treo_grade",
+      "locations": 6,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_treo_grade",
+      "locations": 0,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_treo_grade",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_treo_kt",
+      "locations": 0,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_treo_kt",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_treo_kt",
+      "locations": 0,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mi_treo_kt",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_cutoff",
+      "locations": 17,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_cutoff",
+      "locations": 4,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_cutoff",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_date",
+      "locations": 24,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_date",
+      "locations": 6,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_date",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_scope",
+      "locations": 37,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_scope",
+      "locations": 9,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "mre_status",
+      "locations": 34,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "ndpr",
+      "locations": 12,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "ndpr",
+      "locations": 2,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "APPLICABILITY_UNPROVEN",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "planned_start",
+      "locations": 32,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "planned_start",
+      "locations": 18,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "planned_start",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "APPLICABILITY_UNPROVEN",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "product",
+      "locations": 14,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "product",
+      "locations": 1,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cas_sha256": "5f1215988677cfda6dc156e1a59aafed8d81619674b599b4d1b99ac993075a8a",
+      "column_id": "tenements",
+      "locations": 28,
+      "policy_sha256": "05570216e104b1c77427da6b8fb70cce798b29fd0ad7065e83b925eee42d7f0c",
+      "writes": 0
+    }
+  ],
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  },
+  "worklist_r321": [
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 68,
+      "cells_with_cas_originals": 68,
+      "column_id": "hree_dytb",
+      "locations": 15
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 66,
+      "cells_with_cas_originals": 66,
+      "column_id": "coordinates",
+      "locations": 47
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 66,
+      "cells_with_cas_originals": 66,
+      "column_id": "latest_study",
+      "locations": 34
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 64,
+      "cells_with_cas_originals": 64,
+      "column_id": "magnet_reo",
+      "locations": 9
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 64,
+      "cells_with_cas_originals": 64,
+      "column_id": "ndpr",
+      "locations": 12
+    },
+    {
+      "blocking_reason": "APPLICABILITY_UNPROVEN",
+      "cells": 62,
+      "cells_with_cas_originals": 62,
+      "column_id": "planned_start",
+      "locations": 32
+    },
+    {
+      "blocking_reason": "APPLICABILITY_UNPROVEN",
+      "cells": 59,
+      "cells_with_cas_originals": 59,
+      "column_id": "forecast_annual_output",
+      "locations": 12
+    },
+    {
+      "blocking_reason": "APPLICABILITY_UNPROVEN",
+      "cells": 59,
+      "cells_with_cas_originals": 59,
+      "column_id": "product",
+      "locations": 14
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 51,
+      "cells_with_cas_originals": 51,
+      "column_id": "inf_treo_kt",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 49,
+      "cells_with_cas_originals": 49,
+      "column_id": "deposit_type",
+      "locations": 45
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 47,
+      "cells_with_cas_originals": 47,
+      "column_id": "mi_treo_grade",
+      "locations": 5
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 45,
+      "cells_with_cas_originals": 45,
+      "column_id": "mi_ore_mt",
+      "locations": 3
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 44,
+      "cells_with_cas_originals": 44,
+      "column_id": "inf_treo_grade",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 41,
+      "cells_with_cas_originals": 41,
+      "column_id": "el_ho2o3",
+      "locations": 6
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 41,
+      "cells_with_cas_originals": 41,
+      "column_id": "el_lu2o3",
+      "locations": 5
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 41,
+      "cells_with_cas_originals": 41,
+      "column_id": "inf_ore_mt",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 40,
+      "cells_with_cas_originals": 40,
+      "column_id": "el_ceo2",
+      "locations": 8
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 40,
+      "cells_with_cas_originals": 40,
+      "column_id": "el_er2o3",
+      "locations": 6
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 40,
+      "cells_with_cas_originals": 40,
+      "column_id": "el_eu2o3",
+      "locations": 7
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 40,
+      "cells_with_cas_originals": 40,
+      "column_id": "el_gd2o3",
+      "locations": 5
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 40,
+      "cells_with_cas_originals": 40,
+      "column_id": "el_tm2o3",
+      "locations": 6
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 40,
+      "cells_with_cas_originals": 40,
+      "column_id": "el_yb2o3",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 39,
+      "cells_with_cas_originals": 39,
+      "column_id": "el_sm2o3",
+      "locations": 5
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 38,
+      "cells_with_cas_originals": 38,
+      "column_id": "el_la2o3",
+      "locations": 5
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 38,
+      "cells_with_cas_originals": 38,
+      "column_id": "el_y2o3",
+      "locations": 9
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 38,
+      "cells_with_cas_originals": 38,
+      "column_id": "elements_reported",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 37,
+      "cells_with_cas_originals": 37,
+      "column_id": "el_dy2o3",
+      "locations": 7
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 37,
+      "cells_with_cas_originals": 37,
+      "column_id": "el_nd2o3",
+      "locations": 7
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 37,
+      "cells_with_cas_originals": 37,
+      "column_id": "el_pr6o11",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 37,
+      "cells_with_cas_originals": 37,
+      "column_id": "el_tb4o7",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 37,
+      "cells_with_cas_originals": 37,
+      "column_id": "mre_cutoff",
+      "locations": 17
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 37,
+      "cells_with_cas_originals": 37,
+      "column_id": "mre_date",
+      "locations": 24
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 37,
+      "cells_with_cas_originals": 37,
+      "column_id": "mre_scope",
+      "locations": 37
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 34,
+      "cells_with_cas_originals": 34,
+      "column_id": "mre_status",
+      "locations": 34
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 33,
+      "cells_with_cas_originals": 33,
+      "column_id": "tenements",
+      "locations": 28
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 32,
+      "cells_with_cas_originals": 32,
+      "column_id": "development_stage",
+      "locations": 23
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 23,
+      "cells_with_cas_originals": 23,
+      "column_id": "el_er2o3",
+      "locations": 7
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 23,
+      "cells_with_cas_originals": 23,
+      "column_id": "el_eu2o3",
+      "locations": 6
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 23,
+      "cells_with_cas_originals": 23,
+      "column_id": "el_gd2o3",
+      "locations": 6
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 23,
+      "cells_with_cas_originals": 23,
+      "column_id": "el_ho2o3",
+      "locations": 7
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 23,
+      "cells_with_cas_originals": 23,
+      "column_id": "el_lu2o3",
+      "locations": 8
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 23,
+      "cells_with_cas_originals": 23,
+      "column_id": "el_tm2o3",
+      "locations": 7
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 23,
+      "cells_with_cas_originals": 23,
+      "column_id": "el_yb2o3",
+      "locations": 9
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 22,
+      "cells_with_cas_originals": 22,
+      "column_id": "el_la2o3",
+      "locations": 5
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 22,
+      "cells_with_cas_originals": 22,
+      "column_id": "el_sm2o3",
+      "locations": 5
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 21,
+      "cells_with_cas_originals": 21,
+      "column_id": "el_y2o3",
+      "locations": 12
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 20,
+      "cells_with_cas_originals": 20,
+      "column_id": "planned_start",
+      "locations": 18
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 19,
+      "cells_with_cas_originals": 19,
+      "column_id": "el_dy2o3",
+      "locations": 7
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 19,
+      "cells_with_cas_originals": 19,
+      "column_id": "el_tb4o7",
+      "locations": 7
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 18,
+      "cells_with_cas_originals": 18,
+      "column_id": "el_ceo2",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 18,
+      "cells_with_cas_originals": 18,
+      "column_id": "el_nd2o3",
+      "locations": 9
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 18,
+      "cells_with_cas_originals": 18,
+      "column_id": "el_pr6o11",
+      "locations": 9
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 15,
+      "cells_with_cas_originals": 15,
+      "column_id": "issuer_website",
+      "locations": 14
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cells": 14,
+      "cells_with_cas_originals": 14,
+      "column_id": "mi_treo_kt",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 13,
+      "cells_with_cas_originals": 13,
+      "column_id": "el_ceo2",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cells": 13,
+      "cells_with_cas_originals": 13,
+      "column_id": "inf_treo_kt",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cells": 13,
+      "cells_with_cas_originals": 13,
+      "column_id": "mi_treo_grade",
+      "locations": 6
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 12,
+      "cells_with_cas_originals": 12,
+      "column_id": "el_la2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 12,
+      "cells_with_cas_originals": 12,
+      "column_id": "el_y2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_dy2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_er2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_eu2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_gd2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_ho2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_lu2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_nd2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_pr6o11",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_sm2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_tb4o7",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_tm2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "el_yb2o3",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "elements_reported",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "hree_dytb",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "inf_ore_mt",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "inf_treo_grade",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "magnet_reo",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "mre_scope",
+      "locations": 9
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 11,
+      "cells_with_cas_originals": 11,
+      "column_id": "ndpr",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cells": 10,
+      "cells_with_cas_originals": 10,
+      "column_id": "mi_ore_mt",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 10,
+      "cells_with_cas_originals": 10,
+      "column_id": "mre_cutoff",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "NO_SELECTED_MRE",
+      "cells": 10,
+      "cells_with_cas_originals": 10,
+      "column_id": "mre_date",
+      "locations": 6
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 8,
+      "cells_with_cas_originals": 8,
+      "column_id": "forecast_annual_output",
+      "locations": 3
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cells": 8,
+      "cells_with_cas_originals": 8,
+      "column_id": "inf_treo_grade",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 5,
+      "cells_with_cas_originals": 5,
+      "column_id": "forecast_annual_output",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 5,
+      "cells_with_cas_originals": 5,
+      "column_id": "latest_announcement",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 5,
+      "cells_with_cas_originals": 5,
+      "column_id": "latest_study",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 5,
+      "cells_with_cas_originals": 5,
+      "column_id": "listing",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 5,
+      "cells_with_cas_originals": 5,
+      "column_id": "planned_start",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "cells": 5,
+      "cells_with_cas_originals": 5,
+      "column_id": "product",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 5,
+      "cells_with_cas_originals": 5,
+      "column_id": "product",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 4,
+      "cells_with_cas_originals": 4,
+      "column_id": "coordinates",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 4,
+      "cells_with_cas_originals": 4,
+      "column_id": "deposit_type",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 4,
+      "cells_with_cas_originals": 4,
+      "column_id": "issuer_website",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 4,
+      "cells_with_cas_originals": 4,
+      "column_id": "latest_announcement",
+      "locations": 4
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 4,
+      "cells_with_cas_originals": 4,
+      "column_id": "listing",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 3,
+      "cells_with_cas_originals": 3,
+      "column_id": "mi_ore_mt",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 3,
+      "cells_with_cas_originals": 3,
+      "column_id": "mi_treo_grade",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_DISCLOSED",
+      "cells": 3,
+      "cells_with_cas_originals": 3,
+      "column_id": "mi_treo_kt",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 3,
+      "cells_with_cas_originals": 3,
+      "column_id": "mre_date",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 2,
+      "cells_with_cas_originals": 2,
+      "column_id": "hree_dytb",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+      "cells": 2,
+      "cells_with_cas_originals": 2,
+      "column_id": "mre_cutoff",
+      "locations": 2
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "development_stage",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_ceo2",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_dy2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_er2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_eu2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_gd2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_ho2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_la2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_lu2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_nd2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_pr6o11",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_sm2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_tb4o7",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_tm2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_y2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "el_yb2o3",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "elements_reported",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "inf_ore_mt",
+      "locations": 1
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "inf_ore_mt",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "inf_treo_grade",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "inf_treo_kt",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "magnet_reo",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "mi_ore_mt",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "mi_treo_grade",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "mi_treo_kt",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "mre_cutoff",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "mre_scope",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "mre_status",
+      "locations": 0
+    },
+    {
+      "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+      "cells": 1,
+      "cells_with_cas_originals": 1,
+      "column_id": "ndpr",
+      "locations": 0
+    }
+  ]
+}
