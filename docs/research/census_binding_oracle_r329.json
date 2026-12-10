@@ -1,0 +1,733 @@
+{
+  "schema": "census-binding-independent-oracle-v1",
+  "candidate_id": "49878325214c42e49590a6861ca9bd6b1818c5a01986ca43fd7e2d35835cff18",
+  "method": "Independent raw SHA-256, published index identity/timestamp, PDF text-layer and GIS arithmetic against both CAS roots.",
+  "publication": {
+    "fixed_status": {
+      "DATE_MISSING_OR_INELIGIBLE": 102,
+      "KNOWN_ELIGIBLE_PUBLICATION": 144,
+      "SOURCE_NOT_ACQUIRED": 13
+    },
+    "fixed_versions": 259,
+    "inventory": 271,
+    "new_fixed_pub_sources": 30,
+    "new_pub_sources": 30,
+    "positive_sources": [
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-a8258e4989c7bd95b7af",
+            "planned_start"
+          ]
+        ],
+        "dates": [
+          [
+            "2023-08-08",
+            "c3fc3e9b277a29f86c11e222b1b01ebf3103780bcc7844994e8f89f1493dca46",
+            "https://announcements.asx.com.au/asxpdf/20230808/pdf/05sf46x92l83s0.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+      },
+      {
+        "cells_previously_blocked": [],
+        "dates": [
+          [
+            "2025-01-22",
+            "01e90a903b191e2d19135cc56ddd74c499ebc105ff0bea40f710b753d48936d4",
+            "https://announcements.asx.com.au/asxpdf/20250122/pdf/06dr1z91839kfx.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-3651cf8448b9227adcf5",
+            "coordinates"
+          ],
+          [
+            "AU-3651cf8448b9227adcf5",
+            "deposit_type"
+          ],
+          [
+            "AU-3651cf8448b9227adcf5",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2026-03-24",
+            "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
+            "https://announcements.asx.com.au/asxpdf/20260324/pdf/06xr6340xhqhn0.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+      },
+      {
+        "cells_previously_blocked": [],
+        "dates": [
+          [
+            "2023-06-14",
+            "40b8f873db749f4a73eabdc488cd27454136949861ee4e19ef24cc71fcb52f7e",
+            "https://announcements.asx.com.au/asxpdf/20230614/pdf/05qml2ywjd3z1v.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-4ec1fb08563b42352d29",
+            "coordinates"
+          ],
+          [
+            "AU-4ec1fb08563b42352d29",
+            "product"
+          ]
+        ],
+        "dates": [
+          [
+            "2023-10-03",
+            "bc2112c5df39e07161b8df0a8c7d0c6e6afe8983d6f6b1256669feb532700e2f",
+            "https://announcements.asx.com.au/asxpdf/20231003/pdf/05vm5l8tqfcgzg.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-d9fb1b1e3e2ec9fa0851",
+            "coordinates"
+          ],
+          [
+            "AU-d9fb1b1e3e2ec9fa0851",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2013-04-15",
+            "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+            "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70"
+      },
+      {
+        "cells_previously_blocked": [],
+        "dates": [
+          [
+            "2024-03-28",
+            "634a533d30ee0c0af4f81cb1d1fb3d6ef866a47e1af67e7187230ea08ba8c55e",
+            "https://announcements.asx.com.au/asxpdf/20240328/pdf/061zwpgyygh38r.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8"
+      },
+      {
+        "cells_previously_blocked": [],
+        "dates": [
+          [
+            "2026-08-18",
+            "dde11af00a8949056b31dce3a44023ed4c887ab20882bf2f9356a216f3568322",
+            "https://announcements.asx.com.au/asxpdf/20260818/pdf/072w8qbl7kfy0n.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-73549b8a9b1c6faf55eb",
+            "development_stage"
+          ],
+          [
+            "AU-73549b8a9b1c6faf55eb",
+            "planned_start"
+          ],
+          [
+            "AU-73549b8a9b1c6faf55eb",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2023-09-06",
+            "916abf0d73276e4b31f86ed74ce2b2aa2eae22b166baee5bc8c9508e55abd15b",
+            "https://announcements.asx.com.au/asxpdf/20230906/pdf/05tkl2byt4wfmn.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-3eb7131e4daea18a60a0",
+            "planned_start"
+          ]
+        ],
+        "dates": [
+          [
+            "2026-09-30",
+            "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270",
+            "https://announcements.asx.com.au/asxpdf/20260930/pdf/074ptqy2vylmy7.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-d1aeb21e18e60fe8e32e",
+            "coordinates"
+          ],
+          [
+            "AU-d1aeb21e18e60fe8e32e",
+            "deposit_type"
+          ],
+          [
+            "AU-d1aeb21e18e60fe8e32e",
+            "mi_treo_grade"
+          ],
+          [
+            "AU-d1aeb21e18e60fe8e32e",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2024-05-02",
+            "041e5cebb2257540e78bbae10265f620c14520573017b41cf625a8282de2acdd",
+            "https://announcements.asx.com.au/asxpdf/20240502/pdf/0634x8c70tcj45.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "coordinates"
+          ],
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "deposit_type"
+          ],
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2025-09-15",
+            "baa27bfe1381b1dcbe18e40967e0bd2b942b96cda10bd27d5dda38613c2ea5fd",
+            "https://announcements.asx.com.au/asxpdf/20250915/pdf/06p6zt0hxtpg01.pdf"
+          ],
+          [
+            "2025-09-15",
+            "f8075722a2b4bfca380083f59d83e46f638bdcad17dc749a89838bdbc412cac6",
+            "https://announcements.asx.com.au/asxpdf/20250915/pdf/06p6zt0hxtpg01.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-9b667066e6eb66753005",
+            "planned_start"
+          ]
+        ],
+        "dates": [
+          [
+            "2024-01-25",
+            "4cfb9eb5aace38326d4b6bf2017fd09aac25689d818a211e01723f16be1cfd7b",
+            "https://announcements.asx.com.au/asxpdf/20240125/pdf/05zrcjjvw7nkyl.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-1345edd8165c10930e94",
+            "deposit_type"
+          ]
+        ],
+        "dates": [
+          [
+            "2017-06-07",
+            "156bdde2c10ca87410ab31bcde3694f0dd9d6556b9d629c8a30c6265399b0f6a",
+            "https://announcements.asx.com.au/asxpdf/20170607/pdf/43jsp1xldvw6rk.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-6d807eb7caec9db0f35e",
+            "coordinates"
+          ],
+          [
+            "AU-6d807eb7caec9db0f35e",
+            "development_stage"
+          ],
+          [
+            "AU-6d807eb7caec9db0f35e",
+            "latest_study"
+          ],
+          [
+            "AU-6d807eb7caec9db0f35e",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2025-10-15",
+            "7eda9f170de582afca2ee3216998058ba2170ef52221f9d2384bdfd0f3270f92",
+            "https://announcements.asx.com.au/asxpdf/20251015/pdf/06qkvvhp20rxx2.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-1345edd8165c10930e94",
+            "deposit_type"
+          ],
+          [
+            "AU-1345edd8165c10930e94",
+            "mi_ore_mt"
+          ],
+          [
+            "AU-1345edd8165c10930e94",
+            "mi_treo_grade"
+          ],
+          [
+            "AU-1345edd8165c10930e94",
+            "planned_start"
+          ]
+        ],
+        "dates": [
+          [
+            "2019-02-07",
+            "1fca3dec3a708ddea1a2719a7684bd0632a5b5e640d83f275953c6afc65f0e91",
+            "https://announcements.asx.com.au/asxpdf/20190207/pdf/442fgrbxqwrxdd.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-3a0020b6daf659f62138",
+            "forecast_annual_output"
+          ],
+          [
+            "AU-3a0020b6daf659f62138",
+            "latest_study"
+          ],
+          [
+            "AU-3a0020b6daf659f62138",
+            "mre_date"
+          ],
+          [
+            "AU-3a0020b6daf659f62138",
+            "planned_start"
+          ],
+          [
+            "AU-3a0020b6daf659f62138",
+            "product"
+          ],
+          [
+            "AU-3a0020b6daf659f62138",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2023-02-21",
+            "b6cf0dac942b0837f09eaa6088d3890ca2da7b9a946e141f094e8645079c00bf",
+            "https://announcements.asx.com.au/asxpdf/20230221/pdf/45lt2cdc8f40hv.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "planned_start"
+          ]
+        ],
+        "dates": [
+          [
+            "2025-07-11",
+            "49b20d62c6d83b8f98955b3e4901d51940bd2398d68f517a08a51621c77ad159",
+            "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf"
+          ],
+          [
+            "2025-07-11",
+            "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+            "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab"
+      },
+      {
+        "cells_previously_blocked": [],
+        "dates": [
+          [
+            "2026-06-25",
+            "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
+            "https://announcements.asx.com.au/asxpdf/20260625/pdf/070zynmdxyzqzd.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-176852ef1348ac10d154",
+            "coordinates"
+          ],
+          [
+            "AU-176852ef1348ac10d154",
+            "latest_study"
+          ],
+          [
+            "AU-176852ef1348ac10d154",
+            "planned_start"
+          ],
+          [
+            "AU-176852ef1348ac10d154",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2024-01-24",
+            "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+            "https://announcements.asx.com.au/asxpdf/20240124/pdf/05zp8vjn8q8p9f.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-410159af7b79ea498ec2",
+            "coordinates"
+          ],
+          [
+            "AU-410159af7b79ea498ec2",
+            "forecast_annual_output"
+          ],
+          [
+            "AU-410159af7b79ea498ec2",
+            "latest_study"
+          ]
+        ],
+        "dates": [
+          [
+            "2023-05-16",
+            "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3",
+            "https://announcements.asx.com.au/asxpdf/20230516/pdf/05pqwkp4jszx7d.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-2fc429d0556dfa0b95c4",
+            "coordinates"
+          ],
+          [
+            "AU-2fc429d0556dfa0b95c4",
+            "development_stage"
+          ]
+        ],
+        "dates": [
+          [
+            "2026-03-02",
+            "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+            "https://announcements.asx.com.au/asxpdf/20260302/pdf/06wyhzw285fn2v.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-af44c2bd1173b453953f",
+            "latest_study"
+          ],
+          [
+            "AU-af44c2bd1173b453953f",
+            "planned_start"
+          ]
+        ],
+        "dates": [
+          [
+            "2026-10-27",
+            "753ba118588741a7848b68bb1d869979b98f59ab8daf2604aad35fb5eeca4061",
+            "https://announcements.asx.com.au/asxpdf/20261027/pdf/075vkwvc9dx156.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-6d807eb7caec9db0f35e",
+            "development_stage"
+          ],
+          [
+            "AU-6d807eb7caec9db0f35e",
+            "latest_study"
+          ],
+          [
+            "AU-6d807eb7caec9db0f35e",
+            "planned_start"
+          ],
+          [
+            "AU-6d807eb7caec9db0f35e",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2026-10-19",
+            "b5879e521dcc8d3b12167164b781d52a215841317bf333a6b21f91f54c3378b5",
+            "https://announcements.asx.com.au/asxpdf/20261019/pdf/075h3jfgqhmlkb.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-fb4e914f86102baa414a",
+            "deposit_type"
+          ],
+          [
+            "AU-fb4e914f86102baa414a",
+            "development_stage"
+          ],
+          [
+            "AU-fb4e914f86102baa414a",
+            "planned_start"
+          ]
+        ],
+        "dates": [
+          [
+            "2015-10-30",
+            "6142d320d8b9c0972e065e30f29ade2f8895f4c5d60efd459ec2f8b475bb2e3e",
+            "https://announcements.asx.com.au/asxpdf/20151030/pdf/432lnhn1tgsl2l.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-524c37fc04cf47bf8dca",
+            "coordinates"
+          ]
+        ],
+        "dates": [
+          [
+            "2023-02-21",
+            "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+            "https://announcements.asx.com.au/asxpdf/20230221/pdf/45lt9k5xy3ktnj.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-908fd6f4461622e89548",
+            "deposit_type"
+          ],
+          [
+            "AU-908fd6f4461622e89548",
+            "development_stage"
+          ],
+          [
+            "AU-908fd6f4461622e89548",
+            "planned_start"
+          ],
+          [
+            "AU-908fd6f4461622e89548",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2026-07-13",
+            "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+            "https://announcements.asx.com.au/asxpdf/20260713/pdf/071n8v54p9pdql.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a"
+      },
+      {
+        "cells_previously_blocked": [],
+        "dates": [
+          [
+            "2026-03-13",
+            "7da79e097963162a36cbc6d7da4c1a6a2e90cabbb3680dded5dc5be5f81a3f5f",
+            "https://announcements.asx.com.au/asxpdf/20260313/pdf/06xdgw8tr21hqs.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376"
+      },
+      {
+        "cells_previously_blocked": [],
+        "dates": [
+          [
+            "2025-09-16",
+            "07f46decdff67d447ca58ee63b85f5833d6853306afc66eb04e22c30a1d76340",
+            "https://announcements.asx.com.au/asxpdf/20250916/pdf/06p94znwqvhxry.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+      },
+      {
+        "cells_previously_blocked": [
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "coordinates"
+          ],
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "deposit_type"
+          ],
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "tenements"
+          ]
+        ],
+        "dates": [
+          [
+            "2025-01-16",
+            "3bba027e86b4d930cf903aee0dc6560453cdfbfe6ecf70ddb30a4e5421afe2e7",
+            "https://announcements.asx.com.au/asxpdf/20250116/pdf/06dl60mwyl4f8n.pdf"
+          ]
+        ],
+        "in_fixed_manifest": true,
+        "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+      }
+    ],
+    "prior_date_blocked_cells_with_new_publication": 55
+  },
+  "coordinate_control": {
+    "coordinate_pair_from_both_printed_systems": "PASS",
+    "issuer_display_changed": false,
+    "page": 9,
+    "project_id": "AU-1345edd8165c10930e94",
+    "quote": "Nolans Bore Mine Site is located 135 kilometres to the north-west of Alice Springs and 13 kilometres north west of Aileron community (latitude 22° 34’ 54” longitude 133° 14’ 24” or 7501720 N 319070 E)",
+    "reference_crs": "EPSG:28353",
+    "reference_value": "-22.5817, 133.2401",
+    "sha256": "00de1c7d27f2ed72e4b3730b9657facb656445815bd86c3bde7f2cf915647e1d"
+  },
+  "written_cells": [
+    {
+      "column_id": "development_stage",
+      "page": 8,
+      "project": "Goschen — Area 1 resource scope",
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "quote": "demonstrated in the 2023 Definitive Feasibility Study completed for Area 1 by VHM.",
+      "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+      "status": "PRESENT",
+      "value": "DFS"
+    },
+    {
+      "column_id": "tenements",
+      "page": 17,
+      "project": "Mangaroon Project — Yin resource scope",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "quote": "Mangaroon E09/2383, E09/2384, E09/2422, E09/2433, E09/2448, E09/2449, E09/2450, M09/91,",
+      "sha256": "8ea8a15765b67ea6e76d7365b2df4b7f2795f17e9cdf1cd24b9a3f5753d28cc8",
+      "status": "PRESENT",
+      "value": "E09/2383 · E09/2384 · E09/2422 · E09/2433 · E09/2448 · E09/2449 · E09/2450 · M09/91"
+    },
+    {
+      "column_id": "tenements",
+      "page": 25,
+      "project": "Yangibana Rare Earths and Niobium Project",
+      "project_id": "AU-908fd6f4461622e89548",
+      "quote": "E09/1700 20-May-11 19-May-27 11 BL $8,833 $2,200 $70,000",
+      "sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+      "status": "PRESENT",
+      "value": "E09/1700"
+    },
+    {
+      "column_id": "deposit_type",
+      "page": 5,
+      "project": "Rocky Gully Scandium–REE–Gallium Project",
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "quote": "The Rocky Gully is a clay-hosted critical minerals project that overlies high grade metamorphic rocks of the",
+      "sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+      "status": "PRESENT",
+      "value": "黏土賦存型（離子吸附未確認）"
+    },
+    {
+      "column_id": "tenements",
+      "page": 7,
+      "project": "Deep Leads – Rubble Mound – Wind Break REE Project",
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "quote": "Deep Leads EL9/2010 486 3,977 388 1,522",
+      "sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+      "status": "PRESENT",
+      "value": "EL9/2010"
+    },
+    {
+      "column_id": "tenements",
+      "page": 68,
+      "project": "Charley Creek REE Project — TOTAL INDICATED RESOURCES resource scope",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "quote": "EL 24281 Charley Creek CNPL 100% 116.60",
+      "sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e",
+      "status": "PRESENT",
+      "value": "EL24281"
+    }
+  ],
+  "formal_verification_sha256": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba"
+}
