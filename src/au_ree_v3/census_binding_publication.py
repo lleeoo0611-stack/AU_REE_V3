@@ -120,4 +120,5 @@ def publication_inventory(source_manifest, editions, qualified, survey, cutoff, 
                     "decision": decision.to_dict() if decision else None,
                     "reason": issue or (decision.reason if decision else "PUBLICATION_DATE_UNBOUND"),
                 })
+        output.append(record)
     return output

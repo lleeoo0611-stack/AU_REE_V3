@@ -81,6 +81,13 @@ def _nearby_layout(document, page, locator):
     return []
 
 
+def _preceding_context(document, page, locator):
+    if match := _LINE.search(locator or ""):
+        number = int(match[1])
+        return " ".join(" ".join(document.pages[page - 1].splitlines()[max(0, number - 7):number - 1]).split())
+    return ""
+
+
 def _proof_of_attempt(indexed, survey):
     if not (indexed.get("sha256") and indexed.get("page") and indexed.get("quote")):
         return None
@@ -91,7 +98,7 @@ def _proof_of_attempt(indexed, survey):
     return document if survey.witness(indexed["sha256"], page, indexed["quote"]) else None
 
 
-def _field_attempt(field, original, project, editions, survey, qualified, cutoff):
+def _field_attempt(field, original, project, editions, survey, qualified, cutoff, registry=None):
     rule = FIELD_RULES[field]
     output = {**original, "rule_id": rule, "clause": None, "binding_detail": ""}
     if field == "coordinates":
@@ -103,9 +110,10 @@ def _field_attempt(field, original, project, editions, survey, qualified, cutoff
     if not (stamp and stamp.status == "ELIGIBLE" and stamp.publication_date and stamp.publication_date <= cutoff):
         return {**output, "blocking_reason": "PUBLICATION_DATE_UNBOUND", "temporal_check": stamp.to_dict() if stamp else None}
     window = _original_window(native, original["page"], original.get("locator"), original["quote"])
+    page, locator = original["page"], original.get("locator")
     structured, blocker = resolve_binding(field, original["quote"], window, project, edition, stamp.publication_date,
-                                          cover=" ".join(native.pages[0].split())[:1300],
-                                          lines=_nearby_layout(native, original["page"], original.get("locator")))
+                                          cover=" ".join(native.pages[0].split())[:1300], lines=_nearby_layout(native, page, locator),
+                                          preceding=_preceding_context(native, page, locator), registry=registry)
     if structured is None:
         detail = "VOCABULARY_UNMATCHED" if blocker == "FIELD_BINDING_UNBOUND" and rule == FIELD_RULES["deposit_type"] else ""
         return {**output, "blocking_reason": blocker, "binding_detail": detail}
@@ -350,7 +358,7 @@ def _positioned_candidates(reg, fields, scope, qualified, images, ocr, preview):
     return found
 
 
-def _process_project(raw, fields, reg, trial, scope, survey, qualified, cutoff, ocr, inputs, preview):
+def _process_project(raw, fields, reg, trial, scope, survey, qualified, cutoff, ocr, inputs, preview, registry):
     indexed = trial["attempt_index"]
     states = {field: _preserved_terminal(raw, field) for field in raw["cells"]}
     inference = inferred_proof(raw, survey) if MI_FIELDS & fields.keys() else None
@@ -361,7 +369,8 @@ def _process_project(raw, fields, reg, trial, scope, survey, qualified, cutoff, 
     candidates, marks = {}, {}
     for field, inherited in sorted(fields.items()):
         trials = [indexed[key] for key in inherited["attempts"] if indexed[key]["attempt_result"] == "LOCATED"]
-        observations = [_field_attempt(field, item, reg, scope, survey, qualified, cutoff) for item in trials] if field in FIELD_RULES else []
+        observations = [_field_attempt(field, item, reg, scope, survey, qualified, cutoff, registry)
+                        for item in trials] if field in FIELD_RULES else []
         observations.extend(resources.get(field, ()))
         observations.extend(replayed.get(field, ()))
         observations.extend(images.get(field, ()))
@@ -537,6 +546,18 @@ def _group_outcomes(marks, states, stamp):
     return outcomes
 
 
+def _project_source_versions(pid, editions, reviews, survey, qualified):
+    def priority(edition):
+        return bool(getattr(display_temporal(qualified, edition), "publication_date", None))
+
+    scope = {edition["sha256"]: edition for edition in sorted(editions, key=priority)}
+    for sha in sorted(reviews.keys() - scope.keys()):
+        registered = [e for e in survey.editions.get(sha, ()) if pid in e["project_ids"]]
+        if registered:
+            scope[sha] = max(registered, key=priority)
+    return scope
+
+
 def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=()):
     if ocr_budget < 0:
         raise ValueError("OCR page budget must be nonnegative")
@@ -580,16 +601,9 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     forecast = expected_impact(cohort, trial, board)
     for project in sorted(board["projects"], key=lambda p: p["project_id"]):
         pid = project["project_id"]
-        scope = {e["sha256"]: e for e in sorted(
-            editions[pid],
-            key=lambda e: bool(display_temporal(qualified, e)))}
-        for digest1 in trial["source_reviews"][pid]:
-            if digest1 not in scope and survey.editions.get(digest1):
-                same_project = next((e for e in survey.editions[digest1] if pid in e["project_ids"]), None)
-                if same_project:
-                    scope[digest1] = same_project
+        scope = _project_source_versions(pid, editions[pid], trial["source_reviews"][pid], survey, qualified)
         result, candidate, trace, checks = _process_project(
-            project, grouped[pid], registry[pid], trial, scope, survey, qualified, cutoff, ocr, inputs, preview,
+            project, grouped[pid], registry[pid], trial, scope, survey, qualified, cutoff, ocr, inputs, preview, registry,
         )
         states.update({(pid, field): row for field, row in result.items()})
         proposals.update({(pid, field): row for field, row in candidate.items()})
@@ -666,7 +680,7 @@ def _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cu
             outcomes.append(negative.audit(row["evidence"], pid, field))
             continue
         traces = marks.get((pid, field), {}).get("binding_attempts", ())
-        result = _audit_cell(pid, field, traces, registry[pid], editions[pid], survey, ocr, qualified, cutoff)
+        result = _audit_cell(pid, field, traces, registry, editions[pid], survey, ocr, qualified, cutoff)
         outcomes.append(result)
     return audit_result(sample, outcomes, seed) | {"empty_population": not sample}
 
@@ -675,12 +689,13 @@ def _diagnostic_audit(rows, marks, editions, registry, survey, ocr, qualified, c
     seed = SEED + 2
     groups = diagnostic_sample(rows, marks, seed)
     sample = sorted({pair for group in groups.values() for pair in group})
-    outcomes = [_audit_cell(pid, field, marks[pid, field]["binding_attempts"], registry[pid],
+    outcomes = [_audit_cell(pid, field, marks[pid, field]["binding_attempts"], registry,
                             editions[pid], survey, ocr, qualified, cutoff) for pid, field in sample]
     return audit_result(sample, outcomes, seed) | {"samples_by_family": groups}
 
 
-def _audit_cell(pid, field, traces, project, editions, survey, ocr, qualified, cutoff):
+def _audit_cell(pid, field, traces, registry, editions, survey, ocr, qualified, cutoff):
+    project = registry[pid]
     scoped = {edition["sha256"]: edition for edition in editions}
     result = {"project_id": pid, "column_id": field, "status": "BLOCKED",
               "detail": "NO_INDEPENDENT_QUALIFIED_LOCATION_READ"}
@@ -709,7 +724,7 @@ def _audit_cell(pid, field, traces, project, editions, survey, ocr, qualified, c
             }
             matches.append(evidence)
             if field in FIELD_RULES and survey.witness(digest1, page, region["quote"]):
-                proof = _field_attempt(field, region, project, scoped, survey, qualified, cutoff)
+                proof = _field_attempt(field, region, project, scoped, survey, qualified, cutoff, registry)
                 if proof.get("clause") and not any(
                         item.get("entry") and item.get("candidate_value") == proof["candidate_value"] for item in traces):
                     return {**result, "status": "MISSED_COMPATIBLE_VALUE", "detail": "",
