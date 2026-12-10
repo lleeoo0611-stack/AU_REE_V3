@@ -1576,7 +1576,7 @@
       "written": 0
     }
   },
-  "candidate_id": "0d9bc63ff6fc67e9225689e3156b2fdabc073b380043bb2d6cf83a03fb3c24de",
+  "candidate_id": "de4eed581d23e5c567b4bb684656836f4db205520298f56e6364d550f6074ee3",
   "census_v1_freeze_ready": false,
   "ci": {
     "commit": "22740820804357d0e3c5b6af73961972fc3a39db",
@@ -1724,18 +1724,18 @@
       1291,
       1291
     ],
-    "max_ast_branch_score": 51,
+    "max_ast_branch_score": 49,
     "module_count": [
       204,
       204
     ],
     "private_references": 0,
     "receipt_mb": 1.445184,
-    "src_python_loc": 112,
+    "src_python_loc": 125,
     "tests_python_loc": 25,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "66b2d689fa6cdefe0f9b9bca783031a9e52c3e49",
+  "examined_code_commit": "03316385bc0aa1cc39e9b3c537912a426a78dd85",
   "file_lifecycle": {
     "added": {
       "docs/research/census_binding_missing_sources_r323.json": "SHA and URL inventory with exact referenced unresolved cells.",
@@ -1814,7 +1814,7 @@
   "phase_timing": {
     "development": 0,
     "fetch": 0,
-    "full": 174.172,
+    "full": 181.324,
     "parse": 0,
     "quick": 0,
     "reporting": 0
@@ -4493,26 +4493,26 @@
     "dual_cold_replays": {
       "artifacts": {
         "census.csv": "a876cfca8820a4b0b2df4bbdb34e4c9f609450fa7656a20ee2d2bebecbc4c679",
-        "census.json": "84a35da65a12fdd45c92563e8ce15d906252c33b60796af007761947060f8b60",
+        "census.json": "e7d91c2714176d5079e04c0d234813182bd13ff67976373f9538f522b28c3610",
         "census_evidence_rule_trial.json.gz": "4a9ea241ed916e41406a28c074e90b8f2bdbac99f713ffc6fe17e5398f19d0fd",
         "census_field_binding_loop.json.gz": "81499263e7f9529311e577ebd23de6d0bb6ee899d3e264ac5b42fa1d708d0d93",
         "census_long.csv": "ff1f3470a2632cbeb6da2c7490be32d5186ba45fd5a78cb31c7411a29a32fee5",
         "decision_queue.json": "0c2f3c9b52bd29e09c13157f1f0715da0c31adefd04f29dcd94f8181cfa7bf5d",
         "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
-        "manifest.json": "d35a6dd95dc5458962a25936f00d4c8f97f208ddb8fa47342d5cf9582cc7363e",
+        "manifest.json": "717165e5d5704833ed168968c6c87bd7232a97ee5466d917c689f915974dfa44",
         "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f",
         "researcher_rebinding.json.gz": "6b9c9ca1de27dc9eb0d5241603b9666c48f2c4ad1f8d09cd66af3449f5ba10d1"
       },
       "cases": {
         "a": {
           "exit": 2,
-          "peak_rss_kib": 424972,
-          "seconds": 154.442
+          "peak_rss_kib": 428556,
+          "seconds": 157.886
         },
         "b": {
           "exit": 2,
-          "peak_rss_kib": 423280,
-          "seconds": 154.471
+          "peak_rss_kib": 423196,
+          "seconds": 157.045
         }
       },
       "status": "PASS"
@@ -5006,7 +5006,7 @@
     "unit": {
       "passed": 1141,
       "ran": 1266,
-      "seconds": 19.701,
+      "seconds": 23.438,
       "skipped": 125
     }
   },

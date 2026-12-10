@@ -24,7 +24,7 @@ OCR 上限 0 頁，CAS 原件已有 314 頁可讀 OCR 結果。仍有 **2,487 �
 
 公開網址回應中，10 筆取得不同 SHA，另有 3 筆因主機存取政策未取得。同版原件取回 0 份。[原址核查](census_frozen_original_check_r323.json)
 
-正式值 91 筆逐筆相等。雙 CAS 10 件逐位元一致（154.4 秒、415.0 MiB／154.5 秒、413.4 MiB），Chromium 4 組通過。本地測試 1266 項，125 項跳過。F2、F4、F5 BLOCKED；F0、F1、F3 NOT_RUN。候選 ID `0d9bc63ff6fc67e9225689e3156b2fdabc073b380043bb2d6cf83a03fb3c24de`。
+正式值 91 筆逐筆相等。雙 CAS 10 件逐位元一致（157.9 秒、418.5 MiB／157.0 秒、413.3 MiB），Chromium 4 組通過。本地測試 1266 項，125 項跳過。F2、F4、F5 BLOCKED；F0、F1、F3 NOT_RUN。候選 ID `de4eed581d23e5c567b4bb684656836f4db205520298f56e6364d550f6074ee3`。
 
 ```bash
 PYTHONPATH=src python -B -m au_ree_v3 census bind-evidence-loop \
