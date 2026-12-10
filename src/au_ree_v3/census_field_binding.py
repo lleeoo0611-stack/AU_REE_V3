@@ -188,12 +188,17 @@ def _named(text, project):
     return any(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.I) for name in index_scope_aliases(project))
 
 
+def reported_tenement_numbers(text):
+    """Return literal identifiers recognized by the registered mining-title parser."""
+    return sorted({re.sub(r"\s+", "", match[0]).upper() for match in _TITLE.finditer(text)})
+
+
 def _title_value(quote, context, project, edition):
     named = _named(quote, project)
     schedule = _SCHEDULE.search(context) and (_named(context, project) or len(edition["project_ids"]) == 1)
     if not (named or schedule):
         return None
-    codes = sorted({re.sub(r"\s+", "", match[0]).upper() for match in _TITLE.finditer(quote)})
+    codes = reported_tenement_numbers(quote)
     if not codes:
         return None
     return {"value": " · ".join(codes), "tenement_codes": codes, "binding_basis": (

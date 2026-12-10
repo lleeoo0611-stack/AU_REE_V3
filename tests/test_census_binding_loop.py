@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from au_ree_v3.census_binding_absence import NegativeSourceSurvey
 from au_ree_v3.census_binding_loop import (
     ablation, audit_result, audit_sample, build_decision_queue, prioritize_bindings, terminal_summary, validate_terminal,
 )
@@ -77,6 +78,25 @@ class CensusBindingTests(unittest.TestCase):
             **ORIGINAL, "candidate_value": "42", "draft": {"proposal": "Allow a new classification", "unlocks": [("p", "column")]}
         }))
         self.assertEqual(build_decision_queue([]), [])
+
+    def test_absence_requires_all_registered_editions_and_pages(self):
+        paths = {SHA: True, "missing": False}
+        store = SimpleNamespace(path=lambda sha: SimpleNamespace(is_file=lambda: paths[sha]))
+        original = SimpleNamespace(cas=store, document=lambda sha: SimpleNamespace(pages=("Regional conditions.", "Release.")))
+        settings = {"families": {"coordinates": ["latitude"], "tenements": ["licence"], "descriptive": ["deposit"]}}
+        reads = {1: "Regional conditions.", 2: "Release."}
+        ocr = SimpleNamespace(remaining=2, records={}, read=lambda sha, page: reads[page])
+        survey = NegativeSourceSurvey(original, ocr, settings, {}, SHA)
+        candidates = {"project": {"coordinates": {}, "tenements": {}}}
+        trial = {"source_reviews": {"project": {SHA: {}}}}
+        scopes = {"project": [{"sha256": "missing"}]}
+        self.assertEqual(survey.complete(candidates, trial, scopes), {})
+        scopes["project"].clear()
+        self.assertEqual(set(survey.complete(candidates, trial, scopes)["project"]), {"coordinates", "tenements"})
+        reads[2] = "Registered under E70/6146."
+        self.assertNotIn("tenements", survey.complete(candidates, trial, scopes)["project"])
+        reads[2] = ""
+        self.assertEqual(survey.complete(candidates, trial, scopes), {})
 
     def test_seeded_audit_and_total_terminal_grid(self):
         rows = [{"project_id": f"p{p}", "column_id": f"f{f}", "state": "NOT_IN_SOURCES" if f == 1 else "UNRESOLVED",

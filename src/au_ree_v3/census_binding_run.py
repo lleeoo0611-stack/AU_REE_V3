@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 
+from .census_binding_absence import NegativeSourceSurvey, settle_proven_absence
 from .census_binding_loop import (
     AUDITED_STATES, RULES, UNSETTLED, ablation, audit_result, audit_sample, build_decision_queue,
     prioritize_bindings, snapshot_hash, stop_check, terminal_summary, validate_terminal,
@@ -29,6 +30,7 @@ TRIAL = "census_evidence_rule_trial.json.gz"
 PRIOR_LEDGER = "census_researcher_rebinding_r318.json.gz"
 PRIOR_HASHES = "round_summary_r319.json"
 KEYWORDS = "census_binding_keywords_v1.json"
+ABSENCE_KEYWORDS = "census_binding_absence_keywords_v1.json"
 _CENSUS_FILES = ("manifest.json", "census.json", "formal_verification.csv", "migration.csv.gz", TRIAL)
 SEED = 20261210
 _OXIDE_FIELDS = frozenset(f"el_{species}" for species in "la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 "
@@ -487,6 +489,8 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     ocr = BlankPageOCR(survey, MODEL, ocr_budget, prior.get("ocr_pages", ()))
     _ocr_priority(trial, ocr, survey)
     previous_rows = {(row["project_id"], row["column_id"]): row for row in prior.get("terminal_ledger", ())}
+    if prior and prior["snapshot"]["policy_sha256"] != policy:
+        previous_rows = {key: row for key, row in previous_rows.items() if row["state"] != "NEEDS_RESEARCHER_DECISION"}
     previous_states = {key: row["state"] for key, row in previous_rows.items()}
     grouped = defaultdict(dict)
     for (pid, field), earlier in cohort.items():
@@ -496,6 +500,12 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     stamp = {"source_manifest_sha256": parent["inputs"]["source_manifest_sha256"], "policy_sha256": policy,
              "keywords_sha256": digest((root / "config/research_profiles" / KEYWORDS).read_bytes()),
              "cas_snapshot_sha256": _cas_snapshot(survey, trial)}
+    keywords = json.loads((root / "config/research_profiles" / KEYWORDS).read_bytes())
+    extra = (root / "config/research_profiles" / ABSENCE_KEYWORDS).read_bytes()
+    stamp["absence_keywords_sha256"] = digest(extra)
+    negative = NegativeSourceSurvey(survey, ocr, keywords, json.loads(extra)["additional_keywords"],
+                                    snapshot_hash([stamp["keywords_sha256"], stamp["absence_keywords_sha256"]]))
+    complete = negative.complete(grouped, trial, editions) if prior else {}
     history = prior.get("numeric_history", [0])
     grouped = _eligible_groups(grouped, cohort, trial, prior, stamp)
     forecast = expected_impact(cohort, trial, board)
@@ -526,11 +536,12 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         raise ValueError("The binding loop B0 differs from R319's A control")
     chosen = scenarios["A"]
     _apply(board, states, chosen)
+    settle_proven_absence(states, marks, complete)
     rows = [{"project_id": pid, "column_id": col, **result} for (pid, col), result in sorted(states.items())]
     progress = sum(row.get("numeric", False) for row in rows)
     history = [*history, progress]
-    audit = _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, SEED)
-    final = (_alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, SEED + 1, full=True)
+    audit = _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, SEED, negative)
+    final = (_alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, SEED + 1, negative, full=True)
              if not any(row["state"] == UNSETTLED for row in rows) else _audit_null(SEED + 1))
     terminal = terminal_summary(rows)
     queue = build_decision_queue(rows)
@@ -559,10 +570,15 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     return _write_iteration(out, board, files, parent, report, stamp)
 
 
-def _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, seed, *, full=False):
+def _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, seed, negative, *, full=False):
     sample = audit_sample(rows, seed, full=full)
     outcomes = []
+    by_cell = {(item["project_id"], item["column_id"]): item for item in rows}
     for pid, field in sample:
+        row = by_cell[pid, field]
+        if row["state"] == "NOT_IN_SOURCES":
+            outcomes.append(negative.audit(row["evidence"], pid, field))
+            continue
         traces = marks.get((pid, field), {}).get("binding_attempts", ())
         result = _audit_cell(pid, field, traces, registry[pid], editions[pid], survey, ocr, qualified, cutoff)
         outcomes.append(result)
@@ -605,7 +621,8 @@ def _write_iteration(out, board, files, parent, report, stamp):
         **stamp, "baseline_candidate_id": parent["candidate_id"], "trial_ledger_sha256": digest(files[TRIAL]),
         "implementation": {name: digest(Path(__file__).with_name(name).read_bytes()) for name in (
             "census_binding_run.py", "census_binding_loop.py", "census_field_binding.py",
-            "census_binding_resources.py", "researcher_resource_rules.py", "census_evidence_locations.py", "deposit_classification.py",
+             "census_binding_resources.py", "census_binding_absence.py", "researcher_resource_rules.py",
+            "census_evidence_locations.py", "deposit_classification.py",
         )},
     }}
     migration = list(reader(StringIO(decompress(files["migration.csv.gz"]).decode())))[1:]
