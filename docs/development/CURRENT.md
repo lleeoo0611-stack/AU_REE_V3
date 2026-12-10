@@ -583,3 +583,5 @@ R322 加入逐份原件、逐頁的兩種讀法檢查，只有搜尋範圍完整
 R323 用同版、同範圍的原報總品位和磁性氧化物合計核對 Cowalinya 的兩組氧化物品位，新增 2 個展示數值。另保存三案的 Inferred 分級原文及 13 個原址 SHA 核查結果。[輪次摘要](../research/round_summary_r323.json) · [驗證與重播](../research/census_field_binding_loop_r323.md)
 
 R324 以同一列的原報 MREO 與 NdPr 品位，加上發行人的比例陳述交叉核對 Barkly 的 Dy＋Tb 展示品位。另回讀 218 頁可用 OCR。[輪次摘要](../research/round_summary_r324.json) · [核對與重播](../research/census_field_binding_loop_r324.md)
+
+R325 新增同版已選估算與 Inferred 原件表題的核驗，Aileron、Kennedy、Mons 共 9 格 M&I 判不適用。四項停止條件均成立時才產生最終收據。[輪次摘要](../research/round_summary_r325.json) · [原件與重播](../research/census_field_binding_loop_r325.md)
