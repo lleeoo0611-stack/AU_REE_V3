@@ -751,6 +751,44 @@ def archived_rns_indicated_facts(edition, temporal):
         yield "mi_treo_grade", resource["grade"], proof, {**common, "unit": "ppm", "raw_unit": "ppm", "basis": "TREO"}
 
 
+def scoped_resource_layout(document, row, caption, project):
+    scope = native_statement_scope(document, row, caption, project)
+    if scope:
+        return scope, None
+    area_scope = stacked_inferred_area(document, row, caption, project)
+    return area_scope, area_scope
+
+
+def record_resource_rule_row(records, document, row, binding, scope, proof, statement, category,
+                             measurement, cutoff, material, class_metadata):
+    if records is None:
+        return None
+    digest = proof["sha256"]
+    witnesses = binding["table_witnesses"]
+    witnesses.append({"physical_page": scope.page, "quote": scope.text, "locator": scope.locator,
+                      "source_sha256": digest, "link_kind": "BOUND_PROJECT_SCOPE"})
+    if whole := class_metadata.get("whole_project_basis"):
+        witnesses.append({**whole, "physical_page": whole["page"], "source_sha256": digest})
+    line = document.locate(row.physical_page, line=row.row_line).text
+    record = {
+        "scope": scope.text, "evidence": proof, "statement_id": statement, "category": category,
+        "row_label": line[:min(item.value.start_column for _, item in measurement)].strip(),
+        "page": row.physical_page, "row_locator": binding["row_locator"], "witnesses": witnesses,
+        "roles": binding["roles"], "measurements": {}, "cutoff": cutoff, "material": material,
+        "cover": _plain(document.pages[0])[:2500],
+    }
+    records.append(record)
+    return record
+
+
+def record_rule_measurement(record, field, item, value, proof, fields):
+    if record is not None:
+        record["measurements"][field] = {
+            "value": value, "proof": proof, "fields": fields,
+            "header": item.header.to_dict(), "tiers": [part.to_dict() for part in item.header_tiers],
+        }
+
+
 def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     yield from archived_rns_indicated_facts(edition, temporal)
@@ -759,9 +797,7 @@ def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=
     yield from heavy_mineral_context(project, edition, temporal, document)
     for row in survey.native_rows(digest, include_classified=True):
         caption = row.cells[0].caption
-        scope = native_statement_scope(document, row, caption, project)
-        area_scope = None if scope else stacked_inferred_area(document, row, caption, project)
-        scope = scope or area_scope
+        scope, area_scope = scoped_resource_layout(document, row, caption, project)
         if not scope:
             continue
         line = document.locate(row.physical_page, line=row.row_line).text
@@ -806,21 +842,8 @@ def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=
         scope_proof = source_anchor(edition, page=scope.page, quote=scope.text, locator=scope.locator,
                                     published_at=temporal.publication_date or "",
                                     temporal_decision_id=temporal.decision_id, rule=_METHOD)
-        if rebinding_rows is not None:
-            witnesses = binding["table_witnesses"]
-            # Keep the actual project-binding quote, even when the table caption is generic.
-            witnesses.append({"physical_page": scope.page, "quote": scope.text, "locator": scope.locator,
-                              "source_sha256": digest, "link_kind": "BOUND_PROJECT_SCOPE"})
-            if whole := class_metadata.get("whole_project_basis"):
-                witnesses.append({**whole, "physical_page": whole["page"], "source_sha256": digest})
-            rebinding_row = {
-                "scope": scope.text, "evidence": scope_proof, "statement_id": statement, "category": category,
-                "row_label": line[:min(item.value.start_column for _, item in measurement)].strip(),
-                "page": row.physical_page, "row_locator": binding["row_locator"], "witnesses": witnesses,
-                "roles": qualifiers, "measurements": {}, "cutoff": cutoff, "material": material,
-                "cover": _plain(document.pages[0])[:2500],
-            }
-            rebinding_rows.append(rebinding_row)
+        rebinding_row = record_resource_rule_row(rebinding_rows, document, row, binding, scope, scope_proof,
+                                                 statement, category, measurement, cutoff, material, class_metadata)
         yield "mre_status", "有 MRE（展示證據）", scope_proof, context
         yield "mre_scope", scope.text, scope_proof, context
         yield from _native_qualifier_facts(document, row, caption, qualifiers, edition, temporal, context,
@@ -845,11 +868,7 @@ def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=
                 proof["metadata"]["unit_conversion"] = conversion
             if panel:
                 proof["metadata"]["resource_subpanel"] = {"line": panel[0], "quote": panel[1]}
-            if rebinding_rows is not None:
-                rebinding_row["measurements"][field] = {
-                    "value": value, "proof": proof, "fields": extra,
-                    "header": item.header.to_dict(), "tiers": [part.to_dict() for part in item.header_tiers],
-                }
+            record_rule_measurement(rebinding_row, field, item, value, proof, extra)
             yield field, value, proof, extra
         if tag == "inf" and (companion := inferred_mass_companion(document, row, caption)):
             n, quote, token, precision = companion
