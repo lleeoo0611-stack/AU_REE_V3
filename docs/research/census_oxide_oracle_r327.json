@@ -1,0 +1,36 @@
+{
+  "atomic_policy_sha256": "41de601625edb27e3122c3fa13d65977f43e0b069a592eab7671f09744433941",
+  "independent_cas_count": 2,
+  "schema": "native-oxide-oracle-v1",
+  "status": "PASS",
+  "unit": "ppm",
+  "values": {
+    "AU-3651cf8448b9227adcf5/el_ceo2": {
+      "material_page": 58,
+      "page": 6,
+      "printed_ce2o3": "168.7",
+      "rows": [
+        "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2"
+      ],
+      "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "value": "176.9"
+    },
+    "AU-49b538453133bd968e8d/ndpr": {
+      "page": 28,
+      "rows": [
+        "Grand Total 243 1.6 751 493 25.3 121 257 35 132 26 25",
+        "Grand Total 4 19 4 10 6 1 8 1 104 2 19"
+      ],
+      "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "value": "167"
+    },
+    "AU-d1aeb21e18e60fe8e32e/ndpr": {
+      "page": 6,
+      "rows": [
+        "Totals 89 4.2 12.0 7.8 844 652 221 147 37 5.2 31 26% 4.3%"
+      ],
+      "sha256": "7ac52eea7e17cd0a90226763b0f8653e80f8738f5b36329d5680a516f1f9c797",
+      "value": "184"
+    }
+  }
+}
