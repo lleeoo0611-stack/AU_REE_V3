@@ -593,3 +593,5 @@ R327 在 Census 候選新增 Koppamurra、Deep Leads 的 NdPr 和 Mount Ridley �
 R328 採完整未決母體盤點缺件。13 個 SHA 關聯 634 格，包含前輪已記錄且本輪跳過重跑的格位。兩頁剩餘 OCR 經替代讀法核對後均無可用文字。[輪次摘要](../research/round_summary_r328.json) · [完整缺件清冊](../research/census_binding_missing_sources_r328.json)
 
 R329 重判 R328 全部 2,474 個未落定格，候選網站由 1,678 增至 1,684 格。30 個固定來源版本補到同版公告日證據。候選 `49878325214c42e49590a6861ca9bd6b1818c5a01986ca43fd7e2d35835cff18`，尚未切換正式發布。[逐格與重播](../research/census_field_binding_loop_r329.md) · [輪次摘要](../research/round_summary_r329.json)
+
+R330 重判 R329 全部 2,468 個未落定格，候選網站有值 1,688 格，新增數值 2 格。研究候選 `297501057a57cfb95ea8ba206d5643de660d0fd56dae095d1ad8315183bca6a5`。[逐格與重播](../research/census_field_binding_loop_r330.md) · [輪次摘要](../research/round_summary_r330.json)
