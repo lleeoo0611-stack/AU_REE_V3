@@ -294,9 +294,14 @@ def _run(argv: list[str] | None = None) -> int:
         binding.add_argument(f"--{name}", type=Path, required=True)
     binding.add_argument("--ocr-budget", type=int, help="Optional cap for a diagnostic replay; by default read all candidate pages")
     binding.add_argument("--ocr-cache", type=Path, help="Versioned page OCR readback cache")
+    binding.add_argument("--government-requery-sha256", help="Pinned Census government-layer requery transcript")
     binding.add_argument("--checkpoint", type=Path, help="Resume from the previous immutable binding candidate")
     binding.add_argument("--publication-intake-sha256", action="append", default=[],
                          help="Exact public announcement index intake receipt in CAS (repeatable)")
+    requery = census_commands.add_parser("requery-government-layers", help="Capture identical registered public layer queries")
+    requery.add_argument("--baseline", type=Path, required=True, help="Immutable Census binding candidate directory")
+    requery.add_argument("--assets", type=Path, required=True, help="Content-addressed output store")
+    requery.add_argument("--out", type=Path, required=True, help="Output transcript JSON")
     legacy = census_commands.add_parser("export-legacy51")
     legacy.add_argument("--migration", type=Path, required=True)
     legacy.add_argument("--out", type=Path, required=True)
@@ -361,13 +366,19 @@ def _run(argv: list[str] | None = None) -> int:
 def _run_census(args):
     from .census_display_standard import compile_standard, legacy_export
 
+    if args.operation == "requery-government-layers":
+        from .census_government_requery import requery_from_candidate
+        result = requery_from_candidate(args.baseline, args.assets, args.out)
+        print(json.dumps(result))
+        return EXIT_CODES[result["status"]]
     if args.operation == "export-legacy51":
         legacy_export(args.migration, args.repository / "config/research_profiles", args.out)
         return 0
     if args.operation == "bind-evidence-loop":
         from .census_binding_run import run_census_binding_loop
         receipt = run_census_binding_loop(args.repository, args.baseline, args.sources, args.assets, args.out,
-                                          args.ocr_budget, args.checkpoint, args.publication_intake_sha256, args.ocr_cache)
+                                          args.ocr_budget, args.checkpoint, args.publication_intake_sha256, args.ocr_cache,
+                                          args.government_requery_sha256)
     elif args.operation == "evaluate-rule-trial":
         from .census_rule_trial_run import run_census_rule_trial
         receipt = run_census_rule_trial(args.repository, args.baseline, args.sources, args.assets, args.out)

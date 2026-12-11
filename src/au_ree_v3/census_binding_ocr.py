@@ -5,7 +5,6 @@ from dataclasses import asdict
 from decimal import Decimal
 from functools import lru_cache
 import re
-from statistics import median
 
 from .census_display_evidence import display_temporal
 from .census_display_standard import entry
@@ -14,8 +13,10 @@ from .census_field_binding import resolve_binding
 from .documents import DocumentError, PDFDocument
 from .issuer_status import index_scope_aliases
 from .native_table_discovery import discover_page_rows
+from .positioned_table_text import word_rails
 from .researcher_resource_rules import OCR_LABELLED, publication_bound
 from .region_ocr import load_region_ocr_policy, open_region_ocr
+from .resource_attribute_geometry import transposed_oxide_locations
 
 OCR_UNCHECKED = "OCR_UNCHECKED"
 _LINE = re.compile(r"\bline (\d+)")
@@ -23,24 +24,12 @@ _NUMBER = re.compile(r"[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
 _STATEMENT = re.compile(r"\b(?:mineral resources?|MRE)\b", re.I)
 _MATERIAL = re.compile(r"\b(?:in[ -]situ|whole ore|whole rock|dry (?:basis|tonnes)|dry weight|run of mine)\b", re.I)
 _EXCLUDED = re.compile(r"\b(?:ore reserves?|concentrates?|testwork|flotation|exploration target)\b", re.I)
-_POSSIBLE_TABLE = re.compile(r"\b(?:measured|indicated|inferred|total)\b.*\d[\d,.]*\s+\d[\d,.]*", re.I)
+_POSSIBLE_TABLE = re.compile(r"\b(?:measured|indicated|inferred|total)\b.*\d[\d,.]*\s+\d[\d,.]*|"
+                             r"(?m:^\s*[A-Z][a-z]?[0-9]*O[0-9]+\s*\((?:ppm|%)\)\s*\d)", re.I)
 
 
 def _layout(result):
-    grouped = defaultdict(list)
-    for word in result.words:
-        grouped[word.hierarchy[:3]].append(word)
-    lines, words_at = [], []
-    for words in sorted(grouped.values(), key=lambda line: min(word.bbox[1] for word in line)):
-        ordered = sorted(words, key=lambda word: word.bbox[0])
-        pitch = median((word.bbox[2] - word.bbox[0]) / len(word.text) for word in ordered)
-        line = ""
-        for word in ordered:
-            start = round(word.bbox[0] / pitch)
-            line += " " * max(1, start - len(line)) + word.text
-        lines.append(line)
-        words_at.append(ordered)
-    return lines, words_at
+    return word_rails(result.words, text=lambda word: word.text, box=lambda word: word.bbox)
 
 
 def _named_statement(location, project):
@@ -102,7 +91,8 @@ def positioned_ocr_candidates(result, edition, day, project, fields):
     text = "\n".join(lines)
     document = PDFDocument(edition["sha256"], ("",) * (page - 1) + (text,), "positioned_region_ocr")
     positioned = discover_page_rows(document, page=page, include_classified=True)
-    for field, location in positioned_table_locations(edition, document, positioned):
+    locations = (*positioned_table_locations(edition, document, positioned), *transposed_oxide_locations(document, project))
+    for field, location in locations:
         if field not in fields:
             continue
         if (value := _contextual_measurement(location, project, lines)) and (

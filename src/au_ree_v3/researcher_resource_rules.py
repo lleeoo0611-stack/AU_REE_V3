@@ -23,13 +23,15 @@ COORDINATES = "R-BIND-COORD-PAIR"
 TENEMENT = "R-BIND-TENEMENT"
 INFERRED_ONLY = "R-MI-NA-INFERRED-ONLY"
 OCR_LABELLED = "R-OCR-UNCHECKED-LABELLED"
+GOV_REQUERY = "R-GOV-LAYER-REQUERY"
 BINDING_SCREENS = {
     DESCRIPTIVE: ("FIELD_BINDING_UNBOUND",),
     COORDINATES: ("LOCATION_UNBOUND",),
     TENEMENT: ("FIELD_BINDING_UNBOUND",),
     INFERRED_ONLY: ("JORC_CLASSIFICATION_UNBOUND",),
 }
-DECISION_SCREENS = SCREENS | BINDING_SCREENS | {OCR_LABELLED: ("COLUMN_ROLE",)}
+OCR_SCREENS = SCREENS | BINDING_SCREENS | {OCR_LABELLED: ("COLUMN_ROLE",)}
+DECISION_SCREENS = OCR_SCREENS | {GOV_REQUERY: ("SOURCE_NOT_ACQUIRED",)}
 
 _PROJECT_TOTAL = re.compile(
     r"\b(?:project\s+(?:grand\s+)?total|(?:global|project[- ]wide)\s+[^.():]{0,62}?"
@@ -68,7 +70,7 @@ def validate_decisions(policy, cutoff, timezone):
         raise ValueError("Researcher decisions do not match the Census cutoff and purpose")
     decisions = policy["decisions"]
     registered = {row["rule_id"]: tuple(row["screens"]) for row in decisions}
-    if registered not in (SCREENS, SCREENS | BINDING_SCREENS, DECISION_SCREENS) or len(decisions) != len(registered):
+    if registered not in (SCREENS, SCREENS | BINDING_SCREENS, OCR_SCREENS, DECISION_SCREENS) or len(decisions) != len(registered):
         raise ValueError("Unknown, missing, or repeated Census researcher decision")
     if any(row["scope"] != "all_cases" or not row["decided_by"] or not _exact_date(row["decided_at"])
            for row in decisions):

@@ -9,9 +9,10 @@ from pathlib import Path
 import re
 
 from .census_binding_absence import NegativeSourceSurvey, settle_proven_absence
-from .census_binding_diagnostics import PRIORITY_REASONS, explain_processed
+from .census_binding_diagnostics import PRIORITY_REASONS, explain_processed, settle_missing_originals
+from .census_binding_decisions import assess_rule_drafts
 from .census_binding_loop import (
-    AUDITED_STATES, RULES, UNSETTLED, ablation, audit_result, audit_sample, build_decision_queue, final_binding_report,
+    AUDITED_STATES, MISSING, RULES, UNSETTLED, ablation, audit_result, audit_sample, build_decision_queue, final_binding_report,
     diagnostic_sample, prioritize_bindings, snapshot_hash, stop_check, terminal_summary, validate_terminal,
 )
 from .census_binding_publication import publication_inventory
@@ -27,6 +28,8 @@ from .census_display_evidence import checked_source_bytes, display_temporal
 from .census_display_exports import as_json, digest, write_candidate
 from .census_display_standard import cell, entry
 from .census_field_binding import FIELD_RULES, newest_binding, resolve_binding
+from .census_government_requery import requery_options, review_requery_titles
+from .census_resource_review import apply_mre_absence, assess_mre, audit_reviewed_mre, stage_and_class_applicability
 from .census_evidence_locations import OriginalLocationIndex, resource_attempts_from_text
 from .census_ocr_worklist import candidate_image_pages, prefetch_image_pages
 from .census_rule_trial_run import MODEL, display_environment
@@ -117,7 +120,8 @@ def _field_attempt(field, original, project, editions, survey, qualified, cutoff
     page, locator = original["page"], original.get("locator")
     structured, blocker = resolve_binding(field, original["quote"], window, project, edition, clock["publication_sort_day"],
                                           cover=" ".join(native.pages[0].split())[:1300], lines=_nearby_layout(native, page, locator),
-                                          preceding=_preceding_context(native, page, locator), registry=registry)
+                                          preceding=_preceding_context(native, page, locator), registry=registry,
+                                          is_title=page == 1 and bool((line := _LINE.search(locator or "")) and int(line[1]) <= 14))
     if structured is None:
         detail = "VOCABULARY_UNMATCHED" if blocker == "FIELD_BINDING_UNBOUND" and rule == FIELD_RULES["deposit_type"] else ""
         return {**output, **clock, "blocking_reason": blocker, "binding_detail": detail}
@@ -312,7 +316,7 @@ def _choose(options, enabled):
     else:
         if len({item["candidate_value"] for item in ready}) != 1:
             return None
-        choice = min(ready, key=lambda row: (row["sha256"], row["page"], row["locator"]))
+        choice = min(ready, key=lambda row: (row["sha256"], row["page"] or 0, row["locator"]))
     return {"state": "PRESENT", "rules": sorted({choice["rule_id"], *choice.get("eligible_rule_set", ())}),
             "evidence": choice, "entry": choice["entry"]}
 
@@ -365,8 +369,9 @@ def _process_project(raw, fields, reg, trial, scope, survey, qualified, cutoff, 
         observations.extend(resources.get(field, ()))
         observations.extend(replayed.get(field, ()))
         observations.extend(images.get(field, ()))
-        for prior in trials:
-            observations.extend(screen_current_location(field, prior, reg, scope, survey, qualified, cutoff))
+        if field not in FIELD_RULES:
+            for prior in trials:
+                observations.extend(screen_current_location(field, prior, reg, scope, survey, qualified, cutoff))
         if inference and field in MI_FIELDS:
             observations.append({**inference, "proof": inference, "blocking_reason": "", "attempt_result": "LOCATED"})
         for candidate in observations:
@@ -406,22 +411,25 @@ def _rule_funnel(marks, chosen):
     statistics = {}
     for rule in RULES:
         blocked, representatives, writes = Counter(), [], []
-        touched, passed = 0, 0
+        touched = passed = with_values = written = 0
         for (pid, field), record in marks.items():
             found = [item for item in record["binding_attempts"] if item["rule_id"] == rule]
             if not found:
                 continue
             touched += 1
+            with_values += any(item.get("candidate_value") not in {None, ""} for item in found)
             valid = [item for item in found if not item["blocking_reason"]]
             passed += bool(valid)
+            blocked.update(item.get("binding_detail") or item["blocking_reason"] for item in found if item["blocking_reason"])
             if not valid:
                 candidate = found[0]
-                blocked[candidate.get("binding_detail") or candidate["blocking_reason"]] += 1
                 if len(representatives) < 2:
                     representatives.append({"project_id": pid, "column_id": field, **candidate})
-            if rule in chosen.get((pid, field), {}).get("rules", ()) and len(writes) < 3:
-                writes.append({"project_id": pid, "column_id": field, **chosen[pid, field]})
-        statistics[rule] = {"touched": touched, "passed": passed, "blocked": touched - passed,
+            if rule in chosen.get((pid, field), {}).get("rules", ()):
+                written += 1
+                if len(writes) < 3:
+                    writes.append({"project_id": pid, "column_id": field, **chosen[pid, field]})
+        statistics[rule] = {"touched": touched, "candidate_values": with_values, "passed": passed, "written": written, "blocked": touched - passed,
                             "top_blockers": dict(blocked.most_common(5)), "write_examples": writes,
                             "blocked_examples": representatives}
     return statistics
@@ -561,7 +569,7 @@ def _prioritize_open_cells(board, cohort, previous_states):
         pid = project["project_id"]
         for field, cell1 in project["cells"].items():
             key = pid, field
-            if key in cohort and previous_states.get(key, UNSETTLED) == UNSETTLED:
+            if key in cohort and previous_states.get(key, UNSETTLED) in {UNSETTLED, MISSING}:
                 cohort[key]["after_reason"] = cell1["status_reason"] or cohort[key]["after_reason"]
                 grouped[pid][field] = cohort[key]
     return grouped
@@ -572,7 +580,70 @@ def _project_order(project, grouped):
     return -sum(row["after_reason"] in PRIORITY_REASONS for row in grouped[pid].values()), pid
 
 
-def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(), ocr_cache=None):
+def _government_review(root, receipt_sha, prior, survey, board, registry, cutoff):
+    scopes = {}
+    if receipt_sha:
+        policy = root / "config/research_profiles/government_title_editions_v1.json"
+        scopes = review_requery_titles(json.loads(policy.read_bytes())["bindings"], registry, survey)
+    missing = prior.get("government_requery", {}).get("baseline_routes") or prior.get("missing_originals", [])
+    options, layers, restored = requery_options(receipt_sha, survey.cas, missing, board, registry, cutoff, title_scopes=scopes)
+    new_layers = {row["old_sha256"]: row for row in layers if row["status"] == "PASS"}
+    old_cases = {(pid, field): row["sha256"] for row in missing
+                 if row["sha256"] in restored for pid, field in row["cells"]}
+    receipt = {"sha256": receipt_sha, "layers": layers, "rechecked_cells": [], "recovered_layer_references": sorted(restored),
+               "exact_originals_restored": sorted(row["old_sha256"] for row in layers if row.get("replaced_exact_bytes")),
+               "baseline_routes": [row for row in missing if row["sha256"] in new_layers]}
+    return options, new_layers, old_cases, receipt
+
+
+def _append_current_options(pid, candidate, trace, government, mre=None):
+    options, layers, old_cases, receipt = government
+    for field, mark in trace.items():
+        source = old_cases.get((pid, field))
+        if source:
+            row = layers[source]
+            receipt["rechecked_cells"].append([pid, field])
+            mark["government_layer_requery"] = {key: row[key] for key in ("old_sha256", "new_sha256", "availability_basis", "acquired_at")}
+        actual = options.get((pid, field), []) if field in {"coordinates", "tenements"} else []
+        if field == "mre_status" and mre:
+            actual = mre["candidates"]
+        if actual:
+            candidate.setdefault(field, []).extend(actual)
+            mark["had_located_candidate"] = True
+            mark["binding_attempts"].extend(actual)
+
+
+def _expected_missing_pdfs(pid, prior, survey):
+    return {row["sha256"] for row in prior.get("missing_originals", ()) if
+            any(p == pid for p, _ in row["cells"]) and
+            any(e["kind"] == "pdf" for e in survey.editions.get(row["sha256"], ())) and
+            not survey.cas.path(row["sha256"]).is_file()}
+
+
+def _process_all_projects(board, grouped, trial, environment, prior, government, ocr, preview, pages_by_sha):
+    inputs, survey, source_manifest, registry, _, _, editions, qualified, _ = environment
+    cutoff = source_manifest["cutoff"]
+    proposals, marks, states, controls, reviews = {}, {}, {}, [], {}
+    for project in sorted(board["projects"], key=lambda p: _project_order(p, grouped)):
+        pid = project["project_id"]
+        scope = _project_source_versions(pid, editions[pid], trial["source_reviews"][pid], survey, qualified)
+        result, candidate, trace, checks = _process_project(
+            project, grouped[pid], registry[pid], trial, scope, survey, qualified, cutoff, ocr, inputs, preview, registry,
+            pages_by_sha,
+        )
+        if "mre_status" in grouped[pid]:
+            reviews[pid] = assess_mre(registry[pid], scope, survey, ocr, registry, qualified, cutoff,
+                                      _expected_missing_pdfs(pid, prior, survey))
+        _append_current_options(pid, candidate, trace, government, reviews.get(pid))
+        states.update({(pid, field): row for field, row in result.items()})
+        proposals.update({(pid, field): row for field, row in candidate.items()})
+        marks.update({(pid, field): row for field, row in trace.items()})
+        controls.extend(checks)
+    return proposals, marks, states, controls, reviews
+
+
+def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
+                            ocr_cache=None, government_requery_sha256=None):
     if ocr_budget is not None and ocr_budget < 0:
         raise ValueError("OCR page budget must be nonnegative")
     files, board, parent, trial, cohort = _open_baseline(root, baseline)
@@ -599,36 +670,26 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         previous_rows = {key: row for key, row in previous_rows.items() if row["state"] != "NEEDS_RESEARCHER_DECISION"}
     previous_states = {key: row["state"] for key, row in previous_rows.items()}
     grouped = _prioritize_open_cells(board, cohort, previous_states)
-    proposals, marks, states, controls = {}, {}, {}, []
+    government_requery_sha256 = government_requery_sha256 or prior.get("government_requery", {}).get("sha256")
+    government = _government_review(root, government_requery_sha256, prior, survey, board, registry, cutoff)
     stamp = {"source_manifest_sha256": parent["inputs"]["source_manifest_sha256"], "policy_sha256": policy,
              "keywords_sha256": digest((root / "config/research_profiles" / KEYWORDS).read_bytes()),
              "cas_snapshot_sha256": _cas_snapshot(survey, trial), "ocr_model_sha256": model_sha}
     keywords = json.loads((root / "config/research_profiles" / KEYWORDS).read_bytes())
     pages_by_sha = candidate_image_pages(grouped, editions, trial["source_reviews"], survey, ocr, keywords["families"])
     ocr_coverage = prefetch_image_pages(pages_by_sha, ocr)
-    # Full-source negative claims use existing views. Additional OCR outside the
-    # candidate inventory is a distinct, reportable absence-proof worklist.
-    ocr.remaining = 0
     extra = (root / "config/research_profiles" / ABSENCE_KEYWORDS).read_bytes()
     stamp["absence_keywords_sha256"] = digest(extra)
     negative = NegativeSourceSurvey(survey, ocr, keywords, json.loads(extra)["additional_keywords"],
                                     snapshot_hash([stamp["keywords_sha256"], stamp["absence_keywords_sha256"]]))
-    complete = negative.complete(grouped, trial, editions) if prior else {}
     history = prior.get("numeric_history", [0])
     forecast = expected_impact(cohort, trial, board)
-    for project in sorted(board["projects"], key=lambda p: _project_order(p, grouped)):
-        pid = project["project_id"]
-        scope = _project_source_versions(pid, editions[pid], trial["source_reviews"][pid], survey, qualified)
-        result, candidate, trace, checks = _process_project(
-            project, grouped[pid], registry[pid], trial, scope, survey, qualified, cutoff, ocr, inputs, preview, registry,
-            pages_by_sha,
-        )
-        states.update({(pid, field): row for field, row in result.items()})
-        proposals.update({(pid, field): row for field, row in candidate.items()})
-        marks.update({(pid, field): row for field, row in trace.items()})
-        controls.extend(checks)
+    proposals, marks, states, controls, mre_reviews = _process_all_projects(
+        board, grouped, trial, environment, prior, government, ocr, preview, pages_by_sha)
+    complete = negative.complete(grouped, trial, editions, native_coverage=True) if prior else {}
+    ocr.remaining = 0
     for key, old in previous_rows.items():
-        if old["state"] != UNSETTLED:
+        if old["state"] not in {UNSETTLED, MISSING}:
             states[key] = {name: value for name, value in old.items() if name not in {"project_id", "column_id", "numeric"}} | {
                 "changed": False,
             }
@@ -637,7 +698,12 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         raise ValueError("The binding loop B0 differs from R319's A control")
     chosen = scenarios["A"]
     _apply(board, states, chosen)
+    apply_mre_absence(board, states, marks, mre_reviews, stamp["keywords_sha256"])
+    stage_and_class_applicability(board, states, marks, survey)
+    board["coverage"] = standard_coverage(board["projects"], board["columns"])
     settle_proven_absence(states, marks, complete)
+    assess_rule_drafts(states, marks)
+    settle_missing_originals(states, marks, trial["attempt_index"], set(government[1]))
     attach_ocr_previews(board, marks, chosen)
     rows = [{"project_id": pid, "column_id": col, **result} for (pid, col), result in sorted(states.items())]
     diagnostics = explain_processed(rows, marks, trial["attempt_index"])
@@ -664,7 +730,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         "schema": "census-field-binding-loop-v1", "terminal_states": terminal, "decision_queue": queue,
         "audit": audit, "diagnostic_audit": diagnostic, "final_audit": final, "progress_numeric_present": progress,
         "progress_numeric_by_grade": dict(Counter(row["evidence_grade"] for row in rows if row.get("numeric"))),
-        "stop_check": stop_check(rows, history, audit, final), "numeric_history": history,
+        "stop_check": stop_check(rows, history, audit, final, require_audit=not government_requery_sha256), "numeric_history": history,
         "work_groups": [{"column_id": field, "blocking_reason": reason, **value}
                         for (field, reason), value in sorted(outcomes.items())],
         "rules": _rule_funnel(marks, chosen), "mre_diagnosis": _mre_ledger(board, trial, inferred_cases),
@@ -675,9 +741,11 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         "ocr_page_budget": ocr_budget, "ocr_coverage": ocr_coverage, "forecast": forecast,
         "worklist": scheduler, "by_column": _counts(rows, marks),
         "previous_present": before_present, "fixed_input_keys": len(cohort), "processed_keys": len(marks), "snapshot": stamp,
-        "missing_originals": missing_originals(cohort, trial["attempt_index"], survey, states),
+        "missing_originals": [row for row in missing_originals(cohort, trial["attempt_index"], survey, states)
+                              if row["sha256"] not in government[1]],
         "publication_audit": publications,
-        "processed_dispositions": diagnostics,
+        "processed_dispositions": diagnostics, "government_requery": government[-1],
+        "mre_status_reviews": mre_reviews,
         "positioned_ocr_pages": [{"sha256": sha, "page": page, "status": status}
                                  for (sha, page), status in sorted(preview.attempts.items())],
         "diagnostic_new_ocr": [{"sha256": sha, "page": page, **record}
@@ -688,7 +756,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     if all(report["stop_check"].values()):
         closeout = final_binding_report(report, missing_originals(cohort, trial["attempt_index"], survey))
     return _write_iteration(out, board, files, parent, report, stamp | {
-        "publication_intake_sha256s": sorted(publication_intakes),
+        "publication_intake_sha256s": sorted(publication_intakes), "government_requery_sha256": government_requery_sha256,
     }, closeout)
 
 
@@ -699,7 +767,10 @@ def _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cu
     for pid, field in sample:
         row = by_cell[pid, field]
         if row["state"] == "NOT_IN_SOURCES":
-            outcomes.append(negative.audit(row["evidence"], pid, field))
+            evidence = row["evidence"]
+            checked = (audit_reviewed_mre(evidence, registry[pid], field, registry, survey)
+                       if evidence.get("reviewed_display_status") else negative.audit(evidence, pid, field))
+            outcomes.append(checked)
             continue
         traces = marks.get((pid, field), {}).get("binding_attempts", ())
         result = _audit_cell(pid, field, traces, registry, editions[pid], survey, ocr, qualified, cutoff)
@@ -764,7 +835,7 @@ def missing_originals(cohort, attempts, survey, states=None):
     affected = defaultdict(set)
     missing = {}
     for key, record in cohort.items():
-        if states is not None and states[key]["state"] != UNSETTLED:
+        if states is not None and states[key]["state"] not in {UNSETTLED, MISSING}:
             continue
         for ref in record["attempts"]:
             attempt = attempts[ref]
@@ -803,7 +874,9 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
              "census_binding_recheck.py", "census_public_disclosures.py", "census_rule_trial_run.py",
              "census_binding_ocr.py",
              "census_ocr_worklist.py",
-             "census_binding_diagnostics.py",
+             "census_binding_diagnostics.py", "census_government_requery.py", "census_resource_review.py",
+             "census_binding_decisions.py",
+             "positioned_table_text.py", "resource_attribute_geometry.py",
         )},
     }}
     migration = list(reader(StringIO(decompress(files["migration.csv.gz"]).decode())))[1:]

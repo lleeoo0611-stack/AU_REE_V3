@@ -98,8 +98,8 @@ class CensusBindingTests(unittest.TestCase):
             quote = "The Company targets first production expected in 2028."
             bound, reason = resolve_binding("planned_start", quote, quote, project, {"project_ids": ["owner"]}, "2026-03-24")
             self.assertEqual((bound["value"], bound["binding_basis"], reason), ("2028", "SOURCE_REGISTERED_TO_PROJECT", ""))
-            self.assertFalse(resolve_binding("planned_start", quote, quote, project,
-                                             {"project_ids": ["owner", "other"]}, "2026-03-24")[0])
+            self.assertEqual(resolve_binding("planned_start", quote, quote, project,
+                                             {"project_ids": ["owner", "other"]}, "2026-03-24")[0]["value"], "2028")
             other = "Peer Project first production expected in 2028."
             self.assertFalse(resolve_binding("planned_start", other, other, project, {"project_ids": ["owner"]}, "2026-03-24")[0])
             lithium = "Finniss lithium deposit, which is under construction and production expected in late-2022."

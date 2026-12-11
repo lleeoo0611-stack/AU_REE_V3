@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 
-from .census_binding_loop import UNSETTLED
+from .census_binding_loop import MISSING, UNSETTLED
 
 PRIORITY_REASONS = ("EVIDENCE_UNBOUND", "NO_SELECTED_MRE")
 _RESOLVED_LAYOUT = {"table_structure", "header_inheritance"}
@@ -22,12 +22,24 @@ def _unresolved_disposition(mark, attempts):
     if mark.get("selection_blocker"):
         return UNSETTLED, mark["selection_blocker"]
     exact = [row for row in refs if row.get("sha256")]
-    if exact and all(row["attempt_result"] == "SOURCE_NOT_ACQUIRED" for row in exact) and not located:
+    if exact and all(row["attempt_result"] == "SOURCE_NOT_ACQUIRED" for row in exact) and not located and not mark.get("government_layer_requery"):
         return "UNRESOLVED_ORIGINAL_MISSING", "SOURCE_NOT_ACQUIRED"
     if found := max((r for r in located if r["blocking_reason"]), key=_strength, default=None):
         return UNSETTLED, found["blocking_reason"]
     proposed = {r.get("candidate_value") for r in located if r.get("entry")}
     return UNSETTLED, "VALUE_CONFLICT" if len(proposed) > 1 else mark["before"]
+
+
+def settle_missing_originals(states, marks, objects, recovered):
+    """Settle only fields whose available evidence cannot replace the needed objects."""
+    for key, mark in marks.items():
+        if states[key]["state"] != UNSETTLED:
+            continue
+        status, _ = _unresolved_disposition(mark, objects)
+        if status == MISSING:
+            found = sorted({objects[ref]["sha256"] for ref in mark["attempts"] if objects[ref].get("sha256")} - recovered)
+            if found:
+                states[key] = {"state": MISSING, "evidence": {"missing_sha256": found}, "numeric": False, "changed": True}
 
 
 def explain_processed(rows, marks, attempts):
@@ -42,6 +54,8 @@ def explain_processed(rows, marks, attempts):
             continue
         mark = marks[key]
         status = row["state"]
+        if status == MISSING:
+            row["open_blocker"] = "SOURCE_NOT_ACQUIRED"
         if status == UNSETTLED:
             status, cause = _unresolved_disposition(mark, attempts)
             row["open_blocker"] = cause

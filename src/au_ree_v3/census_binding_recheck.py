@@ -43,7 +43,12 @@ def _resource_option(proposal):
         failure = next((SCREENS[rule][0] for rule in required if rule not in passed), "")
     checks = {rule: {"status": "PASS" if rule in passed else "FAIL",
                      "detail": passed.get(rule) or failure} for rule in required}
-    return {**attempt, "candidate_value": proposal["entry"]["value"], "rule_id": next(iter(required), SCOPE),
+    proof = proposal["entry"]["evidence"]
+    simulated = (failure == "PROJECT_SCOPE_UNBOUND" and SCOPE in required and SCOPE not in passed
+                 and set(required) - {SCOPE} <= passed.keys() and bool(proposal["entry"]["scope"]))
+    return {**attempt, **{k: proof.get(k) for k in ("temporal_check", "published_at_upper_bound")},
+            "illustrative_entry": simulated, "scoped_statement_explicit": simulated,
+            "candidate_value": proposal["entry"]["value"], "rule_id": next(iter(required), SCOPE),
             "blocking_reason": failure, "eligible_rule_set": list(required), "checks": checks,
             "entry": proposal["entry"] if not failure else None}
 

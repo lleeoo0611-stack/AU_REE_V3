@@ -104,6 +104,14 @@
         "COLUMN_ROLE"
       ],
       "policy": "Permit positioned and otherwise qualified original OCR values in the Census display with OCR_UNCHECKED evidence, actual value-token confidence, and rendered crop provenance. Independently corroborated values are VERIFIED. Formal science and MCDA retain their existing gates."
+    },
+    {
+      "rule_id": "R-GOV-LAYER-REQUERY",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-12",
+      "scope": "all_cases",
+      "screens": ["SOURCE_NOT_ACQUIRED"],
+      "policy": "Use a complete requery of the identical official WFS or ArcGIS selector for Census display at cutoff 2026-12-01. Record actual acquisition, URL, old SHA and all response SHAs with availability_basis GOV_LAYER_REQUERY."
     }
   ]
 }
