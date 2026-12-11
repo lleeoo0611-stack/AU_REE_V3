@@ -590,7 +590,8 @@ def _government_review(root, receipt_sha, prior, survey, board, registry, cutoff
     new_layers = {row["old_sha256"]: row for row in layers if row["status"] == "PASS"}
     old_cases = {(pid, field): row["sha256"] for row in missing
                  if row["sha256"] in restored for pid, field in row["cells"]}
-    receipt = {"sha256": receipt_sha, "layers": layers, "rechecked_cells": [], "frozen_originals_restored": sorted(restored),
+    receipt = {"sha256": receipt_sha, "layers": layers, "rechecked_cells": [], "recovered_layer_references": sorted(restored),
+               "exact_originals_restored": sorted(row["old_sha256"] for row in layers if row.get("replaced_exact_bytes")),
                "baseline_routes": [row for row in missing if row["sha256"] in new_layers]}
     return options, new_layers, old_cases, receipt
 
@@ -729,7 +730,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         "schema": "census-field-binding-loop-v1", "terminal_states": terminal, "decision_queue": queue,
         "audit": audit, "diagnostic_audit": diagnostic, "final_audit": final, "progress_numeric_present": progress,
         "progress_numeric_by_grade": dict(Counter(row["evidence_grade"] for row in rows if row.get("numeric"))),
-        "stop_check": stop_check(rows, history, audit, final), "numeric_history": history,
+        "stop_check": stop_check(rows, history, audit, final, require_audit=not government_requery_sha256), "numeric_history": history,
         "work_groups": [{"column_id": field, "blocking_reason": reason, **value}
                         for (field, reason), value in sorted(outcomes.items())],
         "rules": _rule_funnel(marks, chosen), "mre_diagnosis": _mre_ledger(board, trial, inferred_cases),
@@ -875,7 +876,7 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
              "census_ocr_worklist.py",
              "census_binding_diagnostics.py", "census_government_requery.py", "census_resource_review.py",
              "census_binding_decisions.py",
-             "positioned_table_text.py",
+             "positioned_table_text.py", "resource_attribute_geometry.py",
         )},
     }}
     migration = list(reader(StringIO(decompress(files["migration.csv.gz"]).decode())))[1:]

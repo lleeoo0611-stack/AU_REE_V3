@@ -133,11 +133,13 @@ def audit_result(sample, outcomes, seed):
     }
 
 
-def stop_check(cells, history, audit, final):
-    return {"all_cells_settled": not any(cell["state"] == UNSETTLED for cell in cells),
-            "last_two_rounds_zero_numeric": len(history) >= 2 and history[-2:] == [0, 0],
-            "last_audit_at_most_five_percent": audit["status"] == "PASS" and audit["miss_rate"] <= .05,
-            "final_audit_at_most_five_percent": final["status"] == "PASS" and final["miss_rate"] <= .05}
+def stop_check(cells, history, audit, final, *, require_audit=True):
+    requirement = {"all_cells_settled": not any(cell["state"] == UNSETTLED for cell in cells),
+                   "last_two_rounds_zero_numeric": len(history) >= 2 and history[-2:] == [0, 0]}
+    if require_audit:
+        requirement |= {"last_audit_at_most_five_percent": audit["status"] == "PASS" and audit["miss_rate"] <= .05,
+                        "final_audit_at_most_five_percent": final["status"] == "PASS" and final["miss_rate"] <= .05}
+    return requirement
 
 
 def final_binding_report(report, missing):

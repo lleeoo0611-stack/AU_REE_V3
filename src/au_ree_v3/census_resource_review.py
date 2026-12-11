@@ -147,8 +147,9 @@ def apply_mre_absence(board, states, marks, reviews, keywords_sha):
             key = pid, field
             if key not in marks or states[key]["state"] != UNSETTLED or not is_resource_field(field):
                 continue
-            if any(item.get("entry") or (item.get("value_check") or {}).get("status") == "PASS"
-                   for item in marks[key]["binding_attempts"]):
+            if marks[key].get("ocr_candidates") or any(
+                    item.get("entry") or (item.get("value_check") or {}).get("status") == "PASS"
+                    for item in marks[key]["binding_attempts"]):
                 continue
             project["cells"][field] = cell(status="NO_MRE_IN_REVIEWED_SOURCES", reason="NO_SELECTED_MRE",
                                             reviewed=sorted(d["sha256"] for d in documents))
