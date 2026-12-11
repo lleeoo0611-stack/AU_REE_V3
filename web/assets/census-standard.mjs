@@ -83,6 +83,11 @@ function evidenceItem(parent, item) {
   if (proof.metadata?.published_at_upper_bound && !proof.metadata?.researcher_rules?.["R-DATE-UPPER-BOUND"]) {
     element("p", `同版最遲於 ${proof.metadata.published_at_upper_bound} 已公開`, card);
   }
+  if (proof.metadata?.availability_basis === "GOV_LAYER_REQUERY") {
+    const {represented_cutoff, capture_at, old_sha256} = proof.metadata;
+    element("p", `政府圖層同查詢重取 · 代表截日 ${represented_cutoff} · 實際取得 ${capture_at}`, card);
+    element("p", `原件 SHA-256 ${old_sha256}`, card);
+  }
   if (item.evidence_grade === "OCR_UNCHECKED") {
     const {ocr_confidence, crop_sha256, region} = proof.metadata;
     element("p", `OCR 信心值 ${ocr_confidence} · 原件區域 ${region.bbox.join(", ")}`, card);
