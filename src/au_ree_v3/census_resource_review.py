@@ -32,7 +32,7 @@ _TITLE = re.compile(r"\b(?:Table\s+[A-Z]?\d|Statement of Mineral Resources|Miner
 _OTHER_COMMODITY = re.compile(
     r"\b(?:gold|tin|lithium|iron ore|coal|zinc|nickel|copper|uranium|graphite|titanium)\s+(?:mineral\s+)?resources?\b|"
     r"\b(?:titanium|lithium|gold|graphite|zinc|lead|copper)[ -]+(?:project|deposit|mine)\b|"
-    r"(?:%|ppm|g\s*/\s*t)\s*(?:Cu|Au|Ag|TGC|Zn|Pb|Li[,z2][O0]|TiO2|nickel|lithium)(?=\b|\d)|"
+    r"(?:%|ppm|g\s*/\s*t)\s*(?:Cu|Au|Ag|TGC|Zn|Pb|Ni|Li[,z2][O0]|TiO2|nickel|lithium)(?=\b|\d)|"
     r"\b(?:nickel and cobalt|(?:magmatic )?nickel sulphide|lithium pegmatite|sulphide mineral resource|"
     r"rutile|ilmenite|spodumene|commodity page|leucoxene|tin project)\b|\bGrade\s*\(Li[2z][O0]\)|"
     r"\b(?:Total Graphitic Carbon|zinc, lead and silver|Zn\s*\+\s*Pb)\b|\bg/t\s+cut[- ]off", re.I)
@@ -46,6 +46,18 @@ _PROJECT_CHANGE = re.compile(r"\b(?:infill drilling|planned scoping study|impair
 _NAMED_CAPTION = re.compile(r"^(?:Table [\w.-]+\s*(?::|[-–—])?\s*)?(?P<name>[A-Z][A-Za-z'-]+(?: [A-Z][A-Za-z'-]+){0,3})"
                             r"\s+(?:Deposit|Project):\s+Mineral Resource", re.I | re.ASCII)
 
+_SUPPORTING_STATEMENT = re.compile(
+    r"\b(?:has been prepared in accordance with|was prepared in accordance with|was classified as inferred|"
+    r"has been classified in accordance with|quoted above has been estimated by|owned by Mineral Resources|"
+    r"driven by the following)\b", re.I)
+_ESTIMATE_SUBJECT = re.compile(
+    r"(?i:resource estimate(?:\s*\(MRE\))? for)\s+(?P<name>[A-Z][A-Za-z'-]+(?: [A-Z][A-Za-z'-]+){0,3})"
+    r"\s+(?i:of|at|contains)\b")
+_COMMODITY_TITLE = re.compile(r"\b(?:Lithium pegmatite|magmatic nickel sulphide) deposits?\s*\("
+                              r"(?P<name>[A-Za-z][A-Za-z-]+)(?=\s|[–—])", re.I)
+_ROW_MASS = re.compile(rf"(?<![\d.])({NUMBER})\s*(Mt|Bt)\b", re.I)
+_ROW_GRADE = re.compile(rf"(?<![\d.])({NUMBER})\s*(ppm|%)\s*TREO(?:\b|$)", re.I)
+
 _STAGE_COLUMNS = frozenset({"planned_start", "forecast_annual_output", "product"})
 _EXPLORATION_CODES = {"A", "A1", "A2"}
 
@@ -58,12 +70,19 @@ def _names(project):
 def _line_role(text, window, names):
     if (_NON_STATEMENT.search(text) or _INSUFFICIENT.search(text) or _ECONOMIC_TARGET.search(text)
             or _CONTENTS.search(text) or _NO_ESTIMATE.search(text) or _CHECKLIST.search(text)
-            or re.search(r"\b(?:was prepared in accordance with|was classified as inferred|driven by the following)\b", text, re.I)
+            or _SUPPORTING_STATEMENT.search(text)
             or is_resource_definition(text) or not _ACTUAL_RESOURCE.search(text)):
         return "NOT_A_VALUE"
     target = bool(names.search(window) and _TREO.search(window))
     if (_OTHER_COMMODITY.search(text) or _OTHER_COMMODITY.search(window)) and not target:
         return "OTHER_COMMODITY"
+    if _ECONOMIC_TARGET.search(window) and re.search(r"\b(?:of which at least|must be an?|minimum of)\b", text, re.I):
+        return "NOT_A_VALUE"
+    if (other := _ESTIMATE_SUBJECT.search(text)) and not names.search(other["name"]):
+        return "OTHER_PROJECT"
+    if (re.search(r"\b(?:notable example|as a comparison|regional analogue)\b", window, re.I)
+            and not names.search(text)):
+        return "OTHER_PROJECT"
     if (_TENTATIVE.search(text) or _PROJECT_CHANGE.search(text)) and not (_AFFIRM.search(text) and _MASS.search(text)):
         return "NOT_A_VALUE"
     if _MASS.search(window) and target and (_AFFIRM.search(text) or _TITLE.search(text)):
@@ -77,7 +96,36 @@ def _line_role(text, window, names):
     return "UNRESOLVED"
 
 
-def _page_mentions(edition, page, text, method, project, registry, cover="", previous_page=""):
+def _quantity_pair(span):
+    mass = _ROW_MASS.search(span)
+    grade = _ROW_GRADE.search(span)
+    return (mass[1].replace(",", ""), mass[2].lower(), grade[1].replace(",", ""), grade[2].lower()) if mass and grade else None
+
+
+def _other_statement_links(pages, project, registry):
+    names = _names(project)
+    pairs = {}
+    aliases = {}
+    for text in pages:
+        for label in _COMMODITY_TITLE.finditer(text):
+            if not names.search(label["name"]):
+                aliases[label["name"].casefold()] = label[0]
+        lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+        for i, quote in enumerate(lines):
+            if not (_ACTUAL_RESOURCE.search(quote) and _ROW_MASS.search(quote)):
+                continue
+            nearby = " ".join(lines[max(0, i - 4):i + 3])
+            key = _quantity_pair(nearby)
+            if not key:
+                continue
+            if names.search(nearby):
+                pairs[key] = None
+            elif key not in pairs and registered_subject_conflict(nearby, "", "", project, registry):
+                pairs[key] = nearby
+    return aliases, pairs
+
+
+def _page_mentions(edition, page, text, method, project, registry, cover="", previous_page="", links=None):
     names = _names(project)
     lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
     for index, quote in enumerate(lines):
@@ -87,6 +135,14 @@ def _page_mentions(edition, page, text, method, project, registry, cover="", pre
         window = " ".join(lines[max(0,index - 2):index + 4])
         role = _line_role(quote, window, names)
         subject = quote if names.search(quote) else window
+        if role == "UNRESOLVED" and links and not names.search(quote):
+            aliases, pairs = links
+            literal = pairs.get(_quantity_pair(window))
+            alias = next((anchor for name, anchor in aliases.items()
+                          if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", window, re.I)), None)
+            if literal or alias:
+                role = "OTHER_PROJECT" if literal else "OTHER_COMMODITY"
+                window = window + " | " + (literal or alias)
         if role == "UNRESOLVED" and not names.search(window):
             attribution = next((context for context in (text, previous_page, cover)
                                 if not names.search(context) and registered_subject_conflict("", "", context, project, registry)), "")
@@ -113,6 +169,7 @@ def _coverage(edition, survey, ocr, registry, project):
     state = {"sha256": sha, "pages": len(native), "image_pages": len(images), "unreadable": [],
              "table_pages": sorted({row.physical_page for row in table_rows}), "methods": ["text_layer", "table_structure"]}
     cover = " ".join(native[0].split())[:500]
+    links = _other_statement_links(native, project, registry)
     hits, leads = [], []
     for row in table_rows:
         caption = row.cells[0].caption
@@ -131,7 +188,7 @@ def _coverage(edition, survey, ocr, registry, project):
             if image_text.strip():
                 views.append(("ocr", image_text))
         for method, content in views:
-            for hit in _page_mentions(edition, page, content, method, project, registry, cover, native[page - 2] if page > 1 else ""):
+            for hit in _page_mentions(edition, page, content, method, project, registry, cover, native[page - 2] if page > 1 else "", links):
                 if hit["role"] == "SCOPED_MRE" and method == "text_layer":
                     leads.append(hit)
                 elif hit["role"] in {"NOT_A_VALUE", "OTHER_PROJECT", "OTHER_COMMODITY"}:
@@ -250,10 +307,11 @@ def audit_reviewed_mre(evidence, project, field, registry, survey):
         sha = document["sha256"]
         with pymupdf.open(stream=survey.cas.read(sha), filetype="pdf") as raw:
             cover = " ".join(raw[0].get_text().split())[:500]
+            texts = ["\n".join(block[4] for block in page.get_text("blocks", sort=True)) for page in raw]
+            links = _other_statement_links(texts, project, registry)
             previous = ""
-            for number, page in enumerate(raw, 1):
-                text = "\n".join(block[4] for block in page.get_text("blocks", sort=True))
-                matches = _page_mentions({"sha256": sha}, number, text, "layout_blocks", project, registry, cover, previous)
+            for number, text in enumerate(texts, 1):
+                matches = _page_mentions({"sha256": sha}, number, text, "layout_blocks", project, registry, cover, previous, links)
                 previous = text
                 for match in matches:
                     if match["role"] == "SCOPED_MRE":
