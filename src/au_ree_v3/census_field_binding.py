@@ -143,7 +143,7 @@ def _product_value(field, quote):
     if field == "forecast_annual_output" and len(rates) == 1 and _STUDY_RATE.search(quote):
         amount, unit = rates[0]["amount"], rates[0]["unit"]
         if Decimal(amount.replace(",", "")) > 0:
-            return {"value": f"{amount} {unit}", "raw_value": amount, "raw_unit": unit,
+            return {"value": amount, "raw_value": amount, "raw_unit": unit,
                     "unit": unit, "basis": code, "claim_role": "FORECAST"}
     return None
 

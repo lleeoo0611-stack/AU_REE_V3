@@ -34,6 +34,7 @@ def explain_processed(rows, marks, attempts):
     """Attach evidence-led dispositions and preserve the fixed input partition."""
     totals = defaultdict(Counter)
     by_project = defaultdict(Counter)
+    open_by_project = defaultdict(Counter)
     reasons = Counter()
     for row in rows:
         key = row["project_id"], row["column_id"]
@@ -45,8 +46,11 @@ def explain_processed(rows, marks, attempts):
             status, cause = _unresolved_disposition(mark, attempts)
             row["open_blocker"] = cause
             reasons[cause] += 1
+            if mark["before"] in PRIORITY_REASONS:
+                open_by_project[row["project_id"]][cause] += 1
         row["disposition"] = status
         summary = totals[mark["before"]]
         summary.update({"input": 1, status: 1, "numeric_written": int(row.get("numeric", False))})
         by_project[row["project_id"]][status] += 1
-    return {"cohorts": dict(totals), "by_project": dict(by_project), "open_blockers": dict(reasons)}
+    return {"cohorts": dict(totals), "by_project": dict(by_project), "open_blockers": dict(reasons),
+            "priority_open_blockers_by_project": dict(open_by_project)}

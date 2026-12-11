@@ -118,7 +118,7 @@ def positioned_ocr_candidates(result, edition, day, project, fields):
         seen.add(quote)
         value, _ = resolve_binding(field, quote, quote, project, edition, day)
         if value and (proof := _evidence(result, location, words_at, edition, day)):
-            yield field, {"value": value["value"], "unit": value.get("native_crs", "degrees"),
+            yield field, {"value": value["value"], "unit": "degrees",
                           "scope": project.name, "location": value, "status": OCR_UNCHECKED, "evidence": proof}
 
 
@@ -197,6 +197,8 @@ def labelled_ocr_options(field, candidates, cells, observations):
                 and _same_selected_resource(field, candidate, cells)):
             continue
         details = {k: v for k, v in proof.items() if k not in {"page", "sha256", "locator", "quote", "url", "published_at"}}
+        if candidate.get("location"):
+            details["native_location"] = candidate["location"]
         output = entry(candidate["value"], "SOURCE_EVIDENCE", proof | {"metadata": details},
                        badges=[OCR_UNCHECKED], evidence_grade=OCR_UNCHECKED,
                        unit=candidate["unit"], scope=candidate["scope"], category=candidate.get("classification", ""))
