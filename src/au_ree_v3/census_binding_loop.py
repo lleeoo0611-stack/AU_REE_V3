@@ -10,6 +10,7 @@ from .researcher_resource_rules import DECISION_SCREENS, SCREENS
 
 TERMINALS = ("PRESENT", "NOT_IN_SOURCES", "NOT_APPLICABLE", "NEEDS_RESEARCHER_DECISION")
 UNSETTLED = "UNRESOLVED"
+MISSING = "UNRESOLVED_ORIGINAL_MISSING"
 AUDITED_STATES = ("NOT_IN_SOURCES", "NEEDS_RESEARCHER_DECISION")
 RULES = tuple(DECISION_SCREENS)
 CHECKS = {"ORIGINAL", "PUBLICATION_DATE", "PROJECT_SCOPE", "COLUMN_ROLE", "JORC_CATEGORY",
@@ -22,7 +23,9 @@ def snapshot_hash(value):
 
 
 def _has_origin(evidence):
-    return all(evidence.get(field) for field in ("sha256", "page", "quote", "locator"))
+    return all(evidence.get(field) for field in ("sha256", "quote", "locator")) and bool(
+        evidence.get("page") or (evidence.get("metadata", {}).get("availability_basis") == "GOV_LAYER_REQUERY"
+                                 and evidence["locator"].startswith("feature=")))
 
 
 def validate_terminal(state, evidence):
@@ -46,11 +49,13 @@ def validate_terminal(state, evidence):
         draft = evidence.get("draft", {})
         return (_has_origin(evidence) and evidence.get("candidate_value") is not None
                 and (set(SCREENS) | CHECKS) <= checks.keys()
-                and all(result.get("status") in {"PASS", "FAIL"} and result.get("detail")
+                and all(result.get("status") in {"PASS", "FAIL", "NOT_APPLICABLE"} and result.get("detail")
                         for result in checks.values())
                 and any(result["status"] == "FAIL" for result in checks.values())
                 and bool(draft.get("proposal")) and draft.get("changes_approved_rule") is False
-                and bool(draft.get("simulation_sha256")) and len(set(map(tuple, draft.get("unlocks", ())))) > 1)
+                and bool(draft.get("simulation_sha256")) and bool(set(map(tuple, draft.get("unlocks", ())))))
+    if state == MISSING:
+        return bool(evidence.get("missing_sha256"))
     return state == UNSETTLED
 
 
@@ -163,6 +168,8 @@ def final_binding_report(report, missing):
 
 def terminal_summary(cells):
     counts = dict.fromkeys((*TERMINALS, UNSETTLED), 0)
+    if any(row["state"] == MISSING for row in cells):
+        counts[MISSING] = 0
     by_column = defaultdict(lambda: dict.fromkeys(counts, 0))
     for row in cells:
         counts[row["state"]] += 1

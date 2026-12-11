@@ -139,6 +139,17 @@ def _page_panels(document, project):
             previous = None
 
 
+
+def transposed_oxide_locations(document, project):
+    """Expose physical element-row and class-column witnesses before evidence admission."""
+    for lines, end, scope, panel in _page_panels(document, project):
+        page = scope[-1].physical_page
+        for species, unit, label, column, value in _printed_attributes(lines, page, end, panel):
+            yield ("el_" + species.lower(), {"page": page, "locator": value.locator,
+                    "quote": " ".join(lines[value.line - 1].split()), "candidate_value": value.text,
+                    "scope_text": scope[0].text, "classification": "TOTAL", "unit": unit,
+                    "label_text_as_read": {"column": [column.text, label.text], "row": "TOTAL"}})
+
 def transposed_oxide_facts(project, edition, survey, temporal, document, needed):
     for lines, end, scope, panel in _page_panels(document, project):
         yield from _panel_facts(lines, end, scope, panel, edition, survey, temporal, document, needed)

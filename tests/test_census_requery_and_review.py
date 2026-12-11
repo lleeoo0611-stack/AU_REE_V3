@@ -1,0 +1,94 @@
+from collections import namedtuple
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from au_ree_v3.census_binding_decisions import assess_rule_drafts
+from au_ree_v3.census_binding_loop import build_decision_queue
+from au_ree_v3.census_evidence_locations import resource_attempts_from_text
+from au_ree_v3.census_field_binding import resolve_binding
+from au_ree_v3.census_government_requery import acquire_requeries, requery_options
+from au_ree_v3.positioned_table_text import word_rails
+from au_ree_v3.sources import ContentStore, HttpResult
+
+
+D1 = "2026-12-01"
+CAPTURE = "2026-12-12T03:45:00+08:00"
+HASH = "a" * 64
+GA_URL = ("https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/"
+          "MapServer/7/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson")
+
+
+class CensusRequeryTests(unittest.TestCase):
+    def test_arcgis_requery_walks_last_page_and_pins_each_reply(self):
+        routes = []
+
+        def fetch(url, method, timeout, max_bytes, *, allow_redirects):
+            routes.append(url)
+            self.assertEqual(method, "GET")
+            self.assertFalse(allow_redirects)
+            if "returnCountOnly=true" in url:
+                payload = {"count": 2}
+            else:
+                second = "resultOffset=1" in url
+                payload = {"features": [{"attributes": {"objectid": 1 + second, "projectname": "Unrelated"}}],
+                           "spatialReference": {"wkid": 4283}, "geometryType": "esriGeometryPoint",
+                           "exceededTransferLimit": not second}
+            return HttpResult("FETCHED", url, CAPTURE, 200, "application/json", json.dumps(payload).encode())
+
+        with TemporaryDirectory() as tmp:
+            store = ContentStore(Path(tmp))
+            missing = [{"urls": [GA_URL], "sha256": HASH, "cells": [["p1", "coordinates"]]}]
+            receipt, digest = acquire_requeries(missing, D1, store, fetch)
+            layer, = receipt["layers"]
+            self.assertEqual((layer["availability_basis"], layer["feature_count"], layer["acquired_at"]),
+                             ("GOV_LAYER_REQUERY", 2, CAPTURE))
+            self.assertEqual(routes[0], GA_URL)
+            self.assertIn("resultOffset=1", routes[-1])
+            self.assertNotEqual(*layer["page_sha256s"])
+            with patch("au_ree_v3.census_government_requery.index_scope_aliases", return_value=("Target",)):
+                options, _, recovered = requery_options(digest, store, missing, {"projects": [{"project_id": "p1", "cells": {}}]},
+                                                        {"p1": SimpleNamespace(name="Target Project")}, D1)
+            self.assertEqual((options, recovered), ({}, {HASH}))
+
+    def test_resource_definitions_never_return_an_oxide_candidate(self):
+        lines = "Wudinna Mineral Resource Estimate\nTREO - Total Rare Earth oxides (La2O3 + CeO2)\nTREO-Ce = CeO2\n"
+        sightings = list(resource_attempts_from_text({"sha256": HASH}, 1, lines, "ocr"))
+        self.assertFalse(any(field.startswith("el_") for field, _ in sightings))
+
+    def test_positioned_words_keep_both_jorc_header_tiers_on_the_same_x_rails(self):
+        words = [(280, 21, 300, 29, "TREO"), (280, 31, 295, 39, "ppm"), (280, 41, 298, 49, "402"),
+                 (15, 41, 55, 49, "Inferred"), (170, 41, 194, 49, "90.23"), (339, 41, 366, 49, "36,274")]
+        lines, _ = word_rails(words, text=lambda word: word[4], box=lambda word: word[:4])
+        self.assertEqual(lines[0].index("TREO"), lines[1].index("ppm"))
+        self.assertEqual(lines[0].index("TREO"), lines[2].index("402"))
+        self.assertLess(lines[2].index("90.23"), lines[2].index("402"))
+
+    def test_named_study_result_is_assigned_only_to_the_correct_project(self):
+        project = namedtuple("Project", ("project_id", "name", "aliases"))
+        target = project("p", "Target Project", ())
+        other = project("q", "Different Project", ())
+        # Explicit registered ownership disambiguates phrases that otherwise are gazette headings.
+        registry = {"p": target, "q": other}
+        edition = {"project_ids": ["p", "q"]}
+        quote = "Different Project Scoping Study Results"
+        bound, reason = resolve_binding("latest_study", quote, quote, target, edition, D1, registry=registry, is_title=True)
+        self.assertIsNone(bound)
+        self.assertEqual(reason, "PROJECT_SCOPE_UNBOUND")
+        bound, reason = resolve_binding("latest_study", quote, quote, other, edition, D1, registry=registry, is_title=True)
+        self.assertEqual((bound["value"], reason), ("Scoping", ""))
+
+    def test_dry_run_of_exact_day_precedence_never_selects_without_approval(self):
+        rows = [{"published_at": D1, "candidate_value": "DFS"}, {"published_at_upper_bound": D1, "candidate_value": "PFS"}]
+        rows = [{**row, "entry": True, "clause": True, "page": 1, "sha256": HASH,
+                 "quote": "original", "locator": "PDF page 1", "temporal_check": {"status": "ELIGIBLE"}} for row in rows]
+        key = "p", "latest_study"
+        states = {key: {"state": "UNRESOLVED"}}
+        assess_rule_drafts(states, {key: {"binding_attempts": rows}})
+        self.assertEqual(states[key]["state"], "NEEDS_RESEARCHER_DECISION")
+        queue, = build_decision_queue([states[key]])
+        self.assertEqual(queue["unlock_count"], 1)
+        self.assertFalse(queue["changes_approved_rule"])

@@ -89,6 +89,45 @@ _SCOPED_RATE_BULLET = re.compile(
 _DESIGN_OUTPUT_SECTION = re.compile(r"\bproduction rate\b.{0,140}\b(?:produc(?:ing|es)|output)\s*:", re.I)
 
 
+_GEOLOGY_ROW = re.compile(r"^\s*(?:Geology|Deposit type|Mineralisation style)\s*(?:[:|]|\s{2,})\s*", re.I)
+_STUDY_HEADING = re.compile(r"\b(Scoping Study|Pre[- ]?Feasibility Study|Preliminary Feasibility Study|"
+                            r"Definitive Feasibility Study|Bankable Feasibility Study)\b", re.I)
+_STUDY_NOT_RESULT = re.compile(r"\b(?:commissioned|commencement|planned|under way|underway|progress|update on|"
+                               r"tender|start(?:ed|ing)?|engaged|scope of work)\b", re.I)
+_STAGE_EXPLORATION = re.compile(r"\b(?:at (?:an? |the )?(?:early[- ]stage )?exploration stage|"
+                                r"(?:remains?|is) (?:an? )?early[- ]stage exploration project|"
+                                r"is currently in (?:the )?exploration phase)\b", re.I)
+_SCHEDULE_YEAR = re.compile(r"^\s*(?:first (?:commercial )?production|construction start|"
+                            r"(?:plant )?commissioning|first ore)\s*(?:[:|–-]|\s{2,})\s*(?P<year>20\d{2})\b", re.I)
+
+
+def _report_heading(quote, context):
+    if len(quote.split()) > 21 or _STUDY_NOT_RESULT.search(quote):
+        return None
+    matches = list(_STUDY_HEADING.finditer(quote))
+    if len(matches) != 1:
+        return None
+    # Scoping Study alone can designate work in progress. A title announcing
+    # results or a cover for the actual PFS/DFS/BFS identifies the deliverable.
+    if not re.search(r"\b(?:results|completed|delivers|outcomes|report)\b", quote, re.I):
+        if _STUDY_NOT_RESULT.search(context[:480]) or matches[0][0].casefold() == "scoping study":
+            return None
+    for stage, term in _STUDY_TERMS.items():
+        if re.fullmatch(term, matches[0][0], re.I):
+            return {"code": stage, "value": stage, "claim_role": "COMPLETED", "binding_basis": "SOURCE_REPORT_TITLE"}
+    return None
+
+
+def _structured_description(field, quote, context, is_title):
+    if field in {"development_stage", "latest_study"} and is_title:
+        return _report_heading(quote, context)
+    if field == "planned_start" and (match := _SCHEDULE_YEAR.search(quote)):
+        return {"value": match["year"], "claim_role": "ENGINEERING_PLAN", "binding_basis": "PUBLISHED_SCHEDULE"}
+    if field == "deposit_type" and _GEOLOGY_ROW.search(quote):
+        return descriptive_value(field, _GEOLOGY_ROW.sub("", quote))
+    return None
+
+
 def descriptive_value(field, quote):
     """Use source assertions and existing domain roles rather than extracted keywords."""
     if field == "deposit_type":
@@ -97,6 +136,8 @@ def descriptive_value(field, quote):
         result = registered_deposit_description(quote)
         return {"code": result[0], "value": result[1]} if result else None
     if field in {"development_stage", "latest_study"}:
+        if field == "development_stage" and _STAGE_EXPLORATION.search(quote):
+            return {"code": "A", "value": "探勘", "claim_role": "EXPLORATION_STAGE"}
         if _PENDING_STUDY.search(quote) or _REFERENCE_STUDY.search(quote) or _CITATION.search(quote):
             return None
         milestones = [(stage, status) for stage, status, _ in review_development_language(quote)
@@ -336,13 +377,13 @@ def local_project_context(quote, context, cover, project, edition):
     return directly or named_section or (named_cover and not other_cover)
 
 
-def resolve_binding(field, quote, context, project, edition, publication, *, cover="", lines=(), preceding="", registry=None):
+def resolve_binding(field, quote, context, project, edition, publication, *, cover="", lines=(), preceding="", registry=None, is_title=False):
     """Resolve a held display lead only under its registered field purpose."""
     if not publication:
         return None, "PUBLICATION_DATE_UNBOUND"
     if project.project_id not in edition["project_ids"] or _other_subject(quote, quote, project):
         return None, "PROJECT_SCOPE_UNBOUND"
-    if registered_subject_conflict(quote, preceding, cover, project, registry) or (
+    if registered_subject_conflict(quote, preceding, cover if field not in DESCRIPTIVE_FIELDS or len(edition["project_ids"]) == 1 else "", project, registry) or (
             preceding and _GEOGRAPHIC_OTHER.search(preceding) and not _named(quote, project)):
         return None, "PROJECT_SCOPE_UNBOUND"
     if field == "coordinates":
@@ -354,15 +395,13 @@ def resolve_binding(field, quote, context, project, edition, publication, *, cov
     elif field == "tenements":
         candidate = _title_value(quote, context, project, edition)
     else:
-        if len(edition["project_ids"]) > 1 and not _named(quote, project):
-            return None, "PROJECT_SCOPE_UNBOUND"
         if field in {"planned_start", "forecast_annual_output", "product"} and _OTHER_PRODUCT.search(context) and not _named(quote, project):
             return None, "PROJECT_SCOPE_UNBOUND"
         if ((field in {"forecast_annual_output", "product"} and _EXPERIMENTAL_PRODUCT.search(context))
                 or (field == "deposit_type" and (_REGIONAL_DEPOSIT.search(quote) or
                     ("spatially associated" in quote.casefold() and not _named(quote, project))))):
             return None, "FIELD_BINDING_UNBOUND"
-        candidate = descriptive_value(field, quote)
+        candidate = descriptive_value(field, quote) or _structured_description(field, quote, context, is_title)
         if candidate is None and field == "forecast_annual_output":
             candidate = _documented_design_output(quote, context, cover, project)
     if candidate is None:

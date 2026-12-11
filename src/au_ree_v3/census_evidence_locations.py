@@ -5,7 +5,9 @@ from functools import lru_cache
 import re
 
 from .census_display_evidence import display_temporal
-from .documents import DocumentError, OCRConfig
+from .documents import DocumentError, OCRConfig, PDFDocument
+from .native_table_discovery import discover_page_rows
+from .positioned_table_text import native_page_rails
 from .normalization import KNOWN_OXIDE_SPECIES
 from .observations import NUMBER
 from .resource_statement_text import CUTOFF_TERM, is_mineral_resource_statement
@@ -21,6 +23,7 @@ _CONTAINED = re.compile(
 )
 _UNIT = re.compile(r"\bppm\b|%")
 _TREO = re.compile(r"\bTREO\b", re.I)
+_DEFINITION = re.compile(r"^(?:TREO(?:\s*[-–−]\s*Ce(?:O2)?)?|MREO|REO)\s*(?:=|[:−–-]+)\s*(?:[A-Za-z]|\()", re.I)
 _ESTS = {
     "mre_status": _MRE, "mre_scope": _MRE,
     "mre_date": re.compile(r"\b(?:as (?:at|of)|effective(?:\s+date)?|dated|announced)\b", re.I),
@@ -64,11 +67,15 @@ def _location(edition, page, locator, quote, method, *, label="", value=None, un
     }
 
 
+def is_resource_definition(text):
+    return bool(_DEFINITION.search(text.strip().translate(_SUBS)))
+
+
 def _matches_for_line(text, resource_zone):
     for field, pattern in _OTHER.items():
         for match in pattern.finditer(text):
             yield field, match
-    if not resource_zone:
+    if not resource_zone or is_resource_definition(text):
         return
     for field, pattern in _ESTS.items():
         if match := pattern.search(text):
@@ -158,6 +165,18 @@ def _unbound_table_pages(pages, found):
     return sorted(proven), possible
 
 
+def native_positioned_locations(edition, survey, candidates):
+    sha = edition["sha256"]
+    for physical, body in native_page_rails(survey.cas.read(sha), candidates):
+        page = PDFDocument(sha, ("",) * (physical - 1) + (body,), "positioned_native_pdf")
+        rows = discover_page_rows(page, page=physical, include_classified=True)
+        for field, evidence in positioned_table_locations(edition, page, rows):
+            if not survey.witness(sha, physical, evidence["quote"]):
+                continue
+            evidence["read_method"].append("word_coordinates")
+            yield field, evidence
+
+
 class OriginalLocationIndex:
     """Only indexes original locations. Semantic validators decide admission afterwards."""
 
@@ -197,6 +216,10 @@ class OriginalLocationIndex:
                                                         survey.native_rows(sha, include_classified=True)):
             found[field].append(record)
         table_pages, unbound_pages = _unbound_table_pages(pages, found)
+        for field, record in native_positioned_locations(edition, survey, unbound_pages):
+            found[field].append(record)
+        if unbound_pages:
+            table_pages, unbound_pages = _unbound_table_pages(pages, found)
         unreadable = self.ocr_empty(edition, pages, found)
         combined = "\n".join(pages)
         status = {"status": "READ", "pages": len(pages), "unreadable_pages": unreadable,
