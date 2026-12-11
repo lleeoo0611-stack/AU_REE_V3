@@ -79,6 +79,12 @@ _SCHEDULE = re.compile(r"\b(?:tenement|mining (?:lease|title)|exploration licenc
 _TITLE_PROJECT_COLUMN = re.compile(r"\b(?:licen[cs]e|tenement|holder)\b.{0,150}\bproject\s+(?:status|area|licen[cs]e)", re.I)
 _PROJECT_NAME_SUFFIX = re.compile(r"\b(?:rare earths?|mineral sands?|critical minerals?|ree|exploration)\b", re.I)
 _REFERENCE_STUDY = re.compile(r"\b(?:in connection with|since|consistent with)\s+(?:the |its )?(?:DFS|PFS|BFS)\b", re.I)
+_SCOPED_RATE_BULLET = re.compile(
+    rf"^[•●▪–-]\s*(?P<product>REO|rare earth oxides?|NdPr oxide|MREC)\s*:\s*"
+    rf"(?P<qualifier>approximately\s+|~\s*)?(?P<amount>{NUMBER})\s*(?P<unit>tpa|tonnes per annum)[.;]?$",
+    re.I,
+)
+_DESIGN_OUTPUT_SECTION = re.compile(r"\bproduction rate\b.{0,140}\b(?:produc(?:ing|es)|output)\s*:", re.I)
 
 
 def descriptive_value(field, quote):
@@ -136,6 +142,24 @@ def _product_value(field, quote):
             return {"value": f"{amount} {unit}", "raw_value": amount, "raw_unit": unit,
                     "unit": unit, "basis": code, "claim_role": "FORECAST"}
     return None
+
+
+def _documented_design_output(quote, context, cover, project):
+    """Read a labelled product quantity in an issuer-prepared scoping report table."""
+    literal = _SCOPED_RATE_BULLET.fullmatch(quote)
+    if not literal or not _DESIGN_OUTPUT_SECTION.search(context) or not _named(cover, project):
+        return None
+    if not re.search(r"\b(?:scoping report|environmental impact statement)\b", cover, re.I):
+        return None
+    raw = literal["amount"]
+    if Decimal(raw.replace(",", "")) <= 0:
+        return None
+    basis = literal["product"]
+    return {"value": (literal["qualifier"] or "") + raw, "raw_value": raw, "raw_unit": literal["unit"],
+            "unit": "tpa", "basis": basis, "claim_role": "FORECAST", "context": {
+                "period": "REPORTED_PROJECT_DESIGN_RATE", "production_table_header": _DESIGN_OUTPUT_SECTION.search(context).group(),
+                "reported_product": basis, "literal_scenario": "Scoping design",
+            }}
 
 
 def _coordinates_in_text(quote):
@@ -332,6 +356,8 @@ def resolve_binding(field, quote, context, project, edition, publication, *, cov
                     ("spatially associated" in quote.casefold() and not _named(quote, project))))):
             return None, "FIELD_BINDING_UNBOUND"
         candidate = descriptive_value(field, quote)
+        if candidate is None and field == "forecast_annual_output":
+            candidate = _documented_design_output(quote, context, cover, project)
     if candidate is None:
         return None, "FIELD_BINDING_UNBOUND"
     return {**candidate, "binding_basis": candidate.get("binding_basis", "SOURCE_REGISTERED_TO_PROJECT")}, ""
@@ -341,8 +367,11 @@ def newest_binding(candidates):
     """Choose one literal value from the latest eligible publication and hold ties."""
     if not candidates:
         return None, ""
-    day = max(record["published_at"] for record in candidates)
-    same_day = [item for item in candidates if item["published_at"] == day]
+    def clock(record):
+        return record.get("published_at") or record.get("published_at_upper_bound") or ""
+
+    day = max(map(clock, candidates))
+    same_day = [item for item in candidates if clock(item) == day]
     if len({item["value"] for item in same_day}) > 1:
         return None, "VALUE_CONFLICT"
     return min(same_day, key=lambda item: (item["sha256"], item["page"], item["locator"])), ""

@@ -9,12 +9,13 @@ from pathlib import Path
 import re
 
 from .census_binding_absence import NegativeSourceSurvey, settle_proven_absence
+from .census_binding_diagnostics import PRIORITY_REASONS, explain_processed
 from .census_binding_loop import (
     AUDITED_STATES, RULES, UNSETTLED, ablation, audit_result, audit_sample, build_decision_queue, final_binding_report,
     diagnostic_sample, prioritize_bindings, snapshot_hash, stop_check, terminal_summary, validate_terminal,
 )
 from .census_binding_publication import publication_inventory
-from .census_binding_ocr import OCRPreviewReader, attach_ocr_previews
+from .census_binding_ocr import OCRPreviewReader, attach_ocr_previews, labelled_ocr_options
 from .census_binding_recheck import replay_resource_options, screen_current_location
 from .census_binding_resources import (
     BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, inferred_proof, native_printed_oxide_controls,
@@ -27,8 +28,10 @@ from .census_display_exports import as_json, digest, write_candidate
 from .census_display_standard import cell, entry
 from .census_field_binding import FIELD_RULES, newest_binding, resolve_binding
 from .census_evidence_locations import OriginalLocationIndex, resource_attempts_from_text
+from .census_ocr_worklist import candidate_image_pages, prefetch_image_pages
 from .census_rule_trial_run import MODEL, display_environment
-from .researcher_resource_rules import INFERRED_ONLY, LABEL, SCOPE
+from .pdf_parse_cache import PDFParseCache
+from .researcher_resource_rules import INFERRED_ONLY, LABEL, OCR_LABELLED, SCOPE, publication_bound
 from .sources import IntegrityError
 
 ARTIFACT = "census_field_binding_loop.json.gz"
@@ -107,21 +110,21 @@ def _field_attempt(field, original, project, editions, survey, qualified, cutoff
     if edition is None or not (native := _proof_of_attempt(original, survey)):
         return {**output, "blocking_reason": "SOURCE_VERSION_UNBOUND"}
     stamp = display_temporal(qualified, edition)
-    if not (stamp and stamp.status == "ELIGIBLE" and stamp.publication_date and stamp.publication_date <= cutoff):
+    clock = publication_bound(stamp, cutoff)
+    if not clock:
         return {**output, "blocking_reason": "PUBLICATION_DATE_UNBOUND", "temporal_check": stamp.to_dict() if stamp else None}
     window = _original_window(native, original["page"], original.get("locator"), original["quote"])
     page, locator = original["page"], original.get("locator")
-    structured, blocker = resolve_binding(field, original["quote"], window, project, edition, stamp.publication_date,
+    structured, blocker = resolve_binding(field, original["quote"], window, project, edition, clock["publication_sort_day"],
                                           cover=" ".join(native.pages[0].split())[:1300], lines=_nearby_layout(native, page, locator),
                                           preceding=_preceding_context(native, page, locator), registry=registry)
     if structured is None:
         detail = "VOCABULARY_UNMATCHED" if blocker == "FIELD_BINDING_UNBOUND" and rule == FIELD_RULES["deposit_type"] else ""
-        return {**output, "blocking_reason": blocker, "binding_detail": detail}
+        return {**output, **clock, "blocking_reason": blocker, "binding_detail": detail}
     if structured.get("table_row"):
         output["quote"] = structured["table_row"]
         window = structured["table_header"] + "\n" + window
-    return {**output, "clause": structured, "blocking_reason": "", "published_at": stamp.publication_date,
-            "temporal_decision_id": stamp.decision_id, "context_quote": window,
+    return {**output, **clock, "clause": structured, "blocking_reason": "", "context_quote": window,
             "candidate_value": structured["value"], "source_url": edition.get("final_url") or edition.get("url")}
 
 
@@ -133,7 +136,8 @@ def _entry_from_clause(field, proof, reg):
         "PUBLISHED_MILESTONE" if field == "latest_study" else "SOURCE_EVIDENCE"
     )
     metadata = {"researcher_rule_id": proof["rule_id"], "binding_basis": clause["binding_basis"],
-                "temporal_decision_id": proof["temporal_decision_id"], "context_quote": proof["context_quote"]}
+                "temporal_decision_id": proof["temporal_decision_id"], "context_quote": proof["context_quote"],
+                "published_at_upper_bound": proof.get("published_at_upper_bound")}
     original = {key: proof.get(key) for key in ("sha256", "page", "locator", "quote", "published_at", "read_method")}
     original.update(url=proof["source_url"], metadata=metadata)
     if field == "coordinates":
@@ -141,7 +145,7 @@ def _entry_from_clause(field, proof, reg):
         metadata.update({name: clause[name] for name in ("datum", "transformation", "native_coordinates")})
     if field == "latest_study":
         clause["context"] = {"stage": clause["code"]}
-    return entry(value, role, original, scope=reg.name, statement_date=proof["published_at"], **clause)
+    return entry(value, role, original, scope=reg.name, statement_date=proof.get("published_at") or "", **clause)
 
 
 def _resource_attempts(project, reg, editions, survey, qualified, fields):
@@ -297,6 +301,7 @@ def _choose(options, enabled):
              and set(item.get("eligible_rule_set", ())) <= enabled]
     if not ready:
         return None
+    ready = [item for item in ready if item["rule_id"] != OCR_LABELLED] or ready
     first = ready[0]
     if first["rule_id"] == INFERRED_ONLY:
         return {"state": "NOT_APPLICABLE", "rules": [first["rule_id"]], "evidence": first["proof"]}
@@ -312,40 +317,26 @@ def _choose(options, enabled):
             "evidence": choice, "entry": choice["entry"]}
 
 
-def _ocr_priority(trial, ocr, survey):
-    """Read known table gaps before other keyword-bearing raster pages."""
-    sources = {sha: data for reviews in trial["source_reviews"].values() for sha, data in reviews.items()}
-    pages = [(sha, p) for sha, data in sources.items()
-             for p in sorted(set(data.get("unbound_resource_table_pages", ())) | set(data.get("unreadable_pages", ())))]
-    for sha, page in sorted(pages):
-        if survey.cas.path(sha).is_file() and page <= len(survey.pages(sha)):
-            ocr.read(sha, page)
-
-
-def _ocr_for_project(project, cohort, trial, scope, survey, ocr, cutoff, qualified):
-    fields = {field for field, item in cohort.items()
-              if field in _OXIDE_FIELDS | MI_FIELDS | set(INF_FIELDS) | {"ndpr", "hree_dytb", "magnet_reo", "tenements", "coordinates"}
-              and not project["cells"][field]["entries"]}
+def _ocr_for_project(project, cohort, scope, survey, ocr, cutoff, qualified, pages_by_sha):
+    fields = {field for field in cohort if not project["cells"][field]["entries"]}
     if not fields:
         return defaultdict(list)
     found = defaultdict(list)
-    for sha, info in sorted(trial["source_reviews"][project["project_id"]].items()):
-        edition = scope.get(sha)
-        if not edition or edition["kind"] != "pdf":
+    for sha, edition in sorted(scope.items()):
+        if not pages_by_sha.get(sha) or edition["kind"] != "pdf":
             continue
         pages = survey.pages(sha)
         if not pages:
             continue
         stamp = display_temporal(qualified, edition)
-        day = stamp.publication_date if stamp and stamp.publication_date and stamp.publication_date <= cutoff else None
-        for field, raw in ocr.candidates({**edition, "publication_date": day}, pages, info.get("resource_table_pages", ()), fields,
-                                         explicit_pages=info.get("unbound_resource_table_pages", ())):
-            found[field].append({**raw, "rule_id": LABEL, "blocking_reason": "COLUMN_ROLE",
-                                 "binding_detail": "OCR_REQUIRES_INDEPENDENT_VALUE_CHECK"})
+        clock = publication_bound(stamp, cutoff)
+        for field, raw in ocr.candidates({**edition, "publication_date": clock.get("published_at")}, pages, (), fields,
+                                         selected_pages=pages_by_sha[sha]):
+            found[field].append({**raw, **clock, "rule_id": OCR_LABELLED, "blocking_reason": "COLUMN_ROLE"})
     return found
 
 
-def _positioned_candidates(reg, fields, scope, qualified, images, ocr, preview):
+def _positioned_candidates(reg, fields, scope, qualified, images, ocr, preview, cutoff):
     found = defaultdict(list)
     pages = defaultdict(set)
     for items in images.values():
@@ -353,19 +344,19 @@ def _positioned_candidates(reg, fields, scope, qualified, images, ocr, preview):
             pages[item["sha256"]].add(item["page"])
     for sha, selected in sorted(pages.items()):
         texts = {page: ocr.records[sha, page]["text"] for page in selected if ocr.records.get((sha, page), {}).get("text")}
-        for field, item in preview.candidates(scope[sha], qualified, reg, fields, texts):
+        for field, item in preview.candidates(scope[sha], qualified, reg, fields, texts, cutoff):
             found[field].append(item)
     return found
 
 
-def _process_project(raw, fields, reg, trial, scope, survey, qualified, cutoff, ocr, inputs, preview, registry):
+def _process_project(raw, fields, reg, trial, scope, survey, qualified, cutoff, ocr, inputs, preview, registry, queue):
     indexed = trial["attempt_index"]
     states = {field: _preserved_terminal(raw, field) for field in raw["cells"]}
     inference = inferred_proof(raw, survey) if MI_FIELDS & fields.keys() else None
     controls, resources = _resource_attempts(raw, reg, scope, survey, qualified, fields)
     replayed = replay_resource_options(raw, reg, fields, scope, survey, qualified, cutoff, inputs)
-    images = _ocr_for_project(raw, fields, trial, scope, survey, ocr, cutoff, qualified)
-    previews = _positioned_candidates(reg, fields, scope, qualified, images, ocr, preview)
+    images = _ocr_for_project(raw, fields, scope, survey, ocr, cutoff, qualified, queue)
+    previews = _positioned_candidates(reg, fields, scope, qualified, images, ocr, preview, cutoff)
     candidates, marks = {}, {}
     for field, inherited in sorted(fields.items()):
         trials = [indexed[key] for key in inherited["attempts"] if indexed[key]["attempt_result"] == "LOCATED"]
@@ -381,6 +372,7 @@ def _process_project(raw, fields, reg, trial, scope, survey, qualified, cutoff, 
         for candidate in observations:
             if candidate.get("clause"):
                 candidate["entry"] = _entry_from_clause(field, candidate, reg)
+        observations.extend(labelled_ocr_options(field, previews.get(field, ()), raw["cells"], observations))
         acceptable = [item for item in observations if item.get("entry") or item.get("proof")]
         if states[field]["state"] == UNSETTLED and acceptable:
             candidates[field] = acceptable
@@ -446,7 +438,9 @@ def _apply(board, states, chosen):
         if label == "NOT_APPLICABLE":
             by_id[pid]["cells"][field] = cell(status=label, reason="CENSUS_VALUE_NOT_APPLICABLE") | {"applicability_evidence": proof}
         else:
-            by_id[pid]["cells"][field] = cell([result["entry"]])
+            grade = proof.get("evidence_grade", "VERIFIED")
+            by_id[pid]["cells"][field] = cell([{**result["entry"], "evidence_grade": grade}])
+            state["evidence_grade"] = grade
         numeric = (label == "PRESENT" and (field == "coordinates" or (
             field != "planned_start" and bool(result["entry"]["unit"]) and
             str(result["entry"]["raw_value"]).replace(",", "").replace(".", "", 1).isdigit())))
@@ -548,7 +542,8 @@ def _group_outcomes(marks, states, stamp):
 
 def _project_source_versions(pid, editions, reviews, survey, qualified):
     def priority(edition):
-        return bool(getattr(display_temporal(qualified, edition), "publication_date", None))
+        stamp = display_temporal(qualified, edition)
+        return bool(stamp and stamp.status == "ELIGIBLE"), bool(getattr(stamp, "publication_date", None))
 
     scope = {edition["sha256"]: edition for edition in sorted(editions, key=priority)}
     for sha in sorted(reviews.keys() - scope.keys()):
@@ -558,8 +553,25 @@ def _project_source_versions(pid, editions, reviews, survey, qualified):
     return scope
 
 
-def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=()):
-    if ocr_budget < 0:
+def _prioritize_open_cells(board, cohort, previous_states):
+    grouped = defaultdict(dict)
+    for project in board["projects"]:
+        pid = project["project_id"]
+        for field, cell1 in project["cells"].items():
+            key = pid, field
+            if key in cohort and previous_states.get(key, UNSETTLED) == UNSETTLED:
+                cohort[key]["after_reason"] = cell1["status_reason"] or cohort[key]["after_reason"]
+                grouped[pid][field] = cohort[key]
+    return grouped
+
+
+def _project_order(project, grouped):
+    pid = project["project_id"]
+    return -sum(row["after_reason"] in PRIORITY_REASONS for row in grouped[pid].values()), pid
+
+
+def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(), ocr_cache=None):
+    if ocr_budget is not None and ocr_budget < 0:
         raise ValueError("OCR page budget must be nonnegative")
     files, board, parent, trial, cohort = _open_baseline(root, baseline)
     board, parent, prior = _continuation(board, parent, checkpoint)
@@ -576,22 +588,24 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         cohort.update(additions)
     model_sha = digest(MODEL.read_bytes())
     old_model = prior.get("snapshot", {}).get("ocr_model_sha256", model_sha)
-    ocr = BlankPageOCR(survey, MODEL, ocr_budget, prior.get("ocr_pages", ()) if old_model == model_sha else ())
+    ocr = BlankPageOCR(survey, MODEL, ocr_budget, prior.get("ocr_pages", ()) if old_model == model_sha else (),
+                       PDFParseCache(ocr_cache) if ocr_cache else None)
     preview = OCRPreviewReader(survey, MODEL, root / "config/research_profiles/region_ocr_v1.json")
-    _ocr_priority(trial, ocr, survey)
     previous_rows = {(row["project_id"], row["column_id"]): row for row in prior.get("terminal_ledger", ())}
     if prior and prior["snapshot"]["policy_sha256"] != policy:
         previous_rows = {key: row for key, row in previous_rows.items() if row["state"] != "NEEDS_RESEARCHER_DECISION"}
     previous_states = {key: row["state"] for key, row in previous_rows.items()}
-    grouped = defaultdict(dict)
-    for (pid, field), earlier in cohort.items():
-        if previous_states.get((pid, field), UNSETTLED) == UNSETTLED:
-            grouped[pid][field] = earlier
+    grouped = _prioritize_open_cells(board, cohort, previous_states)
     proposals, marks, states, controls = {}, {}, {}, []
     stamp = {"source_manifest_sha256": parent["inputs"]["source_manifest_sha256"], "policy_sha256": policy,
              "keywords_sha256": digest((root / "config/research_profiles" / KEYWORDS).read_bytes()),
              "cas_snapshot_sha256": _cas_snapshot(survey, trial), "ocr_model_sha256": model_sha}
     keywords = json.loads((root / "config/research_profiles" / KEYWORDS).read_bytes())
+    pages_by_sha = candidate_image_pages(grouped, editions, trial["source_reviews"], survey, ocr, keywords["families"])
+    ocr_coverage = prefetch_image_pages(pages_by_sha, ocr)
+    # Full-source negative claims use existing views. Additional OCR outside the
+    # candidate inventory is a distinct, reportable absence-proof worklist.
+    ocr.remaining = 0
     extra = (root / "config/research_profiles" / ABSENCE_KEYWORDS).read_bytes()
     stamp["absence_keywords_sha256"] = digest(extra)
     negative = NegativeSourceSurvey(survey, ocr, keywords, json.loads(extra)["additional_keywords"],
@@ -599,11 +613,12 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     complete = negative.complete(grouped, trial, editions) if prior else {}
     history = prior.get("numeric_history", [0])
     forecast = expected_impact(cohort, trial, board)
-    for project in sorted(board["projects"], key=lambda p: p["project_id"]):
+    for project in sorted(board["projects"], key=lambda p: _project_order(p, grouped)):
         pid = project["project_id"]
         scope = _project_source_versions(pid, editions[pid], trial["source_reviews"][pid], survey, qualified)
         result, candidate, trace, checks = _process_project(
             project, grouped[pid], registry[pid], trial, scope, survey, qualified, cutoff, ocr, inputs, preview, registry,
+            pages_by_sha,
         )
         states.update({(pid, field): row for field, row in result.items()})
         proposals.update({(pid, field): row for field, row in candidate.items()})
@@ -622,6 +637,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     settle_proven_absence(states, marks, complete)
     attach_ocr_previews(board, marks, chosen)
     rows = [{"project_id": pid, "column_id": col, **result} for (pid, col), result in sorted(states.items())]
+    diagnostics = explain_processed(rows, marks, trial["attempt_index"])
     progress = sum(row.get("numeric", False) for row in rows)
     history = [*history, progress]
     audit = _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, SEED, negative)
@@ -644,6 +660,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     report = {
         "schema": "census-field-binding-loop-v1", "terminal_states": terminal, "decision_queue": queue,
         "audit": audit, "diagnostic_audit": diagnostic, "final_audit": final, "progress_numeric_present": progress,
+        "progress_numeric_by_grade": dict(Counter(row["evidence_grade"] for row in rows if row.get("numeric"))),
         "stop_check": stop_check(rows, history, audit, final), "numeric_history": history,
         "work_groups": [{"column_id": field, "blocking_reason": reason, **value}
                         for (field, reason), value in sorted(outcomes.items())],
@@ -652,10 +669,12 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         "additional_attempt_index": new_index,
         "attempts": [{"project_id": pid, "column_id": col, **mark} for (pid, col), mark in sorted(marks.items())],
         "oxide_controls": controls, "ocr_pages": [{"sha256": sha, "page": page, **v} for (sha, page), v in sorted(ocr.records.items())],
-        "ocr_page_budget": ocr_budget, "forecast": forecast, "worklist": scheduler, "by_column": _counts(rows, marks),
+        "ocr_page_budget": ocr_budget, "ocr_coverage": ocr_coverage, "forecast": forecast,
+        "worklist": scheduler, "by_column": _counts(rows, marks),
         "previous_present": before_present, "fixed_input_keys": len(cohort), "processed_keys": len(marks), "snapshot": stamp,
         "missing_originals": missing_originals(cohort, trial["attempt_index"], survey, states),
         "publication_audit": publications,
+        "processed_dispositions": diagnostics,
         "positioned_ocr_pages": [{"sha256": sha, "page": page, "status": status}
                                  for (sha, page), status in sorted(preview.attempts.items())],
         "diagnostic_new_ocr": [{"sha256": sha, "page": page, **record}
@@ -780,6 +799,8 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
              "census_evidence_locations.py", "deposit_classification.py", "census_binding_publication.py",
              "census_binding_recheck.py", "census_public_disclosures.py", "census_rule_trial_run.py",
              "census_binding_ocr.py",
+             "census_ocr_worklist.py",
+             "census_binding_diagnostics.py",
         )},
     }}
     migration = list(reader(StringIO(decompress(files["migration.csv.gz"]).decode())))[1:]

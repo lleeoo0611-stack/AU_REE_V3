@@ -10,7 +10,7 @@ from .census_restatement_review import compare_restatements
 from .census_rule_trial import is_resource_field, native_proposals
 from .census_rule_trial_run import candidate_attempt, screen_literal_location
 from .issuer_status import index_scope_aliases
-from .researcher_resource_rules import LABEL, SCREENS, SCOPE
+from .researcher_resource_rules import LABEL, SCREENS, SCOPE, publication_bound
 
 
 def screen_current_location(field, literal, project, scope, survey, qualified, cutoff):
@@ -19,12 +19,13 @@ def screen_current_location(field, literal, project, scope, survey, qualified, c
     edition = scope.get(sha)
     temporal = display_temporal(qualified, edition) if edition else None
     first = survey.pages(sha)
-    day = temporal.publication_date if temporal and temporal.status == "ELIGIBLE" else None
+    clock = publication_bound(temporal, cutoff)
     locator = {key: value for key, value in literal.items() if key not in {
         "passed", "required", "applicable", "blocking_reason", "binding_detail", "value_check", "control",
     }}
-    screened = screen_literal_location({**locator, "published_at": day}, field,
+    screened = screen_literal_location({**locator, "published_at": clock.get("publication_sort_day")}, field,
                                        first[0] if first else "", cutoff, index_scope_aliases(project))
+    screened.update(clock)
     return [{**screened, "rule_id": rule, "checks": {key: {
         "status": "PASS" if key in screened["passed"] else "FAIL",
         "detail": screened["passed"].get(key) or screened["blocking_reason"],
@@ -56,9 +57,11 @@ def replay_resource_options(board, project, wanted, scope, survey, qualified, cu
     rows = []
     for edition in scope.values():
         stamp = display_temporal(qualified, edition)
-        if stamp and stamp.status == "ELIGIBLE" and stamp.publication_date:
+        if publication_bound(stamp, cutoff) and edition["kind"] == "pdf":
+            first = len(rows)
             for _ in native_resource_facts(project, edition, survey, stamp, rebinding_rows=rows):
                 pass
+            _bind_publication(rows[first:], stamp, cutoff)
     conflicts = compare_restatements(inputs["comparisons"], survey, project.project_id)
     conflict_fields = {field for field, record in conflicts if record["comparison"] == "CONFLICT"}
     for field, proposal in native_proposals(board, fields, rows, cutoff, conflict_fields, entry):
@@ -75,3 +78,11 @@ def replay_resource_options(board, project, wanted, scope, survey, qualified, cu
                                      "value_check": control["passed"][LABEL]["value_check"],
                                      "entry": entry(value, "AS_REPORTED_RESOURCE", proof, **detail)})
     return found
+
+
+def _bind_publication(rows, stamp, cutoff):
+    clock = publication_bound(stamp, cutoff)
+    for row in rows:
+        row["evidence"].update(clock)
+        for measurement in row["measurements"].values():
+            measurement["proof"].update(clock)

@@ -94,6 +94,16 @@
         "JORC_CLASSIFICATION_UNBOUND"
       ],
       "policy": "Record M&I display fields as not applicable when the selected scoped MRE explicitly reports only the Inferred category."
+    },
+    {
+      "rule_id": "R-OCR-UNCHECKED-LABELLED",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-11",
+      "scope": "all_cases",
+      "screens": [
+        "COLUMN_ROLE"
+      ],
+      "policy": "Permit positioned and otherwise qualified original OCR values in the Census display with OCR_UNCHECKED evidence, actual value-token confidence, and rendered crop provenance. Independently corroborated values are VERIFIED. Formal science and MCDA retain their existing gates."
     }
   ]
 }
