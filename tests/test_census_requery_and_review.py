@@ -86,6 +86,13 @@ class CensusRequeryTests(unittest.TestCase):
         skipped, cause = resolve_binding("development_stage", heading, near, target, edition, D1, registry=registry, is_title=True)
         self.assertIsNone(skipped)
         self.assertEqual(cause, "PROJECT_SCOPE_UNBOUND")
+        quoted = "A final product composition of MREC is used for 75% payability."
+        self.assertIsNone(resolve_binding("product", quoted, quoted, target, edition, D1, registry=registry)[0])
+        quoted = "There are slight differences between the mining inventory evaluated through this DFS published Ore Reserve."
+        self.assertIsNone(resolve_binding("development_stage", quoted, quoted, target, edition, D1, registry=registry)[0])
+        quote = "The Project produced a final product of mixed rare earth carbonate."
+        self.assertIsNone(resolve_binding("product", quote, quote, target, edition, D1,
+                                          registry=registry, cover="Different Project results")[0])
 
     def test_jorc_checklist_and_graphite_estimate_cannot_establish_ree_mre(self):
         project = namedtuple("Project", ("project_id", "name", "aliases"))("p", "Target REE Project", ())

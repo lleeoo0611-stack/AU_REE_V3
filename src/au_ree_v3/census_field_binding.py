@@ -78,7 +78,8 @@ _SCHEDULE = re.compile(r"\b(?:tenement|mining (?:lease|title)|exploration licenc
                        r"\b(?:schedule|table)\s+of\s+(?:mining\s+)?tenements\b", re.I)
 _TITLE_PROJECT_COLUMN = re.compile(r"\b(?:licen[cs]e|tenement|holder)\b.{0,150}\bproject\s+(?:status|area|licen[cs]e)", re.I)
 _PROJECT_NAME_SUFFIX = re.compile(r"\b(?:rare earths?|mineral sands?|critical minerals?|ree|exploration)\b", re.I)
-_REFERENCE_STUDY = re.compile(r"\b(?:in connection with|since|consistent with)\s+(?:the |its )?(?:DFS|PFS|BFS)\b", re.I)
+_REFERENCE_STUDY = re.compile(r"\b(?:in connection with|since|consistent with|evaluated through|used for)\s+(?:the |its |this )?(?:DFS|PFS|BFS)\b|"
+                              r"\b(?:DFS|PFS|BFS)[ -]published\s+(?:Ore Reserves?|Mineral Resources?)\b", re.I)
 _CITATION = re.compile(r"\b(?:sources?|references?)\s*:\s*\S", re.I)
 _MINERAL_ASSOCIATION = re.compile(r"\b(?:is associated with|mineral association|mineral grains?|sample mount)\b", re.I)
 _SCOPED_RATE_BULLET = re.compile(
@@ -86,6 +87,7 @@ _SCOPED_RATE_BULLET = re.compile(
     rf"(?P<qualifier>approximately\s+|~\s*)?(?P<amount>{NUMBER})\s*(?P<unit>tpa|tonnes per annum)[.;]?$",
     re.I,
 )
+_FINANCE_REFERENCE = re.compile(r"\b(?:payability|price assumptions?|basket value|payable metal credits?)\b", re.I)
 _DESIGN_OUTPUT_SECTION = re.compile(r"\bproduction rate\b.{0,140}\b(?:produc(?:ing|es)|output)\s*:", re.I)
 
 
@@ -172,6 +174,8 @@ def _study_confirmed(stage, quote):
 
 
 def _product_value(field, quote):
+    if _FINANCE_REFERENCE.search(quote) and not re.search(r"\b(?:produc(?:e|es|ing)|will be produced|annual output)\b", quote, re.I):
+        return None
     products = {match.lastgroup: match[0] for match in _PRODUCT.finditer(quote)}
     if len(products) != 1 or not _PRODUCTION.search(quote):
         return None
@@ -318,12 +322,12 @@ def _project_mentions(projects):
     return pattern, dict(names)
 
 
-def registered_subject_conflict(quote, preceding, cover, project, registry):
+def registered_subject_conflict(quote, preceding, cover, project, registry, *, further_text=()):
     """Look for affirmative attribution to another project within the source context."""
     if not registry:
         return False
     pattern, projects = _project_mentions(tuple(registry.values()))
-    for text in (quote, preceding, cover):
+    for text in (quote, preceding, cover, *further_text):
         matches = [projects[hit[0].casefold()] for hit in pattern.finditer(text)]
         if matches:
             return project.project_id not in matches[-1]
@@ -384,11 +388,10 @@ def resolve_binding(field, quote, context, project, edition, publication, *, cov
         return None, "PUBLICATION_DATE_UNBOUND"
     if project.project_id not in edition["project_ids"] or _other_subject(quote, quote, project):
         return None, "PROJECT_SCOPE_UNBOUND"
-    fallback = cover if field not in DESCRIPTIVE_FIELDS or len(edition["project_ids"]) == 1 else ""
     # A heading shared by a corporate report does not require an inline name.
     # The adjacent paragraph can still explicitly attribute it to another project.
     local = context if field in DESCRIPTIVE_FIELDS else preceding
-    if (registered_subject_conflict(quote, preceding, local or fallback, project, registry)
+    if (registered_subject_conflict(quote, preceding, local, project, registry, further_text=(cover,))
             or (preceding and _GEOGRAPHIC_OTHER.search(preceding) and not _named(quote, project))):
         return None, "PROJECT_SCOPE_UNBOUND"
     if field == "coordinates":

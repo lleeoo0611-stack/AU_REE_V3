@@ -241,6 +241,7 @@ def apply_mre_absence(board, states, marks, reviews, keywords_sha):
             missing = review["missing_sha256"]
             if (missing and not (review["candidates"] or review["ambiguous"]) and key in marks
                     and states[key]["state"] == UNSETTLED):
+                project["cells"]["mre_status"] = cell(status="NO_SOURCE", reason="SOURCE_NOT_ACQUIRED")
                 states[key] = {"state": MISSING, "evidence": {"missing_sha256": missing,
                                 "documents": review["documents"]}, "changed": True, "numeric": False}
             continue
@@ -286,8 +287,8 @@ def stage_and_class_applicability(board, states, marks, survey):
                   if (pid, field) in marks and states[pid, field]["state"] == UNSETTLED}
         if fields & _STAGE_COLUMNS and (proof := _exploration_proof(cells, survey)):
             for field in fields & _STAGE_COLUMNS:
-                native = {**proof, "rule_id": "NOT_APPLICABLE_STAGE"}
-                cells[field] = cell(status="NOT_APPLICABLE", reason="NOT_APPLICABLE_STAGE") | {"applicability_evidence": native}
+                native = {**proof, "rule_id": "census-display-standard-v1:COMPLETED_SCOPING_OR_ABOVE"}
+                cells[field] = cell(status="NOT_APPLICABLE", reason="CENSUS_VALUE_NOT_APPLICABLE") | {"applicability_evidence": native}
                 states[pid, field] = {"state": "NOT_APPLICABLE", "evidence": native,
                                       "rules": [native["rule_id"]], "changed": True}
         if fields & MI_FIELDS and (proof := inferred_proof(project, survey)):
