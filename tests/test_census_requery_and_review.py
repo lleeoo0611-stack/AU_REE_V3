@@ -10,6 +10,7 @@ from au_ree_v3.census_binding_decisions import assess_rule_drafts
 from au_ree_v3.census_binding_loop import build_decision_queue
 from au_ree_v3.census_evidence_locations import resource_attempts_from_text
 from au_ree_v3.census_field_binding import resolve_binding
+from au_ree_v3.census_resource_review import _page_mentions
 from au_ree_v3.census_government_requery import acquire_requeries, requery_options
 from au_ree_v3.positioned_table_text import word_rails
 from au_ree_v3.sources import ContentStore, HttpResult
@@ -80,6 +81,19 @@ class CensusRequeryTests(unittest.TestCase):
         self.assertEqual(reason, "PROJECT_SCOPE_UNBOUND")
         bound, reason = resolve_binding("latest_study", quote, quote, other, edition, D1, registry=registry, is_title=True)
         self.assertEqual((bound["value"], reason), ("Scoping", ""))
+        heading = "Updated Definitive Feasibility Study Results"
+        near = heading + " Different Project Stage 1 comprises open pit mining."
+        skipped, cause = resolve_binding("development_stage", heading, near, target, edition, D1, registry=registry, is_title=True)
+        self.assertIsNone(skipped)
+        self.assertEqual(cause, "PROJECT_SCOPE_UNBOUND")
+
+    def test_jorc_checklist_and_graphite_estimate_cannot_establish_ree_mre(self):
+        project = namedtuple("Project", ("project_id", "name", "aliases"))("p", "Target REE Project", ())
+        doc = ("JORC Code, 2012 Edition – Table 1\n"
+               "A JORC 2012 Global Mineral Resource of 8.55 million tonnes at 9.0% Total Graphitic Carbon\n")
+        hits = list(_page_mentions({"sha256": HASH}, 1, doc, "text_layer", project, {"p": project}))
+        self.assertEqual([x["role"] for x in hits], ["NOT_A_VALUE", "OTHER_COMMODITY"])
+
 
     def test_dry_run_of_exact_day_precedence_never_selects_without_approval(self):
         rows = [{"published_at": D1, "candidate_value": "DFS"}, {"published_at_upper_bound": D1, "candidate_value": "PFS"}]

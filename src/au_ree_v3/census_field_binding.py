@@ -300,6 +300,7 @@ def _named(text, project):
 def _project_names(project):
     aliases = index_scope_aliases(project)
     parent = re.split(r"\s+[—–]\s+", project.name, maxsplit=1)[0]
+    parent = re.split(r"\s+(?:development study|resource estimate study) within\s+", parent, maxsplit=1, flags=re.I)[0]
     short = _PROJECT_NAME_SUFFIX.split(parent, maxsplit=1)[0].removesuffix(" Project").strip(" -–—")
     if len(short) >= 4:
         aliases = (*aliases, short)
@@ -383,8 +384,12 @@ def resolve_binding(field, quote, context, project, edition, publication, *, cov
         return None, "PUBLICATION_DATE_UNBOUND"
     if project.project_id not in edition["project_ids"] or _other_subject(quote, quote, project):
         return None, "PROJECT_SCOPE_UNBOUND"
-    if registered_subject_conflict(quote, preceding, cover if field not in DESCRIPTIVE_FIELDS or len(edition["project_ids"]) == 1 else "", project, registry) or (
-            preceding and _GEOGRAPHIC_OTHER.search(preceding) and not _named(quote, project)):
+    fallback = cover if field not in DESCRIPTIVE_FIELDS or len(edition["project_ids"]) == 1 else ""
+    # A heading shared by a corporate report does not require an inline name.
+    # The adjacent paragraph can still explicitly attribute it to another project.
+    local = context if field in DESCRIPTIVE_FIELDS else preceding
+    if (registered_subject_conflict(quote, preceding, local or fallback, project, registry)
+            or (preceding and _GEOGRAPHIC_OTHER.search(preceding) and not _named(quote, project))):
         return None, "PROJECT_SCOPE_UNBOUND"
     if field == "coordinates":
         candidate = coordinate_table_pair(lines, project)
