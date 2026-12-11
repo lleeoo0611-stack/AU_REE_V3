@@ -2,16 +2,19 @@
 
 from collections import defaultdict
 from dataclasses import asdict
+from decimal import Decimal
 from functools import lru_cache
 import re
 from statistics import median
 
 from .census_display_evidence import display_temporal
+from .census_display_standard import entry
 from .census_evidence_locations import positioned_table_locations, resource_attempts_from_text
 from .census_field_binding import resolve_binding
 from .documents import DocumentError, PDFDocument
 from .issuer_status import index_scope_aliases
 from .native_table_discovery import discover_page_rows
+from .researcher_resource_rules import OCR_LABELLED, publication_bound
 from .region_ocr import load_region_ocr_policy, open_region_ocr
 
 OCR_UNCHECKED = "OCR_UNCHECKED"
@@ -81,6 +84,17 @@ def _evidence(result, location, words_at, edition, day):
     }
 
 
+def _value_confidence(proof, tokens):
+    """Take the minimum actual OCR word confidence for the positioned value tokens."""
+    observed = proof["raw_ocr_text"].split()
+    confidences = proof["confidence"]
+    needed = {str(token).replace(",", "").strip("°") for token in tokens}
+    matched = [(token.replace(",", "").strip("°"), confidence) for token, confidence in zip(observed, confidences, strict=True)]
+    if not needed or not needed <= {token for token, _ in matched}:
+        return None
+    return str(min(Decimal(confidence) for token, confidence in matched if token in needed))
+
+
 def positioned_ocr_candidates(result, edition, day, project, fields):
     """Qualify anchored image reads for display, including physical OCR evidence."""
     lines, words_at = _layout(result)
@@ -104,7 +118,7 @@ def positioned_ocr_candidates(result, edition, day, project, fields):
         seen.add(quote)
         value, _ = resolve_binding(field, quote, quote, project, edition, day)
         if value and (proof := _evidence(result, location, words_at, edition, day)):
-            yield field, {"value": value["value"], "unit": value.get("native_crs", "degrees"),
+            yield field, {"value": value["value"], "unit": "degrees",
                           "scope": project.name, "location": value, "status": OCR_UNCHECKED, "evidence": proof}
 
 
@@ -128,16 +142,72 @@ class OCRPreviewReader:
         self.attempts[sha, page] = "READ" if result.words else "OCR_UNREADABLE"
         return result
 
-    def candidates(self, edition, qualified, project, fields, pages):
-        timestamp = display_temporal(qualified, edition)
-        if not timestamp or timestamp.status != "ELIGIBLE" or not timestamp.publication_date:
+    @lru_cache(maxsize=128)
+    def crop_hash(self, sha, page, bbox):
+        try:
+            with open_region_ocr(self.survey.cas.read(sha), sha, model_path=self.model, policy=self.policy) as reader:
+                return reader.render(page, bbox).sha256
+        except (ValueError, OSError, DocumentError):
+            return None
+
+    def candidates(self, edition, qualified, project, fields, pages, cutoff):
+        clock = publication_bound(display_temporal(qualified, edition), cutoff)
+        if not clock:
             return
         for page, text in sorted(pages.items()):
             if not _POSSIBLE_TABLE.search(text) and not ("coordinates" in fields and "coordinates" in text.casefold()):
                 continue
             if result := self._positioned(edition["sha256"], page):
-                for field, candidate in positioned_ocr_candidates(result, edition, timestamp.publication_date, project, fields):
-                    yield field, {**candidate, "temporal_decision_id": timestamp.decision_id}
+                for field, candidate in positioned_ocr_candidates(result, edition, clock["publication_sort_day"], project, fields):
+                    proof = candidate["evidence"] | clock
+                    tokens = candidate.get("location", {}).get("native_coordinates", (candidate["value"],))
+                    confidence = _value_confidence(proof, tokens)
+                    if confidence is None:
+                        continue
+                    if crop := self.crop_hash(proof["sha256"], page, tuple(proof["region"]["bbox"])):
+                        yield field, {**candidate, "evidence": proof | {"ocr_confidence": confidence, "crop_sha256": crop}}
+
+
+def _same_selected_resource(field, candidate, cells):
+    proof = candidate["evidence"]
+    if field == "coordinates":
+        return True
+    # Image-only statements cannot select an MRE or substitute a row in a
+    # tonnage/grade/contained triplet. The displayed composition must already
+    # belong to a qualified, matching statement and its printed location.
+    scope = " ".join(candidate["scope"].casefold().split())
+    anchors = cells["mre_scope"]["entries"]
+    return field.startswith("el_") and any(
+        scope == " ".join(item["scope"].casefold().split())
+        and item["evidence"]["sha256"] == proof["sha256"]
+        and item["evidence"]["page"] == proof["page"]
+        and item["category"].casefold().replace("_only", "") == candidate["classification"].casefold()
+        for item in anchors
+    )
+
+
+def labelled_ocr_options(field, candidates, cells, observations):
+    """Publish independently labelled OCR evidence only through the display contract."""
+    if any(row["blocking_reason"] in {"VALUE_CONFLICT", "RESOURCE_STATEMENT_CONFLICT"} for row in observations):
+        return ()
+    eligible = []
+    for candidate in candidates:
+        proof = candidate["evidence"]
+        if not (proof.get("crop_sha256") and proof.get("ocr_confidence") is not None
+                and _same_selected_resource(field, candidate, cells)):
+            continue
+        details = {k: v for k, v in proof.items() if k not in {"page", "sha256", "locator", "quote", "url", "published_at"}}
+        if candidate.get("location"):
+            details["native_location"] = candidate["location"]
+        output = entry(candidate["value"], "SOURCE_EVIDENCE", proof | {"metadata": details},
+                       badges=[OCR_UNCHECKED], evidence_grade=OCR_UNCHECKED,
+                       unit=candidate["unit"], scope=candidate["scope"], category=candidate.get("classification", ""))
+        eligible.append({**proof, "candidate_value": candidate["value"], "scope_text": candidate["scope"],
+                         "classification": candidate.get("classification"), "unit": candidate["unit"],
+                         "read_method": ["ocr", "table_structure"], "source_role": "ORIGINAL",
+                         "blocking_reason": "", "attempt_result": "LOCATED", "rule_id": OCR_LABELLED,
+                         "evidence_grade": OCR_UNCHECKED, "entry": output})
+    return eligible
 
 
 def attach_ocr_previews(board, marks, chosen):
@@ -151,8 +221,11 @@ def attach_ocr_previews(board, marks, chosen):
                 item["blocking_reason"] in {"VALUE_CONFLICT", "RESOURCE_STATEMENT_CONFLICT"}
                 for item in mark["binding_attempts"]):
             continue
-        latest = max(item["evidence"]["published_at"] for item in candidates)
-        same_day = [item for item in candidates if item["evidence"]["published_at"] == latest]
+        def sort_clock(item):
+            return item["evidence"].get("publication_sort_day") or item["evidence"]["published_at"]
+
+        latest = max(map(sort_clock, candidates))
+        same_day = [item for item in candidates if sort_clock(item) == latest]
         if len({(item["value"], item["unit"], item["scope"], item.get("classification")) for item in same_day}) == 1:
             groups[pid][field]["ocr_candidate"] = min(same_day, key=lambda item: (
                 item["evidence"]["sha256"], item["evidence"]["page"], item["evidence"]["locator"]))

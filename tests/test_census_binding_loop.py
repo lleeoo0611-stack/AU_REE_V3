@@ -15,14 +15,15 @@ from au_ree_v3.census_binding_resources import (
     reported_ndpr_group,
 )
 from au_ree_v3.census_binding_run import _choose, missing_originals
-from au_ree_v3.census_binding_ocr import attach_ocr_previews, positioned_ocr_candidates
+from au_ree_v3.census_binding_ocr import attach_ocr_previews, labelled_ocr_options, positioned_ocr_candidates
 from au_ree_v3.census_field_binding import coordinate_table_pair, descriptive_value, local_project_context, newest_binding, reported_coordinate_pair, resolve_binding
 from au_ree_v3.census_public_disclosures import frozen_asx_publication
 from au_ree_v3.contracts.round_summary import _binding_loop_violations, binding_audit_can_merge
-from au_ree_v3.contracts.temporal import TemporalEvidence
+from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.documents import OCRRuntime, PDFDocument
 from au_ree_v3.region_ocr import OCRWord
-from au_ree_v3.researcher_resource_rules import INFERRED_ONLY
+from au_ree_v3.census_ocr_worklist import prefetch_image_pages
+from au_ree_v3.researcher_resource_rules import INFERRED_ONLY, date_receipt, publication_bound
 from au_ree_v3.resource_table_binding import layout_line_spans
 from au_ree_v3.sources import IntegrityError
 
@@ -33,6 +34,48 @@ ORIGINAL = {"sha256": SHA, "page": 6, "locator": "PDF page 6, line 9", "quote": 
 
 
 class CensusBindingTests(unittest.TestCase):
+    def test_exact_capture_is_an_upper_bound_without_inventing_a_publication_day(self):
+        proof = TemporalEvidence(SHA, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-28", "fixed capture", SHA)
+        clock = evaluate_temporal(source_sha256=SHA, cutoff="2026-12-01", observation_role="DOCUMENT",
+                                  acquired_at="2026-11-27T22:00:00+00:00", evidence=(proof,))
+        selection = publication_bound(clock, "2026-12-01")
+        self.assertIsNone(selection["published_at"])
+        self.assertEqual(selection["published_at_upper_bound"], "2026-11-28")
+        result, reason = date_receipt(selection | {"metadata": {"temporal_decision_id": clock.decision_id}},
+                                      {}, [], "2026-12-01")
+        self.assertEqual((result["value"], result["publication_date"], reason), ("NOT_DISCLOSED", None, ""))
+        self.assertEqual(result["published_at_upper_bound"], "2026-11-28")
+        self.assertEqual(publication_bound(clock, "2026-11-27"), {})
+
+    def test_ocr_queue_accounts_for_success_and_unreadable_without_a_cap(self):
+        ocr = SimpleNamespace(records={(SHA, 1): {"status": "READ"}}, remaining=None,
+                              recognize=lambda digest, page: {"status": "OCR_UNREADABLE" if page == 3 else "READ"})
+        result = prefetch_image_pages({SHA: (1, 2, 3)}, ocr)
+        self.assertEqual(result, {"candidate_pages": 3, "read": 2, "unreadable": 1, "not_run": 0,
+                                  "newly_attempted": 2, "reused": 1})
+
+    def test_labelled_ocr_option_has_no_formal_lineage_and_requires_crop_measurement(self):
+        proof = {**ORIGINAL, "ocr_confidence": "39.5", "crop_sha256": SHA}
+        candidate = {"value": "-30.07, 120.01", "unit": "degrees", "scope": "Target", "evidence": proof}
+        option, = labelled_ocr_options("coordinates", [candidate], {}, [])
+        item = option["entry"]
+        self.assertEqual((item["evidence_grade"], item["badges"]), ("OCR_UNCHECKED", ["OCR_UNCHECKED"]))
+        self.assertNotIn("formal_key", item)
+        self.assertFalse(labelled_ocr_options("coordinates", [candidate], {}, [{"blocking_reason": "VALUE_CONFLICT"}]))
+        self.assertFalse(labelled_ocr_options("coordinates", [candidate | {"evidence": ORIGINAL}], {}, []))
+        self.assertFalse(labelled_ocr_options("inf_treo_grade", [candidate], {"mre_scope": {"entries": []}}, []))
+
+    def test_product_rate_bullet_needs_same_project_production_table(self):
+        project = SimpleNamespace(project_id="owner", name="Target Project", aliases=())
+        quote = "• REO: approximately 5 tpa."
+        shape = "Production rate 3.6 to 4.0 million tonnes per annum (Mtpa) mine, producing: " + quote
+        with patch("au_ree_v3.census_field_binding.index_scope_aliases", return_value=("Target",)):
+            value, _ = resolve_binding("forecast_annual_output", quote, shape, project, {"project_ids": ["owner"]},
+                                       "2026-11-28", cover="Scoping Report Target Project")
+            self.assertEqual((value["value"], value["raw_value"], value["basis"]), ("approximately 5", "5", "REO"))
+            self.assertFalse(resolve_binding("forecast_annual_output", quote, quote, project, {"project_ids": ["owner"]},
+                                             "2026-11-28", cover="Scoping Report Target Project")[0])
+
     def test_frozen_official_path_checks_edition_and_cutoff(self):
         capture = "3" * 64
         edition = {"url": "https://announcements.asx.com.au/asxpdf/20260324/pdf/test.pdf",

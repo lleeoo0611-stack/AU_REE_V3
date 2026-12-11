@@ -195,6 +195,7 @@ def candidate_attempt(proposal):
         "candidate_value": item["raw_value"], "display_value": item["value"], "unit": item.get("raw_unit") or item.get("unit"),
         "classification": item.get("category"), "scope_text": item.get("scope"),
         "source_role": proposal["source_role"], "published_at": proof.get("published_at"),
+        **{key: proof[key] for key in ("published_at_upper_bound", "temporal_check") if key in proof},
         "attempt_result": "LOCATED", "required": proposal["required"], "applicable": proposal.get("applicable", proposal["required"]),
         "passed": proposal["passed"],
         "blocking_reason": proposal["blocking_reason"], "value_check": proposal["value_check"],

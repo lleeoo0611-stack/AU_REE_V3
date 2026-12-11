@@ -1,0 +1,408 @@
+{
+  "candidate_id": "297501057a57cfb95ea8ba206d5643de660d0fd56dae095d1ad8315183bca6a5",
+  "holdouts": {
+    "completed": 20,
+    "missed": 0,
+    "sample_size": 20,
+    "status": "PASS"
+  },
+  "missing_originals": [
+    {
+      "affected_cells": 33,
+      "affected_projects": 2,
+      "projects": [
+        "Aileron Niobium–REE Project",
+        "Deep Leads – Rubble Mound – Wind Break REE Project"
+      ],
+      "publisher": "Geoscience Australia",
+      "recorded_title": null,
+      "sha256": "521f635719be168642c115c14451aabf1f2e803cfef71cb72704c5d62d7e8d2b",
+      "source_key": "published-original-db23062069f35be5",
+      "urls": [
+        "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/7/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+      ]
+    },
+    {
+      "affected_cells": 39,
+      "affected_projects": 2,
+      "projects": [
+        "Mt Stirling — Yttria resource scope",
+        "Yttria REE Project"
+      ],
+      "publisher": null,
+      "recorded_title": null,
+      "sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+      "source_key": "seed-d9e031190ec9ad33cdcecf8d",
+      "urls": [
+        "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739"
+      ]
+    },
+    {
+      "affected_cells": 39,
+      "affected_projects": 2,
+      "projects": [
+        "Mt Stirling — Yttria resource scope",
+        "Yttria REE Project"
+      ],
+      "publisher": "ASX",
+      "recorded_title": null,
+      "sha256": "8300cd6ad041483e92ec9d155b14f0c4783ad50ce14fe2956eb6f2a296e0800e",
+      "source_key": "historical-source-d9e031190ec9ad33cdce",
+      "urls": [
+        "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739"
+      ]
+    },
+    {
+      "affected_cells": 20,
+      "affected_projects": 1,
+      "projects": [
+        "Wudinna Rare Earths Project"
+      ],
+      "publisher": "London Stock Exchange",
+      "recorded_title": null,
+      "sha256": "8b7fc66683ca8e5866c19dad106068df930bcd87b75753c8d74557d8ed1089e8",
+      "source_key": "seed-bf91e3dc9c32d80730e6eb9f",
+      "urls": [
+        "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87"
+      ]
+    },
+    {
+      "affected_cells": 33,
+      "affected_projects": 1,
+      "projects": [
+        "Kenny Li–REE Exploration Project — EverGreen"
+      ],
+      "publisher": "ASX",
+      "recorded_title": null,
+      "sha256": "8c210f088e692ac231ece84cc5df107de315e0e0df20727468dba0338d1aca50",
+      "source_key": "historical-source-0d30e471dbc41efbcf19",
+      "urls": [
+        "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02669486-6A1151580"
+      ]
+    },
+    {
+      "affected_cells": 36,
+      "affected_projects": 1,
+      "projects": [
+        "Voyager Rare Earth Project — Tasmania"
+      ],
+      "publisher": "ASX",
+      "recorded_title": null,
+      "sha256": "960a2d39cbbf110443489e03750bf2feffa17392a493fbc50891a884398a7fca",
+      "source_key": "historical-source-b001cf144f44f581bccf",
+      "urls": [
+        "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02696214-6A1162755"
+      ]
+    },
+    {
+      "affected_cells": 27,
+      "affected_projects": 1,
+      "projects": [
+        "Coburn Mineral Sands Project"
+      ],
+      "publisher": "Geoscience Australia",
+      "recorded_title": null,
+      "sha256": "9e1ac5bb894d90776dc6622d671213fe64a5f01ebf595fb31b2111198e9ef0ab",
+      "source_key": "published-original-2c73212a437728b8",
+      "urls": [
+        "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/6/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+      ]
+    },
+    {
+      "affected_cells": 57,
+      "affected_projects": 3,
+      "projects": [
+        "Avonbank Mineral Sands Project",
+        "Balranald Mineral Sands Project",
+        "Donald Rare Earth and Mineral Sands Project — MIN5532 resource scope"
+      ],
+      "publisher": "Geoscience Australia",
+      "recorded_title": null,
+      "sha256": "a197d77204b48c235a566e0e54d039abaccca2b6b68807baa86f526d1af47841",
+      "source_key": "published-original-f2a67e58a6ef40b7",
+      "urls": [
+        "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/5/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+      ]
+    },
+    {
+      "affected_cells": 377,
+      "affected_projects": 11,
+      "projects": [
+        "Bencubbin REE Project",
+        "Cascade REE Project — Zinc of Ireland",
+        "Coondina REE Project — historical MinRex drilling",
+        "East Laverton REE Exploration Project — Pt Kidman area",
+        "Graceland REE Project — EMU",
+        "Grass Patch REE Project — OD6 tenements",
+        "Hines Hill REE Project",
+        "Rankin Dome Rare Earth Project",
+        "Splinter",
+        "Viper REE Project — EMU",
+        "West Arunta Project — Luni Niobium–REE scope"
+      ],
+      "publisher": "public-services.slip.wa.gov.au",
+      "recorded_title": null,
+      "sha256": "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef",
+      "source_key": "historical-source-e1c26783b5041ebdfc3e",
+      "urls": [
+        "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining_WFS/MapServer/0/query?f=json&where=%28UPPER%28site_commo%29+LIKE+%27%25REE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25XENOTIME%25%27+OR+UPPER%28commodity%29+LIKE+%27%25REE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28commodity%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25XENOTIME%25%27%29&outFields=%2A&returnGeometry=true&resultOffset=0&resultRecordCount=500&orderByFields=site_code"
+      ]
+    },
+    {
+      "affected_cells": 20,
+      "affected_projects": 1,
+      "projects": [
+        "Wudinna Rare Earths Project"
+      ],
+      "publisher": "www.londonstockexchange.com",
+      "recorded_title": null,
+      "sha256": "b8884d378573a1d70d70e8ef8b6a03f37a80e1667c5544a451ab3f8ccaa613f2",
+      "source_key": "historical-source-bf91e3dc9c32d80730e6",
+      "urls": [
+        "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87"
+      ]
+    },
+    {
+      "affected_cells": 27,
+      "affected_projects": 1,
+      "projects": [
+        "Coburn Mineral Sands Project"
+      ],
+      "publisher": null,
+      "recorded_title": null,
+      "sha256": "cbf50bc93cfe8faccbd3530edfc4abfc5b869ef46bc213091526303c0912c4cd",
+      "source_key": "seed-46b4fcea597665c6e5bd6eff",
+      "urls": [
+        "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02699350-6A1163850"
+      ]
+    },
+    {
+      "affected_cells": 27,
+      "affected_projects": 1,
+      "projects": [
+        "Coburn Mineral Sands Project"
+      ],
+      "publisher": "ASX",
+      "recorded_title": null,
+      "sha256": "dd2479fb850750d3cf0ddd3b6aef5608ada1f68f663ac6dbf13bae565e553e0a",
+      "source_key": "historical-source-46b4fcea597665c6e5bd",
+      "urls": [
+        "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02699350-6A1163850"
+      ]
+    },
+    {
+      "affected_cells": 11,
+      "affected_projects": 1,
+      "projects": [
+        "Nowie Rare Earths and Mineral Sands Project — VHM"
+      ],
+      "publisher": "opendata.maps.vic.gov.au",
+      "recorded_title": null,
+      "sha256": "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a",
+      "source_key": "historical-source-10dd62bd3d7ca99cca5b",
+      "urls": [
+        "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844"
+      ]
+    }
+  ],
+  "mre_priority_cases": {
+    "AU-14f7cb8ca1fcd58f536c": {
+      "input": 28,
+      "name": "Central Gawler REE Exploration Project — Indiana",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 2,
+        "NO_SELECTED_MRE": 25,
+        "RESOURCE_STATEMENT_UNBOUND": 1
+      }
+    },
+    "AU-2ab3e8eb7b5784e64f9b": {
+      "input": 28,
+      "name": "Duke Rare Earth Project",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 3,
+        "NO_SELECTED_MRE": 6,
+        "RESOURCE_STATEMENT_UNBOUND": 19
+      }
+    },
+    "AU-3eaa906d8230334ef698": {
+      "input": 28,
+      "name": "Mukinbudin REE Project",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 2,
+        "NO_SELECTED_MRE": 26
+      }
+    },
+    "AU-430f216ca620b69af5f9": {
+      "input": 28,
+      "name": "Charley Creek South-East Project — historical URO EL33006 exploration",
+      "qualified_cells": [],
+      "remaining": {
+        "NO_SELECTED_MRE": 26,
+        "RESOURCE_STATEMENT_UNBOUND": 2
+      }
+    },
+    "AU-70fc8a7de18ad8209c32": {
+      "input": 28,
+      "name": "Charley Creek North-East Project — historical URO EL33000 exploration",
+      "qualified_cells": [],
+      "remaining": {
+        "NO_SELECTED_MRE": 28
+      }
+    },
+    "AU-7135b2eb1d3f193da9a6": {
+      "input": 28,
+      "name": "Gilberton REE Exploration Project — ActivEX",
+      "qualified_cells": [],
+      "remaining": {
+        "NO_SELECTED_MRE": 25,
+        "RESOURCE_STATEMENT_UNBOUND": 3
+      }
+    },
+    "AU-75fe0f1a81005bd19586": {
+      "input": 28,
+      "name": "Durack REE–Ti–Zr Exploration Project — historical BPM option",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 2,
+        "NO_SELECTED_MRE": 26
+      }
+    },
+    "AU-88dfe58aac214c33e576": {
+      "input": 28,
+      "name": "Aramac Rare Earth Element Project — ActivEX",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 1,
+        "NO_SELECTED_MRE": 25,
+        "RESOURCE_STATEMENT_UNBOUND": 2
+      }
+    },
+    "AU-97137ef07af49e3607b2": {
+      "input": 28,
+      "name": "Charley Creek North Project — historical URO EL33004 exploration",
+      "qualified_cells": [],
+      "remaining": {
+        "NO_SELECTED_MRE": 28
+      }
+    },
+    "AU-c4391f8d2a6690076436": {
+      "input": 28,
+      "name": "Arunta West REE Project — Norwest",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 2,
+        "NO_SELECTED_MRE": 7,
+        "RESOURCE_STATEMENT_UNBOUND": 19
+      }
+    },
+    "AU-d0827cf51def7e0014fc": {
+      "input": 28,
+      "name": "Rocky Gully Scandium–REE–Gallium Project",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 2,
+        "NO_SELECTED_MRE": 23,
+        "RESOURCE_STATEMENT_UNBOUND": 3
+      }
+    },
+    "AU-d99cf357d160df73387c": {
+      "input": 28,
+      "name": "Southern Cross Li-REE Project — GCX",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 1,
+        "NO_SELECTED_MRE": 27
+      }
+    },
+    "AU-e6d859a831ed5954b440": {
+      "input": 28,
+      "name": "Kenny Li–REE Exploration Project — EverGreen",
+      "qualified_cells": [],
+      "remaining": {
+        "COLUMN_ROLE": 2,
+        "NO_SELECTED_MRE": 26
+      }
+    }
+  },
+  "original_sha256_verified_in_both_stores": true,
+  "times": {
+    "eligible_rejected_as_undated": 0
+  },
+  "written": [
+    {
+      "basis": "REO",
+      "column_id": "forecast_annual_output",
+      "evidence_grade": "VERIFIED",
+      "from_status_reason": "APPLICABILITY_UNPROVEN",
+      "locator": "PDF page 18, line 54, folded span 21:26",
+      "numeric": true,
+      "page": 18,
+      "project": "Euston Mineral Sands Project",
+      "project_id": "AU-3a0020b6daf659f62138",
+      "publication_date": null,
+      "published_at_upper_bound": "2026-11-28",
+      "quote": "• REO: approximately 5 tpa.",
+      "raw_value": "5",
+      "source_sha256": "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70",
+      "unit": "tpa",
+      "value": "approximately 5"
+    },
+    {
+      "basis": "",
+      "column_id": "tenements",
+      "evidence_grade": "VERIFIED",
+      "from_status_reason": "EVIDENCE_UNBOUND",
+      "locator": "PDF page 15, line 8, folded span 0:7",
+      "numeric": false,
+      "page": 15,
+      "project": "Goschen — Area 1 resource scope",
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "publication_date": null,
+      "published_at_upper_bound": "2026-11-30",
+      "quote": "RL 6806 NW Victoria VHM Ltd Goschen Current 296 10/01/2020 09/01/2027",
+      "raw_value": "RL6806",
+      "source_sha256": "001b9dbbf158e14774dfad187fb89a1c56e0d1d9e0ee1d8911308c1132751f29",
+      "unit": "",
+      "value": "RL6806"
+    },
+    {
+      "basis": "",
+      "column_id": "development_stage",
+      "evidence_grade": "VERIFIED",
+      "from_status_reason": "EVIDENCE_UNBOUND",
+      "locator": "PDF page 1, line 11, folded span 20:42",
+      "numeric": false,
+      "page": 1,
+      "project": "Yangibana Rare Earths and Niobium Project",
+      "project_id": "AU-908fd6f4461622e89548",
+      "publication_date": null,
+      "published_at_upper_bound": "2026-11-28",
+      "quote": "released an updated Definitive Feasibility Study (“DFS”) for Stage 1 of the Yangibana Rare Earths and",
+      "raw_value": "DFS",
+      "source_sha256": "188f2437560f2ec98af07e444782bd40a7612450b51c988bbe97c3e412dccd70",
+      "unit": "",
+      "value": "DFS"
+    },
+    {
+      "basis": "HMC",
+      "column_id": "forecast_annual_output",
+      "evidence_grade": "VERIFIED",
+      "from_status_reason": "EVIDENCE_UNBOUND",
+      "locator": "PDF page 22, line 5, folded span 61:71",
+      "numeric": true,
+      "page": 22,
+      "project": "Copi Mineral Sands Project",
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "publication_date": null,
+      "published_at_upper_bound": "2026-11-28",
+      "quote": "equipment to produce HMC stockpiles (producing an average of 350,000tpa of heavy",
+      "raw_value": "350,000",
+      "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+      "unit": "tpa",
+      "value": "350,000"
+    }
+  ]
+}

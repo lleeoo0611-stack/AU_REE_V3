@@ -3,6 +3,7 @@
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
+from hashlib import sha256
 import re
 from subprocess import SubprocessError
 
@@ -10,8 +11,9 @@ from .census_display_evidence import display_temporal
 from .census_display_oxide_geometry import coordinate_oxide_facts
 from .census_evidence_locations import resource_attempts_from_text
 from .cerium_reconciliation import verify_cerium_component
-from .documents import DocumentError, OCRConfig, run_tesseract
+from .documents import DocumentError, OCRConfig, ocr_engine_version, run_tesseract
 from .normalization import reported_interval
+from .pdf_parse_cache import PDFViewKey, parser_source_fingerprint
 from .researcher_resource_rules import INFERRED_ONLY
 from .resource_measurements import ResourceCell
 from .resource_table_binding import layout_line_spans
@@ -424,24 +426,26 @@ def normalized_cerium_panel(project, panel, survey):
 
 
 class BlankPageOCR:
-    """Re-read bounded image pages with the existing Tesseract engine, leaving raw leads in shadow."""
+    """Read image pages with the pinned Tesseract engine and retain per-page provenance."""
 
-    def __init__(self, survey, model, budget, prior=()):
+    def __init__(self, survey, model, budget, prior=(), cache=None):
         self.survey = survey
         self.config = OCRConfig(model, dpi=170)
         self.remaining = budget
+        self.cache = cache
+        self.model_fingerprint = sha256(model.read_bytes()).hexdigest() if cache else None
         self.records = {(row["sha256"], row["page"]): {k: v for k, v in row.items() if k not in {"sha256", "page"}}
                         for row in prior if row["status"] == "OCR_UNREADABLE"
                         or (row["status"] == "READ" and row.get("text"))}
 
-    @lru_cache(maxsize=32)
-    def image_pages(self, sha, text_pages):
+    @lru_cache(maxsize=256)
+    def image_pages(self, sha, text_pages, keywords=()):
         import pymupdf
 
         result = []
         with pymupdf.open(stream=self.survey.cas.read(sha), filetype="pdf") as original:
             for index, text in enumerate(text_pages):
-                if not _OXIDE_PAGE.search(text) and text.strip():
+                if text.strip() and not _OXIDE_PAGE.search(text) and not any(k in text.casefold() for k in keywords):
                     continue
                 page = original[index]
                 if any((item["bbox"][2] - item["bbox"][0]) * (item["bbox"][3] - item["bbox"][1])
@@ -456,27 +460,44 @@ class BlankPageOCR:
             return prior["text"]
         if prior.get("status") == "OCR_UNREADABLE":
             return ""
-        if self.remaining <= 0:
+        if self.remaining is not None and self.remaining <= 0:
             self.records[sha, page] = {"status": "NOT_RUN", "detail": "RUNTIME_PAGE_BUDGET"}
             return ""
+        if self.remaining is not None:
+            self.remaining -= 1
+        self.records[sha, page] = self.recognize(sha, page)
+        return self.records[sha, page].get("text", "")
+
+    def recognize(self, sha, page):
+        """Return immutable page evidence without modifying scheduling state."""
+        if self.cache is None:
+            return self._recognize_uncached(sha, page)
         import pymupdf
 
-        self.remaining -= 1
-        body = self.survey.cas.read(sha)
+        key = PDFViewKey(sha, "census-blank-page-ocr", ocr_engine_version(), parser_source_fingerprint("documents.py"),
+                         {"view": "full-page-layout-v1", "physical_page": page, "model_sha256": self.model_fingerprint,
+                          "renderer": pymupdf.VersionFitz, "dpi": self.config.dpi, "psm": self.config.page_segmentation_mode})
+        return self.cache.get_or_build(key, lambda: self._recognize_uncached(sha, page), dict, dict)
+
+    def _recognize_uncached(self, sha, page):
+        import pymupdf
+
         try:
-            with pymupdf.open(stream=body, filetype="pdf") as original:
+            with pymupdf.open(stream=self.survey.cas.read(sha), filetype="pdf") as original:
                 image = original[page - 1].get_pixmap(dpi=self.config.dpi, alpha=False).tobytes("png")
             text = run_tesseract(image, self.config)
-        except (DocumentError, SubprocessError, OSError, ValueError):
-            self.records[sha, page] = {"status": "OCR_UNREADABLE"}
-            return ""
-        self.records[sha, page] = {"status": "READ", "text": text} if text.strip() else {"status": "OCR_UNREADABLE"}
-        return text
+        except (DocumentError, SubprocessError, OSError, ValueError, IndexError) as error:
+            return {"status": "OCR_UNREADABLE", "detail": type(error).__name__}
+        proof = {"page_image_sha256": sha256(image).hexdigest(), "dpi": self.config.dpi,
+                 "page_segmentation_mode": self.config.page_segmentation_mode}
+        return proof | ({"status": "READ", "text": text} if text.strip()
+                        else {"status": "OCR_UNREADABLE", "detail": "EMPTY_OCR_TEXT"})
 
-    def candidates(self, edition, pages, located_pages, fields, *, explicit_pages=()):
+    def candidates(self, edition, pages, located_pages, fields, *, explicit_pages=(), selected_pages=None):
         sha = edition["sha256"]
-        relevant = set(explicit_pages) | set(self.image_pages(sha, tuple(pages)))
-        for page in sorted(relevant - set(located_pages)):
+        if selected_pages is None:
+            selected_pages = sorted((set(explicit_pages) | set(self.image_pages(sha, tuple(pages)))) - set(located_pages))
+        for page in selected_pages:
             raw = self.read(sha, page)
             if not raw:
                 continue

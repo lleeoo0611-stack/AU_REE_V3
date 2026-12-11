@@ -8,7 +8,8 @@ const states = {
 };
 const groups = {A: "專案身分", B: "開發與地質", C: "資源估算", D: "組成摘要", F: "生產計畫", G: "說明", E: "氧化物"};
 const badges = {VERIFIED: "正式核驗", CALCULATED: "計算值", MULTI_STATEMENT: "多個聲明",
-  TOTAL_ONLY: "僅合計", LOCATION_METHOD: "位置方法", JORC_UNCLASSIFIED: "類別未判定"};
+  TOTAL_ONLY: "僅合計", LOCATION_METHOD: "位置方法", JORC_UNCLASSIFIED: "類別未判定",
+  OCR_UNCHECKED: "OCR 待獨立核對"};
 const hex = /^[a-f0-9]{64}$/;
 const get = id => document.getElementById(id);
 const element = (tag, text, parent) => {
@@ -59,7 +60,8 @@ function researcherRuleEvidence(card, rules) {
     element("blockquote", restatement.restatement_witness.quote, card);
   }
   if (scope) element("p", scope.scope_basis === "PROJECT_TOTAL" ? "發行人原報專案合計" : "單一礦床", card);
-  if (dates) element("p", `${dateLabels[dates.date_basis]} · 公告 ${dates.publication_date}`, card);
+  if (dates) element("p", `${dateLabels[dates.date_basis]} · ${dates.publication_date
+    ? `公告 ${dates.publication_date}` : `同版最遲於 ${dates.published_at_upper_bound} 已公開`}`, card);
   if (cutoff) element("p", `邊界品位依據 · ${cutoff.cutoff_basis === "NOT_STATED" ? "原件未另註" : cutoff.cutoff_basis}`, card);
 }
 
@@ -78,6 +80,14 @@ function evidenceItem(parent, item) {
   for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
   const proof = item.evidence;
+  if (proof.metadata?.published_at_upper_bound && !proof.metadata?.researcher_rules?.["R-DATE-UPPER-BOUND"]) {
+    element("p", `同版最遲於 ${proof.metadata.published_at_upper_bound} 已公開`, card);
+  }
+  if (item.evidence_grade === "OCR_UNCHECKED") {
+    const {ocr_confidence, crop_sha256, region} = proof.metadata;
+    element("p", `OCR 信心值 ${ocr_confidence} · 原件區域 ${region.bbox.join(", ")}`, card);
+    element("p", `裁切圖 SHA-256 ${crop_sha256}`, card);
+  }
   if (proof.metadata?.researcher_rules) researcherRuleEvidence(card, proof.metadata.researcher_rules);
   if (proof.metadata?.appendix_publication) {
     const {historical_release_day, published_at} = proof.metadata.appendix_publication;

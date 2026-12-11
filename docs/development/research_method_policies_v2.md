@@ -142,3 +142,5 @@ R320 核准四條欄位綁定規則，研究截日沿用 2026-12-01（Asia/Taipe
 | `R-BIND-COORD-PAIR` | 採專案或礦床本身的成對座標。平面座標須確認 datum 與分帶。 |
 | `R-BIND-TENEMENT` | 採專案同名句或專屬礦權表的礦權號。 |
 | `R-MI-NA-INFERRED-ONLY` | 已選定的同範圍資源表明示僅有 Inferred 時，三個 M&I 格標不適用並附原件。 |
+
+R330 依研究者 `lleeoo0611` 2026-12-11 的決定新增 `R-OCR-UNCHECKED-LABELLED`。已定位且通過欄義、範圍、單位與時間資格的原件 OCR 讀值可在 Census 展示，保留 `OCR_UNCHECKED`、數字 token 最低信心值、裁切圖 SHA 和座標框。獨立核對相符的值記為 `VERIFIED`。正式選值與 MCDA 使用原有門檻。來源已通過 Temporal Gate 而精確公告日缺失時，Census 記同版可證明公開的日期上界及證據。[版本化決定](../../config/researcher_rule_decisions.json)

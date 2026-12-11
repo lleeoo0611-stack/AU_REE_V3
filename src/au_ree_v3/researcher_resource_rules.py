@@ -22,13 +22,14 @@ DESCRIPTIVE = "R-BIND-DESCRIPTIVE"
 COORDINATES = "R-BIND-COORD-PAIR"
 TENEMENT = "R-BIND-TENEMENT"
 INFERRED_ONLY = "R-MI-NA-INFERRED-ONLY"
+OCR_LABELLED = "R-OCR-UNCHECKED-LABELLED"
 BINDING_SCREENS = {
     DESCRIPTIVE: ("FIELD_BINDING_UNBOUND",),
     COORDINATES: ("LOCATION_UNBOUND",),
     TENEMENT: ("FIELD_BINDING_UNBOUND",),
     INFERRED_ONLY: ("JORC_CLASSIFICATION_UNBOUND",),
 }
-DECISION_SCREENS = SCREENS | BINDING_SCREENS
+DECISION_SCREENS = SCREENS | BINDING_SCREENS | {OCR_LABELLED: ("COLUMN_ROLE",)}
 
 _PROJECT_TOTAL = re.compile(
     r"\b(?:project\s+(?:grand\s+)?total|(?:global|project[- ]wide)\s+[^.():]{0,62}?"
@@ -67,7 +68,7 @@ def validate_decisions(policy, cutoff, timezone):
         raise ValueError("Researcher decisions do not match the Census cutoff and purpose")
     decisions = policy["decisions"]
     registered = {row["rule_id"]: tuple(row["screens"]) for row in decisions}
-    if registered not in (SCREENS, DECISION_SCREENS) or len(decisions) != len(registered):
+    if registered not in (SCREENS, SCREENS | BINDING_SCREENS, DECISION_SCREENS) or len(decisions) != len(registered):
         raise ValueError("Unknown, missing, or repeated Census researcher decision")
     if any(row["scope"] != "all_cases" or not row["decided_by"] or not _exact_date(row["decided_at"])
            for row in decisions):
@@ -95,9 +96,26 @@ def _date_end(token):
         return None
 
 
+def publication_bound(decision, cutoff):
+    """Use an eligible edition's exact date or its independently proven public upper bound."""
+    if decision is None or decision.status != "ELIGIBLE":
+        return {}
+    exact = decision.publication_date or None
+    day = exact or decision.earliest_proven_public_date
+    if not _exact_date(day) or day > cutoff:
+        return {}
+    return {
+        "published_at": exact, "published_at_upper_bound": None if exact else day,
+        "publication_sort_day": day, "temporal_decision_id": decision.decision_id,
+        "temporal_check": decision.to_dict(),
+    }
+
+
 def date_receipt(proof, roles, witnesses, cutoff):
     """Bind an exact date, or a genuine date absence under an eligible publication."""
-    day = proof.get("published_at")
+    exact = proof.get("published_at") or None
+    bound = proof.get("published_at_upper_bound")
+    day = exact or bound
     if not _exact_date(day) or day > cutoff or not proof.get("metadata", {}).get("temporal_decision_id"):
         return None, "PUBLICATION_DATE_UNBOUND"
     dates = roles.get("ESTIMATE_EFFECTIVE_DATE", {})
@@ -107,7 +125,7 @@ def date_receipt(proof, roles, witnesses, cutoff):
     if not token and any(_EFFECTIVE_ROLE.search(w["quote"]) for w in witnesses):
         return None, "ESTIMATE_DATE_UNBOUND"
     return {
-        "value": token or "NOT_DISCLOSED", "publication_date": day,
+        "value": token or "NOT_DISCLOSED", "publication_date": exact, "published_at_upper_bound": bound,
         "date_basis": "DISCLOSED" if token else "UPPER_BOUND_BY_PUBLICATION",
         "estimate_date_witnesses": dates.get("witnesses", []),
     }, ""
