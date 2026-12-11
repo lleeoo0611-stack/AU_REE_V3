@@ -2,7 +2,7 @@
 
 import re
 
-from .census_binding_loop import UNSETTLED
+from .census_binding_loop import MISSING, UNSETTLED
 from .census_rule_trial import is_resource_field
 from .census_display_standard import cell, entry
 from .census_evidence_locations import is_resource_definition
@@ -19,7 +19,7 @@ _ACTUAL_RESOURCE = re.compile(r"\b(?:mineral resources?|MRE|JORC\s+(?:(?:20\d{2}
 _CHECKLIST = re.compile(r"\b(?:JORC.{0,52}(?:Table[ -]*1\b|checklist|report template)|Table[ -]*1.{0,30}JORC)\b", re.I)
 _INSUFFICIENT = re.compile(r"\b(?:insufficient|not sufficient|not suitable|not warranted|cannot be used)\b.{0,85}\b"
                            r"(?:mineral resource|MRE)\b|\bno (?:reported |current |historical |published )?mineral resources?\b", re.I)
-_ECONOMIC_TARGET = re.compile(r"\b(?:upon|earn-in|milestone payment|performance rights|will vest)\b", re.I)
+_ECONOMIC_TARGET = re.compile(r"\b(?:upon|earn-in|milestone payment|performance rights|will vest|not less than|\(or greater\))\b", re.I)
 _NON_STATEMENT = re.compile(r"\b(?:exploration target|not (?:a |an |yet |been )?(?:mineral|estimate)|"
                             r"no (?:current |JORC[- ]compliant )?mineral resource|"
                             r"terms? (?:and definitions?|used)|glossary|competent person|criteria|commentary|"
@@ -32,8 +32,9 @@ _TITLE = re.compile(r"\b(?:Table\s+[A-Z]?\d|Statement of Mineral Resources|Miner
 _OTHER_COMMODITY = re.compile(
     r"\b(?:gold|tin|lithium|iron ore|coal|zinc|nickel|copper|uranium|graphite|titanium)\s+(?:mineral\s+)?resources?\b|"
     r"\b(?:titanium|lithium|gold|graphite|zinc|lead|copper)[ -]+(?:project|deposit|mine)\b|"
-    r"(?:%|ppm|g\s*/\s*t)\s*(?:Cu|Au|Ag|TGC|Zn|Pb|Li[z2]O|TiO2|nickel|lithium)(?=\b|\d)|"
-    r"\b(?:nickel and cobalt|sulphide mineral resource|rutile grade|spodumene|commodity page|leucoxene|tin project)\b|"
+    r"(?:%|ppm|g\s*/\s*t)\s*(?:Cu|Au|Ag|TGC|Zn|Pb|Li[,z2][O0]|TiO2|nickel|lithium)(?=\b|\d)|"
+    r"\b(?:nickel and cobalt|(?:magmatic )?nickel sulphide|lithium pegmatite|sulphide mineral resource|"
+    r"rutile|ilmenite|spodumene|commodity page|leucoxene|tin project)\b|\bGrade\s*\(Li[2z][O0]\)|"
     r"\b(?:Total Graphitic Carbon|zinc, lead and silver|Zn\s*\+\s*Pb)\b|\bg/t\s+cut[- ]off", re.I)
 _CITED_ESTIMATE = re.compile(r"\b(?:refer(?:s|red)? to|see ASX|announcement entitled|ASX (?:announcement|release))\b", re.I)
 _GENERIC_REFERENCES = re.compile(r"\b(?:annual report|ore reserves?|as at 20\d{2}|estimates? remain|the parameters|previously reported)\b", re.I)
@@ -57,6 +58,7 @@ def _names(project):
 def _line_role(text, window, names):
     if (_NON_STATEMENT.search(text) or _INSUFFICIENT.search(text) or _ECONOMIC_TARGET.search(text)
             or _CONTENTS.search(text) or _NO_ESTIMATE.search(text) or _CHECKLIST.search(text)
+            or re.search(r"\b(?:was prepared in accordance with|was classified as inferred|driven by the following)\b", text, re.I)
             or is_resource_definition(text) or not _ACTUAL_RESOURCE.search(text)):
         return "NOT_A_VALUE"
     target = bool(names.search(window) and _TREO.search(window))
@@ -75,7 +77,7 @@ def _line_role(text, window, names):
     return "UNRESOLVED"
 
 
-def _page_mentions(edition, page, text, method, project, registry, cover=""):
+def _page_mentions(edition, page, text, method, project, registry, cover="", previous_page=""):
     names = _names(project)
     lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
     for index, quote in enumerate(lines):
@@ -85,10 +87,15 @@ def _page_mentions(edition, page, text, method, project, registry, cover=""):
         window = " ".join(lines[max(0,index - 2):index + 4])
         role = _line_role(quote, window, names)
         subject = quote if names.search(quote) else window
-        if role in {"UNRESOLVED", "SCOPED_MRE"} and not names.search(window):
-            attribution = cover if not names.search(cover) else ""
-            if registered_subject_conflict(subject, previous, attribution, project, registry):
+        if role == "UNRESOLVED" and not names.search(window):
+            attribution = next((context for context in (text, previous_page, cover)
+                                if not names.search(context) and registered_subject_conflict("", "", context, project, registry)), "")
+            historical_comparison = re.search(r"\b(?:notable example|as a comparison|regional analogue)\b", window, re.I)
+            if historical_comparison or registered_subject_conflict(subject, previous, attribution, project, registry):
                 role = "OTHER_PROJECT"
+                if attribution and not registered_subject_conflict(subject, previous, "", project, registry):
+                    # Keep the original adjacent context used to reject a nonlocal match.
+                    window = (window + " | " + " ".join(attribution.split()))[:1800]
         yield {"sha256": edition["sha256"], "page": page, "quote": quote, "read_method": method,
                "locator": f"{method} PDF page {page}, nonempty line {index + 1}", "role": role,
                "context_quote": window if role != "NOT_A_VALUE" else quote}
@@ -124,7 +131,7 @@ def _coverage(edition, survey, ocr, registry, project):
             if image_text.strip():
                 views.append(("ocr", image_text))
         for method, content in views:
-            for hit in _page_mentions(edition, page, content, method, project, registry, cover):
+            for hit in _page_mentions(edition, page, content, method, project, registry, cover, native[page - 2] if page > 1 else ""):
                 if hit["role"] == "SCOPED_MRE" and method == "text_layer":
                     leads.append(hit)
                 elif hit["role"] in {"NOT_A_VALUE", "OTHER_PROJECT", "OTHER_COMMODITY"}:
@@ -170,7 +177,15 @@ def apply_mre_absence(board, states, marks, reviews, keywords_sha):
     for project in board["projects"]:
         pid = project["project_id"]
         review = reviews.get(pid)
-        if not review or not review["absent"]:
+        if not review:
+            continue
+        if not review["absent"]:
+            key = pid, "mre_status"
+            missing = review["missing_sha256"]
+            if (missing and not (review["candidates"] or review["ambiguous"]) and key in marks
+                    and states[key]["state"] == UNSETTLED):
+                states[key] = {"state": MISSING, "evidence": {"missing_sha256": missing,
+                                "documents": review["documents"]}, "changed": True, "numeric": False}
             continue
         documents = review["documents"]
         matched = {a["sha256"] for a in review["excluded"]}
@@ -235,9 +250,11 @@ def audit_reviewed_mre(evidence, project, field, registry, survey):
         sha = document["sha256"]
         with pymupdf.open(stream=survey.cas.read(sha), filetype="pdf") as raw:
             cover = " ".join(raw[0].get_text().split())[:500]
+            previous = ""
             for number, page in enumerate(raw, 1):
                 text = "\n".join(block[4] for block in page.get_text("blocks", sort=True))
-                matches = _page_mentions({"sha256": sha}, number, text, "layout_blocks", project, registry, cover)
+                matches = _page_mentions({"sha256": sha}, number, text, "layout_blocks", project, registry, cover, previous)
+                previous = text
                 for match in matches:
                     if match["role"] == "SCOPED_MRE":
                         return result | {"status": "MISSED_COMPATIBLE_VALUE", "evidence": match}
