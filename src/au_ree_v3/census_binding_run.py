@@ -472,13 +472,12 @@ def _cas_snapshot(survey, trial):
 
 
 def _expand_pending(board, trial, cohort, survey, qualified, scope_by_project):
-    """Open the next fixed-grid gaps through the same source-location index."""
+    """Refresh every open cell through the source-location index, preserving unavailable references."""
     index = OriginalLocationIndex(survey, qualified, board["cutoff"], MODEL)
     additions = {}
     for project in board["projects"]:
         pid = project["project_id"]
-        pending = {field for field, value in project["cells"].items()
-                   if (pid, field) not in cohort and value["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
+        pending = {field for field, value in project["cells"].items() if value["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
         if not pending:
             continue
         pending_refs = defaultdict(list)
@@ -501,6 +500,9 @@ def _expand_pending(board, trial, cohort, survey, qualified, scope_by_project):
                     pending_refs[field].append(key)
         for field in sorted(pending):
             value = project["cells"][field]
+            previous = cohort.get((pid, field), {}).get("attempts", ())
+            known = {trial["attempt_index"][ref].get("sha256") for ref in pending_refs[field]}
+            pending_refs[field].extend(ref for ref in previous if trial["attempt_index"][ref].get("sha256") not in known)
             if not pending_refs[field]:
                 record = {"sha256": None, "page": None, "locator": None, "quote": None, "read_method": [],
                           "label_text_as_read": {"column": [], "row": ""}, "candidate_value": None, "unit": None,
@@ -582,9 +584,10 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
     new_index = {}
     if prior:
+        previous_refs = set(trial["attempt_index"])
         additions = _expand_pending(board, trial, cohort, survey, qualified, editions)
         new_refs = {h for value in additions.values() for h in value["attempts"]}
-        new_index = {h: trial["attempt_index"][h] for h in sorted(new_refs)}
+        new_index = {h: trial["attempt_index"][h] for h in sorted(new_refs - previous_refs)}
         cohort.update(additions)
     model_sha = digest(MODEL.read_bytes())
     old_model = prior.get("snapshot", {}).get("ocr_model_sha256", model_sha)

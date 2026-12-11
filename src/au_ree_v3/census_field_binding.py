@@ -41,8 +41,8 @@ _PLANNED_BEFORE = re.compile(
 )
 _NON_COMMERCIAL = re.compile(r"\b(?:pilot|bench|testwork|trial|demonstrat\w*|concept|first pass|sample shipments?|analogue|assay|drill\w*|oxide values)\b", re.I)
 _EXPERIMENTAL_PRODUCT = re.compile(
-    r"\b(?:testwork|metallurgical (?:bulk sample|program|composites)|bench|pilot|trial|"
-    r"bulk (?:[A-Z]{2,6} and )?[A-Z]{2,6} production|precipitation to produce.{0,40}\bkg)\b", re.I,
+    r"\b(?:testwork|metallurgical (?:bulk sample|program|composites|testing|test work)|bench|pilot|trial|acid bake|"
+    r"bulk (?:[A-Z]{2,6} and )?[A-Z]{2,6} production|precipitation to produce.{0,40}\bkg|price forecasts?)\b", re.I,
 )
 _PENDING_STUDY = re.compile(r"\b(?:once|when|if|until|after)\s+(?:the |an? )?(?:PFS|DFS|BFS|Scoping Study)\b", re.I)
 _REGIONAL_DEPOSIT = re.compile(r"\b(?:province[- ]scale|[Oo]rogen|largest REE deposit|district[- ]scale)\b")
@@ -79,6 +79,8 @@ _SCHEDULE = re.compile(r"\b(?:tenement|mining (?:lease|title)|exploration licenc
 _TITLE_PROJECT_COLUMN = re.compile(r"\b(?:licen[cs]e|tenement|holder)\b.{0,150}\bproject\s+(?:status|area|licen[cs]e)", re.I)
 _PROJECT_NAME_SUFFIX = re.compile(r"\b(?:rare earths?|mineral sands?|critical minerals?|ree|exploration)\b", re.I)
 _REFERENCE_STUDY = re.compile(r"\b(?:in connection with|since|consistent with)\s+(?:the |its )?(?:DFS|PFS|BFS)\b", re.I)
+_CITATION = re.compile(r"\b(?:sources?|references?)\s*:\s*\S", re.I)
+_MINERAL_ASSOCIATION = re.compile(r"\b(?:is associated with|mineral association|mineral grains?|sample mount)\b", re.I)
 _SCOPED_RATE_BULLET = re.compile(
     rf"^[•●▪–-]\s*(?P<product>REO|rare earth oxides?|NdPr oxide|MREC)\s*:\s*"
     rf"(?P<qualifier>approximately\s+|~\s*)?(?P<amount>{NUMBER})\s*(?P<unit>tpa|tonnes per annum)[.;]?$",
@@ -90,10 +92,12 @@ _DESIGN_OUTPUT_SECTION = re.compile(r"\bproduction rate\b.{0,140}\b(?:produc(?:i
 def descriptive_value(field, quote):
     """Use source assertions and existing domain roles rather than extracted keywords."""
     if field == "deposit_type":
+        if _MINERAL_ASSOCIATION.search(quote):
+            return None
         result = registered_deposit_description(quote)
         return {"code": result[0], "value": result[1]} if result else None
     if field in {"development_stage", "latest_study"}:
-        if _PENDING_STUDY.search(quote) or _REFERENCE_STUDY.search(quote):
+        if _PENDING_STUDY.search(quote) or _REFERENCE_STUDY.search(quote) or _CITATION.search(quote):
             return None
         milestones = [(stage, status) for stage, status, _ in review_development_language(quote)
                       if status in {"ATTAINED", "COMPLETED"}]
@@ -286,10 +290,13 @@ def registered_subject_conflict(quote, preceding, cover, project, registry):
 
 def reported_tenement_numbers(text):
     """Return literal identifiers recognized by the registered mining-title parser."""
-    return sorted({re.sub(r"\s+", "", match[0]).upper() for match in _TITLE.finditer(text)})
+    codes = {re.sub(r"\s+", "", match[0]).upper() for match in _TITLE.finditer(text)}
+    return sorted(code for code in codes if not re.fullmatch(r"[EM]\d+", code))
 
 
 def _title_value(quote, context, project, edition):
+    if "\\" in quote or ".mxd" in quote.casefold():
+        return None
     named = _named(quote, project)
     if _TITLE_PROJECT_COLUMN.search(context) and not named:
         return None
