@@ -470,6 +470,8 @@ def _continuation(board, parent, checkpoint):
             or candidate != next_parent["candidate_id"]):
         raise ValueError("Checkpoint candidate does not match its immutable provenance")
     next_board["candidate_id"] = candidate
+    if next_board["field_binding_loop"] != {"path": ARTIFACT, "sha256": artifacts[ARTIFACT]}:
+        raise ValueError("Location ledger is not pinned by the display candidate")
     ledger = json.loads(decompress(checked_source_bytes(checkpoint / ARTIFACT, artifacts[ARTIFACT])))
     if (len(ledger["terminal_ledger"]) != 4185 or
             next_parent["inputs"]["field_binding_loop"]["trial_ledger_sha256"] != parent["artifacts"][TRIAL]):
@@ -665,12 +667,24 @@ def _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, set
     return cohort, new_index
 
 
+def _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_ocr_sha256):
+    board, parent, prior = _continuation(board, parent, checkpoint)
+    if reopen_from:
+        from .census_recovery import reopen_locations
+        if not settle_open or not prior:
+            raise ValueError("Reopening requires checkpoint settlement")
+        archive, _, locations = _continuation(board, parent, reopen_from)
+        reopen_locations(board, parent, prior, archive, locations, positioned_ocr_sha256)
+    return board, parent, prior
+
+
 def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
-                            ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None):
+                            ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None,
+                            reopen_from=None):
     if ocr_budget is not None and ocr_budget < 0:
         raise ValueError("OCR page budget must be nonnegative")
     files, board, parent, trial, cohort = _open_baseline(root, baseline)
-    board, parent, prior = _continuation(board, parent, checkpoint)
+    board, parent, prior = _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_ocr_sha256)
     before_present = sum(c["status"] == "PRESENT" for p in board["projects"] for c in p["cells"].values())
     environment = display_environment(root, sources, assets, parent)
     inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
@@ -903,7 +917,7 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
              "census_binding_ocr.py",
              "census_ocr_worklist.py",
              "census_binding_diagnostics.py", "census_government_requery.py", "census_resource_review.py",
-             "census_binding_decisions.py",
+             "census_binding_decisions.py", "census_recovery.py", "resource_section.py", "census_rule_trial.py",
              "positioned_table_text.py", "resource_attribute_geometry.py",
              "resource_column_map.py", "census_settlement.py", "census_table_selection.py", "census_terminal_review.py",
         )},

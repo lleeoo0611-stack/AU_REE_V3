@@ -111,6 +111,18 @@ def _located_candidates(field, mark, index):
     return candidates
 
 
+def _review_anchor(anchor, inventory, proof, gate, witness, missing):
+    review = inventory["selection"]
+    if anchor and "section_readback" in inventory:
+        unresolved = sorted(t["table_id"] for t in review["tables"] if t["blocking_reason"]
+                            and (t["sha256"], t["page"]) == (anchor["sha256"], anchor["page"]))
+        if unresolved:
+            proof["rejected_tables_at_anchor"] = unresolved
+            if not witness and not missing and gate not in {"SOURCE_NOT_DISCLOSED", "JORC_CLASSIFICATION_UNBOUND"}:
+                gate = proof["blocking_reason"] = inventory.get("section_blocker", "COLUMN_ROLE")
+    return gate
+
+
 def review_gap(key, mark, before, project, inventory, survey, index, missing):
     """Do not infer a negative from an incomplete read or from a rejected measurement."""
     pid, field = key
@@ -125,6 +137,7 @@ def review_gap(key, mark, before, project, inventory, survey, index, missing):
         proof["example"] = witness
     if anchor:
         proof["selected_anchor"] = anchor
+    gate = _review_anchor(anchor, inventory, proof, gate, witness, missing)
     if field.startswith("el_") and gate == "SOURCE_NOT_DISCLOSED" and anchor:
         token = field[3:]
         labels = inventory["columns_by_page"].get(f"{anchor['sha256']}:{anchor['page']}", [])
@@ -144,7 +157,7 @@ def review_gap(key, mark, before, project, inventory, survey, index, missing):
     elif not witness and missing:
         return MISSING, proof | {"missing_sha256": sorted(missing)}
     elif is_resource_field(field) and (
-        gate
+        proof.get("rejected_tables_at_anchor") or gate
         in {"COLUMN_ROLE", "RESOURCE_STATEMENT_UNBOUND", "SOURCE_NOT_DISCLOSED", "JORC_CLASSIFICATION_UNBOUND"}
         or inventory.get("mre_rescan", {}).get("ambiguous")
         or len(review["tied"]) > 1

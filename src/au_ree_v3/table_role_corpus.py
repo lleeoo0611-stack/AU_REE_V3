@@ -742,3 +742,35 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def shadow_column(group, page, text, variable, target, markers):
+    """Create a training-only positional label. Never pass the historical value into the feature map."""
+    from decimal import Decimal, InvalidOperation
+
+    label = _column_label(variable)
+    if not label or not markers:
+        return None
+    lines = tuple(text.splitlines())
+    if not all(_fold(marker) in _fold(text) for marker in markers):
+        return None
+    numbers = {m for m in map(str, markers) if re.fullmatch(r"[0-9,.]+", m)}
+    hits = []
+    for n, line in enumerate(lines, 1):
+        spans = candidate_numeric_spans(line, page, n)
+        supported = numbers.intersection(span.text for span in spans)
+        if len(spans) < 2 or (len(supported)<2 and not all(_fold(marker) in _fold(line) for marker in markers)):
+            continue
+        for span in spans:
+            token = line[span.start_column - 1:span.end_column]
+            try:
+                if Decimal(token.replace(",", "")) == Decimal(str(target)):
+                    hits.append((n, span))
+            except InvalidOperation:
+                continue
+    if len(hits) != 1:
+        return None
+    n, span = hits[0]
+    context = RowContext(page, n, lines, "", _nearby_headers(lines, page, n, None))
+    return _record("COLUMN", label, "ALIGNED_TRAINING_HINT", group, context, span.start_column,
+                   span.end_column) | {"partition": "TRAIN"}
