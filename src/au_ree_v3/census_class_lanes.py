@@ -1,5 +1,6 @@
 """Bind a measured/indicated partition or find a second, independently legible class row."""
 
+from decimal import Decimal
 import re
 
 from .census_display_evidence import display_temporal
@@ -33,7 +34,7 @@ def partitions(lines):
         if _UNSAFE.search(header) or re.search(r"\b(?:density|BD|depth)\b.*\btonnes\b",header,re.I):
             continue
         yield header, [(i,x,m[2]) for (i,x),m in zip(group,matches,strict=True)]
-    text = " ".join(lines)
+    text = " ".join(" ".join(lines).split())
     matches = list(_INLINE.finditer(text))
     if [m[1].title() for m in matches] == list(RESOURCE_MASS_CLASSES[:-1]):
         totals = list(re.finditer(rf"total Mineral Resource estimate of ({NUMBER}) *Mt\b",text,re.I))
@@ -59,9 +60,16 @@ def _combined(rows, header, mass):
 def class_subtotals(project,scope,survey,qualified,cutoff):
     cells = project["cells"]
     anchors = cells["mre_scope"]["entries"]
-    if len(anchors)!=1:
+    inf = cells["inf_ore_mt"]["entries"]
+    if len(inf)!=1 or inf[0].get("evidence_grade")=="OCR_UNCHECKED":
         return
-    anchor = anchors[0]
+    witness=inf[0]["evidence"]
+    local=[a for a in anchors if all(a["evidence"].get(k)==witness.get(k) for k in ("sha256","page"))]
+    if len(local)>1 or not anchors:
+        return
+    anchor=local[0] if local else inf[0]
+    if not local and (not anchor.get("scope") or not re.search(r"Mineral Resources?",anchor["scope"],re.I)):
+        return
     source = anchor["evidence"]
     h, pg = source.get("sha256"),source.get("page")
     if not pg or h not in scope or project["project_id"] not in scope[h]["project_ids"]:
@@ -74,8 +82,7 @@ def class_subtotals(project,scope,survey,qualified,cutoff):
     if len(groups)!=1:
         return
     header,rows = groups[0]
-    inf = cells["inf_ore_mt"]["entries"]
-    if (len(inf)!=1 or inf[0]["unit"]!="Mt" or inf[0]["evidence"]["sha256"]!=h
+    if (inf[0]["unit"]!="Mt" or inf[0]["evidence"]["sha256"]!=h
             or inf[0]["evidence"]["page"]!=pg or inf[0]["category"]!="INFERRED_ONLY"
             or inf[0]["value"].replace(",","")!=rows[2][2].replace(",","")):
         return
@@ -119,11 +126,12 @@ def joint_row(ore,grade,survey):
     label = ore["category"].split("_")[0].title()
     a,b = (x["evidence"] for x in (ore,grade))
     same_statement = ore["statement_id"] and ore["statement_id"]==grade["statement_id"]
-    if not same_statement and a["sha256"]!=b["sha256"]:
+    cutoffs={str(e.get("metadata",{}).get("cutoff")) for e in (a,b) if e.get("metadata",{}).get("cutoff")}
+    if len(cutoffs)>1 or (not same_statement and a["sha256"]!=b["sha256"]):
         return
     for source in (a,b):
         h,page = source["sha256"],source["page"]
-        if not page or page < 1 or page > len(survey.pages(h)):
+        if not h or not page or page < 1 or page > len(survey.pages(h)):
             continue
         lines = [" ".join(x.split()) for x in survey.pages(h)[page-1].splitlines()]
         matches = _joint_candidates(lines,label,ore["raw_value"],grade["raw_value"])
@@ -132,20 +140,39 @@ def joint_row(ore,grade,survey):
             yield source,quote,header
 
 
+def _additional_lanes(line, header, label, ore, grade):
+    fields=line.split()
+    if (line.startswith("ALL "+label+" ") and len(fields)>=7 and fields[4].endswith("%")
+            and "Resource Density Tonnes" in header and "TREO1- Total" in header
+            and "(Mt) (ppm) (ppm)" in header and "Ce-O2" in header):
+        return fields[3]==ore and fields[6]==grade
+    if ("Resource Million TREO " in header and "Category Tonnes ppm" in header
+            and "depth base thickness" in header and len(fields)>6):
+        return fields[1]==ore and fields[5]==grade
+    return False
+
+
 def _joint_candidates(lines,label,ore,grade):
     text=" ".join(" ".join(lines).split())
     rows=[(m[0],m[0]) for m in _INLINE.finditer(text) if (m[1].title(),m[2],m[3])==(label,ore,grade)]
     for i,line in enumerate(lines):
-        if not line.startswith(label+" "+ore+" "):
+        if not (line.startswith(label+" "+ore+" ") or line.startswith("ALL "+label+" ")):
             continue
-        header=" ".join(" ".join(lines[max(0,i-9):i]).split())
-        if _UNSAFE.search(header) or not re.search(r"\b(?:JORC|Classification)\b",header,re.I):
+        preceding=[x for x in lines[:i] if x][-15:]
+        start=max((j for j,x in enumerate(preceding) if re.match(r"Table [0-9]",x,re.I)),default=0)
+        header=" ".join(preceding[start:])
+        if _UNSAFE.search(header):
+            continue
+        if _additional_lanes(line, header, label, ore, grade):
+            rows.append((line,header))
+            continue
+        if not re.search(r"\b(?:JORC|Classification)\b",header,re.I):
             continue
         if not re.search(r"\bMt\b",header) or "ppm" not in header:
             continue
         parts=line.split()
         first = (parts[2]==grade and re.search(r"Tonnes (?:\(Mt\) )?TREO (?![-+])",header))
-        last = parts[-1]==grade and re.search(r"TREO Category Mt .*% TREO ppm\b",header)
+        last = "In-Situ Grades" in header and parts[-1]==grade and re.search(r"TREO Category Mt .*% TREO ppm\b",header)
         if first or last:
             rows.append((line,header))
     return rows
@@ -195,9 +222,18 @@ def oxide_panel(items, survey):
         return
     if first["unit"]=="%" and "In-Situ TREO Grade" in text:
         m=re.search(r"In-Situ TREO Grade is calculated by THM Grade \([\d.]+%\) multiplied by TREO Grade \(([\d.]+)%\)",text,re.I)
-        if m and proof["quote"].endswith(" "+m[1]) and "Rare Earth Oxides Mineral Resource" in text:
+        if (m and re.fullmatch(NUMBER,proof["quote"].split()[-1]) and
+                Decimal(proof["quote"].split()[-1])==Decimal(m[1]) and "Rare Earth Oxides Mineral Resource" in text):
             return "HEAVY_MINERAL",m[0]
+    if first["unit"]=="ppm" and "Mineral Resource" in text:
+        linked=re.search(r"Mt g/cm3 ppm ppm %TREO (?:ppm ){5}ppm",text)
+        if (linked and proof["quote"].startswith("Total ") and "Mineral Material BD TREO" in text
+                and all(x["evidence"]["quote"]==proof["quote"] for x in items)):
+            return "WHOLE_ORE",linked[0]
+        series=re.search(r"REOs in weathered saprolitic regolith\..{1,450}class \(ppm\) \(ppm\) \(ppm\)",text)
+        if series and proof["quote"].startswith("All Inferred "):
+            return "WHOLE_ORE",series[0]
     if first["unit"]=="ppm" and re.search(r"Tonnes TREO\*? Pr6O11 Nd2O3 Dy2O3 Tb4O7",text):
         m=re.search(r"\(Mt\) \(ppm\) ppm ppm ppm ppm",text)
-        if m and proof["quote"].startswith("TOTAL ") and "Mineral Resource" in text and not re.search(r"concentrate|% of HM",text,re.I):
+        if m and proof["quote"].startswith("TOTAL ") and "Mineral Resource" in text and not re.search(r"concentrate|% of HM",text[max(0,text.index(m[0])-100):m.end()+120],re.I):
             return "WHOLE_ORE",m[0]

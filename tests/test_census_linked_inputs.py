@@ -46,6 +46,27 @@ class EvidenceLinks(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolved_calculation("inf_treo_kt",[ore,grade],self.context)
 
+    def test_heavy_mineral_percentages_are_not_whole_ore(self):
+        self.pages[0]=("Rare Earth Oxides Mineral Resource\nInferred 0.2 0.3 2.0\n"
+                       "In-Situ TREO Grade is calculated by THM Grade (3%) multiplied by TREO Grade (2.00%)")
+        items=[self.item(v,"%",1)|{"basis":species,"material":"材料未另註"}
+               for v,species in (("0.2","Nd2O3"),("0.3","Pr6O11"))]
+        for x in items:
+            x["evidence"]["quote"]="Inferred 0.2 0.3 2.0"
+        result,proof,extra=resolved_calculation("ndpr",items,self.context)
+        self.assertEqual((result,extra["material"]),("0.5","HEAVY_MINERAL"))
+        self.assertIn("THM Grade",proof["metadata"]["denominator_evidence"])
+        self.pages[0]=self.pages[0].replace("2.00%","4.00%")
+        with self.assertRaises(ValueError):
+            resolved_calculation("ndpr",items,self.context)
+
+    def test_repeated_values_do_not_override_conflicting_cutoffs(self):
+        ore, grade=self.item("12","Mt",1),self.item("300","ppm",2)
+        ore["evidence"]["metadata"]={"cutoff":"300 ppm"}
+        grade["evidence"]["metadata"]={"cutoff":"200 ppm"}
+        with self.assertRaises(ValueError):
+            resolved_calculation("inf_treo_kt",[ore,grade],self.context)
+
     def test_only_balanced_ore_partition_enters_mi(self):
         self.pages[0]="Resource tonnes (Mt)\nMeasured 4\nIndicated 6\nInferred 2\nTotal 12"
         anchor=self.item("12","Mt",1)

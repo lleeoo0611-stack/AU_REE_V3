@@ -50,6 +50,9 @@ def _assertion(field, quote):
     if not label:
         return False
     if field=="deposit_type":
+        if re.search(r"clay|kaolin",quote,re.I) and not re.search(
+                r"(?:clay[- ](?:hosted|type)|hosted (?:within|in|by) (?:the )?(?:kaolin |weathered )?clay)",quote,re.I):
+            return False
         return not re.search(r"conceptual|analog|district|may be|similar to|comparison|within the observed|potential|exploration target", quote,re.I)
     if field in ("product","forecast_annual_output","planned_start"):
         return (re.search(r"\b(?:DFS|PFS|feasibility|scoping|commercial production|production target|annual production)\b",quote,re.I)

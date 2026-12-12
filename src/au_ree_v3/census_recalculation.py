@@ -28,7 +28,9 @@ def _source_context(item):
 def _located(item, text):
     raw = item.get("raw_value")
     quote = " ".join(item["evidence"].get("quote", "").split())
-    return (item["origin"] == "AS_REPORTED_RESOURCE" and item.get("evidence_grade") != "OCR_UNCHECKED"
+    distribution = (item["origin"]=="AS_REPORTED_MINERAL_COMPOSITION"
+                    and item.get("panel_heading") and item["material"]=="MINERAL_DISTRIBUTION")
+    return ((item["origin"] == "AS_REPORTED_RESOURCE" or distribution) and item.get("evidence_grade") != "OCR_UNCHECKED"
             and "OCR_UNCHECKED" not in item["badges"] and raw and quote and quote in text
             and re.search(r"(?<![\d.])" + re.escape(raw) + r"(?!\d|\.\d)", quote))
 
