@@ -599,3 +599,5 @@ R330 重判 R329 全部 2,468 個未落定格，候選網站有值 1,688 格，�
 R331 重取五份官方圖層並重判 2,464 個 R330 缺格。候選有值 1,694 格，其中新增數值 5 格。候選 `e177d5e56350bf10b85e9acbabc8881d40584114f969477c8a248a040704866d`。[證據與重播](../research/census_missing_r331.md) · [輪次摘要](../research/round_summary_r331.json)
 
 R332 限定 1,289 格，候選 `650024eb68c0fae1241e418921d9177cf0836c5cecb420942bf03209202603a9`。展示增至 1,710 格。正式研究、發布指標及歷史收據不變。[實測與重播](../research/census_missing_r332.md) · [逐欄終態](../research/final_report.md) · [輪次收據](../research/round_summary_r332.json)
+
+R333 [回讀 2,341 格與分母核對](../research/census_missing_r333.md)。候選 `cfd9f985c60507811edea07457b8ec6b116caf586036100d24736ef0c88b5881` 展示 1,719 格，新增 4 案共 9 個原報數值。保留 R332 既有結果及決策佇列，後續以 [R333 逐格收據](../research/round_summary_r333.json) 為準。正式科學與 MCDA 未變。
