@@ -5,9 +5,11 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
+from .census_binding_resources import checked_hm_pairs
 from .census_binding_loop import RULES, UNSETTLED, snapshot_hash, stop_check, terminal_summary
 from .census_display import standard_coverage
 from .census_display_evidence import display_temporal
+from .census_evidence_locations import resource_attempts_from_text
 from .census_field_binding import coordinate_leads, latest_title_list
 from .census_government_requery import coordinate_matches
 from .census_resource_review import assess_mre, stage_and_class_applicability
@@ -193,6 +195,30 @@ def _project_review(proj, reg, fields, scope, inventory, documents, env, ocr, pr
     return report
 
 
+def _protected_ocr_controls(project, scope, inventory, ocr, open_fields):
+    """Rebind pinned OCR text to fresh physical labels outside the writable cohort."""
+    pid = project["project_id"]
+    controls = {}
+    for field, cell in project["cells"].items():
+        if field in open_fields or not field.startswith(("mi_", "inf_")) or cell["status"] != "PRESENT":
+            continue
+        for item in cell["entries"]:
+            if item["origin"] != "AS_REPORTED_RESOURCE":
+                continue
+            proof = item["evidence"]
+            h, page = proof["sha256"], proof["page"]
+            text = ocr.records.get((h, page), {}).get("text")
+            if not text or h not in scope:
+                continue
+            attempts = controls.setdefault((pid, field), {"binding_attempts": []})["binding_attempts"]
+            for role, match in resource_attempts_from_text(scope[h], page, text, "ocr"):
+                if (role == field and match["candidate_value"] == item["raw_value"]
+                        and match.get("unit") and match["unit"].casefold() == item["raw_unit"].casefold()):
+                    attempts.append({**match, "rule_id": OCR_LABELLED})
+    _register_tables(pid, [f for _, f in controls], controls, scope, inventory, {})
+    return controls
+
+
 def _label_rates(marks):
     output = {}
     for rule in (OCR_LABELLED, SCOPE):
@@ -311,6 +337,7 @@ def settle_checkpoint(
     build,
     funnel,
     versions,
+    derived_group_attempt,
 ):
     _, survey, m, registry, _, _, editions, qualified, _ = environment
     cutoff = m["cutoff"]
@@ -324,11 +351,13 @@ def settle_checkpoint(
         sha256(policy.read_bytes()).hexdigest(),
     )
     reviews, scopes, references = {}, {}, defaultdict(list)
+    protected = {}
     for project in board["projects"]:
         pid = project["project_id"]
         fields = sorted(f for p, f in marks if pid == p)
         scope = versions(pid, editions[pid], trial["source_reviews"][pid], survey, qualified)
         scopes[pid] = scope
+        protected.update(_protected_ocr_controls(project, scope, inventory, ocr, fields))
         reviews[pid] = _project_review(
             project,
             registry[pid],
@@ -346,6 +375,13 @@ def settle_checkpoint(
         if "location_parent" in prior:
             from .resource_section import recover_section
             recover_section(project, fields, scope, survey, qualified, cutoff, marks, proposals, reviews[pid])
+            for field, value, proof, extra in checked_hm_pairs(
+                project, fields, scope, survey, qualified, cutoff, reviews[pid]
+            ):
+                check = {"status": "PASS", "method": "same_row_hm_percentage"}
+                offer = derived_group_attempt(value, proof, extra, check)
+                marks[pid, field]["binding_attempts"].append(offer)
+                proposals.setdefault((pid, field), []).append(offer)
         for e in project["cells"]["coordinates"]["entries"]:
             if e.get("latitude") and e.get("longitude"):
                 references[pid].append((float(e["latitude"]), float(e["longitude"])))
@@ -381,7 +417,8 @@ def settle_checkpoint(
     board["coverage"] = standard_coverage(board["projects"], board["columns"])
     all_rows = [r for r in prior["terminal_ledger"] if r["state"] != UNSETTLED] + rows
     queue = iterations[-1]["decision_queue"]
-    if any(not group["labelled"] for group in _label_rates(marks).values()):
+    combined = _label_rates({**protected, **marks})
+    if any(not group["labelled"] for group in combined.values()):
         raise ValueError("Missing physically labelled OCR or scope controls")
     report = {
         "schema": "census-field-binding-loop-v3",
@@ -397,6 +434,8 @@ def settle_checkpoint(
         "stop_check": stop,
         "table_reconcile_failures": failures,
         "positioned_label_rates": _label_rates(marks),
+        "positive_control_rates": _label_rates(protected),
+        "control_cohort": [{"project_id": p, "column_id": f, **row} for (p, f), row in sorted(protected.items())],
         "phrases": _phrases(prior),
         "rule_funnel": _funnel(marks, {k: v for k, v in states.items() if v.get("rules")}, funnel, states),
         "project_reviews": reviews,

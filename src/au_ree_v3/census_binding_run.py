@@ -223,11 +223,11 @@ def _project_magnet_residual(project, survey):
 def _derived_group_attempt(value, proof, extra, test):
     return {
         **{k: proof.get(k) for k in ("sha256", "page", "locator", "quote", "published_at")},
-        "candidate_value": value, "unit": "ppm", "classification": extra["category"],
+        "candidate_value": value, "unit": extra["unit"], "classification": extra["category"],
         "scope_text": extra["scope"], "source_role": "ORIGINAL", "read_method": ["text_layer", "table_structure"],
         "label_text_as_read": {"column": [part["species"] for part in proof["metadata"]["operands"]], "row": extra["category"]},
         "value_check": test, "attempt_result": "LOCATED", "rule_id": SCOPE,
-        "binding_detail": "MATCHED_SCOPED_GRADE_AND_MAGNET_TOTALS", "blocking_reason": "",
+        "binding_detail": test["method"] if extra["unit"] == "%" else "MATCHED_SCOPED_GRADE_AND_MAGNET_TOTALS", "blocking_reason": "",
         "entry": entry(value, "DISPLAY_DERIVATION", proof, **extra),
     }
 
@@ -726,7 +726,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
                      publication_intake_sha256s=sorted(publication_intakes))
         report, closeout = settle_checkpoint(
             board, prior, environment, marks, proposals, trial, ocr, preview, government, stamp, publications,
-            _apply, _choose, _entry_from_clause, _rule_funnel, _project_source_versions)
+            _apply, _choose, _entry_from_clause, _rule_funnel, _project_source_versions, _derived_group_attempt)
         return _write_iteration(out, board, files, parent, report, stamp, closeout)
     complete = negative.complete(grouped, trial, editions, native_coverage=True) if prior else {}
     ocr.remaining = 0

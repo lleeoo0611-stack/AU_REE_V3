@@ -6,7 +6,9 @@ from .census_binding_loop import UNSETTLED
 def reopen_locations(board, parent, prior, archive, locations, packet):
     expected = parent["inputs"]["field_binding_loop"]
     if (
-        archive["candidate_id"] != expected["baseline_candidate_id"]
+        not archive["candidate_id"]
+        or (archive["candidate_id"] == parent.get("candidate_id") and locations != prior)
+        or archive["candidate_id"] not in (expected["baseline_candidate_id"], parent.get("candidate_id"))
         or not packet
         or expected.get("positioned_ocr_sha256") != packet
     ):
@@ -30,7 +32,9 @@ def reopen_locations(board, parent, prior, archive, locations, packet):
         raise ValueError("Location index was changed or duplicated")
     if not gaps or gaps.keys() != requested or gaps.keys() - index.keys():
         raise ValueError("Incomplete archive for the display worklist")
-    prior["location_parent"] = archive["candidate_id"]
+    # A later complete ledger can re-index the original OCR packet without
+    # becoming its producer. Keep that producer pinned across continuations.
+    prior["location_parent"] = expected.get("location_parent", archive["candidate_id"])
     prior["attempts"] = [
         {k: index[key][k] for k in ("project_id", "column_id", "before", "attempts")} | {"binding_attempts": []}
         for key in sorted(gaps)
