@@ -124,3 +124,85 @@ class ArithmeticTests(unittest.TestCase):
         parts[1]["basis"] = "Tb2O3"
         with self.assertRaises(ValueError):
             calculate("hree_dytb",parts,self.context)
+
+
+def audit_candidate(store, previous, output):
+    """Independent display oracle. Only parent operands and pinned PDF text supply numbers."""
+    from collections import Counter
+    from fractions import Fraction
+    import gzip
+    import subprocess
+
+    def checked(path, digest):
+        raw = path.read_bytes()
+        assert sha256(raw).hexdigest() == digest
+        return raw
+
+    def artifact(folder, name):
+        index = json.loads((folder/"manifest.json").read_bytes())
+        return checked(folder/name, index["artifacts"][name])
+
+    def number(value):
+        return Fraction(value.replace(",", ""))
+
+    def quoted(proof):
+        h, page = proof["sha256"], str(proof["page"])
+        if (h, page) not in text:
+            pdf = checked(store / "objects" / h, h)
+            body = subprocess.check_output(["pdftotext","-layout","-f",page,"-l",page,"-","-"], input=pdf)
+            text[h, page] = " ".join(body.decode().split())
+        assert " ".join(proof["quote"].split()) in text[h, page]
+
+    groups = {"ndpr": ["nd2o3","pr6o11"], "hree_dytb": ["dy2o3","tb4o7"]}
+    groups["magnet_reo"] = groups["ndpr"] + groups["hree_dytb"]
+    text, writes = {}, Counter()
+    parent, child = [json.loads(artifact(folder, "census.json")) for folder in (previous,output)]
+    assert artifact(previous,"formal_verification.csv") == artifact(output,"formal_verification.csv")
+    assert parent["science"] == child["science"]
+    reviews = json.loads(gzip.decompress(artifact(output, "census_field_binding_loop.json.gz")))["project_reviews"]
+    old = {p["project_id"]: p["cells"] for p in parent["projects"]}
+    assert set(old) == set(reviews) == {p["project_id"] for p in child["projects"]}
+    for project in child["projects"]:
+        pid = project["project_id"]
+        cells = old[pid]
+        audit = reviews[pid]["recalculation"]
+        assert set(audit) == set(groups) | {"mi_treo_kt","inf_treo_kt","elements_reported"}
+        for field, cell in project["cells"].items():
+            if cells[field]["status"] in ("PRESENT","NOT_APPLICABLE"):
+                assert cell == cells[field]
+            elif cell["entries"]:
+                item, = cell["entries"]
+                evidence = item["evidence"]
+                quoted(evidence)
+                if field in groups:
+                    columns = ["el_" + name for name in groups[field]]
+                else:
+                    prefix = field.split("_")[0]
+                    columns = [prefix+"_ore_mt",prefix+"_treo_grade"]
+                values = []
+                for col in columns:
+                    source, = [x for x in cells[col]["entries"] if x["statement_id"] == item["statement_id"]]
+                    assert all(source[k] == item[k] for k in ("scope","material","category"))
+                    assert all(source["evidence"][k] == evidence[k] for k in ("sha256","page"))
+                    quoted(source["evidence"])
+                    assert source["raw_value"] in source["evidence"]["quote"]
+                    values.append(number(source["raw_value"]))
+                if field in groups:
+                    expected = sum(values)
+                elif item["origin"] == "AS_REPORTED_RESOURCE":
+                    import re
+                    direct = re.search(r" for ([\d,]+) t of TREO", evidence["quote"])
+                    expected = number(direct[1])/1000
+                else:
+                    ore = cells[columns[0]]["entries"][0]
+                    tonnes = {"Mt":1000000, "million tonnes":1000000, "kt":1000, "t":1}
+                    divisor = {"%":100,"ppm":1000000}[source["raw_unit"]]
+                    expected = values[0]*tonnes[ore["raw_unit"]]*values[1]/divisor/1000
+                assert expected == number(item["value"]), (pid,field,expected)
+                writes[field] += 1
+    return dict(projects=len(old), pages=len(text), sources=len({h for h,_ in text}), writes=writes)
+
+
+if __name__ == "__main__":
+    import sys
+    print(json.dumps(audit_candidate(*map(Path,sys.argv[1:])),sort_keys=True))
