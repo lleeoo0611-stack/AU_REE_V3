@@ -453,7 +453,14 @@ def newest_binding(candidates):
     return min(same_day, key=lambda item: (item["sha256"], item["page"], item["locator"])), ""
 
 
-def latest_title_list(rows):
+def _project_title_rows(items, project):
+    """When a schedule identifies the project per row, adjacent rows cannot inherit its name."""
+    if project and any(_named(item["quote"], project) for item in items):
+        return [item for item in items if _named(item["quote"], project)]
+    return items
+
+
+def latest_title_list(rows, project=None):
     """Choose a single dated title schedule, retaining every original spelling and status."""
     ranked = defaultdict(list)
     for row in rows:
@@ -470,7 +477,7 @@ def latest_title_list(rows):
         if date!=day:
             continue
         codes = defaultdict(list)
-        for item in items:
+        for item in _project_title_rows(items, project):
             quote = item["quote"]
             if re.search(r"\b(?:surrender report|annual technical report|logging from|references:?)\b",quote,re.I):
                 continue

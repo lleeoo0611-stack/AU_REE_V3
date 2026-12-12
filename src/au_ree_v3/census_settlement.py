@@ -75,7 +75,7 @@ def _positions(reg, scope, survey, qualified, cutoff, build):
 def _field_candidates(key, reg, scope, items, mark, build):
     _, f = key
     if f == "tenements":
-        chosen = latest_title_list(items)
+        chosen = latest_title_list(items, reg)
         if not chosen:
             return []
         chosen.update(rule_id=LATEST_TITLES, eligible_rule_set=[TENEMENT])

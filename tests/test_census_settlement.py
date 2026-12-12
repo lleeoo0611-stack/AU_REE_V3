@@ -80,6 +80,10 @@ class Columns(unittest.TestCase):
         self.assertIsNone(reported_coordinate_pair("22°90′48″S 128°24′00″E"))
 
     def test_title_list(self):
+        from types import SimpleNamespace
+        project = SimpleNamespace(name="Example Project")
+        mixed = [title("2024-01-01", x) for x in ("Example E37/1310", "Peer E37/1111")]
+        self.assertEqual(latest_title_list(mixed, project)["candidate_value"], "E37/1310")
         old = title("2023-01-01", "E37/0011", "other")
         newest = [title("2024-01-01", t) for t in ("E37/1311", "E 37/1311", "E37/1310")]
         self.assertEqual(latest_title_list([old, *newest])["candidate_value"], "E37/1310 · E37/1311")

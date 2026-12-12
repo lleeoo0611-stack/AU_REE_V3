@@ -144,6 +144,9 @@ def _entry_from_clause(field, proof, reg):
                 "published_at_upper_bound": proof.get("published_at_upper_bound")}
     original = {key: proof.get(key) for key in ("sha256", "page", "locator", "quote", "published_at", "read_method")}
     original.update(url=proof["source_url"], metadata=metadata)
+    if "title_witnesses" in clause:
+        metadata["title_witnesses"] = clause["title_witnesses"]
+        metadata["status_basis"] = "reported_identifiers_only"
     if field == "coordinates":
         clause["geometry_role"] = "ISSUER_REPORTED_PROJECT_POSITION"
         metadata.update({name: clause[name] for name in ("datum", "transformation", "native_coordinates")})
@@ -642,17 +645,9 @@ def _process_all_projects(board, grouped, trial, environment, prior, government,
     return proposals, marks, states, controls, reviews
 
 
-def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
-                            ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None):
-    if ocr_budget is not None and ocr_budget < 0:
-        raise ValueError("OCR page budget must be nonnegative")
-    files, board, parent, trial, cohort = _open_baseline(root, baseline)
-    board, parent, prior = _continuation(board, parent, checkpoint)
-    before_present = sum(c["status"] == "PRESENT" for p in board["projects"] for c in p["cells"].values())
-    environment = display_environment(root, sources, assets, parent)
-    inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
-    cutoff = source_manifest["cutoff"]
-    publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
+def _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, settle_open,
+                   government_requery_sha256, positioned_ocr_sha256):
+    """Retain original references, without carrying forward old binding verdicts."""
     new_index = {}
     if settle_open:
         if not prior or not government_requery_sha256 or not positioned_ocr_sha256:
@@ -667,6 +662,22 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         new_refs = {h for value in additions.values() for h in value["attempts"]}
         new_index = {h: trial["attempt_index"][h] for h in sorted(new_refs - previous_refs)}
         cohort.update(additions)
+    return cohort, new_index
+
+
+def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
+                            ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None):
+    if ocr_budget is not None and ocr_budget < 0:
+        raise ValueError("OCR page budget must be nonnegative")
+    files, board, parent, trial, cohort = _open_baseline(root, baseline)
+    board, parent, prior = _continuation(board, parent, checkpoint)
+    before_present = sum(c["status"] == "PRESENT" for p in board["projects"] for c in p["cells"].values())
+    environment = display_environment(root, sources, assets, parent)
+    inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
+    cutoff = source_manifest["cutoff"]
+    publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
+    cohort, new_index = _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, settle_open,
+                                        government_requery_sha256, positioned_ocr_sha256)
     model_sha = digest(MODEL.read_bytes())
     old_model = prior.get("snapshot", {}).get("ocr_model_sha256", model_sha)
     ocr = BlankPageOCR(survey, MODEL, ocr_budget, prior.get("ocr_pages", ()) if old_model == model_sha else (),
