@@ -667,12 +667,7 @@ def _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, set
     return cohort, new_index
 
 
-def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
-                            ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None,
-                            reopen_from=None):
-    if ocr_budget is not None and ocr_budget < 0:
-        raise ValueError("OCR page budget must be nonnegative")
-    files, board, parent, trial, cohort = _open_baseline(root, baseline)
+def _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_ocr_sha256):
     board, parent, prior = _continuation(board, parent, checkpoint)
     if reopen_from:
         from .census_recovery import reopen_locations
@@ -680,6 +675,16 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
             raise ValueError("Reopening requires checkpoint settlement")
         archive, _, locations = _continuation(board, parent, reopen_from)
         reopen_locations(board, parent, prior, archive, locations, positioned_ocr_sha256)
+    return board, parent, prior
+
+
+def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
+                            ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None,
+                            reopen_from=None):
+    if ocr_budget is not None and ocr_budget < 0:
+        raise ValueError("OCR page budget must be nonnegative")
+    files, board, parent, trial, cohort = _open_baseline(root, baseline)
+    board, parent, prior = _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_ocr_sha256)
     before_present = sum(c["status"] == "PRESENT" for p in board["projects"] for c in p["cells"].values())
     environment = display_environment(root, sources, assets, parent)
     inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
