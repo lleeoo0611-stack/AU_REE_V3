@@ -84,6 +84,18 @@ class EvidenceLinks(unittest.TestCase):
                                  ["latest_study"]))
         self.assertEqual(snippets[0][2],"The company released its feasibility study results.")
 
+    def test_multi_project_mining_schedule_preserves_physical_rows(self):
+        from au_ree_v3.census_field_binding import resolve_binding
+        body = "E10/1001 Peer Granted\nE10/1002   Summit  Granted\nE10/1003 Peer Pending"
+        project = SimpleNamespace(name="Summit REE Project", project_id="P")
+        bound = []
+        for field, line, quote, prior in paragraphs(body, ["tenements"]):
+            match, _ = resolve_binding(field, quote, prior + " " + quote, project,
+                                       {"project_ids":["P"]}, "2026-01-01")
+            if match:
+                bound.append((line, match["tenement_codes"], quote))
+        self.assertEqual(bound, [(2, ["E10/1002"], "E10/1002 Summit Granted")])
+
     def test_transitive_holdout(self):
         records=[dict(pid=i,sha=h,family=f) for i,h,f in
                  [("P","a","A"),("P","b","B"),("Q","c","B"),("R","d","D"),("S","e","E")]]
@@ -164,7 +176,7 @@ def audit_links(store, previous, output):
     assert parent["science"]==child["science"]
     ledger=json.loads(gzip.decompress(load(output,"census_field_binding_loop.json.gz")))
     old={p["project_id"]:p["cells"] for p in parent["projects"]}
-    texts,writes={},Counter()
+    texts,writes,lines={},Counter(),{}
 
     def quote(e,fold=False):
         h,page=e["sha256"],e["page"]
@@ -172,6 +184,7 @@ def audit_links(store, previous, output):
             pdf=(store/"objects"/h).read_bytes()
             assert sha256(pdf).hexdigest()==h
             body=subprocess.check_output(["pdftotext","-layout","-f",str(page),"-l",str(page),"-","-"],input=pdf)
+            lines[h,page]=[" ".join(line.split()) for line in body.decode().splitlines()]
             texts[h,page]=" ".join(body.decode().split())
         literal,body=" ".join(e["quote"].split()),texts[h,page]
         if fold:
@@ -192,6 +205,15 @@ def audit_links(store, previous, output):
             for item in cell["entries"]:
                 e=item["evidence"]
                 quote(e)
+                if f=="tenements" and item.get("title_witnesses"):
+                    assert sorted(item["title_witnesses"])==item["tenement_codes"]
+                    for number_id,witnesses in item["title_witnesses"].items():
+                        assert witnesses
+                        for witness in witnesses:
+                            quote(dict(e,**witness))
+                            physical=lines[e["sha256"],witness["page"]]
+                            literal=" ".join(witness["quote"].split())
+                            assert literal in physical and number_id in literal.replace(" ","").upper()
                 _semantic_check(item,quote)
                 writes[f]+=1
                 if item["origin"]!="DISPLAY_DERIVATION":

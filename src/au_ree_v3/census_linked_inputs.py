@@ -32,6 +32,11 @@ def paragraphs(body, fields):
         for field in fields:
             if not HINTS[field].search(line):
                 continue
+            # In a tenement schedule each physical row may have its own
+            # project column. Use preceding headings for context only.
+            if field == "tenements":
+                yield field, i + 1, line, " ".join(lines[max(0, i - 3):i])
+                continue
             left, right = i, i + 1
             while left > max(0,i-2) and lines[left-1] and not _BOUNDARY.search(lines[left-1]):
                 left -= 1
