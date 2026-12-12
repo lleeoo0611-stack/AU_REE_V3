@@ -97,3 +97,83 @@ RESOURCES 3,000,000 400 1,200,000 600,000"""
         self.assertEqual(item["role"], "TONNAGE")
         self.assertIsNone(label(row + "\nInferred  14  550"))
         self.assertIsNone(label(row.replace("550", "505")))
+
+    def test_rejected_anchor_never_proves_absence(self):
+        from au_ree_v3.census_terminal_review import review_gap
+        from types import SimpleNamespace
+
+        anchor = {"sha256": "src", "page": 3, "quote": "Table 1", "locator": "table"}
+        project = {"cells": {"mre_scope": {"entries": [{"evidence": anchor}]}}}
+        mark = {"attempts": [], "binding_attempts": []}
+        review = {
+            "selection": {"tables": [dict(anchor, table_id="t", blocking_reason="COLUMN_ROLE")], "tied": []},
+            "documents": [{"all_pages_read": True, "sha256": "src"}],
+            "section_readback": [],
+        }
+        for gate in ("COLUMN_ROLE", "RESOURCE_STATEMENT_UNBOUND", "PUBLICATION_DATE_UNBOUND"):
+            state, ev = review_gap(
+                ("pid", "mi_ore_mt"),
+                mark,
+                {"open_blocker": "EVIDENCE_UNBOUND"},
+                project,
+                review | {"section_blocker": gate},
+                SimpleNamespace(pages=lambda h: ["table"]),
+                {},
+                set(),
+            )
+            self.assertEqual(state, "NEEDS_RESEARCHER_DECISION")
+            self.assertEqual(ev["failed_condition"], gate)
+            self.assertEqual(ev["rejected_tables_at_anchor"], ["t"])
+
+    def test_fine_grade_never_produces_whole_ore_content(self):
+        from au_ree_v3.resource_section import recover_section
+        from types import SimpleNamespace
+
+        text = "Inferred Mineral Resource Estimate. 10Mt at 900ppm Total Rare Earth Oxides (TREO) of rare earth material (using 300ppm TREO cut-off) within the -40µm size fraction"
+        table = (
+            "Table 1. Field Inferred Mineral Resource Estimate of Rare Earth Oxides using a cut-off of 300ppm TREO "
+            "-40µm -40µm TREO TREO (m3) (t) (g/cm3) % (t) (ppm) (t) (ppm) "
+            "5,000,000 10,000,000 2.0 50.0 5,000,000 900 4,500 200"
+        )
+        record = {
+            "statement_id": "s",
+            "value": "300 ppm TREO",
+            "evidence": {
+                "sha256": "sha",
+                "page": 1,
+                "quote": "Inferred Mineral Resource Estimate",
+                "locator": "page 1",
+            },
+        }
+        cells = {
+            "mre_scope": {"entries": [record | {"value": "deposit"}]},
+            "mre_cutoff": {"entries": [record]},
+            "inf_ore_mt": {"entries": []},
+        }
+        decision = SimpleNamespace(
+            status="ELIGIBLE", publication_date="2025-07-03", decision_id="ok", to_dict=lambda: {}
+        )
+        scope = {"sha": {"receipt_sha256": "receipt", "sha256": "sha", "url": "doc"}}
+        fields = ["inf_ore_mt", "inf_treo_grade", "inf_treo_kt"]
+
+        def attempt(page, cutoff):
+            marks = {("p", f): {"binding_attempts": []} for f in fields}
+            offers = {}
+            recover_section(
+                {"cells": cells, "project_id": "p"},
+                fields,
+                scope,
+                SimpleNamespace(pages=lambda h: [text, page]),
+                {"receipt": decision},
+                cutoff,
+                marks,
+                offers,
+                {},
+            )
+            return {f: rows[0]["entry"] for (_, f), rows in offers.items()}
+
+        result = attempt(table, "2025-07-04")
+        self.assertEqual(set(result), {"inf_ore_mt", "inf_treo_grade"})
+        self.assertEqual(result["inf_treo_grade"]["material"], "-40µm size fraction")
+        self.assertFalse(attempt(table.replace("50.0", "57.0"), "2025-07-04"))
+        self.assertFalse(attempt(table, "2025-07-02"))
