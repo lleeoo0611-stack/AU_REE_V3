@@ -597,3 +597,5 @@ R329 重判 R328 全部 2,474 個未落定格，候選網站由 1,678 增至 1,6
 R330 重判 R329 全部 2,468 個未落定格，候選網站有值 1,688 格，新增數值 2 格。研究候選 `297501057a57cfb95ea8ba206d5643de660d0fd56dae095d1ad8315183bca6a5`。[逐格與重播](../research/census_field_binding_loop_r330.md) · [輪次摘要](../research/round_summary_r330.json)
 
 R331 重取五份官方圖層並重判 2,464 個 R330 缺格。候選有值 1,694 格，其中新增數值 5 格。候選 `e177d5e56350bf10b85e9acbabc8881d40584114f969477c8a248a040704866d`。[證據與重播](../research/census_missing_r331.md) · [輪次摘要](../research/round_summary_r331.json)
+
+R332 限定 1,289 格，候選 `650024eb68c0fae1241e418921d9177cf0836c5cecb420942bf03209202603a9`。展示增至 1,710 格。正式研究、發布指標及歷史收據不變。[實測與重播](../research/census_missing_r332.md) · [逐欄終態](../research/final_report.md) · [輪次收據](../research/round_summary_r332.json)
