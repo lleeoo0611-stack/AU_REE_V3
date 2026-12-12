@@ -265,9 +265,14 @@ function evidenceItem(parent, item) {
     link.rel = "noopener noreferrer";
   }
   if (proof.metadata?.formula) element("p", proof.metadata.formula, card);
+  if (item.origin === "DISPLAY_DERIVATION" && proof.metadata?.material?.basis === "HEAVY_MINERAL") {
+    element("p", "百分比分母為重礦物（HM／THM），不可當作全礦石品位。", card);
+    const bounds = proof.metadata.rounding_interval;
+    if (bounds?.length === 2) element("p", `原報捨入區間 ${bounds[0]}–${bounds[1]} ${item.unit}`, card);
+  }
   for (const operand of proof.metadata?.operands ?? []) {
     const source = operand.evidence;
-    const line = element("p", `${operand.chemical_basis} · ${valueLabel(operand)} · ${source.locator}`, card);
+    const line = element("p", `${operand.chemical_basis ?? operand.species ?? "輸入值"} · ${valueLabel(operand)} · ${source.locator}`, card);
     if (source.quote) element("blockquote", source.quote, card);
     const operandURL = publicSourceURL(source.url, source.page);
     if (operandURL) {

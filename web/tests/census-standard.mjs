@@ -33,6 +33,13 @@ async function fixture() {
       review: [], mre_details: [{...value("Reported Total"), badges: ["TOTAL_ONLY"]}]};
   });
 
+  projects[0].cells.ndpr = shown("0.25");
+  Object.assign(projects[0].cells.ndpr.entries[0], {
+    origin: "DISPLAY_DERIVATION", unit: "%", badges: ["CALCULATED"],
+    evidence: {...evidence, metadata: {material: {basis: "HEAVY_MINERAL"}, rounding_interval: ["0.24", "0.26"],
+      operands: [{species: "Nd2O3", value: "0.20", unit: "%", evidence: {...evidence, locator: "column 3"}},
+        {species: "Pr6O11", value: "0.05", unit: "%", evidence: {...evidence, locator: "column 4"}}]}},
+  });
   projects[0].legacy_review.push({view: "WEBSITE", legacy_id: "ore_mt", value: "12.5", target: "mre_status",
     outcome: "NEEDS_VERIFICATION", reason: "EVIDENCE_UNBOUND",
     missing_original_exception: {source_sha256: hash, policy: "census-legacy-display-exceptions-v1"}});
@@ -55,10 +62,11 @@ const files = candidate ? Object.fromEntries(await Promise.all(artifactNames.map
 const doc = JSON.parse(files["census.json"]);
 const base = `/data/census-standard/${doc.candidate_id}/`;
 const pageURL = `${origin}/${entry}?candidate=${doc.candidate_id}&sha256=${pin(files["manifest.json"])}`;
-const browser = await playwright.chromium.launch({executablePath: process.env.AU_REE_CHROMIUM, headless: true});
-
-try {
-  for (const width of [1366, 390]) {
+let chromium;
+for (const width of [1366, 390]) {
+  const browser = await playwright.chromium.launch({executablePath: process.env.AU_REE_CHROMIUM, headless: true});
+  try {
+    chromium = browser.version();
     const page = await browser.newPage({viewport: {width, height: 844}, acceptDownloads: true});
     const problems = [];
     page.on("pageerror", error => problems.push(String(error)));
@@ -94,6 +102,11 @@ try {
     assert.match(pdfLink, /#page=\d+$/);
     await page.keyboard.press("Escape");
     if (!candidate) {
+      await page.locator("tbody").getByRole("button", {name: /NdPr 0[.]25/}).click();
+      const panel = await page.locator("#drawer-content").textContent();
+      assert.match(panel, /候選展示計算值.*重礦物.*0.24–0.26 %.*Nd2O3 · 0.20 %.*Pr6O11 · 0.05 %/);
+      assert.doesNotMatch(panel, /undefined/);
+      await page.keyboard.press("Escape");
       const absence = page.locator('[data-status="NO_MRE_IN_REVIEWED_SOURCES"]');
       assert.equal(await absence.first().textContent(), "已查原件未見 MRE");
       await absence.first().click();
@@ -138,9 +151,8 @@ try {
     assert.equal(result.suggestedFilename(), "formal_verification.csv");
     assert.equal(pin(await readFile(await result.path())), pin(files["formal_verification.csv"]));
     assert.deepEqual(problems, []);
-    await page.close();
+  } finally {
+    await browser.close();
   }
-  console.log(JSON.stringify({status: "PASS", corpus: candidate ? "ACTUAL_CANDIDATE" : "SYNTHETIC", chromium: browser.version()}));
-} finally {
-  await browser.close();
 }
+console.log(JSON.stringify({status: "PASS", corpus: candidate ? "ACTUAL_CANDIDATE" : "SYNTHETIC", chromium}));
