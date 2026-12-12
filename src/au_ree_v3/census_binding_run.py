@@ -678,6 +678,19 @@ def _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_
     return board, parent, prior
 
 
+def _publication_view(environment, prior, parent, refresh_sha256, publication_intakes):
+    _, survey, source_manifest, _, _, _, editions, qualified, _ = environment
+    cutoff = source_manifest["cutoff"]
+    refresh_sha256 = refresh_sha256 or prior.get("snapshot", {}).get("refresh_sha256")
+    if refresh_sha256:
+        from .source_refresh import refresh_inventory
+        publications = refresh_inventory(refresh_sha256, source_manifest, parent["inputs"]["source_manifest_sha256"],
+                                         survey, editions, qualified, publication_intakes)
+    else:
+        publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
+    return refresh_sha256, publications
+
+
 def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
                             ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None,
                             reopen_from=None, refresh_sha256=None):
@@ -689,13 +702,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     environment = display_environment(root, sources, assets, parent)
     inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
     cutoff = source_manifest["cutoff"]
-    refresh_sha256 = refresh_sha256 or prior.get("snapshot", {}).get("refresh_sha256")
-    if refresh_sha256:
-        from .source_refresh import refresh_inventory
-        publications = refresh_inventory(refresh_sha256, source_manifest, parent["inputs"]["source_manifest_sha256"],
-                                         survey, editions, qualified, publication_intakes)
-    else:
-        publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
+    refresh_sha256, publications = _publication_view(environment, prior, parent, refresh_sha256, publication_intakes)
     cohort, new_index = _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, settle_open,
                                         government_requery_sha256, positioned_ocr_sha256)
     model_sha = digest(MODEL.read_bytes())

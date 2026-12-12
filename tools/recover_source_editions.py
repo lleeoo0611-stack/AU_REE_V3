@@ -12,7 +12,7 @@ from au_ree_v3.contracts import canonical_json
 from au_ree_v3.contracts.temporal import evaluate_temporal
 from au_ree_v3.registry import load_profile
 from au_ree_v3.sources import (
-    SCHEMA as SOURCE_SCHEMA, ContentStore, IntegrityError, _capture, _kind, _write_manifest,
+    SCHEMA as SOURCE_SCHEMA, ContentStore, IntegrityError, capture_edition, _kind, _write_manifest,
     fetch_public, is_public_https_url, public_responses, validate_edition_proofs,
 )
 
@@ -225,7 +225,7 @@ def recover_public_editions(*, profile_path, fixed_manifest, bindings, store, ou
             if digest not in previous_matches:
                 restored.extend(_restore_proofs(prior_sources, digest, content, profile, by_sha))
                 previous_matches.add(digest)
-        event, edition = _capture(plan, response, content, profile, prior, by_sha)
+        event, edition = capture_edition(plan, response, content, profile, prior, by_sha)
         by_url[plan["url"]] = event, edition
         events.append(event)
         if edition:

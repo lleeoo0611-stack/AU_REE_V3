@@ -278,41 +278,7 @@ def _run(argv: list[str] | None = None) -> int:
         if operation == "restore":
             command.add_argument("--replica-s3-config", type=Path, required=True)
 
-    census = commands.add_parser("census", help="Build or export the versioned Census display")
-    census_commands = census.add_subparsers(dest="operation", required=True)
-    display_standard = census_commands.add_parser("build-display-standard")
-    for name in ("website", "sources", "previous-display", "assets", "out"):
-        display_standard.add_argument(f"--{name}", type=Path, required=True)
-    display_standard.add_argument("--geography", type=Path, help="Pinned R103 candidate coordinate proof")
-    display_standard.add_argument("--recovery-intake-sha256", action="append", help="Exact public intake receipt for restored PDFs (repeatable)")
-    display_standard.add_argument("--disclosure-bundle-sha256", help="CAS-pinned supplemental public disclosure manifest")
-    trial = census_commands.add_parser("evaluate-rule-trial", help="Replay the fixed Census evidence rule experiment")
-    for name in ("baseline", "sources", "assets", "out"):
-        trial.add_argument(f"--{name}", type=Path, required=True)
-    refresh = census_commands.add_parser("refresh-sources", help="Reacquire missing registered editions into CAS")
-    for name in ("sources", "assets", "out"):
-        refresh.add_argument(f"--{name}", type=Path, required=True)
-    binding = census_commands.add_parser("bind-evidence-loop", help="Run the governed Census binding iteration")
-    for name in ("baseline", "sources", "assets", "out"):
-        binding.add_argument(f"--{name}", type=Path, required=True)
-    binding.add_argument("--ocr-budget", type=int, help="Optional cap for a diagnostic replay; by default read all candidate pages")
-    binding.add_argument("--ocr-cache", type=Path, help="Versioned page OCR readback cache")
-    binding.add_argument("--government-requery-sha256", help="Pinned Census government-layer requery transcript")
-    binding.add_argument("--reopen-from", type=Path, help="Recheck every gap using the parent location archive")
-    binding.add_argument("--settle-open", action="store_true", help="Reconcile only open checkpoint keys to a fixed point")
-    binding.add_argument("--positioned-ocr-sha256", help="CAS digest of the pinned positioned OCR word inventory")
-    binding.add_argument("--refresh-sha256", help="Replay a CAS-pinned source refresh")
-    binding.add_argument("--checkpoint", type=Path, help="Resume from the previous immutable binding candidate")
-    binding.add_argument("--publication-intake-sha256", action="append", default=[],
-                         help="Exact public announcement index intake receipt in CAS (repeatable)")
-    requery = census_commands.add_parser("requery-government-layers", help="Capture identical registered public layer queries")
-    requery.add_argument("--baseline", type=Path, required=True, help="Immutable Census binding candidate directory")
-    requery.add_argument("--assets", type=Path, required=True, help="Content-addressed output store")
-    requery.add_argument("--out", type=Path, required=True, help="Output transcript JSON")
-    legacy = census_commands.add_parser("export-legacy51")
-    legacy.add_argument("--migration", type=Path, required=True)
-    legacy.add_argument("--out", type=Path, required=True)
-    census.add_argument("--repository", type=Path, default=Path.cwd())
+    _census_options(commands)
 
     migration = commands.add_parser("migration", help="Audit and verify fixed V2 references")
     operations = migration.add_subparsers(dest="operation", required=True)
@@ -368,6 +334,44 @@ def _run(argv: list[str] | None = None) -> int:
             response[key] = result[key]
     print(json.dumps(response, ensure_ascii=False))
     return EXIT_CODES[result["status"]]
+
+
+def _census_options(commands):
+    census = commands.add_parser("census", help="Build or export the versioned Census display")
+    census_commands = census.add_subparsers(dest="operation", required=True)
+    display_standard = census_commands.add_parser("build-display-standard")
+    for name in ("website", "sources", "previous-display", "assets", "out"):
+        display_standard.add_argument(f"--{name}", type=Path, required=True)
+    display_standard.add_argument("--geography", type=Path, help="Pinned R103 candidate coordinate proof")
+    display_standard.add_argument("--recovery-intake-sha256", action="append", help="Exact public intake receipt for restored PDFs (repeatable)")
+    display_standard.add_argument("--disclosure-bundle-sha256", help="CAS-pinned supplemental public disclosure manifest")
+    trial = census_commands.add_parser("evaluate-rule-trial", help="Replay the fixed Census evidence rule experiment")
+    for name in ("baseline", "sources", "assets", "out"):
+        trial.add_argument(f"--{name}", type=Path, required=True)
+    refresh = census_commands.add_parser("refresh-sources", help="Reacquire missing registered editions into CAS")
+    for name in ("sources", "assets", "out"):
+        refresh.add_argument(f"--{name}", type=Path, required=True)
+    binding = census_commands.add_parser("bind-evidence-loop", help="Run the governed Census binding iteration")
+    for name in ("baseline", "sources", "assets", "out"):
+        binding.add_argument(f"--{name}", type=Path, required=True)
+    binding.add_argument("--ocr-budget", type=int, help="Optional cap for a diagnostic replay; by default read all candidate pages")
+    binding.add_argument("--ocr-cache", type=Path, help="Versioned page OCR readback cache")
+    binding.add_argument("--government-requery-sha256", help="Pinned Census government-layer requery transcript")
+    binding.add_argument("--reopen-from", type=Path, help="Recheck every gap using the parent location archive")
+    binding.add_argument("--settle-open", action="store_true", help="Reconcile only open checkpoint keys to a fixed point")
+    binding.add_argument("--positioned-ocr-sha256", help="CAS digest of the pinned positioned OCR word inventory")
+    binding.add_argument("--refresh-sha256", help="Replay a CAS-pinned source refresh")
+    binding.add_argument("--checkpoint", type=Path, help="Resume from the previous immutable binding candidate")
+    binding.add_argument("--publication-intake-sha256", action="append", default=[],
+                         help="Exact public announcement index intake receipt in CAS (repeatable)")
+    requery = census_commands.add_parser("requery-government-layers", help="Capture identical registered public layer queries")
+    requery.add_argument("--baseline", type=Path, required=True, help="Immutable Census binding candidate directory")
+    requery.add_argument("--assets", type=Path, required=True, help="Content-addressed output store")
+    requery.add_argument("--out", type=Path, required=True, help="Output transcript JSON")
+    legacy = census_commands.add_parser("export-legacy51")
+    legacy.add_argument("--migration", type=Path, required=True)
+    legacy.add_argument("--out", type=Path, required=True)
+    census.add_argument("--repository", type=Path, default=Path.cwd())
 
 
 def _run_census(args):

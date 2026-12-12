@@ -114,6 +114,8 @@ def _checked_editions(data, manifest, store):
             raise IntegrityError("Refresh route mismatch")
         ref = event.get("receipt_sha256")
         if not ref:
+            if event.get("sha256"):
+                raise IntegrityError("Captured object has no receipt")
             continue
         row = captures.pop(ref)
         if (row["url"] != plan["url"] or row["sha256"] != event["sha256"]
@@ -128,6 +130,8 @@ def _checked_editions(data, manifest, store):
     if (captures or sorted(requested - restored) != data["removed_sha256"]
             or sorted(known - requested | restored) != data["active_sha256"]):
         raise IntegrityError("Refresh partition drift")
+    for digest in known - requested:
+        store.read(digest)
     return live
 
 
@@ -142,7 +146,8 @@ def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intake
     removed = set(data["removed_sha256"])
     manifest["editions"] = [r for r in manifest["editions"] if r["sha256"] not in removed] + live
     for h in removed:
-        survey.editions.pop(h, None)
+        for old in survey.editions.pop(h, ()):
+            survey.editions_by_capture.pop(old.get("receipt_sha256"), None)
     for rows in editions.values():
         rows[:] = [e for e in rows if e["sha256"] not in removed]
     publications = publication_inventory(manifest, editions, qualified, survey, manifest["cutoff"], intakes)

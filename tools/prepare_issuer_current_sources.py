@@ -17,7 +17,7 @@ from au_ree_v3.issuer_status import (
 )
 from au_ree_v3.migration.project_registry import ASSETS, read_archived_registry_inputs
 from au_ree_v3.registry import load_profile, load_registry
-from au_ree_v3.sources import ContentStore, HttpResult, _capture, _write_manifest, add_publisher_edition_proof, fetch_public
+from au_ree_v3.sources import ContentStore, HttpResult, capture_edition, _write_manifest, add_publisher_edition_proof, fetch_public
 
 
 _REASONS = {
@@ -70,7 +70,7 @@ def _capture_with_publication(url, response, project_ids, issuer, edition_record
     seed = {"source_key": key, "source_keys": [key], "project_ids": sorted(project_ids),
             "references": ["APPROVED_CENSUS_ISSUER_CURRENT_METHOD"], "publisher": issuer, "url": url,
             "kind": "pdf", "historical_sha256": list(expected)}
-    event, edition = _capture(seed, response, cas, profile, prior, by_sha)
+    event, edition = capture_edition(seed, response, cas, profile, prior, by_sha)
     if not edition:
         return event, None
     if edition["same_url_predecessor_sha256"]:
