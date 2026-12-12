@@ -14,7 +14,8 @@ from .cerium_reconciliation import verify_cerium_component
 from .documents import DocumentError, OCRConfig, ocr_engine_version, run_tesseract
 from .normalization import reported_interval
 from .pdf_parse_cache import PDFViewKey, parser_source_fingerprint
-from .researcher_resource_rules import INFERRED_ONLY
+from .researcher_resource_rules import INFERRED_ONLY, publication_bound
+from .table_geometry import open_table_geometry, same_word_lane
 from .resource_measurements import ResourceCell
 from .resource_table_binding import layout_line_spans
 
@@ -210,7 +211,7 @@ def paired_oxide_grade_sums(document, panel, grade, magnet, crosscheck):
     if (sum(v[1] for v in readings.values()) > high or sum(v[2] for v in readings.values()) < low):
         return
     for field, species in _GRADE_GROUPS.items():
-        value, lo, hi = (format(sum(readings[s][i] for s in species), "f") for i in range(3))
+        value, lo, hi = _grade_sum(readings, species)
         definition = {"formula_id": _COMPOSITION_FORMULA, "formula": " + ".join(species), "unit": "ppm",
                       "rounding_interval": [lo, hi], "cutoff": cutoff, "common_material_context": material,
                       "common_scope_context": subject, "selected_grade_source": source, "printed_magnet_source": check,
@@ -360,7 +361,7 @@ def reported_ndpr_group(cells, magnet, survey):
         return None
     if sum(v[1] for v in readings.values()) > estimate[2] or sum(v[2] for v in readings.values()) < estimate[1]:
         return None
-    value, low, high = (format(sum(readings[s][i] for s in _GRADE_GROUPS["ndpr"]), "f") for i in range(3))
+    value, low, high = _grade_sum(readings, _GRADE_GROUPS["ndpr"])
     proof = {**native, "metadata": {**native["metadata"], "formula_id": _COMPOSITION_FORMULA,
              "formula": "Nd2O3 + Pr6O11", "unit": "ppm", "operands": operands, "rounding_interval": [low, high],
              "magnet_crosscheck_ppm": [format(x, "f") for x in estimate]}}
@@ -563,3 +564,169 @@ def native_printed_oxide_controls(project, survey):
                            "classification": grade["category"], "species_count": len(raw), "values": raw,
                            "original_anchors": proof, "value_check": result, "location": values[0].locator})
     return checks
+
+
+def _same_panel(cells):
+    members = [s for pair in _GRADE_GROUPS.values() for s in pair]
+    series = {s: cells["el_" + s.lower()]["entries"] for s in members}
+    if any(len(v) != 1 for v in series.values()):
+        return {}
+    parts = {s: v[0] for s, v in series.items()}
+    first = parts[members[0]]
+    shared = ("statement_id", "scope", "statement_date", "category", "material", "raw_unit", "unit")
+    if not all(first.get(k) for k in ("statement_id", "category", "scope", "material")):
+        return {}
+    for s, item in parts.items():
+        if (item["origin"] != "AS_REPORTED_RESOURCE" or item["basis"] != s
+                or "OCR_UNCHECKED" in item.get("badges", []) or item.get("evidence_grade") == "OCR_UNCHECKED" or item["raw_unit"] != "%"
+                or item["unit"] != "%" or item["value"] != item["raw_value"]
+                or not re.fullmatch(r"\d+(?:\.\d+)?", item["raw_value"])
+                or not 0 < Decimal(item["raw_value"]) < 100):
+            return {}
+        if any(item.get(k) != first.get(k) for k in shared):
+            return {}
+        a, b = item["evidence"], first["evidence"]
+        if any(a.get(k) != b.get(k) for k in ("sha256", "page", "quote", "url")):
+            return {}
+        if any(a["metadata"].get(k) != b["metadata"].get(k) for k in
+               ("cutoff", "material", "scope_anchor", "cutoff_anchor", "temporal_decision_id")):
+            return {}
+    return parts
+
+
+def _hm_context(proof, text):
+    meta = proof["metadata"]
+    if (meta.get("material") or {}).get("basis") != "HEAVY_MINERAL" or not meta.get("cutoff"):
+        return None
+    witnesses = [meta.get("denominator_anchor") or meta.get("material_anchor")]
+    if not witnesses[0]:
+        witnesses = meta.get("panel") or []
+    if not witnesses or not re.search(r"\bT?HM\b", witnesses[-1].get("text", ""), re.I):
+        return None
+    threshold = meta.get("cutoff_anchor")
+    if not threshold:
+        role = meta.get("roles", {}).get("CUTOFF", {})
+        notes = role.get("witnesses", [])
+        if role.get("status") != "BOUND" or role.get("value") != meta["cutoff"] or len(notes) != 1:
+            return None
+        if notes[0].get("source_sha256") != proof["sha256"]:
+            return None
+        threshold = {**notes[0], "text": notes[0].get("quote")}
+    for mark in [meta.get("scope_anchor"), threshold, *witnesses]:
+        if not mark or mark.get("physical_page") != proof["page"] or not mark.get("text"):
+            return None
+        if " ".join(mark["text"].split()) not in text:
+            return None
+    return witnesses
+
+
+def _native_percent_column(species, item, lines):
+    source = item["evidence"]
+    meta = source["metadata"]
+    match = re.fullmatch(r"PDF page (\d+), line (\d+), columns (\d+)-(\d+)", source["locator"])
+    heading, unit = meta.get("header"), meta.get("unit_anchor")
+    if not match or not isinstance(heading, dict) or not isinstance(unit, dict):
+        return None
+    page, row, left, right = map(int, match.groups())
+    if page != source["page"] or not (1 <= heading["line"] < row <= len(lines)):
+        return None
+    for token in (heading, unit):
+        if token["physical_page"] != page or not 1 <= token["line"] < row:
+            return None
+        if lines[token["line"] - 1][token["start_column"] - 1:token["end_column"]] != token["text"]:
+            return None
+    if heading["text"] != species or "%" not in unit["text"]:
+        return None
+    line = lines[row - 1]
+    if " ".join(line.split()) != " ".join(source["quote"].split()):
+        return None
+    raw = line[left - 1:right]
+    if raw not in (item["raw_value"], item["raw_value"] + "%") or not (1 <= left <= right <= len(line)):
+        return None
+    if (left > 1 and not line[left-2].isspace()) or (right < len(line) and not line[right].isspace()):
+        return None
+    return row, heading["line"]
+
+
+def _geometry_witness(rows, parts, category):
+    """Require exactly one class row and the same four physical column readings."""
+    labels = {"INFERRED_ONLY": r"inferred", "TOTAL": r"total(?:\(\d+\)|\d+)?"}
+    if category not in labels:
+        return {}
+    headers = [line for line in rows if set(parts) <= {w.text for w in line}]
+    if len(headers) != 1:
+        return {}
+    matches = []
+    for line in rows:
+        if not any(re.fullmatch(labels[category], w.text, re.I) for w in line):
+            continue
+        found = {}
+        for species, item in parts.items():
+            heading = [w for w in headers[0] if w.text == species]
+            if len(heading) != 1:
+                break
+            h = heading[0]
+            values = [w for w in line if same_word_lane(h, w) and w.bbox[1] > h.bbox[3]]
+            if len(values) != 1 or values[0].text not in (item["raw_value"], item["raw_value"] + "%"):
+                break
+            found[species] = {"header": h.bbox, "value": values[0].bbox}
+        if found.keys() == parts.keys():
+            matches.append(found)
+    return matches[0] if len(matches) == 1 else {}
+
+
+def checked_hm_pairs(project, fields, scope, survey, qualified, cutoff, review):
+    """Display native HM percentages only. No whole-ore conversion or formal selection."""
+    cells = project["cells"]
+    targets = [field for field in _GRADE_GROUPS if field in fields]
+    if not targets:
+        return
+    audit = review["composition_readback"] = {"requested": targets, "gate": "inputs"}
+    parts = _same_panel(cells)
+    if not parts or cells["magnet_reo"]["entries"]:
+        return
+    first = parts["Nd2O3"]
+    proof = first["evidence"]
+    h, page = proof["sha256"], proof["page"]
+    audit.update(gate="edition", sha256=h, page=page)
+    edition = scope.get(h)
+    if not edition or project["project_id"] not in edition["project_ids"]:
+        return
+    clock = publication_bound(display_temporal(qualified, edition), cutoff)
+    if not clock or not page or not 1 <= page <= len(survey.pages(h)):
+        return
+    text = survey.pages(h)[page - 1]
+    audit.update(gate="material")
+    context = _hm_context(proof, " ".join(text.split()))
+    if not context or not first["material"].startswith("HEAVY_MINERAL"):
+        return
+    audit.update(gate="row")
+    positions = {_native_percent_column(s, v, text.splitlines()) for s, v in parts.items()}
+    if None in positions or len(positions) != 1:
+        return
+    audit.update(gate="geometry")
+    with open_table_geometry(survey.cas.read(h), "pymupdf") as reader:
+        boxes = _geometry_witness(reader.word_lines(page), parts, first["category"])
+    if not boxes:
+        return
+    readings = {s: reported_interval(v["raw_value"]) for s, v in parts.items()}
+    if sum(v[2] for v in readings.values()) > 100:
+        return
+    audit.update(gate="matched", geometry=boxes)
+    for field in targets:
+        names = _GRADE_GROUPS[field]
+        value, lo, hi = _grade_sum(readings, names)
+        operands = [{"species": s, "value": parts[s]["raw_value"], "unit": "%",
+                     "evidence": parts[s]["evidence"]} for s in names]
+        meta = {"formula_id": _COMPOSITION_FORMULA, "formula": " + ".join(names), "unit": "%",
+                "operands": operands, "cutoff": proof["metadata"]["cutoff"], "rounding_interval": [lo, hi],
+                "material": proof["metadata"]["material"], "denominator_witnesses": context,
+                "physical_columns": boxes, "temporal_decision_id": clock["temporal_decision_id"]}
+        evidence = {**parts[names[0]]["evidence"], **clock, "metadata": meta}
+        extra = {k: first[k] for k in ("scope", "statement_id", "statement_date", "material", "category")}
+        yield field, value, evidence, {**extra, "unit": "%", "raw_unit": "%", "raw_value": value,
+                                       "basis": "+".join(names), "badges": ["CALCULATED"]}
+
+
+def _grade_sum(readings, species):
+    return tuple(format(sum(readings[s][i] for s in species), "f") for i in range(3))

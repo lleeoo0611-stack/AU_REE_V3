@@ -1,0 +1,105 @@
+"""Controls for display calculations on a single mineral assemblage panel."""
+
+from copy import deepcopy
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from au_ree_v3.census_binding_resources import checked_hm_pairs
+from au_ree_v3.census_recovery import reopen_locations
+from au_ree_v3.table_geometry import PositionedText
+
+
+class HeavyMineralTests(unittest.TestCase):
+    def setUp(self):
+        self.lines = ["Resource table", "Nd2O3 Pr6O11 Dy2O3 Tb4O7", "% % % %",
+                      "Total 0.24 0.013 0.05 0.009", "Percent of THM", "Cut-off 1% THM"]
+        self.rows = []
+        for y, line in enumerate(self.lines):
+            self.rows.append([PositionedText(w, (x, y, x + 0.9, y + 0.8))
+                              for x, w in enumerate(line.split(), -int(y == 3))])
+
+        def span(row, text, i=None):
+            left = self.lines[row - 1].index(text) if i is None else i
+            return dict(physical_page=1, line=row, start_column=left + 1,
+                        end_column=left + len(text), text=text)
+
+        self.project = dict(project_id="P", cells={"magnet_reo": {"entries": []}})
+        for i, name in enumerate(self.lines[1].split()):
+            val = self.lines[3].split()[i + 1]
+            x = self.lines[3].index(val) + 1
+            meta = dict(cutoff={"amount": "1"}, material={"basis": "HEAVY_MINERAL"},
+                        scope_anchor=span(1, self.lines[0]), cutoff_anchor=span(6, self.lines[5]),
+                        material_anchor=span(5, self.lines[4]), unit_anchor=span(3, "%", 2 * i),
+                        header=span(2, name))
+            proof = dict(sha256="h", page=1, quote=self.lines[3], metadata=meta,
+                         locator=f"PDF page 1, line 4, columns {x}-{x + len(val) - 1}")
+            item = dict(value=val, raw_value=val, unit="%", raw_unit="%", basis=name,
+                        material="HEAVY_MINERAL", scope="Area", statement_id="one", category="TOTAL",
+                        statement_date="2025-01-01", origin="AS_REPORTED_RESOURCE", evidence=proof)
+            self.project["cells"]["el_" + name.lower()] = {"entries": [item]}
+        self.tb = self.project["cells"]["el_tb4o7"]["entries"][0]
+
+    def offers(self, clock=True):
+        survey = SimpleNamespace(pages=lambda _: ["\n".join(self.lines)], cas=SimpleNamespace(read=lambda _: b""))
+        module = "au_ree_v3.census_binding_resources."
+        decision = {"temporal_decision_id": "T"} if clock else None
+        with patch(module + "display_temporal"), patch(module + "publication_bound", return_value=decision), \
+                patch(module + "open_table_geometry") as geo:
+            geo.return_value.__enter__.return_value.word_lines.return_value = self.rows
+            return list(checked_hm_pairs(self.project, ["ndpr", "hree_dytb"], {"h": {"project_ids": ["P"]}},
+                                         survey, {}, "2026-12-01", {}))
+
+    def test_pairs_preserve_original_denominator_and_precision(self):
+        ndpr, dytb = self.offers()
+        self.assertEqual([ndpr[1], dytb[1]], ["0.253", "0.059"])
+        self.assertEqual(ndpr[2]["metadata"]["rounding_interval"], ["0.2475", "0.2585"])
+        self.assertEqual(ndpr[3]["badges"], ["CALCULATED"])
+        self.assertEqual(dytb[3]["unit"], "%")
+        self.assertEqual(dytb[3]["material"], "HEAVY_MINERAL")
+        self.assertEqual(len(dytb[2]["metadata"]["physical_columns"]), 4)
+        self.assertFalse(self.offers(clock=False))
+
+    def test_mixed_or_ambiguous_input(self):
+        for field, value in (("scope", "B"), ("statement_id", "two"), ("material", "ORE"),
+                             ("basis", "Tb2O3"), ("unit", "ppm"), ("category", "INFERRED_ONLY"),
+                             ("raw_value", "0.09"), ("badges", ["OCR_UNCHECKED"])):
+            with self.subTest(field=field), patch.dict(self.tb, {field: value}):
+                self.assertFalse(self.offers())
+        self.project["cells"]["el_tb4o7"]["entries"].append(deepcopy(self.tb))
+        self.assertFalse(self.offers())
+
+    def test_physical_disagreement_and_context(self):
+        self.rows.append(self.rows[3])
+        self.assertFalse(self.offers())
+        self.rows.pop()
+        for row in range(6):
+            with self.subTest(row=row):
+                original, self.lines[row] = self.lines[row], "missing"
+                self.assertFalse(self.offers())
+                self.lines[row] = original
+
+    def test_linked_cutoff_requires_identical_document(self):
+        for cell in self.project["cells"].values():
+            for item in cell["entries"]:
+                meta = item["evidence"]["metadata"]
+                meta.pop("cutoff_anchor")
+                witness = dict(source_sha256="h", physical_page=1, quote=self.lines[5])
+                meta["roles"] = {"CUTOFF": dict(status="BOUND", value=meta["cutoff"], witnesses=[witness])}
+        self.assertEqual(len(self.offers()), 2)
+        item = self.project["cells"]["el_nd2o3"]["entries"][0]
+        item["evidence"]["metadata"]["roles"]["CUTOFF"]["witnesses"][0]["source_sha256"] = "other"
+        self.assertFalse(self.offers())
+
+    def test_self_reopen_only_accepts_the_exact_checkpoint(self):
+        board = {"projects": [dict(project_id="P", cells={"ndpr": dict(status="UNKNOWN", status_reason="missing")})]}
+        parent = dict(candidate_id="B", inputs={"field_binding_loop": dict(
+            baseline_candidate_id="A", positioned_ocr_sha256="packet")})
+        ledger = dict(terminal_ledger=[dict(project_id="P", column_id="ndpr", state="NOT_IN_SOURCES")],
+                      attempts=[dict(project_id="P", column_id="ndpr", before="missing", attempts=["loc"])],
+                      additional_attempt_index={})
+        with self.assertRaises(ValueError):
+            reopen_locations(board, parent, ledger, parent, {**ledger, "changed": True}, "packet")
+        reopen_locations(board, parent, ledger, parent, deepcopy(ledger), "packet")
+        self.assertEqual(ledger["location_parent"], "B")
+        self.assertEqual(ledger["attempts"][0]["binding_attempts"], [])

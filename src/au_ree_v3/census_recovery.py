@@ -6,7 +6,9 @@ from .census_binding_loop import UNSETTLED
 def reopen_locations(board, parent, prior, archive, locations, packet):
     expected = parent["inputs"]["field_binding_loop"]
     if (
-        archive["candidate_id"] != expected["baseline_candidate_id"]
+        not archive["candidate_id"]
+        or (archive["candidate_id"] == parent.get("candidate_id") and locations != prior)
+        or archive["candidate_id"] not in (expected["baseline_candidate_id"], parent.get("candidate_id"))
         or not packet
         or expected.get("positioned_ocr_sha256") != packet
     ):
