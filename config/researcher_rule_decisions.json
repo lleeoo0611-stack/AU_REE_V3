@@ -112,6 +112,14 @@
       "scope": "all_cases",
       "screens": ["SOURCE_NOT_ACQUIRED"],
       "policy": "Use a complete requery of the identical official WFS or ArcGIS selector for Census display at cutoff 2026-12-01. Record actual acquisition, URL, old SHA and all response SHAs with availability_basis GOV_LAYER_REQUERY."
+    },
+    {
+      "rule_id": "R-TENEMENT-LIST-LATEST",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-12",
+      "scope": "all_cases",
+      "screens": ["VALUE_CONFLICT"],
+      "policy": "For Census display, list sorted unique normalized titles satisfying R-BIND-TENEMENT in the latest eligible project announcement listing titles. Never union across announcement versions."
     }
   ]
 }

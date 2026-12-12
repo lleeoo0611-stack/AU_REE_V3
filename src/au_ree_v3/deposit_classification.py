@@ -460,6 +460,15 @@ def registered_deposit_description(quote):
     explicit = [code for code, pattern in _DIRECT_TYPES.items() if pattern.search(quote)]
     if len(explicit) == 1:
         return explicit[0], APPROVED_LABELS[explicit[0]]
+    synonyms = {
+        "placer": r"(?:alluvial|placer)(?: heavy mineral| REE)? deposits?",
+        "iac": r"(?:ionic clays?|(?:regolith[- ]hosted clay|clay[- ]hosted) (?:rare earths?|REE)(?: element)? (?:deposits?|mineralisation|resources?))",
+        "HEAVY_MINERAL_SANDS": r"heavy mineral sands? (?:deposits?|mineralisation|resources?)",
+        "CARBONATITE_HOSTED_REO": r"carbonatite[- ]hosted (?:rare earths?|REE) (?:deposits?|mineralisation)",
+    }
+    styles = [k for k,v in synonyms.items() if re.search(r"\b"+v+r"\b",quote,re.I)]
+    if len(styles)==1 and re.search(r"\b(?:occurs?|identified|hosts?|comprises?|expanding|contains?|confirmed|discovered|defines?|is an?)\b",quote,re.I) and not re.search(r"\b(?:target\w*|Chinese|geoscience|experience|uranium|explor\w* for|potential|seeking|search|regional|prospectivity)\b",quote,re.I):
+        return styles[0], APPROVED_LABELS[styles[0]]
     if not (_INTERPRETATION.search(quote) or _ASSERTED_HOST_STYLE.search(quote) or _CONFIRMED_CLAY.search(quote)):
         return None
     order = ("IONIC_ADSORPTION_CLAY_HOSTED_REE", "CARBONATITE_HOSTED_REO", "HEAVY_MINERAL_SANDS", "iac", "hard", "placer")

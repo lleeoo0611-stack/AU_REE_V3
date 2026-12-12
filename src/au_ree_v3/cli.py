@@ -295,6 +295,8 @@ def _run(argv: list[str] | None = None) -> int:
     binding.add_argument("--ocr-budget", type=int, help="Optional cap for a diagnostic replay; by default read all candidate pages")
     binding.add_argument("--ocr-cache", type=Path, help="Versioned page OCR readback cache")
     binding.add_argument("--government-requery-sha256", help="Pinned Census government-layer requery transcript")
+    binding.add_argument("--settle-open", action="store_true", help="Reconcile only open checkpoint keys to a fixed point")
+    binding.add_argument("--positioned-ocr-sha256", help="CAS digest of the pinned positioned OCR word inventory")
     binding.add_argument("--checkpoint", type=Path, help="Resume from the previous immutable binding candidate")
     binding.add_argument("--publication-intake-sha256", action="append", default=[],
                          help="Exact public announcement index intake receipt in CAS (repeatable)")
@@ -378,7 +380,7 @@ def _run_census(args):
         from .census_binding_run import run_census_binding_loop
         receipt = run_census_binding_loop(args.repository, args.baseline, args.sources, args.assets, args.out,
                                           args.ocr_budget, args.checkpoint, args.publication_intake_sha256, args.ocr_cache,
-                                          args.government_requery_sha256)
+                                          args.government_requery_sha256, args.settle_open, args.positioned_ocr_sha256)
     elif args.operation == "evaluate-rule-trial":
         from .census_rule_trial_run import run_census_rule_trial
         receipt = run_census_rule_trial(args.repository, args.baseline, args.sources, args.assets, args.out)

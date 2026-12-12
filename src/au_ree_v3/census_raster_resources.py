@@ -576,3 +576,16 @@ def raster_resource_facts(entries, project, scoped, survey, qualified, inputs, *
                             "first_blocking_reason": "", "review_only": True,
                         })
             yield from (fact for fact in facts if not entries.get(fact[0]))
+
+
+def raster_column_bindings(proof):
+    """Expose the existing independently corroborated image triplet as physical cells."""
+    metadata = proof["metadata"]
+    labels = metadata["row_witnesses"]
+    values = metadata["quantity_reconciliation"]
+    verify_resource_raster_precision(*(values[role]["text"] for role, *_ in _COLUMNS))
+    for (role, unit, _, _), header in zip(_COLUMNS, ("tonnage_header", "grade_header", "contained_header"), strict=True):
+        yield {"table_id": f"{proof['sha256']}:raster:{proof['page']}:{metadata['pixels_sha256']}",
+               "row_label": labels["classification"]["text"], "column_label": labels[header]["text"],
+               "unit": unit, "value": values[role]["text"], "page": proof["page"],
+               "bbox": values[role]["box_image_pixels"], "space": "original_image_pixels", "role": role}

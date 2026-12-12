@@ -211,6 +211,21 @@ def _documented_design_output(quote, context, cover, project):
             }}
 
 
+_ANGULAR = re.compile(r"(?<![\d.])(-\d{2}\.\d+)\s*°?\s*[,;/ ]\s*(1\d\d\.\d+)\s*°?(?![\d.])")
+_DMS_PART = r"(\d{2,3})\s*°\s*(\d{1,2})\s*[′']\s*(\d{1,2}(?:\.\d+)?)\s*[″\"]"
+_DMS = re.compile(_DMS_PART + r"\s*S\s*[,;/ ]\s*" + _DMS_PART + r"\s*E\b", re.I)
+_DRILL_HEADER = re.compile(r"\b(?:azimuth|dip|depth|hole\s*id)\b", re.I)
+
+
+def _angular_pair(quote):
+    pairs = [(Decimal(a), Decimal(b)) for a,b in _ANGULAR.findall(quote)]
+    for tokens in _DMS.findall(quote):
+        d,m,s,x,y,z = map(Decimal,tokens)
+        if max(m,s,y,z)<60:
+            pairs.append((-(d+m/60+s/3600), x+y/60+z/3600))
+    return pairs[0] if len(pairs)==1 else None
+
+
 def _coordinates_in_text(quote):
     coordinates = defaultdict(list)
     for match in _COORD.finditer(quote):
@@ -238,7 +253,12 @@ def reported_coordinate_pair(quote):
     """Validate a printed position pair, preserving the datum and conversion method."""
     if _COLLAR.search(quote) and not _POSITION.search(quote):
         return None
+    if _DRILL_HEADER.search(quote):
+        return None
     values = _coordinates_in_text(quote)
+    if not any(values.values()) and (pair := _angular_pair(quote)):
+        values["latitude"].append(pair[0])
+        values["longitude"].append(pair[1])
     datum = _DATUM.search(quote)
     crs_text = re.sub(r"\s+", "", datum[0]).upper() if datum else ""
     if len(values.get("latitude", ())) == len(values.get("longitude", ())) == 1:
@@ -278,6 +298,8 @@ def coordinate_table_pair(lines, project):
         if len(axes) != 2 or names not in ({"easting", "northing"}, {"latitude", "longitude"}):
             continue
         caption = " ".join(lines[max(0, index - 2):index + 1])
+        if _DRILL_HEADER.search(caption):
+            continue
         for raw in lines[index + 1:index + 4]:
             row = raw.strip()
             if not row:
@@ -429,3 +451,68 @@ def newest_binding(candidates):
     if len({item["value"] for item in same_day}) > 1:
         return None, "VALUE_CONFLICT"
     return min(same_day, key=lambda item: (item["sha256"], item["page"], item["locator"])), ""
+
+
+def latest_title_list(rows):
+    """Choose a single dated title schedule, retaining every original spelling and status."""
+    ranked = defaultdict(list)
+    for row in rows:
+        if row.get("rule_id")!=TENEMENT or not row.get("clause") or row.get("blocking_reason"):
+            continue
+        day = row.get("published_at") or row.get("published_at_upper_bound")
+        if day:
+            ranked[day,row["sha256"]].append(row)
+    if not ranked:
+        return None
+    day = max(date for date,_ in ranked)
+    versions = {}
+    for (date,sha),items in sorted(ranked.items()):
+        if date!=day:
+            continue
+        codes = defaultdict(list)
+        for item in items:
+            quote = item["quote"]
+            if re.search(r"\b(?:surrender report|annual technical report|logging from|references:?)\b",quote,re.I):
+                continue
+            numbers = reported_tenement_numbers(item["candidate_value"])
+            if len(numbers)>1 and re.search(r"\bwhere\b.*\bwhere\b",quote,re.I):
+                continue
+            for code in numbers:
+                codes[code].append({k:item[k] for k in ("page","locator","quote")})
+        if not codes:
+            return None
+        for witnesses in codes.values():
+            labels = " ".join(w["quote"] for w in witnesses)
+            if re.search(r"\b(dead|surrendered)\b",labels,re.I) and re.search(r"\b(live|current|granted)\b",labels,re.I):
+                return None
+        witness = min((i for i in items if any(i["quote"]==w["quote"] for a in codes.values() for w in a)),
+                      key=lambda i:(i["page"],i["locator"]))
+        versions[tuple(sorted(codes))] = (witness,dict(codes))
+    if len(versions)!=1:
+        return None
+    identifiers,(source,proof) = next(iter(versions.items()))
+    value = " · ".join(identifiers)
+    return {**source, "candidate_value":value, "clause":{**source["clause"],"value":value,
+            "tenement_codes":list(identifiers),"title_witnesses":proof,"binding_basis":"LATEST_PROJECT_TITLE_SCHEDULE"}}
+
+
+def coordinate_leads(page, project):
+    """Inspect numeric pairs even without axis keywords, never accept collar grids."""
+    lines = page.splitlines()
+    crs = sorted({m[0] for m in _DATUM.finditer(page)})
+    zones = sorted({m[0] for m in _GRID.finditer(page)})
+    frame = " ".join(crs+zones) if len(crs)==len(zones)==1 else ""
+    for i,line in enumerate(lines):
+        if not re.search(r"\d{2}°|\d{2}\.\d{2}|\d{6}",line):
+            continue
+        window = lines[max(0,i-3):i+2]
+        context = " ".join(" ".join(window).split())
+        if _DRILL_HEADER.search(context) or _COLLAR.search(context):
+            continue
+        pair = reported_coordinate_pair(line+" "+frame)
+        if not pair and (match:=re.search(r"(?<!\d)(\d{6})[, /\t]+(\d{7})(?!\d)",line)):
+            if re.search(r"easting.+northing",context,re.I):
+                pair = reported_coordinate_pair(f"Easting {match[1]} Northing {match[2]} {frame}")
+        if pair:
+            accepted = _named(context,project) and (_POSITION.search(context) or _named(line,project))
+            yield i+1, line.strip(), context, pair, bool(accepted)

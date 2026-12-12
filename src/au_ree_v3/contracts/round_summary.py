@@ -180,7 +180,8 @@ def _binding_stop_matches_receipts(document, counts, governed_evidence):
 
 def _binding_loop_violations(document):
     labels = {"PRESENT", "NOT_IN_SOURCES", "NOT_APPLICABLE", "NEEDS_RESEARCHER_DECISION", "UNRESOLVED"}
-    governed_evidence = document.get("binding_contract") == "census-field-binding-loop-v2"
+    settlement = document.get("binding_contract") == "census-field-binding-loop-v3"
+    governed_evidence = settlement or document.get("binding_contract") == "census-field-binding-loop-v2"
     optional = {"UNRESOLVED_ORIGINAL_MISSING"} if governed_evidence else set()
     if governed_evidence and not _matches(_DIGEST, document.get("government_requery", {}).get("receipt_sha256")):
         yield "The current binding contract requires the exact government requery receipt."
@@ -196,10 +197,12 @@ def _binding_loop_violations(document):
         yield "Binding rounds require a nonnegative numeric PRESENT increment."
     queue = document.get("decision_queue")
     if not isinstance(queue, list) or any(
-        not isinstance(draft, dict) or type(draft.get("unlock_count")) is not int or draft["unlock_count"] < (1 if governed_evidence else 2)
+        not isinstance(draft, dict) or type(draft.get("unlock_count")) is not int or draft["unlock_count"] < (0 if settlement else 1 if governed_evidence else 2)
         or not draft.get("proposal") or not draft.get("simulation_sha256") for draft in queue
     ):
         yield "Each queued rule proposal needs a dry run with an allowed count of unlocked cells."
+    if settlement:
+        yield from _settlement_errors(document, counts, queue)
     audit = document.get("audit", {})
     if (not isinstance(audit, dict) or not {"sample_size", "seed", "missed", "missed_cells", "status"} <= audit.keys()
             or type(audit["seed"]) is not int or not _integer_counts(
@@ -216,6 +219,32 @@ def _binding_loop_violations(document):
         yield "Binding rounds require the explicit stopping conditions of their recorded contract."
     elif isinstance(audit, dict) and isinstance(counts, dict) and not _binding_stop_matches_receipts(document, counts, governed_evidence):
         yield "Binding stopping conditions must agree with measured terminal, audit and numeric outcomes."
+
+
+def _settlement_errors(document, counts, queue):
+    """Require closure, a real final audit and explicit zero-yield policy simulations."""
+    for section in ("audit", "final_audit"):
+        audit = document.get(section)
+        if not isinstance(audit, dict) or audit.get("status") != "PASS" or not binding_audit_can_merge(audit):
+            yield f"Settlement requires a successful independent {section}."
+    if not all(document.get("stop_check", {}).values()):
+        yield "Settlement requires both numeric stability and zero unresolved cells."
+    if not isinstance(queue, list):
+        return
+    keys = set()
+    for draft in queue:
+        if (not isinstance(draft, dict) or not draft.get("cells") or not draft.get("failure_condition")
+                or draft.get("changes_approved_rule") is not False or not isinstance(draft.get("dry_run"), list)
+                or draft.get("unlock_count") != len(draft["dry_run"])):
+            yield "A settlement draft must identify affected keys and actual simulated outcomes."
+            continue
+        for key in draft["cells"]:
+            if not isinstance(key, list) or len(key)!=2 or not all(isinstance(x,str) for x in key) or tuple(key) in keys:
+                yield "Settlement policy keys must be distinct project and column pairs."
+            else:
+                keys.add(tuple(key))
+    if len(keys) != counts.get("NEEDS_RESEARCHER_DECISION"):
+        yield "Every pending policy cell needs exactly one draft."
 
 
 def _unique_object(pairs):
