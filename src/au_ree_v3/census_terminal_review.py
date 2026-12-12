@@ -119,7 +119,7 @@ def _review_anchor(anchor, inventory, proof, gate, witness, missing):
         if unresolved:
             proof["rejected_tables_at_anchor"] = unresolved
             if not witness and not missing and gate not in {"SOURCE_NOT_DISCLOSED", "JORC_CLASSIFICATION_UNBOUND"}:
-                gate = proof["blocking_reason"] = "COLUMN_ROLE"
+                gate = proof["blocking_reason"] = inventory.get("section_blocker", "COLUMN_ROLE")
     return gate
 
 
@@ -157,7 +157,7 @@ def review_gap(key, mark, before, project, inventory, survey, index, missing):
     elif not witness and missing:
         return MISSING, proof | {"missing_sha256": sorted(missing)}
     elif is_resource_field(field) and (
-        gate
+        proof.get("rejected_tables_at_anchor") or gate
         in {"COLUMN_ROLE", "RESOURCE_STATEMENT_UNBOUND", "SOURCE_NOT_DISCLOSED", "JORC_CLASSIFICATION_UNBOUND"}
         or inventory.get("mre_rescan", {}).get("ambiguous")
         or len(review["tied"]) > 1

@@ -34,7 +34,7 @@ def _point(token):
 
 def _compatible(parts, total):
     """Close both the mass and the contained intervals, including printed rounding."""
-    if not parts:
+    if not parts or any(_point(token) <= 0 for row in [*parts, total] for token in row):
         return False
     intervals = [[reported_interval(v) for v in row] for row in [*parts, total]]
     for index in (0, 1):
@@ -160,7 +160,7 @@ def _fraction(text, following, cutoff):
     table = re.split(r"\bTable \d+[.:]", _clean(following))
     if len(table) < 2 or not re.match(
         r"[^.;]{1,110}Inferred Mineral Resource Estimate of Rare Earth Oxides using a cut-off of "
-        + threshold
+        + re.escape(threshold)
         + r" *ppm TREO\b",
         table[1],
         re.I,
@@ -211,14 +211,14 @@ def _paired_grades(cells, page, proof):
     if quote not in _clean(page) or not re.search("Mineral Resource Estimate", quote, re.I):
         return
     pairs = list(_PAIR.finditer(quote))
-    if [x[1].lower() for x in pairs] != ["indicated", "inferred"]:
+    if [x[1].lower() for x in pairs] != ["indicated", "inferred"] or re.search(r"\bMeasured\b", quote, re.I):
         return
     checked = []
     for prefix, pair in zip(("mi", "inf"), pairs, strict=True):
         ore = cells[prefix + "_ore_mt"]["entries"]
         if len(ore) != 1 or ore[0]["category"] != pair[1].upper() + "_ONLY" or ore[0]["unit"] != "Mt":
             return
-        if _point(ore[0]["value"]) != _point(pair[2]):
+        if not re.fullmatch(_N, ore[0]["value"]) or _point(ore[0]["value"]) != _point(pair[2]):
             return
         checked.append((prefix, pair))
     for prefix, pair in checked:
@@ -301,8 +301,11 @@ def _offer(anchor, edition, page, clock, result):
 def recover_section(project, fields, scope, survey, qualified, cutoff, marks, offers, review):
     """Submit only located missing fields to the existing conflict resolver."""
     cells = project["cells"]
+    found = review["section_readback"] = []
     anchors = cells["mre_scope"]["entries"]
     if len(anchors) != 1:
+        if anchors:
+            review["section_blocker"] = "RESOURCE_STATEMENT_UNBOUND"
         return
     anchor = anchors[0]
     sha = anchor["evidence"]["sha256"]
@@ -311,8 +314,8 @@ def recover_section(project, fields, scope, survey, qualified, cutoff, marks, of
         return h in scope and publication_bound(display_temporal(qualified, scope[h]), cutoff)
 
     if not clock(sha):
+        review["section_blocker"] = "PUBLICATION_DATE_UNBOUND" if sha in scope else "PROJECT_SCOPE_UNBOUND"
         return
-    found = review["section_readback"] = []
     for h, page, result in _read(cells, anchor, survey):
         field = result[0]
         if (
