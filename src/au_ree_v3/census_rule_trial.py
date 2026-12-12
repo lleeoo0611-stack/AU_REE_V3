@@ -27,7 +27,7 @@ RESOURCE_FIELDS = frozenset(f"{tag}_{field}" for tag in ("mi", "inf") for field 
 COMPOSITION_FIELDS = frozenset({"ndpr", "magnet_reo", "hree_dytb", "elements_reported"})
 _SCOPE_SPACE = re.compile(r"[^\w]+")
 _MASS_EXPONENT = {"Mt": 0, "kt": -3, "t": -6}
-_CONTAINED_EXPONENT = {"Mt": 6, "kt": 3, "t": 0}
+_CONTAINED_EXPONENT = {"Mt": 6, "kt": 3, "t": 0, "kg": -3}
 _GRADE_EXPONENT = {"%": 4, "ppm": 0}
 
 

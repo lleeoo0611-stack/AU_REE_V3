@@ -320,7 +320,7 @@ def settle_checkpoint(
         editions,
         ocr,
         stamp["positioned_ocr_sha256"],
-        board["candidate_id"],
+        prior.get("location_parent", board["candidate_id"]),
         sha256(policy.read_bytes()).hexdigest(),
     )
     reviews, scopes, references = {}, {}, defaultdict(list)
@@ -343,6 +343,9 @@ def settle_checkpoint(
             proposals,
             build,
         )
+        if "location_parent" in prior:
+            from .resource_section import recover_section
+            recover_section(project, fields, scope, survey, qualified, cutoff, marks, proposals, reviews[pid])
         for e in project["cells"]["coordinates"]["entries"]:
             if e.get("latitude") and e.get("longitude"):
                 references[pid].append((float(e["latitude"]), float(e["longitude"])))
@@ -368,6 +371,8 @@ def settle_checkpoint(
             marks[k]["selection_blocker"] = "VALUE_CONFLICT"
         marks[k]["binding_attempts"].extend(items)
         proposals[k] = items
+    if "location_parent" in prior:
+        stamp["location_parent"] = prior["location_parent"]
     states, rows, history, iterations, stop = _settle(
         board, prior, marks, proposals, reviews, survey, trial["attempt_index"], apply, choose, funnel
     )

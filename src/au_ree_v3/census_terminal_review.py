@@ -125,6 +125,13 @@ def review_gap(key, mark, before, project, inventory, survey, index, missing):
         proof["example"] = witness
     if anchor:
         proof["selected_anchor"] = anchor
+    if anchor and "section_readback" in inventory:
+        unresolved = sorted(t["table_id"] for t in review["tables"] if t["blocking_reason"]
+                            and (t["sha256"], t["page"]) == (anchor["sha256"], anchor["page"]))
+        if unresolved:
+            proof["rejected_tables_at_anchor"] = unresolved
+            if not witness and not missing and gate not in {"SOURCE_NOT_DISCLOSED", "JORC_CLASSIFICATION_UNBOUND"}:
+                gate = proof["blocking_reason"] = "COLUMN_ROLE"
     if field.startswith("el_") and gate == "SOURCE_NOT_DISCLOSED" and anchor:
         token = field[3:]
         labels = inventory["columns_by_page"].get(f"{anchor['sha256']}:{anchor['page']}", [])
