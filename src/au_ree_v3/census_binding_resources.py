@@ -29,6 +29,7 @@ _PAGE_LINE = re.compile(r"\bline (\d+)\b")
 _OXIDE_PAGE = re.compile(r"\b(?:TREO|MREO|NdPr|oxide|JORC|Mineral Resource|tenements?|easting|northing|MGA Zone|latitude|longitude)\b", re.I)
 _SPECIATION = re.compile(r"\b(?:Ce2O3|CeO2|Dy2O3|Nd2O3|Pr6O11|Y2O3|TREO)\b", re.I)
 _GRADE_GROUPS = {"ndpr": ("Nd2O3", "Pr6O11"), "hree_dytb": ("Dy2O3", "Tb4O7")}
+OXIDE_GROUPS = {**_GRADE_GROUPS, "magnet_reo": _GRADE_GROUPS["ndpr"] + _GRADE_GROUPS["hree_dytb"]}
 _COMPOSITION_FORMULA = "census-paired-oxide-grade-sum-v1"
 _SCOPE_ROW = re.compile(r"^\s*(?P<domain>All|Total)\s+(?P<category>Inferred|Indicated|Measured)\s+", re.I)
 _DATED_SCOPE = re.compile(r"^(?P<title>.*\bMineral Resources?)\s*(?P<day>\d{1,2}/\d{1,2}/\d{4})?$", re.I)
@@ -678,12 +679,12 @@ def _geometry_witness(rows, parts, category):
 def checked_hm_pairs(project, fields, scope, survey, qualified, cutoff, review):
     """Display native HM percentages only. No whole-ore conversion or formal selection."""
     cells = project["cells"]
-    targets = [field for field in _GRADE_GROUPS if field in fields]
+    targets = [field for field in OXIDE_GROUPS if field in fields]
     if not targets:
         return
     audit = review["composition_readback"] = {"requested": targets, "gate": "inputs"}
     parts = _same_panel(cells)
-    if not parts or cells["magnet_reo"]["entries"]:
+    if not parts:
         return
     first = parts["Nd2O3"]
     proof = first["evidence"]
@@ -714,7 +715,7 @@ def checked_hm_pairs(project, fields, scope, survey, qualified, cutoff, review):
         return
     audit.update(gate="matched", geometry=boxes)
     for field in targets:
-        names = _GRADE_GROUPS[field]
+        names = OXIDE_GROUPS[field]
         value, lo, hi = _grade_sum(readings, names)
         operands = [{"species": s, "value": parts[s]["raw_value"], "unit": "%",
                      "evidence": parts[s]["evidence"]} for s in names]

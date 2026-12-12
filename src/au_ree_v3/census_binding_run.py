@@ -678,9 +678,22 @@ def _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_
     return board, parent, prior
 
 
+def _publication_view(environment, prior, parent, refresh_sha256, publication_intakes):
+    _, survey, source_manifest, _, _, _, editions, qualified, _ = environment
+    cutoff = source_manifest["cutoff"]
+    refresh_sha256 = refresh_sha256 or prior.get("snapshot", {}).get("refresh_sha256")
+    if refresh_sha256:
+        from .source_refresh import refresh_inventory
+        publications = refresh_inventory(refresh_sha256, source_manifest, parent["inputs"]["source_manifest_sha256"],
+                                         survey, editions, qualified, publication_intakes)
+    else:
+        publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
+    return refresh_sha256, publications
+
+
 def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
                             ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None,
-                            reopen_from=None):
+                            reopen_from=None, refresh_sha256=None):
     if ocr_budget is not None and ocr_budget < 0:
         raise ValueError("OCR page budget must be nonnegative")
     files, board, parent, trial, cohort = _open_baseline(root, baseline)
@@ -689,7 +702,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     environment = display_environment(root, sources, assets, parent)
     inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
     cutoff = source_manifest["cutoff"]
-    publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
+    refresh_sha256, publications = _publication_view(environment, prior, parent, refresh_sha256, publication_intakes)
     cohort, new_index = _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, settle_open,
                                         government_requery_sha256, positioned_ocr_sha256)
     model_sha = digest(MODEL.read_bytes())
@@ -706,7 +719,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     grouped = _prioritize_open_cells(board, cohort, previous_states)
     government_requery_sha256 = government_requery_sha256 or prior.get("government_requery", {}).get("sha256")
     government = _government_review(root, government_requery_sha256, prior, survey, board, registry, cutoff)
-    stamp = {"source_manifest_sha256": parent["inputs"]["source_manifest_sha256"], "policy_sha256": policy,
+    stamp = {"refresh_sha256": refresh_sha256, "source_manifest_sha256": parent["inputs"]["source_manifest_sha256"], "policy_sha256": policy,
              "keywords_sha256": digest((root / "config/research_profiles" / KEYWORDS).read_bytes()),
              "cas_snapshot_sha256": _cas_snapshot(survey, trial), "ocr_model_sha256": model_sha}
     keywords = json.loads((root / "config/research_profiles" / KEYWORDS).read_bytes())
@@ -910,6 +923,8 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
     provenance = {**parent["inputs"], "field_binding_loop": {
         **stamp, "baseline_candidate_id": parent["candidate_id"], "trial_ledger_sha256": digest(files[TRIAL]),
         "implementation": {name: digest(Path(__file__).with_name(name).read_bytes()) for name in (
+            "source_refresh.py", "source_inventory.py", "sources.py", "census_recalculation.py",
+            "normalization.py", "derivations.py", "census_display_statement_context.py",
             "census_binding_run.py", "census_binding_loop.py", "census_field_binding.py",
              "census_binding_resources.py", "census_binding_absence.py", "researcher_resource_rules.py",
              "census_evidence_locations.py", "deposit_classification.py", "census_binding_publication.py",
