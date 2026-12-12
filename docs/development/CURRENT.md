@@ -603,3 +603,5 @@ R332 限定 1,289 格，候選 `650024eb68c0fae1241e418921d9177cf0836c5cecb42094
 R333 [回讀 2,341 格與分母核對](../research/census_missing_r333.md)。候選 `cfd9f985c60507811edea07457b8ec6b116caf586036100d24736ef0c88b5881` 展示 1,719 格，新增 4 案共 9 個原報數值。保留 R332 既有結果及決策佇列，後續以 [R333 逐格收據](../research/round_summary_r333.json) 為準。正式科學與 MCDA 未變。
 
 R334 [重礦物百分比分母核驗與重播](../research/census_missing_r334.md)。候選 `84a605a87524c9794af508e9d1207649e1b04d66e59d55368574ba6162e4618f` 有值 1,726 格。四案新增七格候選展示加總，正式值及 MCDA 保持不變。[收據](../research/round_summary_r334.json)
+
+R335 [同範圍資源估算複核](../research/census_missing_r335.md)。候選 `7db8e891e99c2fcfd8e6f6dbeeef85b285319e34a628381f123a7eea78a28766`。原 139 格選定請求已逐格核對，撤回 20 格未綁定試算。展示 1,726 格、正式 91 筆不變。47 案已查未見同範圍估算，2 案缺原件。
