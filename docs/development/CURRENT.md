@@ -646,3 +646,29 @@ PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R337" "$OUT
 ```
 
 固定點只涵蓋已取得的輸入與現行可執行規則。額外探索由既有登錄、發行人及交易所公開索引出發，發行人站內連結以兩層為限。個別網域拒絕存取後停止該網域的後續請求。不同日期、範圍、品位分母或未能驗證的引文保留待核。歷史標記只用於同文件分組的影子訓練。正式科學重播受阻時命令會傳回 2，候選檢查仍須逐項核對。
+
+## R339 全案展示值與原件證據核對
+
+[補值與未完成條件](../research/census_missing_r339.md) · [數字與指紋](../research/round_summary_r339.json) · [逐格處置](../research/census_missing_cells_r339.json.gz) · [核驗與差異](../research/census_review_evidence_r339.json.gz) · [既有決定佇列](../research/decision_queue_r339.json)
+
+以 R338 為來源與學習基準，`--reopen-from` 指向 R337，重新判定 R338 的 2,262 個缺格和 8 個增量。1,915 格固定不動。R319、R337、R338 須為已核驗的候選目錄，`SOURCES` 是凍結清冊，`DATABASE` 是原研究 SQLite。每次指定獨立的 CAS 根目錄、解析快取和全新的輸出目錄。固定重播帶齊下列五個 SHA，禁止重新擷取。兩份 CAS 須含歷史及新增物件、原報及 OCR 輸入，指紋見收據的 `replay_inputs` 與 `initial_reused_receipts`。
+
+```bash
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1 python -B -m au_ree_v3 census complete \
+  --all-projects --all-fields --discover-sources --refresh-existing --replay-originals \
+  --rebuild-evidence --recalculate-all --train-extraction --until-exhausted \
+  --baseline "$R319" --checkpoint "$R338" --reopen-from "$R337" \
+  --sources "$SOURCES" --assets "$CAS" --ocr-cache "$CACHE" --database "$DATABASE" --out "$OUT" \
+  --publication-intake-sha256 3cf391b94e75474366339ace1046323ccf63352ad2e661ee13e56bd91926984d \
+  --government-requery-sha256 d104030b23b9002d41221d2a809a5097471e764c37a4005f6e2a43b54dcf880d \
+  --refresh-sha256 a91028f2ff41dfb98b7191972a9687d25ca7ba94ccfc5ba2bda3696d50c79ed1 \
+  --discovery-sha256 bb201b2bbeab3e2652c184ddc786c958305701b63edfa29764b68f87b6235526 \
+  --claims-sha256 401a9b8e6ca305ea5683264f48d95f96dc9e0ee21ce4e8bf61a84bc4602baa43
+```
+
+正式重播缺檔時回傳 2。核對 manifest 中 `exact_latest_science` 受阻及其餘驗收欄，另執行以下檢查。兩次執行後逐檔比對產物。候選重播、2,500 格挑戰、治理 §8.3 和正式發布各自判定。
+
+```bash
+PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R337" "$OUT"
+node web/tests/census-standard.mjs "$OUT"
+```
