@@ -1,6 +1,7 @@
 """Account for display gaps, simulate alternative rules and audit independent PDF views."""
 
 from collections import defaultdict
+import json
 import re
 
 from .census_binding_loop import (
@@ -46,6 +47,9 @@ def _table_anchor(project, survey):
 def _observations(field, mark, index):
     attempts = [*mark["binding_attempts"], *(index[ref] for ref in mark["attempts"])]
     for a in attempts:
+        if field == "coordinates" and (a.get("locator") or "").startswith("feature=") and a.get("candidate_value"):
+            yield {k: a[k] for k in ("sha256", "locator", "quote", "candidate_value", "blocking_reason")}
+            continue
         if not (a.get("sha256") and a.get("quote") and a.get("page") and a.get("candidate_value")):
             continue
         if field == "coordinates" and not a.get("coordinates") and not a.get("clause"):
@@ -73,6 +77,8 @@ def _observations(field, mark, index):
 def _proposal(field, gate, pid, review, record):
     if len(review["tied"]) > 1 and is_resource_field(field):
         return ("NO_SELECTED_MRE", pid, DRAFTS["NO_SELECTED_MRE"])
+    if gate == "VALUE_CONFLICT" and field == "coordinates":
+        return gate, pid, "同一登記範圍有多個官方點，是否按圖層並列位置及各自的座標基準？"
     if gate == "APPLICABILITY_UNPROVEN":
         return gate, pid, DRAFTS[gate]
     if field == "deposit_type" and record and record.get("binding_detail") == "VOCABULARY_UNMATCHED":
@@ -95,13 +101,23 @@ def _rank(a):
     )
 
 
+def _located_candidates(field, mark, index):
+    candidates = list(_observations(field, mark, index))
+    if field == "coordinates" and mark.get("selection_blocker") == "VALUE_CONFLICT":
+        # Same feature may appear via the baseline route and the full layer scan.
+        features = {(a["sha256"], a["locator"]): a for a in candidates
+                    if (a.get("locator") or "").startswith("feature=")}
+        candidates = list(features.values()) or candidates
+    return candidates
+
+
 def review_gap(key, mark, before, project, inventory, survey, index, missing):
     """Do not infer a negative from an incomplete read or from a rejected measurement."""
     pid, field = key
     review = inventory["selection"]
     docs = inventory["documents"]
     gate = before["open_blocker"]
-    candidates = list(_observations(field, mark, index))
+    candidates = _located_candidates(field, mark, index)
     witness = max(candidates, key=_rank, default=None)
     anchor = _table_anchor(project, survey) if is_resource_field(field) else None
     proof = {"review_id": pid, "blocking_reason": gate, "candidate_count": len(candidates)}
@@ -283,7 +299,13 @@ def audit_terminal(states, inventory, survey, registry, scopes, ocr, seed, *, fu
         if not a and docs:
             a = {"sha256": docs[0]["sha256"], "page": 1}
         check = {"project_id": pid, "column_id": f, "status": "BLOCKED"}
-        if a and a.get("page"):
+        if a and (a.get("locator") or "").startswith("feature="):
+            features = json.loads(survey.cas.read(a["sha256"]))["features"]
+            geometry = json.loads(a["quote"])["native_geometry"]
+            if any(feature.get("geometry") == geometry for feature in features):
+                check.update(sha256=a["sha256"], locator=a["locator"], method="native_geometry",
+                             read_sha256=snapshot_hash(geometry), status="CHECKED")
+        elif a and a.get("page"):
             sha, page = a["sha256"], a["page"]
             if (sha, page) not in cache:
                 with pymupdf.open(stream=survey.cas.read(sha), filetype="pdf") as pdf:
@@ -331,8 +353,9 @@ def final_report(rows, queue, checks, failures):
         )
         if i < 20:
             for a in item["examples"]:
+                place = f"p.{a['page']}" if a.get("page") else a["locator"]
                 lines.append(
-                    f"  - {a['project_id']} {a['column_id']} {a['sha256']} p.{a['page']} {a.get('quote')}"
+                    f"  - {a['project_id']} {a['column_id']} {a['sha256']} {place} {a.get('quote')}"
                 )
     lines.extend(
         [

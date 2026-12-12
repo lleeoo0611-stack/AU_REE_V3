@@ -221,6 +221,8 @@ def _funnel(marks, chosen, funnel, states):
                 or ev.get("blocking_reason")
                 or states[key]["state"]
             )
+            if states[key]["state"] == "PRESENT":
+                reason = "Written through " + ", ".join(states[key]["rules"])
             gaps.append(
                 {
                     "cell": key,
@@ -362,6 +364,8 @@ def settle_checkpoint(
             if close["ambiguous"] and not matches.get((pid, "coordinates")):
                 marks[pid, "coordinates"]["selection_blocker"] = "VALUE_CONFLICT"
     for k, items in matches.items():
+        if len({item["candidate_value"] for item in items}) > 1:
+            marks[k]["selection_blocker"] = "VALUE_CONFLICT"
         marks[k]["binding_attempts"].extend(items)
         proposals[k] = items
     states, rows, history, iterations, stop = _settle(

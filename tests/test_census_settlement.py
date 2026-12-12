@@ -138,3 +138,23 @@ class SignedCohort(unittest.TestCase):
         for item in control["bindings"]:
             self.assertTrue(item["row_label"] and item["column_label"] and item["unit"])
             self.assertEqual(item["page"], 15)
+
+
+class NativeLocationConflicts(unittest.TestCase):
+    def test_two_feature_ids_are_not_missing_pdf_evidence(self):
+        from au_ree_v3.census_terminal_review import review_gap
+
+        features = [
+            {"sha256": "a" * 64, "locator": f"feature={i}", "quote": "native geometry",
+             "candidate_value": f"-20.0, {i}.0", "blocking_reason": "", "page": None}
+            for i in (120, 121)
+        ]
+        mark = {"binding_attempts": [*features, features[0]], "attempts": [],
+                "selection_blocker": "VALUE_CONFLICT"}
+        review = {"selection": {"tied": []}, "documents": []}
+        state, proof = review_gap(("p", "coordinates"), mark, {"open_blocker": "EVIDENCE_UNBOUND"},
+                                  None, review, None, {}, ["unrelated_missing_pdf"])
+        self.assertEqual(state, "NEEDS_RESEARCHER_DECISION")
+        self.assertEqual(proof["failed_condition"], "VALUE_CONFLICT")
+        self.assertEqual(len(proof["alternatives"]), 2)
+        self.assertEqual(proof["policy_group"][1], "p")
