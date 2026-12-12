@@ -7,6 +7,7 @@ import json
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
+from .contracts.temporal import TemporalDecision
 from .sources import ContentStore, IntegrityError, capture_edition, fetch_public, public_responses
 from .source_inventory import inventory_edition
 from .census_input_diagnosis import CensusSourceSurvey
@@ -150,6 +151,10 @@ def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intake
             survey.editions_by_capture.pop(old.get("receipt_sha256"), None)
     for rows in editions.values():
         rows[:] = [e for e in rows if e["sha256"] not in removed]
+    # inventory_edition already reproduced each decision from the raw capture proofs.
+    # The publication audit may add an independent proof or revoke conflicting dates.
+    for row in live:
+        qualified[row["receipt_sha256"]] = TemporalDecision(**row["temporal_decision"])
     publications = publication_inventory(manifest, editions, qualified, survey, manifest["cutoff"], intakes)
     for row in live:
         if row["receipt_sha256"] not in qualified:

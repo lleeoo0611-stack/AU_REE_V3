@@ -64,6 +64,13 @@ class RefreshTests(unittest.TestCase):
         with self.assertRaises(IntegrityError):
             self.replay(self.store.put(json.dumps(data).encode()))
 
+    def test_matching_capture_within_window_enters_project_views(self):
+        data = self.run_capture(HttpResult("FETCHED", self.url, "2026-11-28T12:00:00Z", 200,
+                                           "text/html", b"<html><body>Mineral resource report</body></html>"))
+        _, views = self.replay(self.pin)
+        self.assertEqual(views["P"], data["editions"])
+        self.assertEqual(views["Q"], data["editions"])
+
     def test_removed_route_keeps_receipts_and_retained_bytes(self):
         data = self.run_capture(HttpResult("HTTP_ERROR", self.url, "2026-12-11T12:00:00Z", 404))
         self.assertEqual(data["active_sha256"], [self.retained])
