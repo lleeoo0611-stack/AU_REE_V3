@@ -241,3 +241,19 @@ class FurtherControls(unittest.TestCase):
         group[0][3]["hm_value"]["line"]=1
         with self.assertRaises(ValueError):
             hm_partition(group)
+
+
+class MilestoneScope(unittest.TestCase):
+    def test_source_registration_does_not_override_positive_conflicts(self):
+        from au_ree_v3.census_field_binding import descriptive_value,study_scope_conflict
+        project=SimpleNamespace(name="Alpha REE Project")
+        title="Scoping Study Results"
+        self.assertEqual(study_scope_conflict(title,"The Beta Gold Heap Leach Project "+title,project),
+                         "PROJECT_SCOPE_UNBOUND")
+        self.assertEqual(study_scope_conflict("Bauxite market conditions. A pre-feasibility study completed in 2014.",
+                                             "",project),"PROJECT_SCOPE_UNBOUND")
+        self.assertEqual(study_scope_conflict(title,"The Alpha REE Project "+title,project),"")
+        self.assertEqual(study_scope_conflict(title,title,project),"")
+        for statement in ("once the final PFS has been completed","if a revised DFS is completed"):
+            self.assertIsNone(descriptive_value("development_stage",statement))
+            self.assertEqual(study_scope_conflict(statement,statement,project),"FIELD_BINDING_UNBOUND")
