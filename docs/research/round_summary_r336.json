@@ -6978,7 +6978,7 @@
     "parent_max_branch": 49,
     "parent_private": 0,
     "private_references": 0,
-    "receipt_mb": 1.287927,
+    "receipt_mb": 1.287208,
     "src_python_loc": 354,
     "tests_python_loc": 208,
     "tools_python_loc": 0
@@ -7873,6 +7873,7 @@
       "ndpr": 2
     }
   },
+  "iteration_note": "Interim UNRESOLVED indicates work in progress. Only terminal entries assign a blocking cause.",
   "iterations": [
     {
       "decision_queue": {
@@ -8249,7 +8250,6 @@
                 "AU-02d486d425ca0792bdc5",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8283,7 +8283,6 @@
                 "AU-1103c5aa8bb63077ac61",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8341,7 +8340,6 @@
                 "AU-1c907e00c797bf8b3ce1",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8381,7 +8379,6 @@
                 "AU-47d12ebe6b66df8e5936",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8397,7 +8394,6 @@
                 "AU-5ea2535a2de9a1a3327e",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8431,7 +8427,6 @@
                 "AU-70cc41e3a7106f983f73",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8465,7 +8460,6 @@
                 "AU-7135b2eb1d3f193da9a6",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8499,7 +8493,6 @@
                 "AU-88dfe58aac214c33e576",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8533,7 +8526,6 @@
                 "AU-a9b72e86940271be45a3",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8579,7 +8571,6 @@
                 "AU-b2dadf9c8046c3c68a02",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8613,7 +8604,6 @@
                 "AU-b3ae34ac85d16018bd4b",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8647,7 +8637,6 @@
                 "AU-c4391f8d2a6690076436",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8663,7 +8652,6 @@
                 "AU-d0827cf51def7e0014fc",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8709,7 +8697,6 @@
                 "AU-f46f6d53e7196650495d",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8743,7 +8730,6 @@
                 "AU-f81823bd8ba271840345",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -8915,7 +8901,6 @@
                 "AU-fe65cb1bd28eacb7a67f",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             }
           ],
@@ -9038,7 +9023,6 @@
                 "AU-0832169526bb5ec07626",
                 "mre_scope"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -9054,7 +9038,6 @@
                 "AU-0832169526bb5ec07626",
                 "mre_status"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -9070,7 +9053,6 @@
                 "AU-6a5615e0ed95d955c2dd",
                 "mre_scope"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -9086,7 +9068,6 @@
                 "AU-6a5615e0ed95d955c2dd",
                 "mre_status"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -9108,7 +9089,6 @@
                 "AU-b2dadf9c8046c3c68a02",
                 "mre_scope"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             },
             {
@@ -9130,7 +9110,6 @@
                 "AU-b2dadf9c8046c3c68a02",
                 "mre_status"
               ],
-              "reason": "UNRESOLVED",
               "state": "UNRESOLVED"
             }
           ],
