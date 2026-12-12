@@ -8108,7 +8108,7 @@
                 "AU-7135b2eb1d3f193da9a6",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
+              "reason": "Pending next selection pass. Final assessment was RESOURCE_STATEMENT_UNBOUND.",
               "state": "UNRESOLVED"
             },
             {
@@ -8142,7 +8142,7 @@
                 "AU-88dfe58aac214c33e576",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
+              "reason": "Pending next selection pass. Final assessment was RESOURCE_STATEMENT_UNBOUND.",
               "state": "UNRESOLVED"
             },
             {
@@ -8176,7 +8176,7 @@
                 "AU-c4391f8d2a6690076436",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
+              "reason": "Pending next selection pass. Final assessment was RESOURCE_STATEMENT_UNBOUND.",
               "state": "UNRESOLVED"
             },
             {
@@ -8192,7 +8192,7 @@
                 "AU-d0827cf51def7e0014fc",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
+              "reason": "Pending next selection pass. Final assessment was RESOURCE_STATEMENT_UNBOUND.",
               "state": "UNRESOLVED"
             },
             {
@@ -8364,7 +8364,7 @@
                 "AU-fe65cb1bd28eacb7a67f",
                 "mre_cutoff"
               ],
-              "reason": "UNRESOLVED",
+              "reason": "Pending next selection pass. Final assessment was RESOURCE_STATEMENT_UNBOUND.",
               "state": "UNRESOLVED"
             }
           ],
