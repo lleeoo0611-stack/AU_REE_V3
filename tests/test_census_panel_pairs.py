@@ -94,14 +94,14 @@ class HeavyMineralTests(unittest.TestCase):
     def test_self_reopen_only_accepts_the_exact_checkpoint(self):
         board = {"projects": [dict(project_id="P", cells={"ndpr": dict(status="UNKNOWN", status_reason="missing")})]}
         parent = dict(candidate_id="B", inputs={"field_binding_loop": dict(
-            baseline_candidate_id="A", positioned_ocr_sha256="packet")})
+            baseline_candidate_id="A", positioned_ocr_sha256="packet", location_parent="producer")})
         ledger = dict(terminal_ledger=[dict(project_id="P", column_id="ndpr", state="NOT_IN_SOURCES")],
                       attempts=[dict(project_id="P", column_id="ndpr", before="missing", attempts=["loc"])],
                       additional_attempt_index={})
         with self.assertRaises(ValueError):
             reopen_locations(board, parent, ledger, parent, {**ledger, "changed": True}, "packet")
         reopen_locations(board, parent, ledger, parent, deepcopy(ledger), "packet")
-        self.assertEqual(ledger["location_parent"], "B")
+        self.assertEqual(ledger["location_parent"], "producer")
         self.assertEqual(ledger["attempts"][0]["binding_attempts"], [])
 
 
