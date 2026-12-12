@@ -367,6 +367,10 @@ def _exploration_proof(cells, survey):
         return None
     entries = cells["development_stage"]["entries"]
     coded = [item for item in entries if item.get("code") in _EXPLORATION_CODES or item["value"] in _EXPLORATION_CODES]
+    if not any(cells[f]["entries"] for f in _STAGE_COLUMNS):
+        coded.extend(item for item in entries if item["origin"]=="PUBLISHED_EXPLORATION"
+                     and item.get("statement_date") and item.get("scope")
+                     and item["evidence"].get("metadata",{}).get("exploration_code") in _EXPLORATION_CODES)
     if any(re.search(r"completed|final investment|production|已完成|可行性|scoping|PFS|DFS|BFS", item["value"], re.I)
            for item in entries):
         return None

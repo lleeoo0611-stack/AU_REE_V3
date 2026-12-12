@@ -349,6 +349,7 @@ def _census_options(commands):
     for name in ("baseline", "sources", "assets", "out"):
         trial.add_argument(f"--{name}", type=Path, required=True)
     refresh = census_commands.add_parser("refresh-sources", help="Reacquire missing registered editions into CAS")
+    refresh.add_argument("--review-all", action="store_true", help="Recheck every URL at the acquisition cutoff")
     for name in ("sources", "assets", "out"):
         refresh.add_argument(f"--{name}", type=Path, required=True)
     binding = census_commands.add_parser("bind-evidence-loop", help="Run the governed Census binding iteration")
@@ -377,7 +378,7 @@ def _census_options(commands):
 def _run_census(args):
     if args.operation == "refresh-sources":
         from .source_refresh import refresh_sources
-        print(json.dumps(refresh_sources(args.sources, args.assets, args.out)))
+        print(json.dumps(refresh_sources(args.sources, args.assets, args.out, review_all=args.review_all)))
         return 0
     from .census_display_standard import compile_standard, legacy_export
 

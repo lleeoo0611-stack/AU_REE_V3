@@ -1,7 +1,7 @@
 """Refresh unavailable CAS editions without changing the frozen release or its clocks."""
 
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from hashlib import sha256
 import json
 from types import SimpleNamespace
@@ -58,17 +58,19 @@ def _available(store, digest):
     return True
 
 
-def refresh_sources(sources, assets, out, *, fetcher=fetch_public):
-    """Capture once per missing URL. Only content with a verified receipt enters the live catalogue."""
+def refresh_sources(sources, assets, out, *, fetcher=fetch_public, review_all=False):
+    """Capture once per missing or registered URL. Only content with a verified receipt enters the live catalogue."""
     raw = sources.read_bytes()
     manifest = json.loads(raw)
     store = ContentStore(assets)
     timezone = ZoneInfo(manifest["timezone"])
+    if review_all:
+        manifest["cutoff"] = datetime.now(timezone).date().isoformat()
     profile = SimpleNamespace(timezone=timezone, research_cutoff=date.fromisoformat(manifest["cutoff"]))
     known = {row["sha256"] for row in manifest["editions"]}
     retained = {h for h in known if _available(store, h)}
     missing = known - retained
-    plans = list(_plan(row for row in manifest["editions"] if row["sha256"] in missing))
+    plans = list(_plan(row for row in manifest["editions"] if review_all or row["sha256"] in missing))
     events, editions, checks = [], [], {}
     responses = public_responses(plans, "GET", 3, 45, 64 * 1024 * 1024, fetcher)
     prior = store.prior_captures()
@@ -88,6 +90,9 @@ def refresh_sources(sources, assets, out, *, fetcher=fetch_public):
                 timezone=manifest["timezone"], requested_sha256=sorted(missing),
                 removed_sha256=sorted(missing - restored), active_sha256=sorted(retained | restored),
                 events=events, editions=editions, inventory=checks)
+    if review_all:
+        data["review_all"] = True
+        data["schema"] = "rolling-source-review-v1"
     payload = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     pin = store.put(payload)
     out.mkdir(parents=True, exist_ok=True)
@@ -107,7 +112,7 @@ def _checked_editions(data, manifest, store):
     known = {r["sha256"] for r in manifest["editions"]}
     if not requested <= known:
         raise IntegrityError("Unknown retirement")
-    plans = list(_plan(r for r in manifest["editions"] if r["sha256"] in requested))
+    plans = list(_plan(r for r in manifest["editions"] if data.get("review_all") or r["sha256"] in requested))
     captures = {e["receipt_sha256"]: e for e in data["editions"]}
     live = []
     for plan, event in zip(plans, data["events"], strict=True):
@@ -140,10 +145,19 @@ def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intake
     """Revalidate the new editions before exposing them to any project resolver."""
     from .census_binding_publication import publication_inventory
     data = json.loads(survey.cas.read(pin))
-    if (data["schema"] != SCHEMA or data["parent_sha256"] != parent
+    if data["schema"] == "rolling-source-review-v1" and data.get("review_all") is True:
+        days = [event["acquired_at_research_timezone"][:10] for event in data["events"]]
+        if not days or data["cutoff"] != max(days) or data["cutoff"] < manifest["cutoff"]:
+            raise IntegrityError("Rolling cutoff differs from the last frozen capture day")
+        manifest["cutoff"] = data["cutoff"]
+    elif data["schema"] != SCHEMA or "review_all" in data:
+        raise IntegrityError("Invalid refresh contract")
+    if (data["parent_sha256"] != parent
             or any(data[k] != manifest[k] for k in ("timezone", "cutoff"))):
         raise IntegrityError("Refresh belongs to a different frozen manifest")
     live = _checked_editions(data, manifest, survey.cas)
+    if data.get("review_all"):
+        manifest["rolling_receipts"] = [r["receipt_sha256"] for r in live]
     removed = set(data["removed_sha256"])
     manifest["editions"] = [r for r in manifest["editions"] if r["sha256"] not in removed] + live
     for h in removed:
@@ -162,5 +176,7 @@ def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intake
         survey.editions.setdefault(row["sha256"], []).append(row)
         survey.editions_by_capture[row["receipt_sha256"]] = row
         for pid in row["project_ids"]:
-            editions[pid].append(row)
+            current = editions[pid]
+            if not any(e["sha256"] == row["sha256"] and e["receipt_sha256"] in qualified for e in current):
+                current.append(row)
     return publications

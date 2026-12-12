@@ -143,7 +143,7 @@ def downstream_split_readback(instances, cells):
     return results
 
 
-def _fit(rows):
+def fit_coefficients(rows):
     from sklearn.feature_extraction import DictVectorizer
     from sklearn.linear_model import LogisticRegression
     from threadpoolctl import threadpool_limits
@@ -183,7 +183,7 @@ def fit_model(instances):
     """Train one interpretable model per supported row/column role or grade detail."""
     audit_partitions(instances)
     order = sorted(instances, key=lambda row: row["instance_id"])
-    trained = {task: _fit([(features(row), _target(row, task)) for row in _task_rows(order, task, "TRAIN")])
+    trained = {task: fit_coefficients([(features(row), _target(row, task)) for row in _task_rows(order, task, "TRAIN")])
                for task in (*TASK_ROLES, *GRADE_LABELS)}
     return {
         "schema": MODEL_VERSION, "feature_version": FEATURE_VERSION, "seed": SEED, "solver": "lbfgs",
@@ -192,7 +192,7 @@ def fit_model(instances):
     }
 
 
-def _logits(coefs, values):
+def class_scores(coefs, values):
     indexed = tuple((i, values[name]) for i, name in enumerate(coefs["features"]) if name in values)
     scores = [float.fromhex(intercept) + fsum(float.fromhex(weights[i]) * value for i, value in indexed)
               for weights, intercept in zip(coefs["weight_rows_hex"], coefs["intercept_hex"], strict=True)]
@@ -210,7 +210,7 @@ def predict(model, row, task=None):
         raise ValueError("Unsupported table role model or feature version")
     if (coefs := model["tasks"].get(task or row["task"])) is None:
         return None
-    scores = _logits(coefs, features(row))
+    scores = class_scores(coefs, features(row))
     index = max(range(len(scores)), key=scores.__getitem__)
     scaled = [exp(value - scores[index]) for value in scores]
     return {"role": coefs["classes"][index], "score": format(scaled[index] / fsum(scaled), ".10f")}
