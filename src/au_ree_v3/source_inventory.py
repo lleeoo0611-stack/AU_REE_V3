@@ -298,7 +298,7 @@ def verify_source_edition(edition: dict, object_reader: CheckedSourceBody, cutof
     }
 
 
-def _inventory_one(item, store: ContentStore, cutoff: str, timezone: ZoneInfo) -> dict:
+def inventory_edition(item, store: ContentStore, cutoff: str, timezone: ZoneInfo) -> dict:
     digest, editions = item
     kinds = {edition["kind"] for edition in editions}
     projects = sorted({p for edition in editions for p in edition["project_ids"]})
@@ -504,7 +504,7 @@ def _inventory_originals(bundles, manifest, store, cutoff, timezone, workers, pr
     baseline_shas = {edition["sha256"] for edition in manifest["editions"]}
     tasks = sorted((digest, list(editions.values())) for digest, editions in grouped.items())
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        sources = list(pool.map(lambda item: _inventory_one(item, store, cutoff, timezone), tasks))
+        sources = list(pool.map(lambda item: inventory_edition(item, store, cutoff, timezone), tasks))
     for row in sources:
         row["project_labels"] = {project: project_labels[project] for project in row["project_ids"]
                                  if project in project_labels}

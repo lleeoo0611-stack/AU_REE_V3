@@ -641,7 +641,7 @@ def discover_sources(
     return result
 
 
-def _capture(seed: dict, response: HttpResult, store: ContentStore, profile, prior: dict, by_sha: dict) -> tuple[dict, dict | None]:
+def capture_edition(seed: dict, response: HttpResult, store: ContentStore, profile, prior: dict, by_sha: dict) -> tuple[dict, dict | None]:
     event = _request_receipt(seed, response, profile.timezone)
     if response.status != "FETCHED":
         return event, None
@@ -734,7 +734,7 @@ def acquire_sources(
     events = []
     editions = []
     for seed, response in zip(plans, public_responses(plans, "GET", workers, timeout, max_bytes, fetcher), strict=True):
-        event, edition = _capture(seed, response, primary, profile, prior, by_sha)
+        event, edition = capture_edition(seed, response, primary, profile, prior, by_sha)
         events.append(event)
         if edition is not None:
             editions.append(edition)
@@ -764,7 +764,7 @@ def capture_source_annex(profile_path, prior_manifest, reviewed_responses, out, 
     for seed, response, proof in reviewed_responses:
         if not seed["project_ids"] or not set(seed["project_ids"]) <= set(ids):
             raise IntegrityError("A reviewed source needs a registered Project scope")
-        event, edition = _capture(seed, response, content, profile, prior, by_sha)
+        event, edition = capture_edition(seed, response, content, profile, prior, by_sha)
         if edition is not None and proof is not None:
             try:
                 edition = add_publisher_edition_proof(content, edition, proof, profile)

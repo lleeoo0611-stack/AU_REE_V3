@@ -5,7 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
-from .census_binding_resources import checked_hm_pairs
+from .census_recalculation import recalculate
 from .census_binding_loop import RULES, UNSETTLED, snapshot_hash, stop_check, terminal_summary
 from .census_display import standard_coverage
 from .census_display_evidence import display_temporal
@@ -379,11 +379,18 @@ def settle_checkpoint(
         if "location_parent" in prior:
             from .resource_section import recover_section
             recover_section(project, fields, scope, survey, qualified, cutoff, marks, proposals, reviews[pid])
-            for field, value, proof, extra in checked_hm_pairs(
-                project, fields, scope, survey, qualified, cutoff, reviews[pid]
+            for field, value, proof, extra in recalculate(
+                project, scope, survey, qualified, cutoff, reviews[pid]
             ):
-                check = {"status": "PASS", "method": "same_row_hm_percentage"}
+                if field not in fields:
+                    continue
+                metadata = proof["metadata"]
+                check = {"status": "PASS", "method": metadata["formula_id"]}
                 offer = derived_group_attempt(value, proof, extra, check)
+                offer["binding_detail"] = check["method"]
+                if metadata.get("direct_quote"):
+                    offer["entry"]["origin"] = "AS_REPORTED_RESOURCE"
+                    offer["binding_detail"] = "direct contained mass"
                 marks[pid, field]["binding_attempts"].append(offer)
                 proposals.setdefault((pid, field), []).append(offer)
         for e in project["cells"]["coordinates"]["entries"]:

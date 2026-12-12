@@ -267,7 +267,12 @@ function evidenceItem(parent, item) {
   if (proof.metadata?.formula) element("p", proof.metadata.formula, card);
   if (item.origin === "DISPLAY_DERIVATION" && proof.metadata?.material?.basis === "HEAVY_MINERAL") {
     element("p", "百分比分母為重礦物（HM／THM），不可當作全礦石品位。", card);
-    const bounds = proof.metadata.rounding_interval;
+  }
+  if (proof.metadata?.reported_tonnes) {
+    element("p", "採用原報含量。以捨入後的礦石量及品位計算為 " + proof.metadata.calculated_kt + " kt，僅供核對。", card);
+  }
+  if (item.origin === "DISPLAY_DERIVATION") {
+    const bounds = proof.metadata?.rounding_interval;
     if (bounds?.length === 2) element("p", `原報捨入區間 ${bounds[0]}–${bounds[1]} ${item.unit}`, card);
   }
   for (const operand of proof.metadata?.operands ?? []) {
