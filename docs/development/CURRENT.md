@@ -605,3 +605,5 @@ R333 [回讀 2,341 格與分母核對](../research/census_missing_r333.md)。候
 R334 [重礦物百分比分母核驗與重播](../research/census_missing_r334.md)。候選 `84a605a87524c9794af508e9d1207649e1b04d66e59d55368574ba6162e4618f` 有值 1,726 格。四案新增七格候選展示加總，正式值及 MCDA 保持不變。[收據](../research/round_summary_r334.json)
 
 R335 [同範圍資源估算複核](../research/census_missing_r335.md)。候選 `7db8e891e99c2fcfd8e6f6dbeeef85b285319e34a628381f123a7eea78a28766`。原 139 格選定請求已逐格核對，撤回 20 格未綁定試算。展示 1,726 格、正式 91 筆不變。47 案已查未見同範圍估算，2 案缺原件。
+
+R336 [來源版次與展示重算](../research/census_missing_r336.md)。候選 `9b27da2b5d8ffd4cb2fdff4a9a720c113231157c34c85dc892bdbcca344b081b`，截日 2026-12-01。展示 1746 格，正式 91 筆未變。來源更新與固定收據重播分開執行。後續工作沿用新候選及其 refresh_sha256，不得沿用舊版時間證據。
