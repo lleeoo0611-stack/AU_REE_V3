@@ -139,6 +139,40 @@ class SignedCohort(unittest.TestCase):
             self.assertTrue(item["row_label"] and item["column_label"] and item["unit"])
             self.assertEqual(item["page"], 15)
 
+    def test_scope_invariants_and_alternate_reads(self):
+        from collections import defaultdict
+        touched = defaultdict(set)
+        failures = self.summary["table_reconcile_failures"]
+        rejected = {row["table_id"] for row in failures}
+        for row in failures:
+            self.assertEqual(row["check"]["status"], "FAIL")
+            self.assertIn(row["retry"], ("native", "ocr"))
+        for row in self.cells:
+            evidence = row["evidence"]
+            if row["previous_blocker"] == "SOURCE_NOT_DISCLOSED" and row["state"] == "NOT_IN_SOURCES":
+                self.assertEqual(evidence["table_id"], evidence["selected_anchor"]["table_id"])
+            if row["state"] != "PRESENT":
+                continue
+            metadata = evidence.get("metadata", {})
+            if row["column_id"].startswith(("mi_", "inf_", "el_", "mre_")):
+                self.assertEqual(metadata["category_check"]["status"], "PASS")
+                self.assertNotIn(metadata["table_id"], rejected)
+                touched[row["project_id"]].add(metadata["table_id"])
+        self.assertTrue(all(len(ids) == 1 for ids in touched.values()))
+        self.assertTrue(all(len(draft["examples"]) == 3 for draft in self.summary["decision_queue"][:20]))
+
+    def test_receipts_match_archived_artifacts(self):
+        from hashlib import sha256
+        docs = Path("docs/research")
+        artifacts = self.summary["verification"]["dual_cold_replays"]["artifacts"]
+        for name in ("decision_queue.json", "final_report.md"):
+            self.assertEqual(sha256((docs / name).read_bytes()).hexdigest(), artifacts[name])
+        plan = json.loads(gzip.decompress((docs / "positioned_ocr_plan_r332.json.gz").read_bytes()))
+        self.assertEqual(self.summary["snapshot"]["positioned_ocr_sha256"], plan["packet_sha256"])
+        self.assertEqual(len(set(map(tuple, plan["pages"]))), self.summary["actual_positioned_pages"])
+        self.assertEqual(len(self.summary["mre_diagnosis"]), 13)
+        self.assertEqual(sum(x["affected"] for x in self.summary["mre_diagnosis"].values()), 247)
+
 
 class NativeLocationConflicts(unittest.TestCase):
     def test_two_feature_ids_are_not_missing_pdf_evidence(self):
