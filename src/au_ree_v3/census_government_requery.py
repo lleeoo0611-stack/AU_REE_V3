@@ -268,3 +268,41 @@ def requery_from_candidate(candidate, assets, out):
     passed = sum(row["status"] == "PASS" for row in receipt["layers"])
     return {"status": "PASS" if passed and passed == len(receipt["layers"]) else "BLOCKED",
             "receipt_sha256": sha, "passed": passed, "layers": len(receipt["layers"])}
+
+
+def coordinate_matches(receipt_sha, store, missing, board, registry, cutoff, project_ids, references):
+    """Traverse all layers. Native points, title polygons and proximity have distinct roles."""
+    from math import radians, sin, cos, asin, sqrt
+
+    def distance(p,q):
+        lat,lon,x,y = map(radians,(*p,*q))
+        return round(12742*asin(sqrt(sin((x-lat)/2)**2+cos(lat)*cos(x)*sin((y-lon)/2)**2)),3)
+
+    routes = [{**row, "cells":[[pid,"coordinates"] for pid in sorted(project_ids)]} for row in missing]
+    options, layers, _ = requery_options(receipt_sha,store,routes,board,registry,cutoff)
+    for (pid,field),items in options.items():
+        if field!="coordinates":
+            continue
+        for item in items:
+            item["entry"]["validation"] = "government_native_feature"
+            item["metadata"]["matched_by"] = "registered_name_or_alias"
+    matches = defaultdict(list)
+    for layer in layers:
+        for sha in layer["page_sha256s"]:
+            for feature in json.loads(store.read(sha))["features"]:
+                if layer["layer"]=="VIC":
+                    continue
+                native = feature["geometry"]
+                if not native:
+                    continue
+                near = {p:min(distance((float(native["y"]),float(native["x"])),ref) for ref in refs)
+                        for p,refs in references.items() if refs}
+                close = {p:km for p,km in near.items() if km<=5}
+                for p in close:
+                    if p in project_ids:
+                        matches[p].append({"sha256":sha, "point":native,"km":close,
+                                           "ambiguous":len(close)>1,"method":"distance_screen_only"})
+    record = {pid:{"layers":len(layers), "name_and_alias_points":len(options.get((pid,"coordinates"),[])),
+                   "title_polygons":len(options.get((pid,"tenements"),[])), "distance_matches":matches[pid],
+                   "reference_pairs":len(references.get(pid,[]))} for pid in sorted(project_ids)}
+    return {k:v for k,v in options.items() if k[1]=="coordinates"},record

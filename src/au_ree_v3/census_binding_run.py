@@ -144,6 +144,9 @@ def _entry_from_clause(field, proof, reg):
                 "published_at_upper_bound": proof.get("published_at_upper_bound")}
     original = {key: proof.get(key) for key in ("sha256", "page", "locator", "quote", "published_at", "read_method")}
     original.update(url=proof["source_url"], metadata=metadata)
+    if "title_witnesses" in clause:
+        metadata["title_witnesses"] = clause["title_witnesses"]
+        metadata["status_basis"] = "reported_identifiers_only"
     if field == "coordinates":
         clause["geometry_role"] = "ISSUER_REPORTED_PROJECT_POSITION"
         metadata.update({name: clause[name] for name in ("datum", "transformation", "native_coordinates")})
@@ -642,8 +645,28 @@ def _process_all_projects(board, grouped, trial, environment, prior, government,
     return proposals, marks, states, controls, reviews
 
 
+def _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, settle_open,
+                   government_requery_sha256, positioned_ocr_sha256):
+    """Retain original references, without carrying forward old binding verdicts."""
+    new_index = {}
+    if settle_open:
+        if not prior or not government_requery_sha256 or not positioned_ocr_sha256:
+            raise ValueError("Settlement requires a checkpoint, layer transcript and positioned OCR")
+        new_index = prior["additional_attempt_index"]
+        trial["attempt_index"].update(new_index)
+        cohort = {(m["project_id"], m["column_id"]): {"attempts":m["attempts"],"after_reason":m["before"]}
+                  for m in prior["attempts"]}
+    elif prior:
+        previous_refs = set(trial["attempt_index"])
+        additions = _expand_pending(board, trial, cohort, survey, qualified, editions)
+        new_refs = {h for value in additions.values() for h in value["attempts"]}
+        new_index = {h: trial["attempt_index"][h] for h in sorted(new_refs - previous_refs)}
+        cohort.update(additions)
+    return cohort, new_index
+
+
 def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
-                            ocr_cache=None, government_requery_sha256=None):
+                            ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None):
     if ocr_budget is not None and ocr_budget < 0:
         raise ValueError("OCR page budget must be nonnegative")
     files, board, parent, trial, cohort = _open_baseline(root, baseline)
@@ -653,22 +676,19 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
     cutoff = source_manifest["cutoff"]
     publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
-    new_index = {}
-    if prior:
-        previous_refs = set(trial["attempt_index"])
-        additions = _expand_pending(board, trial, cohort, survey, qualified, editions)
-        new_refs = {h for value in additions.values() for h in value["attempts"]}
-        new_index = {h: trial["attempt_index"][h] for h in sorted(new_refs - previous_refs)}
-        cohort.update(additions)
+    cohort, new_index = _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, settle_open,
+                                        government_requery_sha256, positioned_ocr_sha256)
     model_sha = digest(MODEL.read_bytes())
     old_model = prior.get("snapshot", {}).get("ocr_model_sha256", model_sha)
     ocr = BlankPageOCR(survey, MODEL, ocr_budget, prior.get("ocr_pages", ()) if old_model == model_sha else (),
                        PDFParseCache(ocr_cache) if ocr_cache else None)
     preview = OCRPreviewReader(survey, MODEL, root / "config/research_profiles/region_ocr_v1.json")
     previous_rows = {(row["project_id"], row["column_id"]): row for row in prior.get("terminal_ledger", ())}
-    if prior and prior["snapshot"]["policy_sha256"] != policy:
+    if prior and not settle_open and prior["snapshot"]["policy_sha256"] != policy:
         previous_rows = {key: row for key, row in previous_rows.items() if row["state"] != "NEEDS_RESEARCHER_DECISION"}
     previous_states = {key: row["state"] for key, row in previous_rows.items()}
+    if settle_open:
+        cohort = {k:cohort[k] for k, v in previous_states.items() if v == UNSETTLED}
     grouped = _prioritize_open_cells(board, cohort, previous_states)
     government_requery_sha256 = government_requery_sha256 or prior.get("government_requery", {}).get("sha256")
     government = _government_review(root, government_requery_sha256, prior, survey, board, registry, cutoff)
@@ -686,6 +706,14 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     forecast = expected_impact(cohort, trial, board)
     proposals, marks, states, controls, mre_reviews = _process_all_projects(
         board, grouped, trial, environment, prior, government, ocr, preview, pages_by_sha)
+    if settle_open:
+        from .census_settlement import settle_checkpoint
+        stamp.update(positioned_ocr_sha256=positioned_ocr_sha256, government_requery_sha256=government_requery_sha256,
+                     publication_intake_sha256s=sorted(publication_intakes))
+        report, closeout = settle_checkpoint(
+            board, prior, environment, marks, proposals, trial, ocr, preview, government, stamp, publications,
+            _apply, _choose, _entry_from_clause, _rule_funnel, _project_source_versions)
+        return _write_iteration(out, board, files, parent, report, stamp, closeout)
     complete = negative.complete(grouped, trial, editions, native_coverage=True) if prior else {}
     ocr.remaining = 0
     for key, old in previous_rows.items():
@@ -877,6 +905,7 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
              "census_binding_diagnostics.py", "census_government_requery.py", "census_resource_review.py",
              "census_binding_decisions.py",
              "positioned_table_text.py", "resource_attribute_geometry.py",
+             "resource_column_map.py", "census_settlement.py", "census_table_selection.py", "census_terminal_review.py",
         )},
     }}
     migration = list(reader(StringIO(decompress(files["migration.csv.gz"]).decode())))[1:]

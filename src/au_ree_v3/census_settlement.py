@@ -1,0 +1,410 @@
+"""Re-evaluate and close one fixed set of Census display gaps without changing formal data."""
+
+from collections import Counter, defaultdict
+from hashlib import sha256
+from pathlib import Path
+import re
+
+from .census_binding_loop import RULES, UNSETTLED, snapshot_hash, stop_check, terminal_summary
+from .census_display import standard_coverage
+from .census_display_evidence import display_temporal
+from .census_field_binding import coordinate_leads, latest_title_list
+from .census_government_requery import coordinate_matches
+from .census_resource_review import assess_mre, stage_and_class_applicability
+from .census_rule_trial import is_resource_field
+from .census_table_selection import original_inventory, select_table, table_options
+from .census_terminal_review import audit_terminal, final_report, proposal_queue, settle_gaps
+from .researcher_resource_rules import (
+    COORDINATES,
+    LATEST_TITLES,
+    OCR_LABELLED,
+    SCOPE,
+    TENEMENT,
+    publication_bound,
+)
+
+SEED = 20261212
+
+
+def _phrases(prior):
+    fields = {"deposit_type": 50, "latest_study": 20, "development_stage": 20, "planned_start": 20}
+    counts = defaultdict(Counter)
+    for mark in prior["attempts"]:
+        f = mark["column_id"]
+        if f in fields:
+            counts[f].update(
+                a["candidate_value"]
+                for a in mark["binding_attempts"]
+                if a.get("binding_detail") == "VOCABULARY_UNMATCHED" and a.get("candidate_value")
+            )
+    return {f: counts[f].most_common(n) for f, n in fields.items()}
+
+
+def _positions(reg, scope, survey, qualified, cutoff, build):
+    for sha, edition in sorted(scope.items()):
+        if edition["kind"] != "pdf":
+            continue
+        clock = publication_bound(display_temporal(qualified, edition), cutoff)
+        for page, text in enumerate(survey.pages(sha), 1):
+            if not re.search(r"\d{2}°|\d{2}\.\d{2}|\d{6}", text):
+                continue
+            for n, line, context, pair, scoped in coordinate_leads(text, reg):
+                reason = (
+                    "" if scoped and clock else "PROJECT_SCOPE_UNBOUND" if clock else "PUBLICATION_DATE_UNBOUND"
+                )
+                proof = {
+                    "sha256": sha,
+                    "page": page,
+                    "quote": line,
+                    "context_quote": context,
+                    "locator": f"PDF page {page}, line {n}",
+                    "source_url": edition["url"],
+                    "rule_id": COORDINATES,
+                    "read_method": ["text_layer"],
+                    "candidate_value": pair["value"],
+                    "coordinates": pair["coordinates"],
+                    "blocking_reason": reason,
+                    **clock,
+                }
+                if not reason:
+                    proof["clause"] = {**pair, "binding_basis": "PROJECT_POSITION_PAIR"}
+                    proof["entry"] = build("coordinates", proof, reg)
+                yield proof
+
+
+def _field_candidates(key, reg, scope, items, mark, build):
+    _, f = key
+    if f == "tenements":
+        chosen = latest_title_list(items, reg)
+        if not chosen:
+            return []
+        chosen.update(rule_id=LATEST_TITLES, eligible_rule_set=[TENEMENT])
+        chosen["entry"] = build(f, chosen, reg)
+        mark["binding_attempts"].append(chosen)
+        mark["selection_blocker"] = ""
+        return [chosen]
+    if f in {"development_stage", "planned_start", "latest_study", "deposit_type"}:
+        retained = []
+        for row in items:
+            # Reject attributed peer sections in multi-project compendia.
+            if len(scope.get(row["sha256"], {}).get("project_ids", ())) > 1 and mark.get("selection_blocker"):
+                row["binding_detail"] = "VALUE_CONFLICT"
+                continue
+            retained.append(row)
+        items = retained
+    if f == "planned_start" and items:
+        last = max(i["publication_sort_day"] for i in items)
+        mark["superseded"] = [
+            {"year": i["candidate_value"], "day": i["publication_sort_day"], "sha256": i["sha256"]}
+            for i in items
+            if i["publication_sort_day"] < last
+        ]
+    return items
+
+
+def _register_tables(pid, fields, marks, scope, inventory, review):
+    labels = defaultdict(set)
+    for sha in scope:
+        for table in inventory.get(sha, ()):
+            for item in table["cells"]:
+                if item["row_label"]:
+                    labels[sha, item["page"]].add(item["column_label"])
+    review["columns_by_page"] = {f"{s}:{p}": sorted(v) for (s, p), v in labels.items()}
+    for f in fields:
+        for a in marks[pid, f]["binding_attempts"]:
+            k = a.get("sha256"), a.get("page")
+            if k not in labels or not a.get("candidate_value") or not is_resource_field(f):
+                continue
+            matches = [
+                c
+                for t in inventory.get(k[0], ())
+                for c in t["cells"]
+                if c["page"] == k[1]
+                and c["row_label"]
+                and c["column_label"]
+                and c["value"] == str(a["candidate_value"])
+            ]
+            direct = [
+                c
+                for c in matches
+                if c["role"]
+                and f.endswith(c["role"])
+                and c["unit"]
+                and c["classification"]
+                and (not a.get("unit") or a["unit"].casefold() == c["unit"].casefold())
+            ]
+            if direct and len({(c["row_label"], c["column_label"]) for c in direct}) == 1:
+                a["physical_column"] = direct[0]
+            elif matches and a.get("classification") and a.get("unit"):
+                # A prose row may contain an inline label. Do not inherit a
+                # page-edge table heading over a whole sentence.
+                text = " ".join(a["quote"].split())
+                aligned = [
+                    c
+                    for c in matches
+                    if c["quote"] == text and c["classification"] == a["classification"].casefold()
+                ]
+                unit = a["unit"]
+                literal = re.escape(str(a["candidate_value"])) + r"\s*" + re.escape(unit)
+                if aligned and re.search(
+                    r"\b(?:Inferred|Indicated|Measured) Mineral Resource of " + literal + r"\b", text, re.I
+                ):
+                    a["physical_column"] = {
+                        **aligned[0],
+                        "column_label": "Mineral Resource " + unit,
+                        "unit": unit,
+                        "role": "ore_mt",
+                        "binding": "inline_label",
+                    }
+                elif aligned and re.search(literal + r"\s+TREO\b", text, re.I):
+                    a["physical_column"] = {
+                        **aligned[0],
+                        "column_label": "TREO " + unit,
+                        "unit": unit,
+                        "role": "treo_grade",
+                        "binding": "inline_label",
+                    }
+
+
+def _project_review(proj, reg, fields, scope, inventory, documents, env, ocr, preview, marks, offers, build):
+    _, survey, manifest, registry, _, _, _, qualified, _ = env
+    pid = reg.project_id
+    cutoff = manifest["cutoff"]
+    selection, table, clock = select_table(proj, reg, scope, inventory, qualified, cutoff, fields)
+    report = {"documents": [documents[sha] for sha in sorted(scope) if sha in documents], "selection": selection}
+    if not proj["cells"]["mre_scope"]["entries"] and any(is_resource_field(f) for f in fields):
+        result = assess_mre(reg, scope, survey, ocr, registry, qualified, cutoff, set())
+        report["mre_rescan"] = {k: result[k] for k in ("absent", "candidates", "ambiguous")}
+    _register_tables(pid, fields, marks, scope, inventory, report)
+    for f in fields:
+        key = pid, f
+        if is_resource_field(f):
+            offers.pop(key, None)
+        else:
+            offers[key] = _field_candidates(key, reg, scope, offers.get(key, []), marks[key], build)
+    if table:
+        for f, item in table_options(table, clock, scope[table["sha256"]], fields, preview):
+            offers.setdefault((pid, f), []).append(item)
+            marks[pid, f]["binding_attempts"].append(item)
+    if "coordinates" in fields:
+        rows = list(_positions(reg, scope, survey, qualified, cutoff, build))
+        marks[pid, "coordinates"]["binding_attempts"].extend(rows)
+        offers[pid, "coordinates"].extend(i for i in rows if i.get("entry"))
+    return report
+
+
+def _label_rates(marks):
+    output = {}
+    for rule in (OCR_LABELLED, SCOPE):
+        pool = [
+            [a for a in m["binding_attempts"] if a["rule_id"] == rule and a.get("candidate_value")]
+            for m in marks.values()
+        ]
+        count = sum(bool(g) for g in pool)
+        bound = sum(any(a.get("physical_column") for a in group) for group in pool)
+        output[rule] = {"candidates": count, "labelled": bound, "ratio": bound / count if count else None}
+    return output
+
+
+def _funnel(marks, chosen, funnel, states):
+    report = funnel(marks, chosen)
+    for rule, record in report.items():
+        gaps = []
+        for key, m in sorted(marks.items()):
+            passed = [a for a in m["binding_attempts"] if a["rule_id"] == rule and not a["blocking_reason"]]
+            if not passed or rule in chosen.get(key, {}).get("rules", ()):
+                continue
+            ev = states[key]["evidence"]
+            reason = (
+                m.get("selection_blocker")
+                or ev.get("failed_condition")
+                or ev.get("blocking_reason")
+                or states[key]["state"]
+            )
+            if states[key]["state"] == "PRESENT":
+                reason = "Written through " + ", ".join(states[key]["rules"])
+            gaps.append(
+                {
+                    "cell": key,
+                    "reason": reason,
+                    "state": states[key]["state"],
+                    "candidates": [
+                        {k: a.get(k) for k in ("sha256", "page", "candidate_value", "quote")} for a in passed
+                    ],
+                }
+            )
+        record["passed_not_written"] = gaps
+        if record["passed"] != record["written"] + len(gaps):
+            raise ValueError(f"Rule funnel drift: {rule}")
+    return report
+
+
+def _iteration(states, active, chosen, marks, funnel, history, queue):
+    rows = [{"project_id": p, "column_id": f, **row} for (p, f), row in sorted(states.items())]
+    numeric = Counter(states[k]["evidence_grade"] for k in chosen if states[k].get("numeric"))
+    history.append(sum(numeric.values()))
+    return {
+        "iteration": len(history),
+        "rechecked": len(active),
+        "terminal_states": terminal_summary(rows),
+        "progress_numeric_present": history[-1],
+        "progress_numeric_by_grade": dict(numeric),
+        "rules": _funnel(marks, chosen, funnel, states),
+        "decision_queue": queue,
+    }
+
+
+def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, funnel):
+    projects = {p["project_id"]: p for p in board["projects"]}
+    parents = {(r["project_id"], r["column_id"]): r for r in prior["terminal_ledger"]}
+    states = {k: {"state": UNSETTLED, "changed": False, "evidence": {}} for k in marks}
+    if set(states) != {k for k, r in parents.items() if r["state"] == UNSETTLED}:
+        raise ValueError("Open key set drift")
+    missing = defaultdict(set)
+    for row in prior["missing_originals"]:
+        for pid, f in row["cells"]:
+            if not survey.cas.path(row["sha256"]).exists():
+                missing[pid, f].add(row["sha256"])
+    history, iterations = [], []
+    approved = {}
+    while True:
+        active = {k: m for k, m in marks.items() if states[k]["state"] == UNSETTLED}
+        # Re-evaluate productive keys against projected stages before settling negative evidence.
+        projected = {k: c for k in marks if (c := choose(offers.get(k, ()), set(RULES)))}
+        if any(projected.get(k) != previous for k, previous in approved.items()):
+            raise ValueError("Selection drift under fixed source and policy")
+        chosen = {k: c for k, c in projected.items() if k in active}
+        approved.update(chosen)
+        apply(board, states, chosen)
+        stage_and_class_applicability(board, states, active, survey)
+        if not chosen:
+            settle_gaps(states, active, parents, projects, reviews, survey, index, missing)
+        queue = proposal_queue(states, reviews)
+        iterations.append(_iteration(states, active, chosen, active, funnel, history, queue))
+        rows = [{"project_id": p, "column_id": f, **row} for (p, f), row in sorted(states.items())]
+        iterations[-1].update(
+            projection_sha256=snapshot_hash(
+                [[*k, v["entry"]["value"]] for k, v in sorted(projected.items()) if v.get("entry")]
+            ),
+            selection_keys_evaluated=len(marks),
+        )
+        stop = stop_check(rows, history, None, None, require_audit=False)
+        if all(stop.values()):
+            break
+    return states, rows, history, iterations, stop
+
+
+def settle_checkpoint(
+    board,
+    prior,
+    environment,
+    marks,
+    proposals,
+    trial,
+    ocr,
+    preview,
+    government,
+    stamp,
+    publications,
+    apply,
+    choose,
+    build,
+    funnel,
+    versions,
+):
+    _, survey, m, registry, _, _, editions, qualified, _ = environment
+    cutoff = m["cutoff"]
+    policy = Path(__file__).resolve().parents[2] / "config/research_profiles/region_ocr_v1.json"
+    inventory, documents, failures = original_inventory(
+        survey,
+        editions,
+        ocr,
+        stamp["positioned_ocr_sha256"],
+        board["candidate_id"],
+        sha256(policy.read_bytes()).hexdigest(),
+    )
+    reviews, scopes, references = {}, {}, defaultdict(list)
+    for project in board["projects"]:
+        pid = project["project_id"]
+        fields = sorted(f for p, f in marks if pid == p)
+        scope = versions(pid, editions[pid], trial["source_reviews"][pid], survey, qualified)
+        scopes[pid] = scope
+        reviews[pid] = _project_review(
+            project,
+            registry[pid],
+            fields,
+            scope,
+            inventory,
+            documents,
+            environment,
+            ocr,
+            preview,
+            marks,
+            proposals,
+            build,
+        )
+        for e in project["cells"]["coordinates"]["entries"]:
+            if e.get("latitude") and e.get("longitude"):
+                references[pid].append((float(e["latitude"]), float(e["longitude"])))
+        for a in marks.get((pid, "coordinates"), {}).get("binding_attempts", ()):
+            if a.get("coordinates") and not a["blocking_reason"]:
+                references[pid].append(tuple(map(float, a["coordinates"])))
+    matches, geo = coordinate_matches(
+        stamp["government_requery_sha256"],
+        survey.cas,
+        government[-1]["baseline_routes"],
+        board,
+        registry,
+        cutoff,
+        {p for p, f in marks if f == "coordinates"},
+        references,
+    )
+    for pid, details in geo.items():
+        for close in details["distance_matches"]:
+            if close["ambiguous"] and not matches.get((pid, "coordinates")):
+                marks[pid, "coordinates"]["selection_blocker"] = "VALUE_CONFLICT"
+    for k, items in matches.items():
+        if len({item["candidate_value"] for item in items}) > 1:
+            marks[k]["selection_blocker"] = "VALUE_CONFLICT"
+        marks[k]["binding_attempts"].extend(items)
+        proposals[k] = items
+    states, rows, history, iterations, stop = _settle(
+        board, prior, marks, proposals, reviews, survey, trial["attempt_index"], apply, choose, funnel
+    )
+    audit = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED)
+    final = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED + 1, full=True)
+    board["coverage"] = standard_coverage(board["projects"], board["columns"])
+    all_rows = [r for r in prior["terminal_ledger"] if r["state"] != UNSETTLED] + rows
+    queue = iterations[-1]["decision_queue"]
+    if any(not group["labelled"] for group in _label_rates(marks).values()):
+        raise ValueError("Missing physically labelled OCR or scope controls")
+    report = {
+        "schema": "census-field-binding-loop-v3",
+        "snapshot": stamp,
+        "processed_keys": len(rows),
+        "terminal_states": terminal_summary(rows),
+        "terminal_ledger": sorted(all_rows, key=lambda r: (r["project_id"], r["column_id"])),
+        "numeric_history": history,
+        "iterations": iterations,
+        "decision_queue": queue,
+        "audit": audit,
+        "final_audit": final,
+        "stop_check": stop,
+        "table_reconcile_failures": failures,
+        "positioned_label_rates": _label_rates(marks),
+        "phrases": _phrases(prior),
+        "rule_funnel": _funnel(marks, {k: v for k, v in states.items() if v.get("rules")}, funnel, states),
+        "project_reviews": reviews,
+        "coordinate_matches": geo,
+        "original_pages": sum(d["pages"] for d in documents.values()),
+        "originals": len(documents),
+        "processed_tables": sum(len(ts) for ts in inventory.values()),
+        "table_inventory": inventory,
+        "attempts": [{"project_id": p, "column_id": f, **a} for (p, f), a in sorted(marks.items())],
+        "additional_attempt_index": prior["additional_attempt_index"],
+        "government_requery": government[-1],
+        "publication_audit": publications,
+        "missing_originals": prior["missing_originals"],
+        "ocr_pages": [{"sha256": s, "page": p, **v} for (s, p), v in sorted(ocr.records.items())],
+    }
+    return report, final_report(rows, queue, final, failures)
