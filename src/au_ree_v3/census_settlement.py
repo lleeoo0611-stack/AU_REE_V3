@@ -9,6 +9,7 @@ from .census_recalculation import recalculate
 from .census_binding_loop import RULES, UNSETTLED, snapshot_hash, stop_check, terminal_summary
 from .census_display import standard_coverage
 from .census_display_evidence import display_temporal
+from .census_display_standard import cell
 from .census_evidence_locations import resource_attempts_from_text
 from .census_field_binding import coordinate_leads, latest_title_list
 from .census_government_requery import coordinate_matches
@@ -180,7 +181,12 @@ def _project_review(proj, reg, fields, scope, inventory, documents, env, ocr, pr
     _register_tables(pid, fields, marks, scope, inventory, report)
     for f in fields:
         key = pid, f
-        if is_resource_field(f):
+        if f=="mre_status" and "mre_rescan" in report:
+            # Existence is independent of selecting a table or a particular resource class.
+            offers[key] = [hit for hit in report["mre_rescan"]["candidates"]
+                           if hit["role"]=="SCOPED_MRE" and hit["read_method"]=="text_layer"
+                           and re.search(r"\b(?:TREO|REEs?|REO|rare earths?)\b", hit["context_quote"],re.I)]
+        elif is_resource_field(f):
             offers.pop(key, None)
         else:
             offers[key] = _field_candidates(key, reg, scope, offers.get(key, []), marks[key], build)
@@ -299,8 +305,11 @@ def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, 
     approved = {}
     while True:
         active = {k: m for k, m in marks.items() if states[k]["state"] == UNSETTLED}
+        if stamp.get("completion") and not active:
+            raise ValueError("An empty queue is not a convergence measurement")
+        confirmation=bool(stamp.get("completion") and history and not history[-1])
         if cascade:
-            cascade(active)
+            cascade(active,confirmation)
         # Re-evaluate productive keys against projected stages before settling negative evidence.
         projected = {k: c for k in marks if (c := choose(offers.get(k, ()), set(RULES)))}
         if any(projected.get(k) != previous for k, previous in approved.items()):
@@ -309,7 +318,7 @@ def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, 
         approved.update(chosen)
         apply(board, states, chosen)
         stage_and_class_applicability(board, states, active, survey)
-        if not chosen:
+        if not chosen and (not stamp.get("completion") or confirmation):
             settle_gaps(states, active, parents, projects, reviews, survey, index, missing)
         queue = proposal_queue(states, reviews)
         iterations.append(_iteration(states, active, chosen, active, funnel, history, queue))
@@ -321,7 +330,15 @@ def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, 
             selection_keys_evaluated=len(marks),
         )
         stop = stop_check(rows, history, None, None, require_audit=False)
-        if all(stop.values()):
+        if stamp.get("completion"):
+            iterations[-1].update(workset=sorted(active),selected=sorted(chosen),
+                                  confirmation=confirmation,
+                                  input_sha256=snapshot_hash([confirmation,sorted(active),sorted(approved.keys()-chosen.keys()),
+                                                              stamp["completion"]["discovery_sha256"],stamp["policy_sha256"]]))
+            if stop["all_cells_settled"]:
+                stamp["completion"]["queue_drained"]=True
+                break
+        elif all(stop.values()):
             break
     return states, rows, history, iterations, stop
 
@@ -416,7 +433,11 @@ def settle_checkpoint(
         proposals[k] = items
     if "location_parent" in prior:
         stamp["location_parent"] = prior["location_parent"]
-    def cascade(active):
+    def upstream(project):
+        return {f:snapshot_hash(project["cells"][f]) for f in ("latest_study","development_stage","mre_scope")}
+    seen_inputs={p["project_id"]:upstream(p) for p in board["projects"]}
+
+    def cascade(active,confirmation=False):
         for project in board["projects"]:
             pid = project["project_id"]
             scope = scopes[pid]
@@ -425,7 +446,27 @@ def settle_checkpoint(
             results = list(recalculate(*args))
             if stamp.get("completion"):
                 from .census_balance import resolve_balances
+                from .census_species_match import match_species
+                report=reviews[pid]
+                current=upstream(project)
+                changes=sorted(k for k,v in current.items() if seen_inputs[pid][k]!=v)
+                if changes:
+                    report.setdefault("reopened_by",[]).append(changes)
+                    if "mre_scope" in changes:
+                        recover_section(project,fields,scope,survey,qualified,cutoff,marks,proposals,report)
+                    if {"latest_study","development_stage"}.intersection(changes):
+                        again=sorted(fields.intersection({"latest_study","development_stage","planned_start",
+                                                          "forecast_annual_output","product"}))
+                        if again:
+                            extend_linked(project,again,scope,environment,build,report,marks,proposals,_field_candidates)
+                    seen_inputs[pid]=current
                 results.extend(resolve_balances(*args))
+                if confirmation or ("species_review" in report and "mre_scope" in changes):
+                    for f,option in match_species(project,fields,report,inventory,scope,survey,qualified,cutoff):
+                        if option in proposals.get((pid,f),()):
+                            continue
+                        marks[pid,f]["binding_attempts"].append(option)
+                        proposals.setdefault((pid,f),[]).append(option)
             for field, value, proof, extra in results:
                 if field not in fields:
                     continue
@@ -448,7 +489,14 @@ def settle_checkpoint(
     )
     if stamp.get("completion"):
         from .census_balance import disposition
-        stamp["completion"]["remaining"] = disposition(rows, reviews)
+        from .census_species_match import remaining_categories
+        from .evidence_learning import feedback_experiment
+        completion=stamp["completion"]
+        completion["remaining"] = disposition(rows, reviews)
+        completion["categories"]=remaining_categories(rows,reviews)
+        completion["governance_stop"]=set(completion["categories"]) <= {"DATA_GAP","ACCESS_BLOCK"}
+        completion["status_changes"]=reconcile_display(board,rows,reviews)
+        feedback_experiment(survey.cas.path(completion["database_sha256"]),board,survey.cas,completion["learning"])
     audit = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED)
     final = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED + 1, full=True)
     board["coverage"] = standard_coverage(board["projects"], board["columns"])
@@ -489,3 +537,27 @@ def settle_checkpoint(
         "ocr_pages": [{"sha256": s, "page": p, **v} for (s, p), v in sorted(ocr.records.items())],
     }
     return report, final_report(rows, queue, final, failures)
+
+
+def reconcile_display(board,rows,reviews):
+    """Remove stale negative assertions only on reviewed open cells. Never create a value here."""
+    projects={p["project_id"]:p["cells"] for p in board["projects"]}
+    changes=[]
+    for row in rows:
+        pid,f=row["project_id"],row["column_id"]
+        current=projects[pid][f]
+        if current["entries"] or current["status"]=="NOT_APPLICABLE":
+            continue
+        status=current["status"]
+        if row["state"]=="NEEDS_RESEARCHER_DECISION" and status!="NEEDS_VERIFICATION":
+            projects[pid][f]=cell()
+        elif row["state"]=="NOT_IN_SOURCES" and status=="NEEDS_VERIFICATION":
+            documents=reviews[pid]["documents"]
+            if not documents or not all(x["all_pages_read"] for x in documents):
+                continue
+            projects[pid][f]=cell(status="NOT_REPORTED",reason="SOURCE_NOT_DISCLOSED",
+                                  reviewed=sorted(x["sha256"] for x in documents))
+        else:
+            continue
+        changes.append([pid,f,status,projects[pid][f]["status"]])
+    return changes

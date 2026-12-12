@@ -79,8 +79,27 @@ def _clock(edition, store, timezone, cutoff, indexes, inherited):
     return decision, references, ""
 
 
-def publication_inventory(source_manifest, editions, qualified, survey, cutoff, intakes=()):
+def disclosure_clock(row, survey, cutoff, pins, inherited):
+    """A bundled PDF response has its own capture contract, distinct from a single-URL receipt."""
+    from .census_public_disclosures import replay_public_disclosure
+    key = row["receipt_sha256"], row["url"], row["sha256"]
+    pin = pins.get(key)
+    if not pin or not inherited or not set(row["project_ids"]) <= set(pin["project_ids"]):
+        return None, (), "EVIDENCE_UNBOUND"
+    try:
+        current, decision = replay_public_disclosure(pin,survey,cutoff)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, (), "EVIDENCE_UNBOUND"
+    if any(current[k]!=row.get(k) for k in ("display_temporal_key","temporal_evidence","acquired_at","final_url")):
+        return None, (), "EVIDENCE_UNBOUND"
+    if decision.publication_date!=inherited.publication_date:
+        return None, current["temporal_evidence"], "DATE_CONFLICT"
+    return decision, current["temporal_evidence"], ""
+
+
+def publication_inventory(source_manifest, editions, qualified, survey, cutoff, intakes=(), disclosures=None):
     """Read every frozen original by SHA and retain distinct evidence and capture roles."""
+    pins = {(p["intake_sha256"],p["url"],p["source_sha256"]):p for p in (disclosures or {}).get("records",())}
     indexes = _index_evidence(survey.cas, intakes)
     versions = defaultdict(dict)
     manifest_keys = defaultdict(set)
@@ -106,7 +125,10 @@ def publication_inventory(source_manifest, editions, qualified, survey, cutoff, 
             record["status"] = "READ"
             for key, row in sorted(captures.items()):
                 previous = display_temporal(qualified, row)
-                decision, references, issue = _clock(row, survey.cas, survey.research_timezone, cutoff, indexes, previous)
+                if pins and row.get("display_disclosure_capture_sha256"):
+                    decision, references, issue = disclosure_clock(row, survey, cutoff, pins, previous)
+                else:
+                    decision, references, issue = _clock(row, survey.cas, survey.research_timezone, cutoff, indexes, previous)
                 if decision is not None and decision.status == "ELIGIBLE" and not issue:
                     qualified[key] = decision
                 else:

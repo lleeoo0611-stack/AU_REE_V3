@@ -43,3 +43,23 @@ def reopen_locations(board, parent, prior, archive, locations, packet):
         key = row["project_id"], row["column_id"]
         if key in gaps:
             row.update(state=UNSETTLED, open_blocker=gaps[key] or index[key]["before"] or "EVIDENCE_UNBOUND")
+
+
+def reopen_writes(board, archive, prior, completion):
+    """Replay newly populated keys from the authenticated pre-write parent in memory."""
+    if completion["parent"] != board["candidate_id"]:
+        raise ValueError("Different parent for reassessment")
+    before = {p["project_id"]: p["cells"] for p in archive["projects"]}
+    after = {p["project_id"]: p["cells"] for p in board["projects"]}
+    considered = {(r["project_id"], r["column_id"]) for r in prior["attempts"]}
+    rechecked = completion["reassessed"] = []
+    for row in prior["terminal_ledger"]:
+        pid, field = row["project_id"], row["column_id"]
+        if (pid,field) not in considered or row["state"] != "PRESENT":
+            continue
+        cell = before[pid][field]
+        if cell["status"] in {"PRESENT","NOT_APPLICABLE"}:
+            continue
+        rechecked.append([pid,field])
+        after[pid][field] = cell
+        row["state"] = UNSETTLED

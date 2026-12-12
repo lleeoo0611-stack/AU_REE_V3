@@ -87,16 +87,19 @@ class PDFParseCacheTests(TestCase):
                     continue
                 with self.subTest(method=method), open_table_geometry(body, method) as direct:
                     expected = direct.page(1)
+                    labels = direct.vertical_labels(1)
                 with using_pdf_parse_cache(Path(base) / method):
                     with open_table_geometry(body, method) as cold:
                         self.assertEqual(cold.page(1), expected)
+                        self.assertEqual(cold.vertical_labels(1), labels)
                 with using_pdf_parse_cache(Path(base) / method) as warm, patch(
                     "au_ree_v3.table_geometry._open_original_geometry",
                     side_effect=AssertionError("Already cached geometry must not open PDF"),
                 ):
                     with open_table_geometry(body, method) as geometry:
                         self.assertEqual(geometry.page(1), expected)
-                    self.assertEqual(warm.statistics(), {"hits": 2, "misses": 0, "unavailable": 0})
+                        self.assertEqual(geometry.vertical_labels(1), labels)
+                    self.assertEqual(warm.statistics(), {"hits": 3, "misses": 0, "unavailable": 0})
 
     @skipUnless(os.environ.get("AU_REE_COHORT_REVIEW_ASSETS") and which("pdftotext"), "Original Narraburra CAS required")
     def test_retained_pdf_layout_and_table_are_equal(self):

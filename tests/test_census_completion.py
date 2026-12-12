@@ -34,16 +34,18 @@ class ResourceBalances(unittest.TestCase):
         with self.assertRaises(ValueError):
             inverse_grade((1,1,1),(1,0,2),"ppm")
 
-    def options(self,text,**changes):
+    def options(self,text,*,omit=False,selected=None,**changes):
         anchor=dict(evidence=dict(sha256="h",page=1,quote=LINES[2]),origin="AS_REPORTED_RESOURCE",
-                    badges=[],statement_id="s",scope="A",statement_date="",value="100",category="INFERRED_ONLY",unit="Mt")
+                    badges=[],material="WHOLE_ORE",basis="ORE",statement_id="s",scope="A",statement_date="",value="100",category="INFERRED_ONLY",unit="Mt")
         cells={k:{"entries":[]} for k in class_balance(ROWS,"ppm")}
-        cells["inf_ore_mt"]={"entries":[{**anchor,**changes}]}
-        cells["mi_ore_mt"]={"entries":[dict(anchor,category="MEASURED_INDICATED_TOTAL")]}
-        cells["mre_scope"]={"entries":[anchor]}
+        cells["inf_ore_mt"]={"entries":[] if omit else [{**anchor,**changes}]}
+        mi=dict(anchor,category="MEASURED_INDICATED_TOTAL",origin="DISPLAY_DERIVATION",
+                evidence=dict(anchor["evidence"],quote=LINES[0]))
+        cells["mi_ore_mt"]={"entries":[mi]}
+        cells["mre_scope"]={"entries":[{**anchor,"evidence":dict(anchor["evidence"],quote=LINES[-1]),**(selected or {})}]}
         survey=SimpleNamespace(pages=lambda h:(text,))
         context={"h":dict(project_ids=["p"],receipt_sha256="r")}
-        with patch("au_ree_v3.census_balance.publication_bound",return_value={"temporal_decision_id":"t"}):
+        with patch("au_ree_v3.census_statement_link.publication_bound",return_value={"temporal_decision_id":"t"}):
             return list(resolve_balances(dict(project_id="p",cells=cells),context,survey,{},"2026-12-13",dict(documents=[])))
 
     def test_class_binding_rejects_conflicts(self):
@@ -54,6 +56,22 @@ class ResourceBalances(unittest.TestCase):
                 self.assertFalse(self.options(bad))
         for change in (dict(category="INDICATED_ONLY"),dict(value="101"),dict(badges=["OCR_UNCHECKED"])):
             self.assertFalse(self.options(text,**change))
+
+    def test_provenance_cannot_be_repaired_by_matching_arithmetic(self):
+        text=HEADER+"\n".join(LINES)
+        for issue in (dict(material="CONCENTRATE"),dict(material="HEAVY_MINERAL"),dict(scope="UNRELATED",statement_id="OTHER"),
+                      dict(evidence=dict(quote="another table, no numbers",sha256="h",page=1)),
+                      dict(basis="TREO-CeO2"),dict(evidence_grade="OCR_UNCHECKED"),
+                      dict(evidence=dict(quote=LINES[2],sha256="h",page=1,metadata=dict(cutoff={
+                            "kind":"GRADE","amount":"300","analyte":"TREO","unit":"ppm"})))):
+            with self.subTest(issue=issue):
+                self.assertFalse(self.options(text,**issue))
+        self.assertFalse(self.options(text,selected={"scope":"other"}))
+        self.assertFalse(self.options(text,selected={"statement_id":"other"}))
+        self.assertFalse(self.options(text.replace("Indicated","Measured")))
+        self.assertFalse(self.options(text.replace(LINES[2],"")))
+        self.assertFalse(self.options(text+"\n"+HEADER+"\n".join(LINES).replace("150","151")))
+        self.assertEqual({r[0] for r in self.options(text,omit=True)},{"mi_treo_grade","mi_treo_kt"})
 
     def test_remaining_keys_are_disjoint(self):
         rows=[dict(project_id="p",column_id=f,state=state,evidence=ev) for f,state,ev in (
@@ -79,3 +97,81 @@ class Discovery(unittest.TestCase):
             pin=store.put(json.dumps(receipt).encode())
             with self.assertRaises(IntegrityError):
                 list(eligible_discoveries(dict(discovery_sha256=pin,parent="other"),{},store,set(),"2026-12-13"))
+
+
+class Reconciliation(unittest.TestCase):
+    def test_previous_capture_and_subset_scope(self):
+        from au_ree_v3.census_discovery import ZONE
+        self.assertEqual(str(ZONE),"Asia/Taipei")
+        with TemporaryDirectory() as temp:
+            store=ContentStore(Path(temp))
+            h=store.put(b"raw")
+            def write(d):
+                return store.put(json.dumps(dict(schema="census-discovery-v1",**d)).encode())
+            def sample(name,ids):
+                edition=dict(sha256=h,receipt_sha256=name,kind="pdf",url=name,project_ids=ids,source_key=name)
+                return [dict(url=name,projects=ids,sha256=h)],[edition]
+            r,e=sample("one",["p","unbound"])
+            first=write(dict(parent="old",routes=r,editions=e))
+            r,e=sample("two",["q"])
+            second=write(dict(parent="new",routes=r,editions=e,previous=first,previous_parent="old"))
+            completion=dict(parent="new",discovery_sha256=second,previous_discovery_sha256=first,previous_parent="old")
+            reg={k:k for k in ("p","q","unbound")}
+            def witness(doc,key,pid):
+                if pid!="unbound":
+                    yield pid
+            with (patch("au_ree_v3.source_inventory.verify_source_edition",return_value={"decision_id":"ok"}),
+                  patch("au_ree_v3.census_input_diagnosis.CensusSourceSurvey.document",return_value=True),
+                  patch("au_ree_v3.issuer_status.discover_named_project_witnesses",side_effect=witness)):
+                found=list(eligible_discoveries(completion,reg,store,{h},"2026-12-13"))
+                self.assertEqual([e["project_ids"] for e in found],[["q"],["p","unbound"]])
+                self.assertEqual([list(c["witnesses"]) for c in completion["catalogue_checks"]],[["q"],["p"]])
+                with self.assertRaises(IntegrityError):
+                    list(eligible_discoveries(dict(completion,previous_discovery_sha256="x"),reg,store,set(),"2026-12-13"))
+
+    def test_public_links_are_not_executable_script(self):
+        import re
+        from au_ree_v3.census_discovery import _published_pdfs
+        url="https://hermes-cdn.investorhub.com/a.pdf"
+        def parse(link):
+            html=json.dumps([dict(pdfUrl=link,header="Rare Earths",postedAt="2026")]).encode()
+            return list(_published_pdfs(html,re.compile("Rare")))
+        self.assertEqual(parse(url),[(url,"pdf","Rare Earths","2026")])
+        self.assertFalse(parse(url.replace("investorhub.com","example.com")))
+
+    def test_table_species_and_weak_labels(self):
+        from au_ree_v3.census_species_match import inspect_line
+        from au_ree_v3.evidence_learning import matching_markers,column_context
+        def read(text):
+            return next(inspect_line("el_nd2o3",text))["result"]
+        self.assertEqual(read("REE = Nd₂O₃ + Pr6O11"),"no_numeric_row")
+        self.assertEqual(read("Table 7 conversion factors\nNd2O3 1.166"),"other_quantity")
+        self.assertEqual(read("Nd2O3 ppm\nTotal 172"),"inspect_statement")
+        self.assertEqual(read("Ore Reserve\nNd2O3 ppm\nTotal 172"),"other_quantity")
+        self.assertFalse(matching_markers("Total 4.2 135",["4.2","35"]))
+        self.assertTrue(matching_markers("Total 4.2 35",["4.2","35"]))
+        self.assertTrue(column_context("TREO ppm","grade",dict(unit="ppm")))
+        self.assertFalse(column_context("TREO %","grade",dict(unit="ppm")))
+
+    def test_stale_negatives_only_change_with_new_review(self):
+        from au_ree_v3.census_settlement import reconcile_display
+        from au_ree_v3.census_display_standard import cell
+        cells=dict(grade=cell(status="NOT_REPORTED"),prior=cell(status="PRESENT"))
+        board={"projects":[dict(project_id="p",cells=cells)]}
+        rows=[dict(project_id="p",column_id="grade",state="NEEDS_RESEARCHER_DECISION")]
+        self.assertEqual(len(reconcile_display(board,rows,{})),1)
+        self.assertEqual(cells["grade"]["status"],"NEEDS_VERIFICATION")
+        self.assertEqual(cells["prior"]["status"],"PRESENT")
+        self.assertFalse(reconcile_display(board,rows,{}))
+
+    def test_bundled_intake_does_not_bypass_edition_clock(self):
+        from au_ree_v3.census_binding_publication import disclosure_clock
+        row=dict(receipt_sha256="R",url="U",sha256="H",project_ids=["P"],acquired_at="time",
+                 display_temporal_key="K",temporal_evidence=["proof"],final_url="U")
+        pin={("R","U","H"):dict(project_ids=["P"])}
+        previous=SimpleNamespace(publication_date="2026-01-01")
+        with patch("au_ree_v3.census_public_disclosures.replay_public_disclosure",return_value=(row,previous)):
+            check=lambda item:disclosure_clock(item,None,"2026-12-13",pin,previous)
+            self.assertEqual(check(row)[2],"")
+            for item in (dict(row,project_ids=["X"]),dict(row,sha256="Y"),dict(row,acquired_at="later")):
+                self.assertTrue(check(item)[2])

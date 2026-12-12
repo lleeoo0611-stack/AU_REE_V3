@@ -528,8 +528,8 @@ def open_table_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
                           lambda lines: [[asdict(word) for word in line] for line in lines], _restored_word_lines)
 
         def cached_vertical_labels(number):
-            return lookup({"vertical_labels": number}, lambda: (reader().vertical_labels(number),),
-                          lambda lines: [[asdict(word) for word in row] for row in lines],
+            return lookup({"vertical_labels": number}, lambda: reader().vertical_labels(number),
+                          lambda words: [[asdict(word) for word in words]],
                           lambda payload: _restored_word_lines(payload)[0])
 
         page_count = lookup({"page_count": True}, lambda: reader().page_count, int, _cached_count)

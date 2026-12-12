@@ -153,10 +153,13 @@ def _evaluate(rows, weak=()):
                 predictions.append((k,identity,label,model["classes"][scores.index(max(scores))]))
     metrics=dict(rows=len(rows),tested=len(predictions),folds=len(models),labels=Counter(x[-1] for x in rows))
     if predictions:
-        from sklearn.metrics import f1_score
+        from sklearn.metrics import f1_score, precision_score, recall_score
         actual=[p[2] for p in predictions]
         predicted=[p[3] for p in predictions]
-        metrics.update(accuracy=sum(x==y for x,y in zip(actual,predicted,strict=True))/len(actual),
+        metrics.update(macro_precision=float(precision_score(actual,predicted,average="macro",zero_division=0)),
+                       macro_recall=float(recall_score(actual,predicted,average="macro",zero_division=0)),
+                       training_sizes=[sum(k!=fold for k,*_ in (*rows,*weak)) for fold in sorted(models)],
+                       accuracy=sum(x==y for x,y in zip(actual,predicted,strict=True))/len(actual),
                        macro_f1=float(f1_score(actual,predicted,average="macro",zero_division=0)))
     return metrics,dict(models=models,predictions=predictions,examples=rows)
 
@@ -191,6 +194,28 @@ def shadow_experiment(database, board, store, claims=None):
     return output
 
 
+def feedback_experiment(database, board, store, output):
+    """Keep exactly the original test rows and partitions. New labels can only enter training."""
+    original=json.loads(store.read(output["tasks"]["column"]["archive"]))["examples"]
+    seen={ex[1] for ex in original}
+    folds=output["folds"]
+    changes=Counter()
+    addition=[]
+    for r in _examples(database,board,store,changes):
+        if r["identity"] in seen or r["kind"]!="display":
+            continue
+        if r["sha"] not in folds:
+            changes["without_fixed_group"]+=1
+            continue
+        addition.append((folds[r["sha"]],r["identity"],r["vector"],r["labels"]["column"]))
+    weak=json.loads(store.read(output["tasks"]["column_augmented"]["archive"]))["weak_training_only"]
+    metrics,bundle=_evaluate(original,[*weak,*addition])
+    bundle.update(weak_training_only=weak,new_training_only=addition)
+    metrics.update(added=len(addition),unassigned=changes["without_fixed_group"],
+                   archive=store.put(json.dumps(bundle,sort_keys=True,separators=(",",":")).encode()))
+    output["tasks"]["column_feedback"]=metrics
+
+
 def _weak_examples(claims, records, store, counts):
     """Training-only positions. Never distribute one claim label to its neighbouring markers."""
     import gzip
@@ -208,24 +233,31 @@ def _weak_examples(claims, records, store, counts):
             page=item.get("pdf_page")
             role=_column(item["variable"])
             if not role or h not in anchors or not page:
+                counts["weak_no_group_or_role"]+=1
                 continue
             if h not in pages:
                 pages[h]=cache.pdf(store.read(h),h).pages
             if not 1<=page<=len(pages[h]):
+                counts["weak_page"]+=1
                 continue
             source=pages[h][page-1].replace(",","")
             markers=[str(x).replace(",","") for x in item.get("page_markers",[])]
             token=re.compile(r"(?<![\d.])"+re.escape(format(Decimal(str(item["value"])).normalize(),"f"))+
                              (r"0*" if "." in format(Decimal(str(item["value"])).normalize(),"f") else r"(?:\.0+)?")+
                              r"(?!\d|\.\d)")
-            if not markers or not all(x in source for x in markers):
-                continue
-            lines=[s for s in source.splitlines() if len(token.findall(s))==1 and len(re.findall(r"\d+(?:\.\d+)?",s))>=2]
+            lines=[s for s in source.splitlines() if len(token.findall(s))==1 and matching_markers(s,markers)]
             if len(lines)!=1:
+                counts["weak_row_absent_or_ambiguous"]+=1
+                continue
+            offset=source.index(lines[0])
+            context=source[max(0,offset-420):offset]+lines[0]
+            if not column_context(context,role,item):
+                counts["weak_header_unit"]+=1
                 continue
             line=lines[0]
             key=h,page,line,str(item["value"])
             if key in seen:
+                counts["weak_duplicate"]+=1
                 continue
             seen.add(key)
             counts["weak_aligned"]+=1
@@ -234,3 +266,23 @@ def _weak_examples(claims, records, store, counts):
                                  literal=str(item["value"]),adjacent_rows=[]))
             vector["inline_position"]=token.search(line).start()/len(line)
             yield h,sha256(repr(key).encode()).hexdigest(),vector,role
+
+
+def matching_markers(line,markers):
+    """Require at least two different corroborating tokens on this physical row."""
+    numeric={m for m in markers if re.fullmatch(r"\d+(?:\.\d+)?",m)}
+    tokens=set(re.findall(r"(?<![\d.])\d+(?:\.\d+)?(?!\d|\.\d)",line))
+    return len(numeric)>=2 and numeric.issubset(tokens)
+
+
+def column_context(text,role,item):
+    """Require a physical quantity and its stated unit. Never append the claim label to the features."""
+    unit=str(item.get("unit","")).split()
+    if not unit or not re.search(r"(?<!\w)"+re.escape(unit[0])+r"(?!\w)",text,re.I):
+        return False
+    if role=="component":
+        species=re.search(r"_([a-z]{1,2})(?:\d*o\d+)?_ppm$",item["variable"],re.I)
+        return bool(species and re.search(r"\b"+species[1]+r"(?:\d*O\d+)?\b",text,re.I))
+    terms={"ore":r"\b(?:tonnes?|tonnage|ore|mt)\b","grade":r"\b(?:grade|TREO)\b",
+           "contained":r"\b(?:contained|TREO)\b"}
+    return bool(re.search(terms[role],text,re.I))
