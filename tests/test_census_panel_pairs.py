@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from au_ree_v3.census_binding_resources import checked_hm_pairs
 from au_ree_v3.census_recovery import reopen_locations
+from au_ree_v3.census_settlement import _protected_ocr_controls
 from au_ree_v3.table_geometry import PositionedText
 
 
@@ -90,6 +91,26 @@ class HeavyMineralTests(unittest.TestCase):
         item = self.project["cells"]["el_nd2o3"]["entries"][0]
         item["evidence"]["metadata"]["roles"]["CUTOFF"]["witnesses"][0]["source_sha256"] = "other"
         self.assertFalse(self.offers())
+
+    def test_positive_controls_cannot_write_or_reuse_a_label(self):
+        item = dict(origin="AS_REPORTED_RESOURCE", raw_value="45", raw_unit="Mt",
+                    evidence={"sha256": "h", "page": 1})
+        project = dict(project_id="P", cells={"mi_ore_mt": dict(status="PRESENT", entries=[item])})
+        saved = deepcopy(project)
+        text = "Indicated Mineral Resource of 45 Mt of 1200 ppm TREO"
+        ocr = SimpleNamespace(records={("h", 1): {"text": text}})
+        scope = {"h": {"sha256": "h"}}
+        column = dict(row_label="Indicated", column_label="Mt", value="45", page=1,
+                      role="ore_mt", unit="Mt", classification="indicated", quote=text)
+        tables = {"h": [{"cells": [column]}]}
+        self.assertEqual(_protected_ocr_controls(project, scope, tables, ocr, ["mi_ore_mt"]), {})
+        recovered = _protected_ocr_controls(project, scope, tables, ocr, [])
+        control, = recovered["P", "mi_ore_mt"]["binding_attempts"]
+        self.assertEqual(control["physical_column"], column)
+        self.assertNotIn("entry", control)
+        missing = _protected_ocr_controls(project, scope, {}, ocr, [])
+        self.assertNotIn("physical_column", missing["P", "mi_ore_mt"]["binding_attempts"][0])
+        self.assertEqual(project, saved)
 
     def test_self_reopen_only_accepts_the_exact_checkpoint(self):
         board = {"projects": [dict(project_id="P", cells={"ndpr": dict(status="UNKNOWN", status_reason="missing")})]}
