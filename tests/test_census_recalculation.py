@@ -64,6 +64,28 @@ class RefreshTests(unittest.TestCase):
         with self.assertRaises(IntegrityError):
             self.replay(self.store.put(json.dumps(data).encode()))
 
+    def test_rolling_round_rechecks_retained_urls_and_pins_last_day(self):
+        from datetime import datetime
+        second = "https://example.org/retained.html"
+        self.manifest["editions"][-1]["url"] = second
+        self.source.write_text(json.dumps(self.manifest))
+        self.parent = sha256(self.source.read_bytes()).hexdigest()
+        def get(url, *args):
+            return HttpResult("FETCHED",url,"2026-12-11T18:00:00Z",200,"text/html",
+                              ("<html><body>public report " + url + "</body></html>").encode())
+        with patch("au_ree_v3.source_refresh.datetime") as clock:
+            clock.now.return_value=datetime(2026,12,12)
+            result=refresh_sources(self.source,self.store.root,self.root/"all",fetcher=get,review_all=True)
+        data=json.loads(self.store.read(result["refresh_sha256"]))
+        self.assertEqual({x["requested_url"] for x in data["events"]},{self.url,second})
+        self.assertEqual(data["cutoff"],"2026-12-12")
+        inventory,views=self.replay(result["refresh_sha256"])
+        self.assertTrue(views["Q"])
+        self.assertEqual(self.manifest["cutoff"],"2026-12-01")
+        data["cutoff"]="2026-12-13"
+        with self.assertRaises(IntegrityError):
+            self.replay(self.store.put(json.dumps(data).encode()))
+
     def test_matching_capture_within_window_enters_project_views(self):
         data = self.run_capture(HttpResult("FETCHED", self.url, "2026-11-28T12:00:00Z", 200,
                                            "text/html", b"<html><body>Mineral resource report</body></html>"))

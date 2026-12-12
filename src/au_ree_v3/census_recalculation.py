@@ -4,6 +4,7 @@ from decimal import Decimal
 from itertools import product
 import re
 
+from .census_class_lanes import bind_pair, oxide_panel
 from .census_binding_resources import OXIDE_GROUPS, checked_hm_pairs
 from .census_display_evidence import display_temporal
 from .census_display_statement_context import oxide_disclosure_counts
@@ -27,7 +28,9 @@ def _source_context(item):
 def _located(item, text):
     raw = item.get("raw_value")
     quote = " ".join(item["evidence"].get("quote", "").split())
-    return (item["origin"] == "AS_REPORTED_RESOURCE" and item.get("evidence_grade") != "OCR_UNCHECKED"
+    distribution = (item["origin"]=="AS_REPORTED_MINERAL_COMPOSITION"
+                    and item.get("panel_heading") and item["material"]=="MINERAL_DISTRIBUTION")
+    return ((item["origin"] == "AS_REPORTED_RESOURCE" or distribution) and item.get("evidence_grade") != "OCR_UNCHECKED"
             and "OCR_UNCHECKED" not in item["badges"] and raw and quote and quote in text
             and re.search(r"(?<![\d.])" + re.escape(raw) + r"(?!\d|\.\d)", quote))
 
@@ -90,6 +93,8 @@ def _sum(field, items):
     unit = first["unit"]
     if first["material"].startswith("SCREENED_SIZE_FRACTION") or first["material"] == "WHOLE_ORE":
         expected, raw = "ppm", "ppm"
+    elif first.get("panel_heading") and first["material"] in ("HEAVY_MINERAL","MINERAL_DISTRIBUTION"):
+        expected, raw = ("%（組成）" if first["material"]=="MINERAL_DISTRIBUTION" else "%"), "%"
     elif first["material"] == "REPORTED_TREO":
         expected, raw = "% of TREO", "%"
     else:
@@ -126,6 +131,27 @@ def calculate(field, items, context):
     return value, {**proof, **clock, "metadata": meta}, extra
 
 
+def resolved_calculation(field, items, context):
+    try:
+        return calculate(field, items, context)
+    except ValueError:
+        if field in CONTAINED:
+            rebound = bind_pair(items, context)
+            if not rebound:
+                raise
+            return calculate(field, rebound, context)
+        panel = oxide_panel(items, context[2])
+        if not panel:
+            raise
+        material, heading = panel
+        rebound = [dict(v, material=material, panel_heading=heading,
+                        category=v["category"] or ("DISTRIBUTION" if material=="MINERAL_DISTRIBUTION" else ""))
+                   for v in items]
+        value, proof, extra = calculate(field, rebound, context)
+        proof["metadata"]["denominator_evidence"] = heading
+        return value, proof, extra
+
+
 def recalculate(project, scope, survey, qualified, cutoff, review):
     entries = {f: c["entries"] for f,c in project["cells"].items()}
     context = project["project_id"], scope, survey, qualified, cutoff
@@ -143,7 +169,7 @@ def recalculate(project, scope, survey, qualified, cutoff, review):
         else:
             for items in product(*(entries[f] for f in inputs)):
                 try:
-                    results.append(calculate(field, items, context))
+                    results.append(resolved_calculation(field, items, context))
                 except ValueError as exc:
                     row["rejected"].append(str(exc))
         for value, proof, extra in results:

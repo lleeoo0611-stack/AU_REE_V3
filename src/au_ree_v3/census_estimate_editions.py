@@ -38,7 +38,7 @@ _APPLIED_OUTLINE_CUTOFF = re.compile(
     r'\bcut-off\s+[“"](?P<model>[^”"]+)[”"]\s+of (?P<literal>.+?/\s*tonnes?) '
     r'was used as a boundary between mineralised and non-\s*mineralised .+?alluvium\.', re.I,
 )
-_ORE_PARTITION_SUM = {
+ORE_PARTITION_SUM = {
     "id": "census-display-measured-indicated-ore-mass-v1",
     "expression": "Measured (Mt) + Indicated (Mt)",
     "unit": "Mt",
@@ -471,8 +471,8 @@ def _replayed_partition(date, pin, survey, cutoff):
                  "evidence": {"sha256": origin["sha256"], "url": origin["url"], "page": origin["page"],
                               "quote": row["text"], "locator": row["locator"]}}
                 for label, row in zip(classes, inputs, strict=True)]
-    details = {"display_formula": _ORE_PARTITION_SUM, "formula": _ORE_PARTITION_SUM["expression"],
-               "formula_sha256": sha256(canonical_json(_ORE_PARTITION_SUM).encode()).hexdigest(),
+    details = {"display_formula": ORE_PARTITION_SUM, "formula": ORE_PARTITION_SUM["expression"],
+               "formula_sha256": sha256(canonical_json(ORE_PARTITION_SUM).encode()).hexdigest(),
                "operands": operands, "original_partition": before, "matching_partition": after,
                "cutoff": after["cutoff"], "rounding_interval": [low, high], "display_only": True}
     proof = {**source, "metadata": {**meta, **details}}

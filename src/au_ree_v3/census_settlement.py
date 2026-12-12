@@ -280,7 +280,7 @@ def _iteration(states, active, chosen, marks, funnel, history, queue):
     }
 
 
-def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, funnel, ocr, registry, stamp):
+def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, funnel, ocr, registry, stamp, cascade=None):
     projects = {p["project_id"]: p for p in board["projects"]}
     parents = {(r["project_id"], r["column_id"]): r for r in prior["terminal_ledger"]}
     states = {k: {"state": UNSETTLED, "changed": False, "evidence": {}} for k in marks}
@@ -299,6 +299,8 @@ def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, 
     approved = {}
     while True:
         active = {k: m for k, m in marks.items() if states[k]["state"] == UNSETTLED}
+        if cascade:
+            cascade(active)
         # Re-evaluate productive keys against projected stages before settling negative evidence.
         projected = {k: c for k in marks if (c := choose(offers.get(k, ()), set(RULES)))}
         if any(projected.get(k) != previous for k, previous in approved.items()):
@@ -379,20 +381,13 @@ def settle_checkpoint(
         if "location_parent" in prior:
             from .resource_section import recover_section
             recover_section(project, fields, scope, survey, qualified, cutoff, marks, proposals, reviews[pid])
-            for field, value, proof, extra in recalculate(
-                project, scope, survey, qualified, cutoff, reviews[pid]
-            ):
-                if field not in fields:
-                    continue
-                metadata = proof["metadata"]
-                check = {"status": "PASS", "method": metadata["formula_id"]}
-                offer = derived_group_attempt(value, proof, extra, check)
-                offer["binding_detail"] = check["method"]
-                if metadata.get("direct_quote"):
-                    offer["entry"]["origin"] = "AS_REPORTED_RESOURCE"
-                    offer["binding_detail"] = "direct contained mass"
-                marks[pid, field]["binding_attempts"].append(offer)
-                proposals.setdefault((pid, field), []).append(offer)
+            from .census_linked_inputs import extend_linked
+            from .census_class_lanes import class_subtotals
+            extend_linked(project,fields,scope,environment,build,reviews[pid],marks,proposals,_field_candidates)
+            for field, offer in class_subtotals(project,scope,survey,qualified,cutoff):
+                if field in fields:
+                    marks[pid,field]["binding_attempts"].append(offer)
+                    proposals.setdefault((pid,field),[]).append(offer)
         for e in project["cells"]["coordinates"]["entries"]:
             if e.get("latitude") and e.get("longitude"):
                 references[pid].append((float(e["latitude"]), float(e["longitude"])))
@@ -420,8 +415,32 @@ def settle_checkpoint(
         proposals[k] = items
     if "location_parent" in prior:
         stamp["location_parent"] = prior["location_parent"]
+    def cascade(active):
+        for project in board["projects"]:
+            pid = project["project_id"]
+            scope = scopes[pid]
+            fields = {f for p,f in active if pid==p}
+            for field, value, proof, extra in recalculate(
+                project, scope, survey, qualified, cutoff, reviews[pid]
+            ):
+                if field not in fields:
+                    continue
+                metadata = proof["metadata"]
+                check = {"status": "PASS", "method": metadata["formula_id"]}
+                offer = derived_group_attempt(value, proof, extra, check)
+                offer["binding_detail"] = check["method"]
+                if metadata.get("direct_quote"):
+                    offer["entry"]["origin"] = "AS_REPORTED_RESOURCE"
+                    offer["binding_detail"] = "direct contained mass"
+                if offer in proposals.get((pid,field),[]):
+                    continue
+                marks[pid, field]["binding_attempts"].append(offer)
+                proposals.setdefault((pid, field), []).append(offer)
+            reviews[pid].setdefault("calculation_history",[]).append(reviews[pid]["recalculation"])
+
     states, rows, history, iterations, stop = _settle(
-        board, prior, marks, proposals, reviews, survey, trial["attempt_index"], apply, choose, funnel, ocr, registry, stamp
+        board, prior, marks, proposals, reviews, survey, trial["attempt_index"], apply, choose, funnel, ocr, registry, stamp,
+        cascade if "location_parent" in prior else None
     )
     audit = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED)
     final = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED + 1, full=True)

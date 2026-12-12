@@ -688,6 +688,9 @@ def _publication_view(environment, prior, parent, refresh_sha256, publication_in
                                          survey, editions, qualified, publication_intakes)
     else:
         publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
+    if source_manifest.get("rolling_receipts"):
+        if not prior or cutoff > source_manifest["cutoff"]:
+            raise ValueError("Rolling capture requires a frozen display parent")
     return refresh_sha256, publications
 
 
@@ -701,8 +704,8 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     before_present = sum(c["status"] == "PRESENT" for p in board["projects"] for c in p["cells"].values())
     environment = display_environment(root, sources, assets, parent)
     inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
-    cutoff = source_manifest["cutoff"]
     refresh_sha256, publications = _publication_view(environment, prior, parent, refresh_sha256, publication_intakes)
+    cutoff = board["cutoff"] = source_manifest["cutoff"]
     cohort, new_index = _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, settle_open,
                                         government_requery_sha256, positioned_ocr_sha256)
     model_sha = digest(MODEL.read_bytes())
@@ -923,6 +926,7 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
     provenance = {**parent["inputs"], "field_binding_loop": {
         **stamp, "baseline_candidate_id": parent["candidate_id"], "trial_ledger_sha256": digest(files[TRIAL]),
         "implementation": {name: digest(Path(__file__).with_name(name).read_bytes()) for name in (
+            "census_linked_inputs.py", "census_class_lanes.py",
             "source_refresh.py", "source_inventory.py", "sources.py", "census_recalculation.py",
             "normalization.py", "derivations.py", "census_display_statement_context.py",
             "census_binding_run.py", "census_binding_loop.py", "census_field_binding.py",

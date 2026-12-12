@@ -607,3 +607,20 @@ R334 [重礦物百分比分母核驗與重播](../research/census_missing_r334.m
 R335 [同範圍資源估算複核](../research/census_missing_r335.md)。候選 `7db8e891e99c2fcfd8e6f6dbeeef85b285319e34a628381f123a7eea78a28766`。原 139 格選定請求已逐格核對，撤回 20 格未綁定試算。展示 1,726 格、正式 91 筆不變。47 案已查未見同範圍估算，2 案缺原件。
 
 R336 [來源版次與展示重算](../research/census_missing_r336.md)。候選 `9b27da2b5d8ffd4cb2fdff4a9a720c113231157c34c85dc892bdbcca344b081b`，截日 2026-12-01。展示 1746 格，正式 91 筆未變。來源更新與固定收據重播分開執行。後續工作沿用新候選及其 refresh_sha256，不得沿用舊版時間證據。
+
+## R337 全來源回讀與展示重算
+
+[結果與限制](../research/census_missing_r337.md) · [固定收據](../research/round_summary_r337.json)。新候選 `0720f6268db320641e70e1b0fbdc6885b8b28ba712e61cff3ba729225bc806c4`，展示截日 2026-12-12，正式研究與 R336 保持凍結。重播前先驗證 R336 候選 `9b27da2b5d8ffd4cb2fdff4a9a720c113231157c34c85dc892bdbcca344b081b` 與 R319 基準的 manifest。使用兩份含相同原件、取得收據、政府圖層與 OCR 包的 CAS 各自執行，輸出至空目錄。
+
+```bash
+PYTHONPATH=src python -B -m au_ree_v3 census bind-evidence-loop \
+  --baseline "$R319" --sources "$R102_SOURCES" --assets "$CAS" --out "$OUT" \
+  --checkpoint "$R336" --reopen-from "$R336" --settle-open \
+  --refresh-sha256 221a5178e91ed3c04d9591d7394583bbdee45dbb0563dc098356ca9a02cda369 \
+  --positioned-ocr-sha256 bbe69ff1465c736819e79839f2132d0b470a34864892b87fdf9cddc435436643 \
+  --publication-intake-sha256 3cf391b94e75474366339ace1046323ccf63352ad2e661ee13e56bd91926984d \
+  --government-requery-sha256 56aa1c2a67830243e4ac9dc5b769866ddecde9c6d7a60e79267d89dda6115390
+PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R336" "$OUT"
+```
+
+退出碼 2 表示正式重播仍受阻。只在另建候選時執行 `census refresh-sources --review-all`，不得用新回應取代重播指紋。影子評估呼叫 `evidence_learning.shadow_experiment(database, board, store)`，參數依序為收據 SHA 對應的 SQLite Path、R336 census.json 物件和 ContentStore。輸出模型權重及留出預測僅寫入 CAS。
