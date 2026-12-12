@@ -84,12 +84,85 @@ class EvidenceLinks(unittest.TestCase):
                                  ["latest_study"]))
         self.assertEqual(snippets[0][2],"The company released its feasibility study results.")
 
+    def test_multi_project_mining_schedule_preserves_physical_rows(self):
+        from au_ree_v3.census_field_binding import resolve_binding
+        body = "E10/1001 Peer Granted\nE10/1002   Summit  Granted\nE10/1003 Peer Pending"
+        project = SimpleNamespace(name="Summit REE Project", project_id="P")
+        bound = []
+        for field, line, quote, prior in paragraphs(body, ["tenements"]):
+            match, _ = resolve_binding(field, quote, prior + " " + quote, project,
+                                       {"project_ids":["P"]}, "2026-01-01")
+            if match:
+                bound.append((line, match["tenement_codes"], quote))
+        self.assertEqual(bound, [(2, ["E10/1002"], "E10/1002 Summit Granted")])
+
     def test_transitive_holdout(self):
         records=[dict(pid=i,sha=h,family=f) for i,h,f in
                  [("P","a","A"),("P","b","B"),("Q","c","B"),("R","d","D"),("S","e","E")]]
         folds=grouped_folds(records,dict(P={"I"},Q={"II"},R={"II"},S={"III"}))
         self.assertEqual(len({folds[k] for k in "abcd"}),1)
         self.assertNotEqual(folds["a"],folds["e"])
+
+
+def _semantic_check(item, quote):
+    """Independent publication, reproduced class rows and explicit denominator checks."""
+    evidence=item["evidence"]
+    meta=evidence.get("metadata",{})
+    link=meta.get("statement_link")
+    if not link:
+        return
+    selected=link["selected"]
+    quote(selected)
+    assert link["selected_clock"] and item["statement_id"]==(link["selected_id"] or link["source_id"])
+    assert meta["temporal_decision_id"] and evidence["temporal_check"]["status"]=="ELIGIBLE"
+    assert item["basis"]=="TREO" and item.get("evidence_grade")!="OCR_UNCHECKED"
+    rows=meta["control_rows"]
+    assert set(rows)=={"Measured","Indicated","Inferred","Total"}
+    assert "TREO" in meta["header"] and ("Mt" in meta["header"] or "Million" in meta["header"])
+    for name,(line,mass,grade) in rows.items():
+        assert line.lower().startswith(name.lower())
+        assert mass in line.split() and grade in line.split()
+        quote(dict(evidence,quote=line))
+    if link["match"]=="bound_class_partition":
+        assert (selected["sha256"],selected["page"])==(evidence["sha256"],evidence["page"])
+        quote(link["material_anchor"])
+    else:
+        assert selected["sha256"]!=evidence["sha256"] and len(link["signature"])==3
+        for line,_,_ in rows.values():
+            quote(dict(selected,quote=line),fold=True)
+    if meta.get("direct_quote"):
+        assert item["category"]=="INFERRED_ONLY" and item["value"]==rows["Inferred"][2]
+    else:
+        assert item["material"]=="WHOLE_ORE"
+        assert [v["category"] for v in meta["operands"]]==["Measured","Measured","Indicated","Indicated"]
+        assert [v["value"] for v in meta["operands"]]==list(rows["Measured"][1:])+list(rows["Indicated"][1:])
+
+
+def _check_hm_classes(item,meta,quote,number):
+    e=item["evidence"]
+    assert item["category"]=="MEASURED_INDICATED_TOTAL" and item["material"]=="WHOLE_ORE" and item["basis"]=="TREO"
+    assert [x[0] for x in meta["class_proofs"]]==["Measured","Indicated","Inferred","Total"]
+    masses,tonnes=[],[]
+    for label,mt,line,cert in meta["class_proofs"]:
+        assert cert["source_sha256"]==e["sha256"] and cert["scope"]==item["scope"]
+        quote(dict(e,quote=line))
+        quote(dict(e,quote=cert["material_witness"]["quote"]))
+        assert line.split()[:2]==[label,mt] and cert["grade_unit"]=="%"
+        assert cert["grade_header"]["text"]=="TREO" and "HM" in cert["grade_denominator_header"]["text"]
+        assert cert["grade_value"]["line"]==cert["hm_value"]["line"]
+        assert cert["grade_value"]["start_column"]>cert["hm_value"]["end_column"]
+        hm,treo=cert["heavy_mineral_percent"],cert["grade_token"]
+        assert hm in line.split() and treo in line.split()
+        tonnes.append(number(mt))
+        masses.append(number(mt)*number(hm)*number(treo)/10)
+    assert sum(tonnes[:3])==tonnes[3]
+    mass=sum(masses[:2])
+    if item["unit"]=="kt":
+        return mass
+    assert item["unit"]=="%"
+    exact=mass/(sum(tonnes[:2])*10)
+    places=len(item["value"].partition(".")[2])
+    return Fraction(round(exact*10**places),10**places)
 
 
 def audit_links(store, previous, output):
@@ -103,16 +176,20 @@ def audit_links(store, previous, output):
     assert parent["science"]==child["science"]
     ledger=json.loads(gzip.decompress(load(output,"census_field_binding_loop.json.gz")))
     old={p["project_id"]:p["cells"] for p in parent["projects"]}
-    texts,writes={},Counter()
+    texts,writes,lines={},Counter(),{}
 
-    def quote(e):
+    def quote(e,fold=False):
         h,page=e["sha256"],e["page"]
         if (h,page) not in texts:
             pdf=(store/"objects"/h).read_bytes()
             assert sha256(pdf).hexdigest()==h
             body=subprocess.check_output(["pdftotext","-layout","-f",str(page),"-l",str(page),"-","-"],input=pdf)
+            lines[h,page]=[" ".join(line.split()) for line in body.decode().splitlines()]
             texts[h,page]=" ".join(body.decode().split())
-        assert e["quote"] and " ".join(e["quote"].split()) in texts[h,page],(h,page,e["quote"])
+        literal,body=" ".join(e["quote"].split()),texts[h,page]
+        if fold:
+            literal,body=literal.lower(),body.lower()
+        assert literal and literal in body,(h,page,e["quote"])
 
     number=lambda v:Fraction(v.replace(",",""))
     for project in child["projects"]:
@@ -128,6 +205,16 @@ def audit_links(store, previous, output):
             for item in cell["entries"]:
                 e=item["evidence"]
                 quote(e)
+                if f=="tenements" and item.get("title_witnesses"):
+                    assert sorted(item["title_witnesses"])==item["tenement_codes"]
+                    for number_id,witnesses in item["title_witnesses"].items():
+                        assert witnesses
+                        for witness in witnesses:
+                            quote(dict(e,**witness))
+                            physical=lines[e["sha256"],witness["page"]]
+                            literal=" ".join(witness["quote"].split())
+                            assert literal in physical and number_id in literal.replace(" ","").upper()
+                _semantic_check(item,quote)
                 writes[f]+=1
                 if item["origin"]!="DISPLAY_DERIVATION":
                     continue
@@ -153,6 +240,8 @@ def audit_links(store, previous, output):
                         assert lo<=exact<=hi
                     for row in meta["control_rows"].values():
                         quote(dict(e,quote=row[0]))
+                elif meta.get("formula_id","").startswith("census-hm-classes-"):
+                    n=_check_hm_classes(item,meta,quote,number)
                 elif meta.get("formula_id")=="class-hm-treo-contained-v1":
                     assert [x["unit"] for x in parts]==["Mt","%","%"]
                     n=values[0]*values[1]*values[2]/10

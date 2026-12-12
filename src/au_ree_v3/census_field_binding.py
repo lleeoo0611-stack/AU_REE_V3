@@ -44,7 +44,7 @@ _EXPERIMENTAL_PRODUCT = re.compile(
     r"\b(?:testwork|metallurgical (?:bulk sample|program|composites|testing|test work)|bench|pilot|trial|acid bake|"
     r"bulk (?:[A-Z]{2,6} and )?[A-Z]{2,6} production|precipitation to produce.{0,40}\bkg|price forecasts?)\b", re.I,
 )
-_PENDING_STUDY = re.compile(r"\b(?:once|when|if|until|after)\s+(?:the |an? )?(?:PFS|DFS|BFS|Scoping Study)\b", re.I)
+_PENDING_STUDY = re.compile(r"\b(?:once|when|if|until|after)\s+(?:the |an? |its )?(?:(?:updated|new|final|revised|proposed) ){0,2}(?:PFS|DFS|BFS|Scoping Study|Pre[- ]?Feasibility Study|Definitive Feasibility Study)\b", re.I)
 _REGIONAL_DEPOSIT = re.compile(r"\b(?:province[- ]scale|[Oo]rogen|largest REE deposit|district[- ]scale)\b")
 _OTHER_SUBJECT = re.compile(r"\b(?:other projects?|nearby projects?|adjacent projects?|neighbouring|comparable projects?)\b", re.I)
 _STUDY_BFS = re.compile(r"\b(?:bankable feasibility study|BFS)\b", re.I)
@@ -404,6 +404,24 @@ def local_project_context(quote, context, cover, project, edition):
     return directly or named_section or (named_cover and not other_cover)
 
 
+def study_scope_conflict(quote,context,project):
+    """Registration may establish a subject, but never override an explicitly different operation."""
+    text=" ".join(context.split())
+    local=" ".join(quote.split())
+    if _PENDING_STUDY.search(local):
+        return "FIELD_BINDING_UNBOUND"
+    commodity=r"\b(?:bauxite|coal|iron ore|gold|lithium|uranium|copper|nickel)\b"
+    rare=r"\b(?:REEs?|TREO|rare earths?|NdPr)\b"
+    if re.search(commodity,local,re.I) and not (_named(local,project) or re.search(rare,local,re.I)):
+        return "PROJECT_SCOPE_UNBOUND"
+    if local and local in text:
+        section=text.split(local,1)[0][-200:]
+        if re.search(commodity+r"[^.]{0,48}\b(?:project|mine|operations?|deposit)\b",section,re.I):
+            if not _named(section+" "+local,project) and not re.search(rare,section,re.I):
+                return "PROJECT_SCOPE_UNBOUND"
+    return ""
+
+
 def resolve_binding(field, quote, context, project, edition, publication, *, cover="", lines=(), preceding="", registry=None, is_title=False):
     """Resolve a held display lead only under its registered field purpose."""
     if not publication:
@@ -412,6 +430,8 @@ def resolve_binding(field, quote, context, project, edition, publication, *, cov
         return None, "PROJECT_SCOPE_UNBOUND"
     # A heading shared by a corporate report does not require an inline name.
     # The adjacent paragraph can still explicitly attribute it to another project.
+    if field in {"development_stage","latest_study"} and (issue:=study_scope_conflict(quote,context,project)):
+        return None,issue
     local = context if field in DESCRIPTIVE_FIELDS else preceding
     if (registered_subject_conflict(quote, preceding, local, project, registry, further_text=(cover,))
             or (preceding and _GEOGRAPHIC_OTHER.search(preceding) and not _named(quote, project))):

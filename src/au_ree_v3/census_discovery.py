@@ -8,7 +8,8 @@ from types import SimpleNamespace
 from urllib.parse import urljoin, urlsplit, urldefrag, unquote
 from zoneinfo import ZoneInfo
 
-from .issuer_publication import recent_index_url, parse_recent_index
+from .migration.project_registry import ISSUER_DISTRIBUTION_HOSTS
+from .issuer_publication import index_url, recent_index_url, parse_recent_index
 from .source_link_discovery import html_anchors
 from .sources import capture_edition, fetch_public, public_responses, is_public_https_url
 
@@ -54,6 +55,25 @@ def _routes(root, board, missing):
                 yield url,sorted({i for i,_ in row["cells"]}),"pdf",""
 
 
+def _published_pdfs(body, topics):
+    """Read embedded, public announcement records, never execute page scripts."""
+    raw=body.decode("utf-8","replace")
+    for hit in re.finditer(r'"pdfUrl"\s*:\s*"(https://[^"\\]+)"',raw):
+        link=hit[1]
+        if not is_public_https_url(link) or urlsplit(link).hostname not in ISSUER_DISTRIBUTION_HOSTS:
+            continue
+        start=raw.rfind("{",max(0,hit.start()-3000),hit.start())
+        if start<0:
+            continue
+        try:
+            item,_=json.JSONDecoder().raw_decode(raw,start)
+        except ValueError:
+            continue
+        title=str(item.get("header") or item.get("slug") or "")
+        if item.get("pdfUrl")==link and topics.search(title):
+            yield link,"pdf",title,str(item.get("postedAt") or "")
+
+
 def _child_links(record, body, topics):
     url=record["url"]
     if record["role"]=="exchange":
@@ -61,17 +81,19 @@ def _child_links(record, body, topics):
             if topics.search(title):
                 yield link,"pdf",title,instant.isoformat()
     elif record["role"]=="issuer":
+        yield from _published_pdfs(body,topics)
         for href,text in html_anchors(body,record["final"],"a[href]"):
             link=urldefrag(urljoin(record["final"],href))[0]
             if not is_public_https_url(link):
                 continue
             destination=urlsplit(link)
-            if destination.hostname!=urlsplit(record["final"]).hostname:
+            if (destination.hostname!=urlsplit(record["final"]).hostname
+                    and destination.hostname not in ISSUER_DISTRIBUTION_HOSTS | {"announcements.asx.com.au"}):
                 continue
             title=text+" "+unquote(destination.path.rsplit("/",1)[-1])
             if destination.path.lower().endswith(".pdf") and topics.search(title):
                 yield link,"pdf",text,""
-            elif not destination.query and NAV.search(title) and not re.search(r"\.\w{2,5}$",destination.path):
+            elif destination.hostname==urlsplit(url).hostname and not destination.query and NAV.search(title) and not re.search(r"\.\w{2,5}$",destination.path):
                 yield link,"issuer",text,""
 
 
@@ -81,7 +103,38 @@ def _seed(record):
                 kind="pdf",historical_sha256=[],project_ids=record["projects"])
 
 
-def discover_for_gaps(root, board, missing, sources, store, *, fetcher=fetch_public, depth=2):
+def _focused_routes(board, archived, store):
+    """Use a broad official index and previously captured issuer pages for projects without a bound MRE."""
+    from .issuer_status import index_scope_aliases
+    targets = {}
+    for project in board["projects"]:
+        if project["cells"]["mre_scope"]["entries"]:
+            continue
+        pid = project["project_id"]
+        aliases = index_scope_aliases(SimpleNamespace(name=project["name"]))
+        terms = [re.escape(n) for n in aliases if len(n)>=4]
+        terms.extend([r"mineral resources? (?:estimate|update|statement)",r"maiden (?:JORC |REE )?resource",
+                      r"rare.earth|quarterly.activities|annual.report", r"\b(?:MRE|TREO|REE)\b"])
+        targets[pid] = re.compile(r"(?<!\w)(?:"+"|".join(terms)+r")(?!\w)",re.I)
+        for x in project["cells"]["listing"]["entries"]:
+            if SYMBOL.fullmatch(x["value"]):
+                yield index_url(x["value"]),[pid],"exchange",x["value"]
+    for row in archived["routes"]:
+        ids=sorted(set(row["projects"]).intersection(targets))
+        if not ids or row["status"]!="FETCHED":
+            continue
+        if row["role"]=="pdf":
+            continue
+        for i in ids:
+            try:
+                for link,role,text,instant in _child_links(row,store.read(row["sha256"]),targets[i]):
+                    if role=="pdf":
+                        yield link,[i],role,"",row["sha256"],text,instant
+            except (ValueError,TypeError,KeyError,UnicodeError,AttributeError):
+                continue
+
+
+def discover_for_gaps(root, board, missing, sources, store, *, fetcher=fetch_public, depth=2, previous=None):
     """Deduplicate routes before each wave. Discovery alone never associates a PDF with an estimate."""
     demands={p["project_id"]:_topics(p) for p in board["projects"]}
     prior=store.prior_captures()
@@ -102,7 +155,15 @@ def discover_for_gaps(root, board, missing, sources, store, *, fetcher=fetch_pub
         if parent and parent not in item["parents"]:
             item["parents"].append(parent)
 
-    for route in _routes(root,board,missing):
+    routes=_routes(root,board,missing)
+    if previous:
+        archived=json.loads(store.read(previous))
+        seen.update(x["url"] for x in archived["routes"])
+        for x in archived["routes"]:
+            if x["status"] in {"HOST_RESTRICTED_AFTER_RESPONSE","TERMS_CONFIRMATION_REQUIRED","HTTP_403"}:
+                restricted[urlsplit(x["url"]).hostname]=x["status"]
+        routes=_focused_routes(board,archived,store)
+    for route in routes:
         enqueue(*route)
     for level in range(depth+2):
         batch=sorted(work.values(),key=lambda r:(r["role"]=="pdf",r["url"]))
@@ -124,7 +185,12 @@ def discover_for_gaps(root, board, missing, sources, store, *, fetcher=fetch_pub
                 if edition:
                     editions.append(edition)
                 continue
-            topics=re.compile("|".join(TOPICS[t] for i in record["projects"] for t in demands[i]),re.I)
+            if previous:
+                patterns=[re.escape(p["name"].split(" — ")[0].split(" Project")[0].split(" REE")[0])
+                          for p in board["projects"] if p["project_id"] in record["projects"]]
+                topics=re.compile("|".join(patterns+[r"mineral resources? (?:estimate|update|statement)|maiden (?:JORC |REE )?resource|rare.earth|\b(?:MRE|TREO|REE)\b"]),re.I)
+            else:
+                topics=re.compile("|".join(TOPICS[t] for i in record["projects"] for t in demands[i]),re.I)
             try:
                 for link,role,text,instant in _child_links(record,response.payload,topics):
                     if role=="pdf" or level<depth:
@@ -132,38 +198,61 @@ def discover_for_gaps(root, board, missing, sources, store, *, fetcher=fetch_pub
             except (ValueError,TypeError,KeyError,AttributeError,UnicodeError) as exc:
                 record["parse_error"]=type(exc).__name__
     return dict(schema="census-discovery-v1",parent=board["candidate_id"],depth=depth,demands=demands,
-                routes=log,editions=editions)
+                routes=log,editions=editions,previous=previous,previous_parent=archived["parent"] if previous else None)
 
 
-def eligible_discoveries(completion, registry, store, existing, cutoff):
-    """A catalogue match is a lead. Require verified bytes, clock and native subject."""
-    from .census_input_diagnosis import CensusSourceSurvey
-    from .issuer_status import discover_named_project_witnesses
-    from .source_inventory import inventory_edition
+def _transcripts(completion,store):
     from .sources import IntegrityError
+    pin=completion["discovery_sha256"]
+    expected=completion["parent"]
+    seen=set()
+    while pin:
+        if pin in seen:
+            raise IntegrityError("Repeated discovery transcript")
+        log=json.loads(store.read(pin))
+        if log.get("schema")!="census-discovery-v1" or log["parent"]!=expected:
+            raise IntegrityError("Unrelated discovery transcript")
+        if not seen and log.get("previous")!=completion.get("previous_discovery_sha256"):
+            raise IntegrityError("Discovery predecessor changed")
+        seen.add(pin)
+        yield pin,log
+        pin=log.get("previous")
+        expected=log.get("previous_parent") or completion.get("previous_parent")
 
-    log=json.loads(store.read(completion["discovery_sha256"]))
-    if log.get("schema")!="census-discovery-v1" or log["parent"]!=completion["parent"]:
-        raise IntegrityError("Unrelated discovery transcript")
+
+def _verified_routes(log,store):
+    from .sources import IntegrityError
     routes={r["url"]:r for r in log["routes"]}
+    if len(routes)!=len(log["routes"]):
+        raise IntegrityError("Duplicated discovery route")
     for route in routes.values():
         if route.get("sha256"):
             store.read(route["sha256"])
-    survey=CensusSourceSurvey(log["editions"],store.root,research_timezone=ZONE)
-    decisions=completion["catalogue_checks"]=[]
     for e in log["editions"]:
-        h=e["sha256"]
         route=routes[e["url"]]
-        if route["sha256"]!=h or route["projects"]!=e["project_ids"] or e["kind"]!="pdf":
+        if route["sha256"]!=e["sha256"] or route["projects"]!=e["project_ids"] or e["kind"]!="pdf":
             raise IntegrityError("Catalogue identity mismatch")
-        check={"sha256":h,"receipt":e["receipt_sha256"],"status":"duplicate"}
-        decisions.append(check)
-        if h in existing:
-            continue
-        row=inventory_edition((h,[e]),store,cutoff,ZONE)
-        if row["integrity"]!="EXACT_SHA" or not row["temporal_editions"][0].get("decision_id"):
+        yield e
+
+
+def eligible_discoveries(completion,registry,store,existing,cutoff):
+    """Authenticate the original capture before narrowing the downstream project view."""
+    from .census_input_diagnosis import CensusSourceSurvey
+    from .issuer_status import discover_named_project_witnesses
+    from .source_inventory import CheckedSourceBody, verify_source_edition
+    from .sources import IntegrityError
+    captures=[(pin,e) for pin,log in _transcripts(completion,store) for e in _verified_routes(log,store)]
+    survey=CensusSourceSurvey([e for _,e in captures],store.root,research_timezone=ZONE)
+    decisions=completion["catalogue_checks"]=[]
+    registered=set()
+    for pin,e in captures:
+        h=e["sha256"]
+        row=verify_source_edition(e,CheckedSourceBody(store,h,store.read(h)),cutoff,ZONE)
+        if not row.get("decision_id"):
             raise IntegrityError("Unverified discovery capture")
-        check["status"]="unbound"
+        check=dict(sha256=h,receipt=e["receipt_sha256"],catalogue=pin,duplicate_bytes=h in existing,
+                   status="unbound",temporal=row,requested=e["project_ids"])
+        decisions.append(check)
         doc=survey.document(h)
         if not doc:
             check["status"]="unreadable"
@@ -171,8 +260,12 @@ def eligible_discoveries(completion, registry, store, existing, cutoff):
         witnesses={i:next(discover_named_project_witnesses(doc,e["source_key"],registry[i]),None)
                    for i in e["project_ids"]}
         check["witnesses"]={k:v for k,v in witnesses.items() if v}
-        if not witnesses or not all(witnesses.values()):
+        if not check["witnesses"]:
             continue
+        if check["receipt"] in registered:
+            check["status"]="duplicate"
+            continue
+        registered.add(check["receipt"])
         check["status"]="registered"
         existing.add(h)
         yield e

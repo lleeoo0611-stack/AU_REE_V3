@@ -32,7 +32,8 @@ def _inputs(args,store):
         sources=json.loads(args.sources.read_bytes())
         if sha256(args.sources.read_bytes()).hexdigest()!=manifest["inputs"]["source_manifest_sha256"]:
             raise ValueError("Unpinned catalogue")
-        links=discover_for_gaps(args.repository,board,ledger["missing_originals"],sources,store)
+        links=discover_for_gaps(args.repository,board,ledger["missing_originals"],sources,store,
+                                previous=ledger["snapshot"].get("completion",{}).get("discovery_sha256"))
         args.discovery_sha256=store.put(json.dumps(links,sort_keys=True,separators=(",",":")).encode())
         _,args.government_requery_sha256=acquire_requeries(
             ledger["government_requery"]["baseline_routes"],datetime.now(ZONE).date().isoformat(),store)
@@ -41,14 +42,25 @@ def _inputs(args,store):
     return board,ledger
 
 
-def complete(args):
+def _complete(args):
     store=ContentStore(args.assets)
     board,ledger=_inputs(args,store)
     snapshot={"parent":board["candidate_id"],"discovery_sha256":args.discovery_sha256,
               "claims_sha256":args.claims_sha256,"database_sha256":store.put(args.database.read_bytes())}
+    snapshot["previous_discovery_sha256"]=ledger["snapshot"].get("completion",{}).get("discovery_sha256")
+    snapshot["previous_parent"]=ledger["snapshot"].get("completion",{}).get("parent")
     snapshot["learning"]=shadow_experiment(args.database,board,store,args.claims_sha256)
     return run_census_binding_loop(
         args.repository,args.baseline,args.sources,args.assets,args.out,None,args.checkpoint,
         args.publication_intake_sha256,args.ocr_cache,args.government_requery_sha256,True,
         args.positioned_ocr_sha256 or ledger["snapshot"]["positioned_ocr_sha256"],
         args.reopen_from or args.checkpoint,args.refresh_sha256,completion=snapshot)
+
+
+def complete(args):
+    """The OCR option also memoizes source-only geometry and decoded text, never a verdict."""
+    from .pdf_parse_cache import active_pdf_parse_cache, using_pdf_parse_cache
+    if not args.ocr_cache or active_pdf_parse_cache() is not None:
+        return _complete(args)
+    with using_pdf_parse_cache(args.ocr_cache/"native"):
+        return _complete(args)

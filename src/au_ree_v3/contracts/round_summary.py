@@ -286,6 +286,9 @@ def round_summary_violations(base, candidate):
         violations = validate_round_summary(document, phase_fields=phase_fields)
         if int(re.match(r"\d+", round_id)[0]) >= 320 and isinstance(document, dict):
             violations.extend(_binding_loop_violations(document))
+            if (document.get("binding_contract")=="census-field-binding-loop-v3"
+                    and int(re.match(r"\d+",round_id)[0])>=339 and not check_measured_work(document)):
+                violations.append("Settlement worksets must be nonempty, distinct, and account for every residual blocker.")
         if path in timelines and isinstance(document, dict):
             violations.extend(_freeze_violations(document, timelines[path]))
         if violations:
@@ -304,3 +307,45 @@ def _freeze_violations(document, payload):
     if document.get("census_v1_freeze_ready") is not expected:
         return ["census_v1_freeze_ready must match the categories of the remaining blocked cells."]
     return []
+
+
+def check_measured_work(document):
+    """Verify worklist conservation and distinguish a drained queue from governance §8.3."""
+    iterations = document.get("iterations")
+    numeric = document.get("numeric_history")
+    if not iterations or not isinstance(iterations,list) or not isinstance(numeric,list) or len(iterations)!=len(numeric):
+        return False
+    previous = None
+    fingerprints = set()
+    for record,count in zip(iterations,numeric,strict=True):
+        if not isinstance(record,dict) or not isinstance(record.get("workset"),list):
+            return False
+        keys = record["workset"]
+        if not keys or len(keys)!=record.get("rechecked") or count!=record.get("progress_numeric_present"):
+            return False
+        if any(not isinstance(k,list) or len(k)!=2 or not all(isinstance(x,str) for x in k) for k in keys):
+            return False
+        current = set(map(tuple,keys))
+        fingerprint = record.get("input_sha256")
+        if len(current)!=len(keys) or (previous is not None and not current<=previous):
+            return False
+        if not _matches(_DIGEST,fingerprint) or fingerprint in fingerprints:
+            return False
+        fingerprints.add(fingerprint)
+        previous = current
+    return (iterations[-1].get("confirmation") is True and document.get("technical_queue_drained") is True
+            and remaining_categories_match(document))
+
+
+def remaining_categories_match(document):
+    counts = document.get("terminal_states",{}).get("counts",{})
+    by_cause = document.get("disposition_counts",{})
+    if not isinstance(by_cause,dict) or not set(by_cause)<={"ACCESS_BLOCK","DATA_GAP","ENGINEERING","RULE_LIMIT"}:
+        return False
+    if not all(type(v) is int and v>=0 for v in by_cause.values()):
+        return False
+    if not isinstance(counts,dict) or not all(type(v) is int for v in counts.values()):
+        return False
+    blocked = sum(v for k,v in counts.items() if k not in {"NOT_APPLICABLE","PRESENT"})
+    eligible = not (by_cause.get("RULE_LIMIT",0) or by_cause.get("ENGINEERING",0))
+    return blocked==sum(by_cause.values()) and document.get("governance_stop") is eligible

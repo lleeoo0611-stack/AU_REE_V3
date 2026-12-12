@@ -667,13 +667,16 @@ def _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, set
     return cohort, new_index
 
 
-def _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_ocr_sha256):
+def _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_ocr_sha256, completion=None):
     board, parent, prior = _continuation(board, parent, checkpoint)
     if reopen_from:
         from .census_recovery import reopen_locations
         if not settle_open or not prior:
             raise ValueError("Reopening requires checkpoint settlement")
         archive, _, locations = _continuation(board, parent, reopen_from)
+        if completion and archive["candidate_id"] != board["candidate_id"]:
+            from .census_recovery import reopen_writes
+            reopen_writes(board, archive, prior, completion)
         reopen_locations(board, parent, prior, archive, locations, positioned_ocr_sha256)
     return board, parent, prior
 
@@ -685,7 +688,8 @@ def _publication_view(environment, prior, parent, refresh_sha256, publication_in
     if refresh_sha256:
         from .source_refresh import refresh_inventory
         publications = refresh_inventory(refresh_sha256, source_manifest, parent["inputs"]["source_manifest_sha256"],
-                                         survey, editions, qualified, publication_intakes, completion, environment[3])
+                                         survey, editions, qualified, publication_intakes, completion, environment[3],
+                                         environment[0].get("public_disclosure_bundle") if completion else None)
     else:
         publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
     if source_manifest.get("rolling_receipts"):
@@ -700,7 +704,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     if ocr_budget is not None and ocr_budget < 0:
         raise ValueError("OCR page budget must be nonnegative")
     files, board, parent, trial, cohort = _open_baseline(root, baseline)
-    board, parent, prior = _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_ocr_sha256)
+    board, parent, prior = _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_ocr_sha256, completion)
     before_present = sum(c["status"] == "PRESENT" for p in board["projects"] for c in p["cells"].values())
     environment = display_environment(root, sources, assets, parent)
     inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
@@ -928,8 +932,8 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
     provenance = {**parent["inputs"], "field_binding_loop": {
         **stamp, "baseline_candidate_id": parent["candidate_id"], "trial_ledger_sha256": digest(files[TRIAL]),
         "implementation": {name: digest(Path(__file__).with_name(name).read_bytes()) for name in (
-            *(("census_completion.py","census_discovery.py","census_balance.py","evidence_learning.py",
-               "source_link_discovery.py","table_role_model.py") if "completion" in stamp else ()),
+            *(("census_completion.py","census_discovery.py","census_balance.py","census_statement_link.py","census_species_match.py","evidence_learning.py",
+               "table_geometry.py","pdf_parse_cache.py","source_link_discovery.py","table_role_model.py") if "completion" in stamp else ()),
             "census_linked_inputs.py", "census_class_lanes.py",
             "source_refresh.py", "source_inventory.py", "sources.py", "census_recalculation.py",
             "normalization.py", "derivations.py", "census_display_statement_context.py",

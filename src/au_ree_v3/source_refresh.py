@@ -141,7 +141,7 @@ def _checked_editions(data, manifest, store):
     return live
 
 
-def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intakes, completion=None, registry=None):
+def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intakes, completion=None, registry=None, disclosures=None):
     """Revalidate the new editions before exposing them to any project resolver."""
     from .census_binding_publication import publication_inventory
     data = json.loads(survey.cas.read(pin))
@@ -173,8 +173,12 @@ def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intake
     # The publication audit may add an independent proof or revoke conflicting dates.
     for row in live:
         qualified[row["receipt_sha256"]] = TemporalDecision(**row["temporal_decision"])
-    publications = publication_inventory(manifest, editions, qualified, survey, manifest["cutoff"], intakes)
+    publications = publication_inventory(manifest, editions, qualified, survey, manifest["cutoff"], intakes, disclosures)
+    scopes = {c["receipt"]: sorted(c["witnesses"]) for c in (completion or {}).get("catalogue_checks", ())
+              if c["status"] == "registered"}
     for row in live:
+        if row["receipt_sha256"] in scopes:
+            row = dict(row, project_ids=scopes[row["receipt_sha256"]])
         if row["receipt_sha256"] not in qualified:
             continue
         survey.editions.setdefault(row["sha256"], []).append(row)
