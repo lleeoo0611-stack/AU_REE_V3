@@ -67,7 +67,7 @@ def _anchor(anchor):
     return None
 
 
-def _html_anchors(html, url, selector):
+def html_anchors(html, url, selector):
     for element in _selector_tree(html, url).css(selector):
         if anchor := _anchor(element):
             yield anchor
@@ -76,7 +76,7 @@ def _html_anchors(html, url, selector):
 def _leads(html, url, policy):
     text_pattern = re.compile(policy["anchor_pattern"], re.I) if "anchor_pattern" in policy else None
     leads = {}
-    for href, text in _html_anchors(html, url, policy["selector"]):
+    for href, text in html_anchors(html, url, policy["selector"]):
         pdf = _pdf_url(url, href, policy["destinations"])
         if pdf and pdf not in leads and (text_pattern is None or text_pattern.search(text)):
             leads[pdf] = {"url": pdf, "anchor_text": text[:400], "project_id": policy["project_id"]}

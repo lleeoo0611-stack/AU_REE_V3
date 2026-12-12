@@ -122,7 +122,7 @@ class OCRPreviewReader:
         self.attempts = {}
 
     @lru_cache(maxsize=128)
-    def _positioned(self, sha, page):
+    def positioned(self, sha, page):
         try:
             with open_region_ocr(self.survey.cas.read(sha), sha, model_path=self.model, policy=self.policy) as reader:
                 result = reader.recognize(page)
@@ -147,7 +147,7 @@ class OCRPreviewReader:
         for page, text in sorted(pages.items()):
             if not _POSSIBLE_TABLE.search(text) and not ("coordinates" in fields and "coordinates" in text.casefold()):
                 continue
-            if result := self._positioned(edition["sha256"], page):
+            if result := self.positioned(edition["sha256"], page):
                 for field, candidate in positioned_ocr_candidates(result, edition, clock["publication_sort_day"], project, fields):
                     proof = candidate["evidence"] | clock
                     tokens = candidate.get("location", {}).get("native_coordinates", (candidate["value"],))

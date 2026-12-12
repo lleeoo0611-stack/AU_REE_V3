@@ -678,14 +678,14 @@ def _checkpoint(board, parent, checkpoint, reopen_from, settle_open, positioned_
     return board, parent, prior
 
 
-def _publication_view(environment, prior, parent, refresh_sha256, publication_intakes):
+def _publication_view(environment, prior, parent, refresh_sha256, publication_intakes, completion=None):
     _, survey, source_manifest, _, _, _, editions, qualified, _ = environment
     cutoff = source_manifest["cutoff"]
     refresh_sha256 = refresh_sha256 or prior.get("snapshot", {}).get("refresh_sha256")
     if refresh_sha256:
         from .source_refresh import refresh_inventory
         publications = refresh_inventory(refresh_sha256, source_manifest, parent["inputs"]["source_manifest_sha256"],
-                                         survey, editions, qualified, publication_intakes)
+                                         survey, editions, qualified, publication_intakes, completion, environment[3])
     else:
         publications = publication_inventory(source_manifest, editions, qualified, survey, cutoff, publication_intakes)
     if source_manifest.get("rolling_receipts"):
@@ -696,7 +696,7 @@ def _publication_view(environment, prior, parent, refresh_sha256, publication_in
 
 def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None, publication_intakes=(),
                             ocr_cache=None, government_requery_sha256=None, settle_open=False, positioned_ocr_sha256=None,
-                            reopen_from=None, refresh_sha256=None):
+                            reopen_from=None, refresh_sha256=None, completion=None):
     if ocr_budget is not None and ocr_budget < 0:
         raise ValueError("OCR page budget must be nonnegative")
     files, board, parent, trial, cohort = _open_baseline(root, baseline)
@@ -704,7 +704,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     before_present = sum(c["status"] == "PRESENT" for p in board["projects"] for c in p["cells"].values())
     environment = display_environment(root, sources, assets, parent)
     inputs, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
-    refresh_sha256, publications = _publication_view(environment, prior, parent, refresh_sha256, publication_intakes)
+    refresh_sha256, publications = _publication_view(environment, prior, parent, refresh_sha256, publication_intakes, completion)
     cutoff = board["cutoff"] = source_manifest["cutoff"]
     cohort, new_index = _resume_cohort(cohort, trial, board, prior, survey, qualified, editions, settle_open,
                                         government_requery_sha256, positioned_ocr_sha256)
@@ -725,6 +725,8 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     stamp = {"refresh_sha256": refresh_sha256, "source_manifest_sha256": parent["inputs"]["source_manifest_sha256"], "policy_sha256": policy,
              "keywords_sha256": digest((root / "config/research_profiles" / KEYWORDS).read_bytes()),
              "cas_snapshot_sha256": _cas_snapshot(survey, trial), "ocr_model_sha256": model_sha}
+    if completion:
+        stamp["completion"] = completion
     keywords = json.loads((root / "config/research_profiles" / KEYWORDS).read_bytes())
     pages_by_sha = candidate_image_pages(grouped, editions, trial["source_reviews"], survey, ocr, keywords["families"])
     ocr_coverage = prefetch_image_pages(pages_by_sha, ocr)
@@ -926,6 +928,8 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
     provenance = {**parent["inputs"], "field_binding_loop": {
         **stamp, "baseline_candidate_id": parent["candidate_id"], "trial_ledger_sha256": digest(files[TRIAL]),
         "implementation": {name: digest(Path(__file__).with_name(name).read_bytes()) for name in (
+            *(("census_completion.py","census_discovery.py","census_balance.py","evidence_learning.py",
+               "source_link_discovery.py","table_role_model.py") if "completion" in stamp else ()),
             "census_linked_inputs.py", "census_class_lanes.py",
             "source_refresh.py", "source_inventory.py", "sources.py", "census_recalculation.py",
             "normalization.py", "derivations.py", "census_display_statement_context.py",

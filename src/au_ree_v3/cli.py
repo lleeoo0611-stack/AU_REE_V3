@@ -352,7 +352,7 @@ def _census_options(commands):
     refresh.add_argument("--review-all", action="store_true", help="Recheck every URL at the acquisition cutoff")
     for name in ("sources", "assets", "out"):
         refresh.add_argument(f"--{name}", type=Path, required=True)
-    binding = census_commands.add_parser("bind-evidence-loop", help="Run the governed Census binding iteration")
+    binding = ArgumentParser(add_help=False)
     for name in ("baseline", "sources", "assets", "out"):
         binding.add_argument(f"--{name}", type=Path, required=True)
     binding.add_argument("--ocr-budget", type=int, help="Optional cap for a diagnostic replay; by default read all candidate pages")
@@ -365,6 +365,14 @@ def _census_options(commands):
     binding.add_argument("--checkpoint", type=Path, help="Resume from the previous immutable binding candidate")
     binding.add_argument("--publication-intake-sha256", action="append", default=[],
                          help="Exact public announcement index intake receipt in CAS (repeatable)")
+    census_commands.add_parser("bind-evidence-loop", parents=[binding], help="Run the governed Census binding iteration")
+    complete = census_commands.add_parser("complete", parents=[binding], help="Resolve all open Census fields from a checkpoint")
+    complete.add_argument("--database", type=Path, required=True, help="Read-only research SQLite for shadow training")
+    complete.add_argument("--discovery-sha256", help="Frozen link and edition catalogue (offline)")
+    complete.add_argument("--claims-sha256", help="Optional CAS digest of the archived V2 claims (weak labels only)")
+    for flag in ("all-projects", "all-fields", "discover-sources", "refresh-existing", "replay-originals",
+                 "rebuild-evidence", "recalculate-all", "train-extraction", "until-exhausted"):
+        complete.add_argument("--"+flag, action="store_true", required=True)
     requery = census_commands.add_parser("requery-government-layers", help="Capture identical registered public layer queries")
     requery.add_argument("--baseline", type=Path, required=True, help="Immutable Census binding candidate directory")
     requery.add_argument("--assets", type=Path, required=True, help="Content-addressed output store")
@@ -390,7 +398,10 @@ def _run_census(args):
     if args.operation == "export-legacy51":
         legacy_export(args.migration, args.repository / "config/research_profiles", args.out)
         return 0
-    if args.operation == "bind-evidence-loop":
+    if args.operation == "complete":
+        from .census_completion import complete
+        receipt = complete(args)
+    elif args.operation == "bind-evidence-loop":
         from .census_binding_run import run_census_binding_loop
         receipt = run_census_binding_loop(args.repository, args.baseline, args.sources, args.assets, args.out,
                                           args.ocr_budget, args.checkpoint, args.publication_intake_sha256, args.ocr_cache,
