@@ -103,3 +103,74 @@ class HeavyMineralTests(unittest.TestCase):
         reopen_locations(board, parent, ledger, parent, deepcopy(ledger), "packet")
         self.assertEqual(ledger["location_parent"], "B")
         self.assertEqual(ledger["attempts"][0]["binding_attempts"], [])
+
+
+def read_panel(file, page, category):
+    """Independent reader used by the offline CAS integration check."""
+    import pdfplumber
+    import re
+
+    with pdfplumber.open(file) as pdf:
+        words = pdf.pages[page - 1].extract_words(x_tolerance=1)
+    headers = {}
+    for term in ("Nd2O3", "Pr6O11", "Dy2O3", "Tb4O7"):
+        headers[term], = [w for w in words if w["text"] == term]
+    pattern = {"TOTAL": r"total(?:\(\d+\)|\d+)?", "INFERRED_ONLY": "inferred"}[category]
+    hits = []
+    for label in words:
+        if not re.fullmatch(pattern, label["text"], re.I) or label["top"] < max(h["bottom"] for h in headers.values()):
+            continue
+        row = [w for w in words if abs(w["top"] - label["top"]) < 3.2 and re.fullmatch(r"\d+[.]\d+%?", w["text"])]
+        values = {}
+        for term, heading in headers.items():
+            aligned = [v for v in row if heading["x0"] - 1 <= (v["x0"] + v["x1"]) / 2 <= heading["x1"] + 1]
+            if len(aligned) == 1:
+                values[term] = aligned[0]["text"].rstrip("%")
+        if len(values) == 4:
+            hits.append(values)
+    match, = hits
+    return match
+
+
+def check_originals(cas, parent, candidate):
+    """Check every new pair against independent physical rows and exact fractions."""
+    import json
+    from fractions import Fraction
+    from hashlib import sha256
+    from pathlib import Path
+
+    def grid(root):
+        board = json.loads((Path(root) / "census.json").read_bytes())
+        return {(p["project_id"], f): c for p in board["projects"] for f, c in p["cells"].items()}
+
+    old, new = grid(parent), grid(candidate)
+    assert old.keys() == new.keys() and len(old) == 4185
+    cases = set()
+    pairs = {"ndpr": ("Nd2O3", "Pr6O11"), "hree_dytb": ("Dy2O3", "Tb4O7")}
+    for key, cell in new.items():
+        if cell == old[key]:
+            continue
+        assert old[key]["status"] not in {"PRESENT", "NOT_APPLICABLE"} and cell["status"] == "PRESENT"
+        item, = cell["entries"]
+        assert item["origin"] == "DISPLAY_DERIVATION" and "CALCULATED" in item["badges"]
+        assert item["unit"] == "%" and item["material"].startswith("HEAVY_MINERAL")
+        proof = item["evidence"]
+        document = Path(cas) / "objects" / proof["sha256"]
+        assert sha256(document.read_bytes()).hexdigest() == proof["sha256"]
+        raw = read_panel(document, proof["page"], item["category"])
+        terms = pairs[key[1]]
+        point = sum(Fraction(raw[t]) for t in terms)
+        radius = sum(Fraction(1, 2 * 10 ** len(raw[t].split(".")[1])) for t in terms)
+        assert Fraction(item["value"]) == point
+        assert list(map(Fraction, proof["metadata"]["rounding_interval"])) == [point - radius, point + radius]
+        cases.add(key)
+    assert cases
+    print(f"Checked {len(cases)} cells from {len({p for p, _ in cases})} projects")
+
+
+if __name__ == "__main__":
+    import sys
+
+    if not __debug__:
+        raise RuntimeError("Oracle requires assertions")
+    check_originals(*sys.argv[1:])
