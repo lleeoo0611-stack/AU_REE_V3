@@ -11,9 +11,11 @@ from .census_binding_loop import (
     audit_sample,
     snapshot_hash,
     terminal_summary,
+    validate_terminal,
 )
 from .census_display_standard import cell
 from .census_field_binding import FIELD_RULES, resolve_binding
+from .census_resource_review import measurement_exclusion
 from .census_rule_trial import is_resource_field
 
 DECISION = "NEEDS_RESEARCHER_DECISION"
@@ -123,6 +125,62 @@ def _review_anchor(anchor, inventory, proof, gate, witness, missing):
     return gate
 
 
+def review_unselected(project, inventory, prior, marks, index, survey, ocr, registry, keywords_sha):
+    """Certify a negative only after reconciling every numeric lead against the complete scan."""
+    pid = project["project_id"]
+    scan = inventory.get("mre_rescan", {})
+    selection = inventory["selection"]
+    scope = project["cells"]["mre_scope"]
+    if (scope["status"] != "NO_MRE_IN_REVIEWED_SOURCES" or selection["tied"]
+            or not reviews_absent(inventory) or scan["candidates"] or scan["ambiguous"]
+            or scan["missing_sha256"] or any(t["blocking_reason"] not in {
+                "PROJECT_SCOPE_UNBOUND", "RESOURCE_STATEMENT_UNBOUND"} for t in selection["tables"])):
+        return
+    documents = scan["documents"]
+    sources = {doc["sha256"] for doc in documents}
+    if (not sources or sources != {doc["sha256"] for doc in inventory["documents"]}
+            or not sources.issuperset(scope["reviewed_sha256"])):
+        return
+    fields = [f for p, f in marks if p == pid and prior[p, f]["open_blocker"] == "NO_SELECTED_MRE"]
+    if not fields:
+        return
+    checked = {}
+    for field in fields:
+        rows = []
+        for hit in _located_candidates(field, marks[pid, field], index):
+            if hit["sha256"] not in sources:
+                return
+            row = measurement_exclusion(hit, registry[pid], registry, survey, ocr)
+            if not row:
+                return
+            rows.append(row)
+        checked[field] = rows
+    # Preserve the complete mention index once, and a source-level witness per cell.
+    samples = {}
+    for mention in scan["excluded"]:
+        samples.setdefault(mention["sha256"], mention)
+    examples = [samples.get(h, {"sha256": h, "status": "NO_MATCH"}) for h in sorted(sources)]
+    proof = {"documents": documents, "keywords_sha256": keywords_sha, "attempts": examples,
+             "scope": "reviewed_documents", "reviewed_display_status": scope["status"],
+             "mention_index_sha256": snapshot_hash(scan["excluded"])}
+    if validate_terminal(ABSENT, proof):
+        inventory["unselected_review"] = {"proof": proof, "measurements": checked}
+
+
+def _negative_review(field, inventory, candidates):
+    report = inventory.get("unselected_review", {})
+    hits = report.get("measurements", {}).get(field)
+    if hits is None or len(hits) != len(candidates):
+        return None
+    proof = report["proof"]
+    evidence = proof | {"attempts": proof["attempts"] + hits, "excluded_measurements": len(hits)}
+    if validate_terminal(ABSENT, evidence):
+        if hits or inventory["mre_rescan"]["excluded"]:
+            evidence["example"] = (hits or inventory["mre_rescan"]["excluded"])[0]
+        return evidence
+    return None
+
+
 def review_gap(key, mark, before, project, inventory, survey, index, missing):
     """Do not infer a negative from an incomplete read or from a rejected measurement."""
     pid, field = key
@@ -137,6 +195,9 @@ def review_gap(key, mark, before, project, inventory, survey, index, missing):
         proof["example"] = witness
     if anchor:
         proof["selected_anchor"] = anchor
+    if gate == "NO_SELECTED_MRE" and not anchor and not missing and is_resource_field(field):
+        if evidence := _negative_review(field, inventory, candidates):
+            return ABSENT, proof | evidence
     gate = _review_anchor(anchor, inventory, proof, gate, witness, missing)
     if field.startswith("el_") and gate == "SOURCE_NOT_DISCLOSED" and anchor:
         token = field[3:]
@@ -164,7 +225,7 @@ def review_gap(key, mark, before, project, inventory, survey, index, missing):
     ):
         proof["table_candidates"] = review["tied"]
     elif not witness and docs and all(doc["all_pages_read"] for doc in docs):
-        if gate not in {"VALUE_CONFLICT", "JORC_CLASSIFICATION_UNBOUND"} and not (
+        if gate not in {"VALUE_CONFLICT", "JORC_CLASSIFICATION_UNBOUND", "NO_SELECTED_MRE"} and not (
             is_resource_field(field) and len(review["tied"]) > 1
         ):
             return ABSENT, proof | {"scope": "reviewed_documents", "document_set_sha256": snapshot_hash(docs)}
@@ -215,6 +276,13 @@ def settle_gaps(states, marks, prior, projects, inventory, survey, index, missin
                 reason="NO_SELECTED_MRE",
                 reviewed=sorted(doc["sha256"] for doc in inventory[pid]["documents"]),
             )
+            if proof.get("mention_index_sha256"):
+                sample = proof.get("example", {})
+                projects[pid]["cells"][f]["mre_review"] = {
+                    "measurement_count": proof["excluded_measurements"],
+                    "mention_index_sha256": proof["mention_index_sha256"],
+                    "sample": {k: sample[k] for k in ("sha256", "page", "quote", "context_quote", "exclusion") if k in sample},
+                }
         if result == MISSING:
             projects[pid]["cells"][f] = cell(status="NO_SOURCE", reason="SOURCE_NOT_ACQUIRED")
 
@@ -248,6 +316,7 @@ def proposal_queue(states, inventory):
                 and re.search(r"\d", str(x["candidate_value"]))
             }
             if len(choices) == 1 and gate not in {
+                "NO_SELECTED_MRE",
                 "PUBLICATION_DATE_UNBOUND",
                 "APPLICABILITY_UNPROVEN",
                 "PROJECT_SCOPE_UNBOUND",

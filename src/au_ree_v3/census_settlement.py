@@ -15,7 +15,7 @@ from .census_government_requery import coordinate_matches
 from .census_resource_review import assess_mre, stage_and_class_applicability
 from .census_rule_trial import is_resource_field
 from .census_table_selection import original_inventory, select_table, table_options
-from .census_terminal_review import audit_terminal, final_report, proposal_queue, settle_gaps
+from .census_terminal_review import audit_terminal, final_report, proposal_queue, review_unselected, settle_gaps
 from .researcher_resource_rules import (
     COORDINATES,
     LATEST_TITLES,
@@ -176,7 +176,7 @@ def _project_review(proj, reg, fields, scope, inventory, documents, env, ocr, pr
     report = {"documents": [documents[sha] for sha in sorted(scope) if sha in documents], "selection": selection}
     if not proj["cells"]["mre_scope"]["entries"] and any(is_resource_field(f) for f in fields):
         result = assess_mre(reg, scope, survey, ocr, registry, qualified, cutoff, set())
-        report["mre_rescan"] = {k: result[k] for k in ("absent", "candidates", "ambiguous")}
+        report["mre_rescan"] = result
     _register_tables(pid, fields, marks, scope, inventory, report)
     for f in fields:
         key = pid, f
@@ -280,7 +280,7 @@ def _iteration(states, active, chosen, marks, funnel, history, queue):
     }
 
 
-def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, funnel):
+def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, funnel, ocr, registry, stamp):
     projects = {p["project_id"]: p for p in board["projects"]}
     parents = {(r["project_id"], r["column_id"]): r for r in prior["terminal_ledger"]}
     states = {k: {"state": UNSETTLED, "changed": False, "evidence": {}} for k in marks}
@@ -291,6 +291,10 @@ def _settle(board, prior, marks, offers, reviews, survey, index, apply, choose, 
         for pid, f in row["cells"]:
             if not survey.cas.path(row["sha256"]).exists():
                 missing[pid, f].add(row["sha256"])
+    for pid, project in projects.items():
+        if "mre_rescan" in reviews[pid] and not any(p == pid and is_resource_field(f) for p, f in missing):
+            review_unselected(project, reviews[pid], parents, marks, index, survey, ocr, registry,
+                              stamp["absence_keywords_sha256"])
     history, iterations = [], []
     approved = {}
     while True:
@@ -410,7 +414,7 @@ def settle_checkpoint(
     if "location_parent" in prior:
         stamp["location_parent"] = prior["location_parent"]
     states, rows, history, iterations, stop = _settle(
-        board, prior, marks, proposals, reviews, survey, trial["attempt_index"], apply, choose, funnel
+        board, prior, marks, proposals, reviews, survey, trial["attempt_index"], apply, choose, funnel, ocr, registry, stamp
     )
     audit = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED)
     final = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED + 1, full=True)

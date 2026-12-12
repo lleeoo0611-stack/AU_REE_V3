@@ -33,6 +33,9 @@ async function fixture() {
       review: [], mre_details: [{...value("Reported Total"), badges: ["TOTAL_ONLY"]}]};
   });
 
+  projects[0].cells.mre_date.mre_review = {
+    measurement_count: 1, sample: {...evidence, exclusion: "OTHER_COMMODITY", context_quote: "1 g/t Au"},
+  };
   projects[0].cells.ndpr = shown("0.25");
   Object.assign(projects[0].cells.ndpr.entries[0], {
     origin: "DISPLAY_DERIVATION", unit: "%", badges: ["CALCULATED"],
@@ -110,6 +113,7 @@ for (const width of [1366, 390]) {
       const absence = page.locator('[data-status="NO_MRE_IN_REVIEWED_SOURCES"]');
       assert.equal(await absence.first().textContent(), "已查原件未見 MRE");
       await absence.first().click();
+      assert.match(await page.locator("#drawer-content").textContent(), /估算複核.*其他礦種.*第 4 頁.*1 g\/t Au/);
       assert.match(await page.locator("#drawer-content").textContent(), new RegExp(hash));
       await page.keyboard.press("Escape");
     }

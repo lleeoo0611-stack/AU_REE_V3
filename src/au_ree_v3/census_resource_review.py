@@ -35,7 +35,7 @@ _OTHER_COMMODITY = re.compile(
     r"(?:%|ppm|g\s*/\s*t)\s*(?:Cu|Au|Ag|TGC|Zn|Pb|Ni|Li[,z2][O0]|TiO2|nickel|lithium)(?=\b|\d)|"
     r"\b(?:nickel and cobalt|(?:magmatic )?nickel sulphide|lithium pegmatite|sulphide mineral resource|"
     r"rutile|ilmenite|spodumene|commodity page|leucoxene|tin project)\b|\bGrade\s*\(Li[2z][O0]\)|"
-    r"\b(?:Total Graphitic Carbon|zinc, lead and silver|Zn\s*\+\s*Pb)\b|\bg/t\s+cut[- ]off", re.I)
+    r"\b(?:Total Graphitic Carbon|zinc, lead and silver|Zn\s*\+\s*Pb)\b|g/t\s+cut[- ]off", re.I)
 _CITED_ESTIMATE = re.compile(r"\b(?:refer(?:s|red)? to|see ASX|announcement entitled|ASX (?:announcement|release))\b", re.I)
 _GENERIC_REFERENCES = re.compile(r"\b(?:annual report|ore reserves?|as at 20\d{2}|estimates? remain|the parameters|previously reported)\b", re.I)
 _CONTENTS = re.compile(r"\.{5,}\s*\d+\s*$|\b(?:competent persons? for|table of contents|list of tables)\b", re.I)
@@ -65,6 +65,96 @@ _EXPLORATION_CODES = {"A", "A1", "A2"}
 def _names(project):
     names = [re.escape(alias) for alias in index_scope_aliases(project) if len(alias) >= 4]
     return re.compile(r"(?<!\w)(?:" + "|".join(names) + r")(?!\w)", re.I) if names else re.compile(r"(?!)")
+
+
+# Interpret unfinished or conditional estimates before treating a mass as a declaration.
+_CONDITIONAL_ESTIMATE = re.compile(
+    r"\bsubject to\b.{0,135}\breleasing\b.{0,95}\b(?:MRE|mineral resource)\b.{0,235}\bwithin \d+ years\b|"
+    r"\bmilestone payment\b.{0,110}\bon delineation\b.{0,70}\bJORC resource\b|"
+    r"\bany mineral resource estimate.{1,12}that may follow\b|"
+    r"\bbefore developing and reporting a (?:JORC[- ]compliant )?mineral resource estimate\b|"
+    r"\bprogressed (?:a )?maiden mineral resource estimate\b.{0,180}\bmaiden MRE expected to be\b", re.I)
+_CP_ONLY = re.compile(
+    r"\binformation in this report relating to mineral resource estimation is based on work\b|"
+    r"\btechnical parameters underpinning the mineral resource estimate\b.{0,90}\bcontinue to apply\b", re.I)
+_FOREIGN_GRADE = re.compile(
+    r"\bg\s*/\s*t\s*(?:gold|Au)\b|\bgold heap leach\b|\bAu\s+for\s+\d+\s*koz\b|"
+    r"\btonnes\s*\|?\s*Au\b|\bAu\s*metal\b|%\s*(?:Fe|nickel)\s+cut[- ]off\b|"
+    r"\bgrade\s*\(\s*Li2O\s*\)|g/t\s+cut[- ]off\b", re.I)
+
+
+def _context_exclusion(quote, window, names, companion):
+    """Require an explicit non-estimate clause or a non-REE commodity witness."""
+    if _CONDITIONAL_ESTIMATE.search(window) and len(_ACTUAL_RESOURCE.findall(window)) <= 3:
+        if not _AFFIRM.search(quote) or re.search(r"\b(?:progressed|releasing|delineation)\b", quote, re.I):
+            return "NOT_A_VALUE", window
+    if _CP_ONLY.search(window) and not _MASS.search(window):
+        return "NOT_A_VALUE", window
+    if _TREO.search(window) or names.search(quote):
+        return None
+    if _FOREIGN_GRADE.search(window):
+        return "OTHER_COMMODITY", window
+    # An image-only unit row can complement the identical table heading on this page.
+    if re.match(r"Table\s+\d+\b", quote, re.I) and companion:
+        alternate = " ".join(companion.split())
+        start = alternate.find(quote)
+        if start >= 0:
+            sample = alternate[start:start + len(quote) + 165]
+            if _FOREIGN_GRADE.search(sample) and not _TREO.search(sample):
+                return "OTHER_COMMODITY", sample
+    return None
+
+
+_DEPOSIT_TITLE = re.compile(
+    r"^(?:Table [\w.-]+\s*[:–-]?\s*)?(?P<name>[A-Z][A-Za-z'-]+(?: [A-Z][A-Za-z'-]+){0,3})"
+    r" Deposit:? Mineral Resource Estimate\b")
+_ANALOGUE = re.compile(r"\b(?:a notable example is|as a comparison|regional analogue|closest to EL\d+ is)\b", re.I)
+
+
+def _measurement_role(quote, before, after, project, registry):
+    names = _names(project)
+    nearby = " ".join([*before, quote, *after])
+    if not _TREO.search(quote) and (_FOREIGN_GRADE.search(quote) or _OTHER_COMMODITY.search(quote)):
+        return "OTHER_COMMODITY"
+    if not _TREO.search(nearby) and (_FOREIGN_GRADE.search(nearby) or _OTHER_COMMODITY.search(nearby)):
+        return "OTHER_COMMODITY"
+    if names.search(quote):
+        return None
+    if _ANALOGUE.search(" ".join([*before[-2:], quote])):
+        return "OTHER_PROJECT"
+    if names.search(nearby):
+        return None
+    if (_DEPOSIT_TITLE.match(quote) or _ESTIMATE_SUBJECT.search(nearby)
+            or registered_subject_conflict(nearby, "", "", project, registry)):
+        return "OTHER_PROJECT"
+    return None
+
+
+def measurement_exclusion(hit, project, registry, survey, ocr):
+    """Resolve every occurrence of an exact extracted line, including repeated rows."""
+    sha, number = hit["sha256"], hit["page"]
+    pages = survey.pages(sha)
+    if not 0 < number <= len(pages):
+        return None
+    quote = " ".join(hit["quote"].split())
+    views = (("text_layer", pages[number - 1]), ("ocr", ocr.records.get((sha, number), {}).get("text", "")))
+    for method, text in views:
+        lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+        matches = []
+        for i, line in enumerate(lines):
+            if line != quote:
+                continue
+            before, after = lines[max(0, i - 7):i], lines[i + 1:i + 3]
+            role = _measurement_role(quote, before, after, project, registry)
+            if not role:
+                return None
+            matches.append((role, " ".join([*before, quote, *after])))
+        if matches:
+            if len({role for role, _ in matches}) != 1:
+                return None
+            return {**hit, "status": "EXCLUDED", "exclusion": matches[0][0],
+                    "context_method": method, "context_quote": matches[0][1]}
+    return None
 
 
 def _line_role(text, window, names):
@@ -125,7 +215,7 @@ def _other_statement_links(pages, project, registry):
     return aliases, pairs
 
 
-def _page_mentions(edition, page, text, method, project, registry, cover="", previous_page="", links=None):
+def _page_mentions(edition, page, text, method, project, registry, cover="", previous_page="", links=None, companion=""):
     names = _names(project)
     lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
     for index, quote in enumerate(lines):
@@ -134,6 +224,8 @@ def _page_mentions(edition, page, text, method, project, registry, cover="", pre
         previous = " ".join(lines[max(0,index - 2):index])
         window = " ".join(lines[max(0,index - 2):index + 4])
         role = _line_role(quote, window, names)
+        if role == "UNRESOLVED" and (excluded := _context_exclusion(quote, window, names, companion)):
+            role, window = excluded
         subject = quote if names.search(quote) else window
         if role == "UNRESOLVED" and links and not names.search(quote):
             aliases, pairs = links
@@ -154,7 +246,7 @@ def _page_mentions(edition, page, text, method, project, registry, cover="", pre
                     window = (window + " | " + " ".join(attribution.split()))[:1800]
         yield {"sha256": edition["sha256"], "page": page, "quote": quote, "read_method": method,
                "locator": f"{method} PDF page {page}, nonempty line {index + 1}", "role": role,
-               "context_quote": window if role != "NOT_A_VALUE" else quote}
+               "context_quote": window}
 
 
 def _coverage(edition, survey, ocr, registry, project):
@@ -188,7 +280,8 @@ def _coverage(edition, survey, ocr, registry, project):
             if image_text.strip():
                 views.append(("ocr", image_text))
         for method, content in views:
-            for hit in _page_mentions(edition, page, content, method, project, registry, cover, native[page - 2] if page > 1 else "", links):
+            for hit in _page_mentions(edition, page, content, method, project, registry, cover, native[page - 2] if page > 1 else "", links,
+                                      views[-1][1] if len(views) == 2 and method == "text_layer" else ""):
                 if hit["role"] == "SCOPED_MRE" and method == "text_layer":
                     leads.append(hit)
                 elif hit["role"] in {"NOT_A_VALUE", "OTHER_PROJECT", "OTHER_COMMODITY"}:

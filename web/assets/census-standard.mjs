@@ -325,6 +325,18 @@ function showEvidence(project, column) {
       link.rel = "noopener noreferrer";
     }
   }
+  if (cell.status === "NO_MRE_IN_REVIEWED_SOURCES" && cell.mre_review) {
+    const {sample, measurement_count: count} = cell.mre_review;
+    element("p", "估算複核 · 已查原件中沒有可選的同範圍估算。這不代表專案沒有資源。", panel);
+    if (count) element("p", `排除 ${count} 筆數字命中（含重複定位）`, panel);
+    if (sample.sha256) {
+      const labels = {OTHER_PROJECT: "其他專案或礦床", OTHER_COMMODITY: "其他礦種",
+        NOT_A_VALUE: "未提供可用的估算值"};
+      element("p", `排除範例 · ${labels[sample.exclusion]} · 第 ${sample.page} 頁`, panel);
+      element("blockquote", sample.context_quote || sample.quote, panel);
+      element("p", `SHA-256 ${sample.sha256}`, panel);
+    }
+  }
   for (const sha of cell.reviewed_sha256) element("p", sha, panel);
   const oxideLead = project.oxide_label_reviews?.[column.id];
   if (oxideLead && oxideLeadLabels[oxideLead.role]) {
