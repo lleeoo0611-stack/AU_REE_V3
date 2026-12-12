@@ -7037,7 +7037,7 @@
     "parent_max_branch": 49,
     "parent_private": 0,
     "private_references": 0,
-    "receipt_mb": 1.182915,
+    "receipt_mb": 1.182935,
     "src_python_loc": 181,
     "tests_python_loc": 178,
     "tools_python_loc": 0
@@ -8181,7 +8181,7 @@
     ],
     "oracle": {
       "cells": 139,
-      "checks": {
+      "measurement_counts": {
         "OTHER_COMMODITY": 100,
         "OTHER_PROJECT": 107,
         "full_line": 205,
