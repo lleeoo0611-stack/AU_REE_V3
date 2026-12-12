@@ -79,6 +79,8 @@ def _observations(field, mark, index):
 def _proposal(field, gate, pid, review, record):
     if len(review["tied"]) > 1 and is_resource_field(field):
         return ("NO_SELECTED_MRE", pid, DRAFTS["NO_SELECTED_MRE"])
+    if gate == "NO_SELECTED_MRE":
+        return gate, pid, "哪些原件可以核實估算歸屬與範圍？尚不能選定估算。"
     if gate == "VALUE_CONFLICT" and field == "coordinates":
         return gate, pid, "同一登記範圍有多個官方點，是否按圖層並列位置及各自的座標基準？"
     if gate == "APPLICABILITY_UNPROVEN":
@@ -170,7 +172,9 @@ def review_unselected(project, inventory, prior, marks, index, survey, ocr, regi
 def _negative_review(field, inventory, candidates):
     report = inventory.get("unselected_review", {})
     hits = report.get("measurements", {}).get(field)
-    if hits is None or len(hits) != len(candidates):
+    if hits is None or len(hits) != len(candidates) or any(
+        any(hit.get(k) != v for k, v in candidate.items()) for hit, candidate in zip(hits, candidates)
+    ):
         return None
     proof = report["proof"]
     evidence = proof | {"attempts": proof["attempts"] + hits, "excluded_measurements": len(hits)}
@@ -178,6 +182,22 @@ def _negative_review(field, inventory, candidates):
         if hits or inventory["mre_rescan"]["excluded"]:
             evidence["example"] = (hits or inventory["mre_rescan"]["excluded"])[0]
         return evidence
+    return None
+
+
+def _species_review(field, gate, anchor, inventory, survey, proof):
+    if field.startswith("el_") and gate == "SOURCE_NOT_DISCLOSED" and anchor:
+        token = field[3:]
+        labels = inventory["columns_by_page"].get(f"{anchor['sha256']}:{anchor['page']}", [])
+        native = survey.pages(anchor["sha256"])[anchor["page"] - 1].translate(
+            str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+        )
+        if token not in re.sub(r"\s+", "", native.lower()) and not any(token in s.lower() for s in labels):
+            return ABSENT, proof | {
+                "table_id": anchor["table_id"],
+                "searched_species": token,
+                "scope": "selected_resource_statement",
+            }
     return None
 
 
@@ -199,18 +219,8 @@ def review_gap(key, mark, before, project, inventory, survey, index, missing):
         if evidence := _negative_review(field, inventory, candidates):
             return ABSENT, proof | evidence
     gate = _review_anchor(anchor, inventory, proof, gate, witness, missing)
-    if field.startswith("el_") and gate == "SOURCE_NOT_DISCLOSED" and anchor:
-        token = field[3:]
-        labels = inventory["columns_by_page"].get(f"{anchor['sha256']}:{anchor['page']}", [])
-        native = survey.pages(anchor["sha256"])[anchor["page"] - 1].translate(
-            str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
-        )
-        if token not in re.sub(r"\s+", "", native.lower()) and not any(token in s.lower() for s in labels):
-            return ABSENT, proof | {
-                "table_id": anchor["table_id"],
-                "searched_species": token,
-                "scope": "selected_resource_statement",
-            }
+    if species := _species_review(field, gate, anchor, inventory, survey, proof):
+        return species
     if gate == "SOURCE_NOT_DISCLOSED" and anchor:
         proof["table_id"] = anchor["table_id"]
     if gate == "APPLICABILITY_UNPROVEN":

@@ -100,3 +100,79 @@ class Disposition(unittest.TestCase):
         state, proof = self.assess()
         queue = proposal_queue({KEY: {"state": state, "evidence": proof}}, {"p": {"selection": self.selection}})
         self.assertEqual(queue[0]["unlock_count"], 0)
+
+
+def check_originals(cas, parent, candidate):
+    """Check attribution receipts against an independent page reader and both frozen ledgers."""
+    from collections import Counter
+    import gzip
+    from hashlib import sha256
+    import json
+    from pathlib import Path
+    import unicodedata
+
+    import pymupdf
+
+    def flat(text):
+        return "".join(c for c in unicodedata.normalize("NFKC", text).casefold() if c.isalnum())
+
+    def read(root):
+        with gzip.open(Path(root) / "census_field_binding_loop.json.gz") as handle:
+            report = json.load(handle)
+        ledger = {(row["project_id"], row["column_id"]): row for row in report["terminal_ledger"]}
+        board = json.loads((Path(root) / "census.json").read_bytes())
+        return ledger, report["project_reviews"], {p["project_id"]: p["cells"] for p in board["projects"]}
+
+    old, previous, baseline = read(parent)
+    new, reviews, projects = read(candidate)
+    assert old.keys() == new.keys() and len(old) == 4185
+    affected = {k for k, v in old.items() if v["evidence"].get("failed_condition") == GATE}
+    assert len(affected) == 139 and len({p for p, _ in affected}) == 21
+    assert not any(x["evidence"].get("failed_condition") == GATE for x in new.values())
+    pages, outcomes = {}, Counter()
+    for pid, field in sorted(new):
+        key = pid, field
+        cell, prior = projects[pid][field], baseline[pid][field]
+        assert prior["entries"] == cell["entries"] and prior["status"] == cell["status"]
+        if key not in affected:
+            assert new[key]["state"] == old[key]["state"]
+            continue
+        proof = new[key]["evidence"]
+        review = reviews[pid]
+        scan = review["mre_rescan"]
+        assert not any((scan["ambiguous"], scan["candidates"], scan["missing_sha256"],
+                        review["selection"]["selected"], review["selection"]["tied"]))
+        assert new[key]["state"] == "NOT_IN_SOURCES" and not cell["entries"]
+        assert old[key]["evidence"]["candidate_count"] == proof["excluded_measurements"]
+        assert set(cell["reviewed_sha256"]) == {d["sha256"] for d in scan["documents"]}
+        for doc in scan["documents"]:
+            h = doc["sha256"]
+            if h not in pages:
+                data = (Path(cas) / "objects" / h).read_bytes()
+                assert sha256(data).hexdigest() == h
+                with pymupdf.open(stream=data, filetype="pdf") as pdf:
+                    pages[h] = [flat(page.get_text(sort=True)) for page in pdf]
+            assert doc["all_pages_read"] and len(pages[h]) == doc["pages"] and not doc["unreadable"]
+        hits = review["unselected_review"]["measurements"][field]
+        assert len(hits) == proof["excluded_measurements"]
+        for hit in hits:
+            page = pages[hit["sha256"]][hit["page"] - 1]
+            quote = flat(hit["quote"])
+            assert quote and quote in flat(hit["context_quote"])
+            if quote in page:
+                outcomes["full_line"] += 1
+            else:
+                # OCR can add margin characters. Require the entire interior with units.
+                assert hit["context_method"] == "ocr" and len(quote) >= 50 and quote[3:-3] in page
+                outcomes["ocr_interior"] += 1
+            outcomes[hit["exclusion"]] += 1
+    print(json.dumps(dict(cells=len(affected), sources=len(pages), pages=sum(map(len, pages.values())),
+                          checks=outcomes), sort_keys=True))
+
+
+if __name__ == "__main__":
+    import sys
+
+    if not __debug__:
+        raise RuntimeError("Oracle requires assertions")
+    check_originals(*sys.argv[1:])

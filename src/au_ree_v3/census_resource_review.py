@@ -85,7 +85,10 @@ _FOREIGN_GRADE = re.compile(
 
 def _context_exclusion(quote, window, names, companion):
     """Require an explicit non-estimate clause or a non-REE commodity witness."""
-    if _CONDITIONAL_ESTIMATE.search(window) and len(_ACTUAL_RESOURCE.findall(window)) <= 3:
+    if _MASS.search(quote) and _TREO.search(quote):
+        return None
+    if _CONDITIONAL_ESTIMATE.search(window) and re.search(
+            r"\b(?:progressed|releasing|delineation|any mineral resource estimate|reporting a)\b", quote, re.I):
         if not _AFFIRM.search(quote) or re.search(r"\b(?:progressed|releasing|delineation)\b", quote, re.I):
             return "NOT_A_VALUE", window
     if _CP_ONLY.search(window) and not _MASS.search(window):
@@ -114,6 +117,8 @@ _ANALOGUE = re.compile(r"\b(?:a notable example is|as a comparison|regional anal
 def _measurement_role(quote, before, after, project, registry):
     names = _names(project)
     nearby = " ".join([*before, quote, *after])
+    if _TREO.search(quote) and names.search(quote):
+        return None
     if not _TREO.search(quote) and (_FOREIGN_GRADE.search(quote) or _OTHER_COMMODITY.search(quote)):
         return "OTHER_COMMODITY"
     if not _TREO.search(nearby) and (_FOREIGN_GRADE.search(nearby) or _OTHER_COMMODITY.search(nearby)):
