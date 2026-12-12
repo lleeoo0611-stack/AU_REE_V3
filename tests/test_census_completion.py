@@ -175,3 +175,69 @@ class Reconciliation(unittest.TestCase):
             self.assertEqual(check(row)[2],"")
             for item in (dict(row,project_ids=["X"]),dict(row,sha256="Y"),dict(row,acquired_at="later")):
                 self.assertTrue(check(item)[2])
+
+
+class WorklistAudit(unittest.TestCase):
+    def test_empty_round_and_conflated_stops_are_rejected(self):
+        from au_ree_v3.contracts.round_summary import check_measured_work
+        step=dict(workset=[["pid","field"]],rechecked=1,progress_numeric_present=0)
+        first=dict(step,input_sha256="a"*64)
+        second=dict(step,input_sha256="b"*64,confirmation=True)
+        document=dict(numeric_history=[0,0],technical_queue_drained=True,governance_stop=False,
+                      iterations=[first,second],terminal_states=dict(counts=dict(NEEDS_RESEARCHER_DECISION=1)),
+                      disposition_counts=dict(ENGINEERING=1))
+        self.assertTrue(check_measured_work(document))
+        self.assertFalse(check_measured_work(dict(document,governance_stop=True)))
+        for change in (dict(workset=[],rechecked=0),dict(workset=[["pid","other"]]),dict(input_sha256="a"*64)):
+            self.assertFalse(check_measured_work(dict(document,iterations=[first,dict(second,**change)])))
+
+    def test_project_scoped_reassessment_never_reopens_protected_cells(self):
+        from au_ree_v3.census_recovery import reopen_writes
+        from au_ree_v3.census_binding_loop import UNSETTLED
+        receipt={"parent":"active"}
+        before={"projects":[dict(project_id="P",cells=dict(old=dict(status="PRESENT"),added=dict(status="NOT_REPORTED")))]}
+        after=dict(candidate_id="active",projects=[dict(project_id="P",cells={
+            f:dict(status="PRESENT") for f in ("old","added")})])
+        prior=dict(terminal_ledger=[dict(project_id="P",column_id=f,state="PRESENT") for f in ("added","old")],
+                   attempts=[dict(project_id="P",column_id="added")])
+        reopen_writes(after,before,prior,receipt)
+        self.assertEqual(receipt["reassessed"],[["P","added"]])
+        self.assertEqual(prior["terminal_ledger"][0]["state"],UNSETTLED)
+        self.assertEqual(prior["terminal_ledger"][1]["state"],"PRESENT")
+
+
+class FurtherControls(unittest.TestCase):
+    def test_republished_class_rows_need_named_deposit_date_and_cutoff(self):
+        from au_ree_v3.census_statement_link import same_reprint
+        first="Mineral Resources for the Example deposit as at 04 May 2026 using a 1% TREO cut-off grade."
+        second="Mineral Resources for the Example Rare Earth Deposit Announced 4 May 2026 – 1% TREO lower cut-off grade"
+        context={"scope":"Example project total"}
+        body="\nClassification Tonnes (Mt) TREO (%)\n"+"\n".join(LINES)
+        self.assertTrue(same_reprint(context,first+body,second+body,ROWS))
+        for term,wrong in (("Example","Another"),("4 May","3 May"),("1%","2%"),(LINES[0],"Measured 25 201")):
+            self.assertFalse(same_reprint(context,first+body,(second+body).replace(term,wrong),ROWS))
+
+    def test_hm_class_arithmetic_replays_distinct_mass_fractions(self):
+        from au_ree_v3.census_balance import hm_partition
+        from au_ree_v3.resource_basis import heavy_mineral_conversion
+        from au_ree_v3.resource_table_layout import CellBinding,Span
+        document=SimpleNamespace(source_sha256="a"*64)
+        def proof(i,name,tonnes,hm,treo):
+            header=Span(1,1,40,43,"TREO")
+            heavy=Span(1,1,25,26,"HM")
+            unit=Span(1,2,25,25,"%")
+            parent=Span(1,1,27,37,"% of Total HM")
+            a=CellBinding("grade","%","TREO",Span(1,i,40,42,treo),(),header,None,"native",parent_header=parent)
+            b=CellBinding("HM","%",None,Span(1,i,25,28,hm),(),heavy,unit,"native")
+            witness=dict(source_sha256=document.source_sha256,physical_page=1,quote="HM of total material",locator="p.1")
+            return name,tonnes,name+" "+tonnes,heavy_mineral_conversion(
+                document,"example",(a,header,None),(b,heavy,unit),witness)
+        group=[proof(3,"Measured","30.0","4.0","1.5"),proof(4,"Indicated","70.0","3.0","2.0"),
+               proof(5,"Inferred","100.0","2.0","3.0"),proof(6,"Total","200.0","2.65","2.26")]
+        ore,mass,grade=hm_partition(group)
+        self.assertEqual((ore[0],mass[0],grade[0]),(100,60,Decimal("0.06")))
+        with self.assertRaises(ValueError):
+            hm_partition([*group[:-1],proof(6,"Total","200.0","8.00","2.26")])
+        group[0][3]["hm_value"]["line"]=1
+        with self.assertRaises(ValueError):
+            hm_partition(group)
