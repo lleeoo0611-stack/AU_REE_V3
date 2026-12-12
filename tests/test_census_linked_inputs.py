@@ -137,7 +137,26 @@ def audit_links(store, previous, output):
                     quote(x["evidence"])
                     assert x.get("printed_value",x["value"]) in x["evidence"]["quote"]
                 values=[number(x["value"]) for x in parts]
-                if "partition" in meta:
+                if meta.get("formula_id","").startswith("census-class-balance-"):
+                    assert len(parts) in (2,4)
+                    assert all(x["unit"]=="Mt" for x in parts[::2])
+                    factor={"%":10,"ppm":Fraction(1,1000)}[parts[1]["unit"]]
+                    assert all(x["unit"]==parts[1]["unit"] for x in parts[1::2])
+                    weighted=sum(a*b for a,b in zip(values[::2],values[1::2],strict=True))
+                    if f.endswith("_kt"):
+                        n=weighted*factor
+                    else:
+                        exact=weighted/sum(values[::2])
+                        precision=number(meta["quantum"])
+                        n=round(exact/precision)*precision
+                        lo,hi=map(number,meta["rounding_interval"])
+                        assert lo<=exact<=hi
+                    for row in meta["control_rows"].values():
+                        quote(dict(e,quote=row[0]))
+                elif meta.get("formula_id")=="class-hm-treo-contained-v1":
+                    assert [x["unit"] for x in parts]==["Mt","%","%"]
+                    n=values[0]*values[1]*values[2]/10
+                elif "partition" in meta:
                     assert [x["species"] for x in parts]==["Measured","Indicated"]
                     n=sum(values)/(1000 if f.endswith("_kt") else 1)
                 elif f.endswith("_kt"):

@@ -141,7 +141,7 @@ def _checked_editions(data, manifest, store):
     return live
 
 
-def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intakes):
+def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intakes, completion=None, registry=None):
     """Revalidate the new editions before exposing them to any project resolver."""
     from .census_binding_publication import publication_inventory
     data = json.loads(survey.cas.read(pin))
@@ -156,6 +156,10 @@ def refresh_inventory(pin, manifest, parent, survey, editions, qualified, intake
             or any(data[k] != manifest[k] for k in ("timezone", "cutoff"))):
         raise IntegrityError("Refresh belongs to a different frozen manifest")
     live = _checked_editions(data, manifest, survey.cas)
+    if completion:
+        from .census_discovery import eligible_discoveries
+        existing = set(data["active_sha256"])
+        live.extend(eligible_discoveries(completion, registry, survey.cas, existing, manifest["cutoff"]))
     if data.get("review_all"):
         manifest["rolling_receipts"] = [r["receipt_sha256"] for r in live]
     removed = set(data["removed_sha256"])

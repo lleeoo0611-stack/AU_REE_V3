@@ -18,7 +18,7 @@ _NOT_RESOURCE = re.compile(
 )
 
 
-def original_inventory(survey, editions, ocr, packet, parent, policy_sha):
+def original_inventory(survey, editions, ocr, packet, parent, policy_sha, preview=None):
     """Re-read native bytes and the matched OCR view; record alternate reconciliation."""
     import pymupdf
 
@@ -45,6 +45,12 @@ def original_inventory(survey, editions, ocr, packet, parent, policy_sha):
             native = list(
                 resource_tables(sha, ((i + 1, [w[:5] for w in p.get_text("words")]) for i, p in enumerate(pdf)))
             )
+        if preview:
+            retries = {t["page"] for t in native if t["reconciliation"]["status"]=="FAIL"}
+            for page in sorted(retries - {p for p,_ in by_sha[sha]}):
+                result = preview.positioned(sha,page)
+                words = [[*w.bbox,w.text,str(w.confidence)] for w in result.words] if result else []
+                by_sha[sha].append((page,words))
         image = list(resource_tables(sha, sorted(by_sha[sha]), "ocr"))
         inventory[sha] = native + image
         documents[sha] = {

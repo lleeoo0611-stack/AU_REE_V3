@@ -355,6 +355,7 @@ def settle_checkpoint(
         stamp["positioned_ocr_sha256"],
         prior.get("location_parent", board["candidate_id"]),
         sha256(policy.read_bytes()).hexdigest(),
+        preview if stamp.get("completion") else None,
     )
     reviews, scopes, references = {}, {}, defaultdict(list)
     protected = {}
@@ -420,9 +421,12 @@ def settle_checkpoint(
             pid = project["project_id"]
             scope = scopes[pid]
             fields = {f for p,f in active if pid==p}
-            for field, value, proof, extra in recalculate(
-                project, scope, survey, qualified, cutoff, reviews[pid]
-            ):
+            args = project, scope, survey, qualified, cutoff, reviews[pid]
+            results = list(recalculate(*args))
+            if stamp.get("completion"):
+                from .census_balance import resolve_balances
+                results.extend(resolve_balances(*args))
+            for field, value, proof, extra in results:
                 if field not in fields:
                     continue
                 metadata = proof["metadata"]
@@ -442,6 +446,9 @@ def settle_checkpoint(
         board, prior, marks, proposals, reviews, survey, trial["attempt_index"], apply, choose, funnel, ocr, registry, stamp,
         cascade if "location_parent" in prior else None
     )
+    if stamp.get("completion"):
+        from .census_balance import disposition
+        stamp["completion"]["remaining"] = disposition(rows, reviews)
     audit = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED)
     final = audit_terminal(states, reviews, survey, registry, scopes, ocr, SEED + 1, full=True)
     board["coverage"] = standard_coverage(board["projects"], board["columns"])

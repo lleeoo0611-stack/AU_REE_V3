@@ -140,10 +140,10 @@ def _relationship_rows(records, projects, folds):
             yield "cross_page",pair,vector,"same_class_statement" if same else "other_class"
 
 
-def _evaluate(rows):
+def _evaluate(rows, weak=()):
     predictions, models = [], {}
     for fold in sorted({r[0] for r in rows}):
-        model=fit_coefficients([(x,label) for k,_,x,label in rows if k!=fold])
+        model=fit_coefficients([(x,label) for k,_,x,label in (*rows,*weak) if k!=fold])
         if model is None:
             continue
         models[fold]=model
@@ -161,7 +161,7 @@ def _evaluate(rows):
     return metrics,dict(models=models,predictions=predictions,examples=rows)
 
 
-def shadow_experiment(database, board, store):
+def shadow_experiment(database, board, store, claims=None):
     """Measure grouped out-of-fold predictions and archive weights without a model loader."""
     projects={p["project_id"]:p for p in board["projects"]}
     issuers={pid:{re.sub(r"\b(limited|ltd|plc)\b|\W","",x["value"].casefold())
@@ -178,8 +178,59 @@ def shadow_experiment(database, board, store):
         tasks[task].append((folds[row["sha"]],row["identity"],vector,label))
     output=dict(schema="evidence-shadow-v1",counts=counts,candidate=board["candidate_id"],tasks={},
                 sqlite_sha256=sha256(database.read_bytes()).hexdigest(),documents=len(folds),folds=folds)
+    if claims:
+        weak=[(folds[h],ident,v,role) for h,ident,v,role in _weak_examples(claims,records,store,counts)]
+        metrics,bundle=_evaluate(tasks["column"],weak)
+        bundle["weak_training_only"]=weak
+        metrics["archive"]=store.put(json.dumps(bundle,sort_keys=True,separators=(",",":")).encode())
+        output["tasks"]["column_augmented"]=metrics
     for task in ("column","unit","jorc","material","scope","cross_page"):
         metrics,bundle=_evaluate(tasks[task])
         metrics["archive"]=store.put(json.dumps(bundle,sort_keys=True,separators=(",",":")).encode())
         output["tasks"][task]=metrics
     return output
+
+
+def _weak_examples(claims, records, store, counts):
+    """Training-only positions. Never distribute one claim label to its neighbouring markers."""
+    import gzip
+    from decimal import Decimal
+    raw=store.read(claims)
+    data=json.loads(gzip.decompress(raw) if raw.startswith(b"\x1f\x8b") else raw)
+    anchors={r["sha"]:r for r in records}
+    pages={}
+    cache=DocumentCache()
+    seen=set()
+    for project in data["projects"]:
+        for item in project["observations"]:
+            counts["claims"]+=1
+            h=item.get("source_sha256")
+            page=item.get("pdf_page")
+            role=_column(item["variable"])
+            if not role or h not in anchors or not page:
+                continue
+            if h not in pages:
+                pages[h]=cache.pdf(store.read(h),h).pages
+            if not 1<=page<=len(pages[h]):
+                continue
+            source=pages[h][page-1].replace(",","")
+            markers=[str(x).replace(",","") for x in item.get("page_markers",[])]
+            token=re.compile(r"(?<![\d.])"+re.escape(format(Decimal(str(item["value"])).normalize(),"f"))+
+                             (r"0*" if "." in format(Decimal(str(item["value"])).normalize(),"f") else r"(?:\.0+)?")+
+                             r"(?!\d|\.\d)")
+            if not markers or not all(x in source for x in markers):
+                continue
+            lines=[s for s in source.splitlines() if len(token.findall(s))==1 and len(re.findall(r"\d+(?:\.\d+)?",s))>=2]
+            if len(lines)!=1:
+                continue
+            line=lines[0]
+            key=h,page,line,str(item["value"])
+            if key in seen:
+                continue
+            seen.add(key)
+            counts["weak_aligned"]+=1
+            offset=source.index(line)
+            vector=features(dict(header=source[max(0,offset-300):offset],caption=line,geometry={},
+                                 literal=str(item["value"]),adjacent_rows=[]))
+            vector["inline_position"]=token.search(line).start()/len(line)
+            yield h,sha256(repr(key).encode()).hexdigest(),vector,role

@@ -624,3 +624,25 @@ PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R336" "$OUT
 ```
 
 退出碼 2 表示正式重播仍受阻。只在另建候選時執行 `census refresh-sources --review-all`，不得用新回應取代重播指紋。影子評估呼叫 `evidence_learning.shadow_experiment(database, board, store)`，參數依序為收據 SHA 對應的 SQLite Path、R336 census.json 物件和 ContentStore。輸出模型權重及留出預測僅寫入 CAS。
+
+## R338 全案 Census 展示候選
+
+[補值結果與未完成條件](../research/census_missing_r338.md) · [數字與指紋](../research/round_summary_r338.json) · [逐格處置](../research/census_missing_cells_r338.json.gz) · [覆核證據](../research/census_review_evidence_r338.json.gz)
+
+下列命令對 R337 的所有缺格重新判定。既有值和已證明不適用的格子受保護。三個採集指紋必須一起提供，或一起省略以啟動新一輪公開擷取。離線重播須使用相同的 R319 輸入、R337 封存、研究 SQLite 與含證據及模型物件的 CAS。輸出目錄須為新路徑。
+
+```bash
+PYTHONPATH=src OMP_THREAD_LIMIT=1 python -B -m au_ree_v3 census complete \
+  --all-projects --all-fields --discover-sources --refresh-existing --replay-originals \
+  --rebuild-evidence --recalculate-all --train-extraction --until-exhausted \
+  --baseline "$R319" --checkpoint "$R337" --sources "$SOURCES" --assets "$CAS" \
+  --database "$DATABASE" --out "$OUT" \
+  --publication-intake-sha256 3cf391b94e75474366339ace1046323ccf63352ad2e661ee13e56bd91926984d \
+  --government-requery-sha256 d104030b23b9002d41221d2a809a5097471e764c37a4005f6e2a43b54dcf880d \
+  --refresh-sha256 a91028f2ff41dfb98b7191972a9687d25ca7ba94ccfc5ba2bda3696d50c79ed1 \
+  --discovery-sha256 6708618b676d09ce191dc97b5e0c93ea86918d53b935a4bc5256f911eb48f8e9 \
+  --claims-sha256 401a9b8e6ca305ea5683264f48d95f96dc9e0ee21ce4e8bf61a84bc4602baa43
+PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R337" "$OUT"
+```
+
+固定點只涵蓋已取得的輸入與現行可執行規則。額外探索由既有登錄、發行人及交易所公開索引出發，發行人站內連結以兩層為限。個別網域拒絕存取後停止該網域的後續請求。不同日期、範圍、品位分母或未能驗證的引文保留待核。歷史標記只用於同文件分組的影子訓練。正式科學重播受阻時命令會傳回 2，候選檢查仍須逐項核對。

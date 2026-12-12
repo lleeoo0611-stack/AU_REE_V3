@@ -192,6 +192,12 @@ def _species_review(field, gate, anchor, inventory, survey, proof):
         native = survey.pages(anchor["sha256"])[anchor["page"] - 1].translate(
             str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
         )
+        other = [x for x in inventory.get("species_pages",{}).get(field,[])
+                 if x[:2]!=[anchor["sha256"],anchor["page"]]]
+        if other:
+            proof["other_species_pages"] = len(other)
+            proof["unlinked_species_example"] = other[0]
+            return None
         if token not in re.sub(r"\s+", "", native.lower()) and not any(token in s.lower() for s in labels):
             return ABSENT, proof | {
                 "table_id": anchor["table_id"],
