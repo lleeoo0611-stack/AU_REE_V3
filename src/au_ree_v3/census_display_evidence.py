@@ -953,3 +953,36 @@ def resource_facts(inputs, pid, pending, scoped_editions, survey, project, publi
 
 def evidence_timezone(manifest):
     return ZoneInfo(manifest["timezone"])
+
+
+def replay_study_milestones(project, inputs, scope, registry, survey, manifest):
+    """Revalidate historical study anchors missed by page-text matching, for dated display only."""
+    studies = [item for item in project["cells"]["latest_study"]["entries"]
+               if item["origin"] == "PUBLISHED_MILESTONE" and item.get("scope")]
+    if not studies or "census_historical_study_releases_v1" not in inputs:
+        return
+    pid, cutoff = project["project_id"], manifest["cutoff"]
+    sources = {(pid, h): edition for h, edition in scope.items()}
+    # Some older acquisitions are indexed by their original receipt rather than
+    # the refreshed edition. The historical reader checks the exact receipt and alias.
+    for item in studies:
+        proof = item["evidence"]
+        old = proof.get("metadata", {}).get("historical_capture_sha256")
+        if old and (edition := survey.editions_by_capture.get(old)) and edition["sha256"] == proof["sha256"]:
+            sources[pid, proof["sha256"]] = edition
+    facts = study_facts(inputs, sources, registry, survey, evidence_timezone(manifest), cutoff)
+    for owner, stage, day, basis, subject, proof in facts:
+        if owner != pid or stage not in STUDY_STAGES | {"BFS"}:
+            continue
+        public = proof.get("published_at")
+        decision = proof.get("metadata", {}).get("temporal_decision_id")
+        if not (day and public and day <= public <= cutoff and decision):
+            continue
+        for item in studies:
+            if (item.get("context", {}).get("stage") == stage and item["statement_date"] == day
+                    and item["scope"] == subject and item.get("date_basis") == basis
+                    and item["value"] == f"{stage} · {day}"
+                    and all(item["evidence"].get(k) == proof[k] for k in
+                            ("sha256", "quote", "locator", "page", "published_at"))):
+                yield {**item, "evidence": proof}, dict(published_at=public, publication_sort_day=public,
+                                                        temporal_decision_id=decision)

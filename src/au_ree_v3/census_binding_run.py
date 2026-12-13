@@ -934,6 +934,7 @@ def _write_iteration(out, board, files, parent, report, stamp, closeout):
         "implementation": {name: digest(Path(__file__).with_name(name).read_bytes()) for name in (
             *(("census_completion.py","census_discovery.py","census_balance.py","census_statement_link.py","census_species_match.py","evidence_learning.py",
                "table_geometry.py","pdf_parse_cache.py","source_link_discovery.py","table_role_model.py") if "completion" in stamp else ()),
+            "census_issuer_contacts.py", "census_display_evidence.py", "resource_display_layout.py",
             "census_linked_inputs.py", "census_class_lanes.py", "census_estimate_scope.py", "resource_mass_column.py",
             "resource_table_binding.py", "census_resource_quantity_lanes.py", "resource_statement_qualifiers.py",
             "source_refresh.py", "source_inventory.py", "sources.py", "census_recalculation.py",

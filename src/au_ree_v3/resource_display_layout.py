@@ -441,3 +441,87 @@ def reviewed_layout_records(cases, *, editions, projects, content, cache):
     if len(set(core)) != len(core):
         raise ValueError("Ambiguous resource alternatives must stay in the Census evidence panel")
     return tuple(records)
+
+
+def reviewed_indicated_predecessor(lines, page, inferred, selected):
+    """Reopen a companion ore subtotal within an already verified two-class panel."""
+    metadata = inferred["metadata"]
+    panel = metadata["table_panel"]
+    group = metadata["classification_group"]
+    start = panel["start"]
+    first = group["prior_subtotal"]["line"]
+    last = group["total"]["line"]
+    if (start["physical_page"] != page or selected["locator"] != f"PDF page {page}, line {start['line']}"
+            or selected["quote"] != flatten_report_text(start["text"])
+            or selected["metadata"]["measurement_locator"] != group["total"]["locator"]
+            or not 0 < start["line"] < first < last <= len(lines)
+            or lines[start["line"] - 1].strip() != start["text"]
+            or not _RESOURCE.search(start["text"]) or _EXCLUDED.search(start["text"])):
+        raise ValueError("The prior subtotal is not inside the selected statement")
+    spans = {i: layout_line_spans(lines[i - 1], page, i, disjoint=True) for i in range(start["line"] + 1, first + 1)}
+    category = _one([s for parts in spans.values() for s in parts if s.text.lower() == "classification"],
+                    "Expected one classification header before the subtotal")
+    head = category.line
+    unit = _one([s for s in spans[head] if s.text.lower() == "tonnes"], "Expected an ore tonnage header")
+    million = _one([s for s in spans.get(head - 1, ()) if s.text.lower() == "million" and column_spans_overlap(unit, s)],
+                   "The resource mass is not expressed in millions of tonnes")
+    rail = (million.start_column, million.end_column)
+    case = {"page": page, "row_line": group["subtotal"]["line"]}
+    spec = {"header_line": head, "previous_subtotal_line": first, "total_line": last}
+    if (_grouped_inferred_mass(lines, case, {"rail": rail}, panel, spec) != group
+            or inferred["locator"] != group["subtotal"]["locator"]
+            or flatten_report_text(lines[group["subtotal"]["line"]-1]) != inferred["quote"]
+            or _EXCLUDED.search(" ".join(lines[start["line"]:last]))
+            or any(_TABLE_HEADING.match(text) for text in lines[start["line"]:last])):
+        raise ValueError("The selected class partition failed original-table replay")
+    labels = [s for i in range(head + 1, first) for s in spans[i] if column_spans_overlap(category, s)]
+    label = _one(labels, "Expected only one indicated class before the inferred block")
+    if label.text.lower() != "indicated":
+        raise ValueError("A different resource category precedes the inferred block")
+    parts = [_one([s for s in spans[i] if _inside(s, rail) and re.fullmatch(NUMBER, s.text)],
+                  "Missing or ambiguous ore mass") for i in range(head + 1, first) if spans[i] and spans[i] != (label,)]
+    subtotal = group["prior_subtotal"]
+    printed = _one([s for s in spans[first] if s.to_dict() == subtotal], "Missing reported subtotal")
+    if len(parts) < 2 or not _subtotal_overlaps(printed, parts):
+        raise ValueError("The indicated components do not reconcile at printed precision")
+    return dict(classification=label.to_dict(), components=[s.to_dict() for s in parts], subtotal=subtotal,
+                heading=[million.to_dict(), unit.to_dict()], companion=group, total=group["total"])
+
+
+def corroborated_indicated_mass(document, inferred, selected, day):
+    """Match a directly stated class mass to the year, cutoff and complete printed class series."""
+    source, page = inferred["metadata"], inferred["page"]
+    lines = document.pages[page - 1].splitlines()
+    first = source["ore_heading"]["line"]
+    head = layout_line_spans(lines[first - 1], page, first, disjoint=True)
+    cut = source["selected_cutoff"]["metadata"]["cutoff"]
+    chemistry = cut["analyte"]
+    if (not day or cut.get("unit") != "%" or not chemistry or source["parent_scope"] != selected
+            or not 1 < first <= len(lines) or selected["quote"] not in flatten_report_text(" ".join(lines[:first-1]))
+            or any(source[k]["quote"] not in flatten_report_text(" ".join(lines[first:]))
+                   for k in ("effective_date_note", "selected_cutoff"))
+            or day[:4] not in selected["quote"] or not _RESOURCE.search(selected["quote"])
+            or len(head) < 3 or [s.text for s in head[:3]] != ["Resource Category", "Tonnes (Mt)", chemistry + " (%)"]
+            or head[1].to_dict() != source["ore_heading"]):
+        raise ValueError("The scoped grade and tonnage header must match the selected edition")
+    data = [layout_line_spans(line, page, i, disjoint=True) for i, line in enumerate(lines[first:], first + 1) if line.strip()][:3]
+    if ([row[0].text for row in data] != ["Indicated", "Inferred", "Total"]
+            or any(len(row) != len(head) or not all(column_spans_overlap(a, b) for a, b in zip(head, row))
+                   or any(not re.fullmatch(NUMBER, s.text) for s in row[1:]) for row in data)
+            or data[1][0].to_dict() != source["class_label"]
+            or flatten_report_text(lines[data[1][1].line - 1]) != inferred["quote"]
+            or data[1][1].locator != inferred["locator"]
+            or data[2][1].locator != selected["metadata"]["measurement_locator"]):
+        raise ValueError("The selected Inferred and Total rows must bound this class")
+    a, b, total = data
+    text = (f"The {day[:4]} MRE is {total[1].text} Mt at {total[2].text}% {chemistry} ({cut['amount']}% cut-off). "
+            f"It includes {a[1].text} Mt Indicated at {a[2].text}% {chemistry} and {b[1].text} Mt Inferred at {b[2].text}% {chemistry}.")
+    passages = [i for i, body in enumerate(document.pages, 1) if text in flatten_report_text(body)]
+    passage = _one(passages, "Require a matching report statement for the same classes and cutoff")
+    quote = original_resource_quote(document, passage, text)
+    if not quote:
+        raise ValueError("The corroborating statement is not unique")
+    return dict(classification=a[0].to_dict(), subtotal=a[1].to_dict(), heading=head[1].to_dict(),
+                companion=b[1].to_dict(), total=total[1].to_dict(), total_reconciled=_subtotal_overlaps(total[1], (a[1], b[1])),
+                restatement={"page": passage, "locator": quote.locator, "quote": quote.text},
+                selected_cutoff=source["selected_cutoff"], effective_date=source["effective_date_note"])

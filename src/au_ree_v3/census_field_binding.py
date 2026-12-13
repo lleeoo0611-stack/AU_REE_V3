@@ -11,6 +11,7 @@ from .development import STUDY_STAGES, review_development_language, study_result
 from .geography import transform_site_to_wgs84
 from .issuer_status import index_scope_aliases
 from .observations import NUMBER
+from .resource_table_binding import column_spans_overlap, layout_line_spans
 from .researcher_resource_rules import COORDINATES, DESCRIPTIVE, TENEMENT
 
 DESCRIPTIVE_FIELDS = frozenset({"deposit_type", "development_stage", "latest_study", "planned_start",
@@ -360,6 +361,95 @@ def reported_tenement_numbers(text):
     """Return literal identifiers recognized by the registered mining-title parser."""
     codes = {re.sub(r"\s+", "", match[0]).upper() for match in _TITLE.finditer(text)}
     return sorted(code for code in codes if not re.fullmatch(r"[EM]\d+", code))
+
+
+def _project_title_alias(project, registry, cover):
+    """Allow an omitted commodity only when the registered name also appears on the cover."""
+    if cover is not None and not _named(cover, project):
+        return ""
+    alias = re.split(r"\s+(?:kaolin|rare earths?|ree|heavy mineral|critical mineral|niobium|lithium|li)\b",
+                     project.name, maxsplit=1, flags=re.I)[0]
+    if alias == project.name or len(alias) < 5:
+        return ""
+    match = re.compile(rf"^{re.escape(alias)}\b", re.I)
+    ids = {p.project_id for p in registry.values() if any(match.search(n) for n in _project_names(p))}
+    return alias if ids == {project.project_id} else ""
+
+
+def _title_schedule(alias, pages):
+    """Use only titles printed in the exact project lane, never interpolate a reported range."""
+    for page, body in enumerate(pages, 1):
+        header = ()
+        for number, line in enumerate(body.splitlines(), 1):
+            spans = layout_line_spans(line, page, number, disjoint=True)
+            if [span.text.upper() for span in spans[:2]] == ["TENEMENT", "PROJECT"]:
+                header = spans[:2]
+                continue
+            if len(spans) < 2 or not _TITLE.fullmatch(spans[0].text):
+                header = ()
+                continue
+            if (header and spans[1].text.casefold() == alias.casefold()
+                    and all(column_spans_overlap(a, b) for a, b in zip(header, spans[:2], strict=True))):
+                yield page, number, " ".join(line.split()), spans[0].text, header[0].line
+
+
+def _declared_titles(project, registry, pages):
+    alias = _project_title_alias(project, registry, None)
+    if not alias:
+        return
+    literal = re.escape(project.name).replace("–", "[-–/]")
+    declaration = re.compile(rf"\b{literal} consists of (\d+) tenements?\s*,?\s*\(([^)]+)\)", re.I)
+    facts = [(page, " ".join(line.split()), hit) for page, body in enumerate(pages, 1)
+             for line in body.splitlines() if (hit := declaration.search(line))]
+    if len(facts) != 1:
+        return
+    source, statement, match = facts[0]
+    rows = list(_title_schedule(alias, pages))
+    code_set = {row[3] for row in rows}
+    endpoints = set(reported_tenement_numbers(match[2]))
+    if not endpoints or len(code_set) != int(match[1]) or not endpoints <= code_set:
+        return
+    applications = all(re.search(r"\bApplication\b", row[2], re.I) for row in rows)
+    for page, number, quote, code, header in rows:
+        yield page, number, quote, dict(value=code, tenement_codes=[code], binding_basis="REGISTERED_PROJECT_TITLE_SCHEDULE",
+                                       title_confirmation=dict(page=source, quote=statement), title_header_line=header,
+                                       title_subject=alias, basis="申請中 · 非已授予礦權" if applications else "原報識別碼 · 未判定現況")
+
+
+def corroborated_title_statements(project, registry, edition, pages):
+    """Resolve short prospect references only with a second original title witness."""
+    if not pages or project.project_id not in edition["project_ids"]:
+        return
+    yield from _declared_titles(project, registry, pages)
+    if tuple(edition["project_ids"]) != (project.project_id,):
+        return
+    cover = " ".join(pages[0].split())
+    alias = _project_title_alias(project, registry, cover)
+    if not alias:
+        return
+    pattern = re.compile(rf"^(?:the )?{re.escape(alias)} (?:prospect|project|deposit) is (?:located )?within "
+                         r"(?:tenement |licen[cs]e )?", re.I)
+    assertions, witnesses = [], []
+    for page, native in enumerate(pages, 1):
+        for line, raw in enumerate(native.splitlines(), 1):
+            quote = " ".join(raw.split())
+            codes = reported_tenement_numbers(quote)
+            if len(codes) != 1 or _OTHER_SUBJECT.search(quote) or _REFERENCE.search(quote):
+                continue
+            if registered_subject_conflict(quote, "", "", project, registry):
+                continue
+            if (m := pattern.match(quote)) and _TITLE.match(quote, m.end()):
+                assertions.append((page, line, quote, codes[0]))
+            elif re.search(r"\b(?:all work being reported is from|results are reported from solely within)\b", quote, re.I):
+                witnesses.append((page, line, quote, codes[0]))
+    if len({x[-1] for x in assertions + witnesses}) != 1:
+        return
+    for page, line, quote, code in assertions:
+        other = next((w for w in witnesses if w[0] != page), None)
+        if other:
+            yield page, line, quote, dict(value=code, tenement_codes=[code], binding_basis="PROJECT_NAMED_SENTENCE",
+                                        title_confirmation=dict(page=other[0], line=other[1], quote=other[2]),
+                                        title_subject=alias)
 
 
 def _title_value(quote, context, project, edition):

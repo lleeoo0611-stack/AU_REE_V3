@@ -460,6 +460,16 @@ def registered_deposit_description(quote):
     explicit = [code for code, pattern in _DIRECT_TYPES.items() if pattern.search(quote)]
     if len(explicit) == 1:
         return explicit[0], APPROVED_LABELS[explicit[0]]
+    # A drill result may have a superscript citation flattened into the
+    # mineralisation token. Preserve the raw quote and require a direct host
+    # assertion, not a planned test, survey target or inferred mechanism.
+    if re.search(
+            r"\bdrilling (?:has )?(?:highlighted|intersected|identified|confirmed) "
+            r"(?:(?:broad |shallow |multiple )?zones? of )?(?:shallow,? )?(?:flat[- ]l(?:ay|y)ing )?"
+            r"clay[- ]hosted (?:REE|rare earths?) minerali[sz]ation(?:\d{1,2})?(?=\s|[.,;]|$)",
+            quote, re.I) and not re.search(
+                r"\b(?:if|target\w*|regionally|adjacent|nearby|other|elsewhere|conceptual|analogue)\b", quote, re.I):
+        return "iac", APPROVED_LABELS["iac"]
     synonyms = {
         "placer": r"(?:alluvial|placer)(?: heavy mineral| REE)? deposits?",
         "iac": r"(?:ionic clays?|(?:regolith[- ]hosted clay|clay[- ]hosted) (?:rare earths?|REE)(?: element)? (?:deposits?|mineralisation|resources?))",

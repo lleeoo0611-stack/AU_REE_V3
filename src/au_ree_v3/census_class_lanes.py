@@ -72,6 +72,51 @@ def _selected_group(page, anchor, inferred):
         return header, rows, None
 
 
+def _indicated_offer(anchor, inferred, page, clock, survey):
+    """Only retain a reported Indicated row. Do not subtract Inferred from Total."""
+    source, witness = anchor["evidence"], inferred["evidence"]
+    meta = witness.get("metadata", {})
+    if (inferred.get("origin") != "AS_REPORTED_RESOURCE" or inferred.get("material") != "WHOLE_ORE"
+            or inferred.get("unit") != "Mt" or inferred.get("raw_unit") != "Mt"
+            or inferred.get("category") != "INFERRED_ONLY" or inferred.get("basis") not in ("", "ORE")
+            or not anchor.get("scope") or "OCR_UNCHECKED" in inferred["badges"]
+            or (anchor.get("statement_date") and inferred.get("statement_date")
+                and anchor["statement_date"] != inferred["statement_date"])):
+        return
+    from .resource_display_layout import corroborated_indicated_mass, reviewed_indicated_predecessor
+    lines = page.splitlines()
+    try:
+        if "classification_group" in meta:
+            proof = reviewed_indicated_predecessor(lines, source["page"], witness, source)
+            companion = proof["companion"]["subtotal"]
+        elif ("class_label" in meta and anchor["scope"] == inferred["scope"]
+              and anchor.get("statement_id") == inferred["statement_id"]):
+            document = survey.document(source["sha256"])
+            if not document or document.source_sha256 != source["sha256"]:
+                return
+            proof = corroborated_indicated_mass(document, witness, source, inferred["statement_date"])
+            companion = proof["companion"]
+        else:
+            return
+        raw = proof["subtotal"]
+        value = raw["text"]
+        point, low, high = reported_interval(value)
+        if point <= 0 or companion["text"] != inferred["raw_value"] or companion["text"] != inferred["value"]:
+            return
+    except (ValueError, KeyError, IndexError):
+        return
+    details = dict(parent_scope=source, indicated_class=proof, inferred_witness=witness,
+                   temporal_decision_id=clock["temporal_decision_id"], display_only=True)
+    evidence = dict({**source, **clock}, metadata=details, locator=raw["locator"],
+                    quote=" ".join(lines[raw["line"]-1].split()))
+    item = entry(value, "AS_REPORTED_RESOURCE", evidence, unit="Mt", raw_unit="Mt", basis="ORE",
+                 category="INDICATED_ONLY", material="WHOLE_ORE", scope=anchor["scope"],
+                 statement_id=anchor["statement_id"], statement_date=inferred["statement_date"] or anchor["statement_date"],
+                 native_precision=[str(low), str(high)])
+    return dict(evidence, entry=item, candidate_value=value, rule_id=SCOPE, eligible_rule_set=[LABEL],
+                blocking_reason="", read_method=["text_layer","table_structure"], source_role="ORIGINAL", attempt_result="LOCATED")
+
+
 def class_subtotals(project,scope,survey,qualified,cutoff):
     cells = project["cells"]
     anchors = cells["mre_scope"]["entries"]
@@ -93,6 +138,10 @@ def class_subtotals(project,scope,survey,qualified,cutoff):
     if not clock or not anchor.get("statement_id") or not 1<=pg<=len(survey.pages(h)):
         return
     page = survey.pages(h)[pg-1]
+    if not cells["mi_ore_mt"]["entries"]:
+        if offer := _indicated_offer(anchor, inf[0], page, clock, survey):
+            yield "mi_ore_mt", offer
+            return
     bound = _selected_group(page, anchor, inf[0])
     if not bound:
         return
