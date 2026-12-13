@@ -12,7 +12,7 @@ from au_ree_v3.census_field_binding import FIELD_RULES, newest_binding, resolve_
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.deposit_classification import INTERPRETED_SHA, INTERPRETED_VERSION
 from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
-from descriptive_evidence import clean, geology, names, proof_day, publication, verified_source_date
+from descriptive_evidence import PROSPECT_NOTE as NOTE, locate, clean, geology, names, proof_day, publication, verified_source_date
 from descriptive_run import as_entry
 
 FIELD = "deposit_type"
@@ -38,9 +38,6 @@ EXCLUDE = re.compile(
     r"model|similar|other|targets?|nearby|adjacent|differ|would|denies|not|no)\b",
     re.I,
 )
-NOTE = "限同版原報的具名礦區或礦點，依既有賦存詞彙展示，不外推至整案或推定離子吸附。"
-
-
 def aliases(i):
     # Remove commodity qualifiers only for unique names in the same project registry.
     def stem(p):
@@ -55,14 +52,6 @@ def aliases(i):
     if len(name) >= 4 and sum(stem(p).casefold() == name.casefold() for p in z.registry.values()) == 1:
         return {name.casefold()}
     return set()
-
-
-def locate(body, p, quote):
-    if body.count(quote) == 1:
-        start = body.index(quote)
-        return dict(
-            page=p, quote=quote, locator=f"PDF page {p}, folded characters {start}:{start + len(quote)}"
-        )
 
 
 def relations(i, pages):

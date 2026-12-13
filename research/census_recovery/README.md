@@ -130,3 +130,16 @@ python -B research/census_recovery/resume.py --fill --workspace /workspace/au-re
 - 依原件 SHA 重用頁面索引。每份原件依專案、版本、證據與規則分別判定。適用的政策及輸入指紋由程式讀取。`--rules <版本.json>` 可另附已核准的規則版本標籤，例如 `{"coordinates":"revision-2"}`，只使指定家族失效，不改變研究門檻。續跑時沿用相同版本檔。欄位家族見 `resume.policies`。更換父版時另用新工作區與對應 CAS。
 - 對父版未決格依前置條件排序。只在候選證據、前置值、規則或阻礙條件改變時重新判定。研究用途與展示分開，地質文獻的歷史示意組成須有唯一礦床定位，排除於現行氧化物計數、彙總及 MCDA 之外。
 - 末端核對原件、正式條目、全部格位、證據差異、CSV 和工作簿後，才更新本機 `current.json`。依其 `candidate` 查 `generations/<candidate>/balance.json`，依 `inputs` 在 CAS 查來源和各次判定。執行成本與重用次數見 `runs/`。只有候選資料會改變。公開資料重建沿用上節流程，將迴圈改成 `for tag in r345 r346 r347`，最後依 R347 收據核對候選 SHA。原件查核仍需工作 CAS。
+
+### 發行人目錄與同版回讀（R348）
+
+本輪沿用 R347 的 93 案、45 欄和台北時間 2026-12-13 截日。請在空工作目錄掛入前版的 CAS、imports 與 intake 快照。沿用前節環境，設定 X 為新工作目錄。使用已有封存時，從本輪摘要的 `engineering.delivery.inputs` 在 CAS 取回清冊，按 `captures` 的檔名及 SHA 還原 intake 和 publishers/2026-12-13 下的相對檔案。匯入指標須一併保留。勿將新抓的版本當成凍結快照。
+
+```bash
+python -B research/census_recovery/resume.py --fill --workspace "$X" --round 348
+```
+
+* 新一批來源取得才加 `--update`。相同公告目錄每截日最多查一次，保留先前回應。依未滿足的欄位篩選已登記的發行人站點，網址限制、失敗紀錄、檔案 SHA、收據和時間審查沿用原流程。目錄有搜尋深度與數量上限，未取件連結列在 `complete.json`。重跑前會驗證快照。
+* 只有可回讀的發行人索引、同一份 PDF 的直接連結和一致的上架日才用於排列礦權表。原件表內的權利日期另存。礦點描述保留個別礦點範圍、雙重原文定位和既有分類。新舊值不同時，查 `inputs` 下的 `revision_review` 物件。這些差異僅待覆核，不更動已選值。
+* `balance.json` 的 `ledger` 可查每格 `recheck.evidence.trace` 的線索份數、缺少的輸入及阻礙。程式只對新增的可採用原件與缺格使用正式的展示讀取器。已填欄的新讀法另計。正式科學層及發布指標不變。
+* 公開重播承接 R344，依序套用 r345、r346、r347、r348 的差異。執行 `PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremental.py` 核對逐格差異與 91 筆正式值。工作簿建立時間不列入跨工作區的科學指紋。

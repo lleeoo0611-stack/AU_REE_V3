@@ -523,6 +523,7 @@ def route_editions(editions, index, survey, projects, jobs):
                     pid not in row["project_ids"],
                     td["cutoff"] != z.board["cutoff"],
                     not td["publication_date"],
+                    pid not in row.get("issuer_listing", {}),
                     td["earliest_proven_public_date"] or "",
                     row["receipt_sha256"],
                 )
@@ -558,6 +559,10 @@ def routed(domain, idx, pid):
         return bool(roles.get("oxide"))
     if domain in {"plans", "latest_study"} and not roles.get("study"):
         return False
+    if domain == "deposit_type":
+        reg = z.registry[pid]
+        if reg.developer and reg.name.startswith(reg.developer.split()[0] + " "):
+            return True
     return pid in idx["aliases"] or domain in {"issuer_website", "coordinates", "listing"}
 
 
@@ -586,6 +591,11 @@ def read_project(pid, fields, scopes, index, rules, jobs, survey, cache):
                 for f in {"plans": ("latest_study", "product"), "species": ("mre_scope",)}.get(lane, ())
             ]
             params = [pid, ed, sorted(columns), rules[lane], digest(as_json(deps))]
+            if lane in ("table", "species"):
+                roles = index[h]["roles"]
+                params.append([roles.get(k) for k in (("oxide",) if lane == "species" else ("statement", "oxide"))])
+                if lane == "table" and "mre_status" in columns:
+                    params.append(index[h]["aliases"].get(pid))
             row, ref = jobs.run(
                 lane, params, lambda: extract(lane, pid, ed, survey, columns, index[h], cache)
             )
@@ -784,6 +794,40 @@ def review_reason(row, scope, leads, history, signals, index, pid):
     return row["reason"]
 
 
+def binding_trace(row, audit, operands, scope, history, conflict):
+    """Distinguish broad page cues from actual readings, candidates and formula inputs."""
+    calc = audit.get("calculation", {})
+    missing = sorted(calc.get("missing", [key for key, values in operands.items() if not values]))
+    signals = audit["signals"]
+    gaps = sorted(h for h, x in history.items() if not x["available"])
+    if "selected" in audit:
+        gate = "selected"
+    elif conflict:
+        gate = "statement or value conflict"
+    elif row["category"] == "RULE_LIMIT":
+        gate = "existing description policy limit"
+    elif row["category"] == "ACCESS_BLOCK":
+        gate = "access restricted"
+    elif not scope:
+        gate = "no eligible project edition"
+    elif "mre_scope" in missing:
+        gate = "resource scope"
+    elif calc.get("rejected"):
+        gate = "calculation validation"
+    elif missing:
+        gate = "missing prerequisite"
+    elif audit["candidate_count"]:
+        gate = "selection or evidence validation"
+    elif not audit["readings"]:
+        gate = "no routed reading"
+    elif signals:
+        gate = "page cue without bound value"
+    else:
+        gate = "no field cue"
+    return dict(gate=gate, missing_inputs=missing, editions=len(scope), historical_gaps=gaps,
+                cue_sources=len({h for h, marks in signals if marks}), readers=len(audit["readings"]))
+
+
 def process_board(parent, work, editions, index, rules, jobs, view, cache):
     from oxide_exclusions import conflicting_entries
     from descriptive_run import NEED
@@ -865,8 +909,6 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
                 digest(as_json(operands)),
                 stamps,
                 conflicts.get(key),
-                row["category"],
-                row["reason"],
             ]
             data, stamp = jobs.run(
                 "decision",
@@ -897,6 +939,7 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
                 reason = "缺同版輸入 " + "、".join(missing) + "。" + reason
             elif field in NEED and not reason:
                 reason = NEED[field]
+            ev["trace"] = binding_trace(row, ev, operands, scope, history, conflicts.get(key))
             reviewed[key] = dict(
                 project_id=pid, column_id=field, lane=row["group"], reason=reason, evidence=ev
             )

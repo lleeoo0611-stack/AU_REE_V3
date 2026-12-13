@@ -633,3 +633,97 @@ def coordinate_leads(page, project):
         if pair:
             accepted = _named(context,project) and (_POSITION.search(context) or _named(line,project))
             yield i+1, line.strip(), context, pair, bool(accepted)
+
+
+def named_schedule_rows(lines, page, name, others):
+    """Accept only explicit project/title pairs under one aligned heading."""
+    heading = None
+    matches = []
+    for n, line in enumerate(lines, 1):
+        spans = layout_line_spans(line, page, n, disjoint=True)
+        if not spans:
+            continue
+        labels = [s.text.casefold() for s in spans]
+        if set(labels[:2]) == {"project", "tenement"} and "status" in labels:
+            if matches:
+                return []
+            heading = (n, spans, labels)
+            continue
+        if not heading:
+            continue
+        header_line, headers, columns = heading
+        a, b = columns.index("project"), columns.index("tenement")
+        if len(spans) < 2 or not name.fullmatch(spans[a].text):
+            if matches:
+                if b == 1 and reported_tenement_numbers(spans[0].text):
+                    return []
+                heading = None
+            continue
+        if any(other.fullmatch(spans[a].text) for other in others):
+            return []
+        status = headers[columns.index("status")]
+        state = [span.text for span in spans if column_spans_overlap(status, span)]
+        if len(state) != 1 or state[0].casefold() not in {"active", "granted", "pending", "application"}:
+            return []
+        code = reported_tenement_numbers(spans[b].text)
+        if (len(code) != 1 or code[0] != re.sub(r"\s+", "", spans[b].text.upper())
+                or not all(column_spans_overlap(headers[j], spans[j]) for j in (a, b))
+                or re.search(r"\b(?:former|expired|surrendered|not active)\b", line, re.I)):
+            return []
+        matches.append((n, code[0], header_line))
+    return matches
+
+
+def prospect_caption(project, cover):
+    """Issuer-prefixed registry name with two commodities in either printed order."""
+    if not project.developer or not project.listing_code:
+        return
+    issuer = project.developer.split()[0]
+    if len(issuer) < 4 or project.developer.casefold() not in cover.casefold():
+        return
+    if not re.search(rf"\bASX\s*:\s*{re.escape(project.listing_code)}\b", cover, re.I):
+        return
+    match = re.fullmatch(rf"{re.escape(issuer)} (.+?) (\w+)[–/-](\w+) Project", project.name, re.I)
+    if not match:
+        return
+    location, a, b = map(re.escape, match.groups())
+    products = rf"(?:{a}[–/-]{b}|{b}[–/-]{a})"
+    anchors = re.findall(rf"\bTable \d+[.:] {location} {products} Prospect summary\b", cover, re.I)
+    if len(anchors) == 1:
+        return match[1], anchors[0]
+
+
+def confirmed_prospect_host(project, cover, body):
+    """Join a confirmed discovery to repeated, same-prospect wording on the same page."""
+    origin = prospect_caption(project, cover)
+    if not origin:
+        return
+    location, caption = origin
+    issuer = re.escape(project.developer.split()[0])
+    discovery = re.compile(
+        rf"\b{issuer} has (?:identified|confirmed|discovered) (?:significant )?"
+        r"(?:rare earth element|REE) minerali[sz]ation in (?:the )?clay[- ]rich,? weathering profile "
+        rf"at (?:the )?(?P<child>[A-Za-z][\w -]{{1,40}}) Prospect (?:on|in) (?:the )?{re.escape(location)}\b",
+        re.I,
+    )
+    for first in discovery.finditer(body):
+        child = first['child']
+        _, header, table = cover.split(caption)[0].rpartition("Prospect ")
+        if not header or len(table) > 1600:
+            continue
+        if not re.search(rf"\b{re.escape(child)}\b", table):
+            continue
+        second = re.search(
+            rf"\b{issuer} (?:completed [\d,]+ (?:drill )?holes|reported drilling results) at (?:the )?{re.escape(child)} Prospect "
+            r"[^.;]{0,110}\bclay[- ]hosted (?:REE|rare earth element) minerali[sz]ation\.",
+            body[first.end():first.end()+680], re.I)
+        if not second:
+            continue
+        quote = body[first.start():first.end()+second.end()]
+        if len(re.findall(r"\bProspect\b", quote, re.I)) != 2 or re.search(
+                r"\b(?:no|not|regional|adjacent|elsewhere|potential|targeted|proposed|other|unconfirmed)\b",
+                quote, re.I):
+            continue
+        meaning = descriptive_value("deposit_type", quote)
+        if meaning and meaning["code"] == "iac":
+            yield quote, child + " Prospect", meaning, table + caption
