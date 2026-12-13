@@ -9,8 +9,8 @@ from .researcher_resource_rules import cutoff_receipt
 
 _SUB = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 _HEADER = re.compile(
-    r"category|classification|class|type|tonnes?|tonnage|ore|grade|contained|mass|mt|kt|t|%|ppm|"
-    r"[a-z]{1,2}\d?o\d+|TREO|NdPr|DyTb|HREO|MREO|REO|CREO|LREO|density|SG|BD|HM|Zircon|Rutile|Leucoxene|Ilmenite|Monazite|Xenotime|cut[- ]?off",
+    r"category|classification|class|type|concentrate|tonnes?\d*|tonnage|ore|grade|contained|mass|mt|kt|t|%|ppm|"
+    r"[a-z]{1,2}\d?o\d+|TREO|NdPr|DyTb|HREO|MREO|REO|CREO|LREO|density|SG|BD|(?:[TV]?HM|HMC)\d*(?:\((?:Mt|kt|t))?|Material|Zircon|Rutile|Leucoxene|Ilmenite|Monazite|Xenotime|cut[- ]?off",
     re.I,
 )
 _UNIT = re.compile(r"(?<!\w)(ppm|%|Mt|kt|t|tonnes?)(?!\w)", re.I)
@@ -25,6 +25,11 @@ _NOTE = re.compile(r"^\s*(?:notes?\b|[¹²³⁴⁵⁶⁷⁸⁹]|\d[.)]\s+[A-Za-z
 _ROLE = re.compile(r"\b(?:[a-z]{1,2}\d?o\d+|TREO|NdPr|DyTb|HREO|MREO)\b", re.I)
 
 
+_OTHER_MASS = re.compile(r"\b(?:[TV]?HM|HMC|Zircon|Rutile|Leucoxene|Ilmenite|Monazite|Xenotime|concentrate)\d*\b", re.I)
+_CONTINUED = re.compile(r"\(?\bcontinued\b\)?", re.I)
+_CAPTION = re.compile(r"^\s*table\s+[a-z\d]|\b(?:resource estimate|ore reserve|exploration target)s?\b", re.I)
+
+
 def _center(w):
     return (w[0] + w[2]) / 2
 
@@ -34,7 +39,17 @@ def _label(w):
 
 
 def _header(words):
-    return [w for w in words if _HEADER.fullmatch(_label(w)) or _ROLE.search(_label(w))]
+    hits = []
+    for i, w in enumerate(words):
+        label = _label(w)
+        if not (_HEADER.fullmatch(label) or _ROLE.search(label)):
+            continue
+        # Preserve a detached operator even if its second analyte falls in the next lane.
+        if _ROLE.search(label):
+            if i + 1 < len(words) and re.fullmatch(r"[-+−–/]", words[i + 1][4]):
+                w = (*w[:4], w[4] + " " + words[i + 1][4], *w[5:])
+        hits.append(w)
+    return hits
 
 
 def _columns(levels):
@@ -66,12 +81,14 @@ def _measurement(label, word):
     unit = next(iter(units)) if len(units) == 1 else ""
     if word.endswith("%") and unit and unit != "%":
         unit = ""
+    if _OTHER_MASS.search(label) or re.search(r"\bTREO\s*[-+−–/]|[-+−–/]\s*TREO\b", label, re.I):
+        return "", unit
     species = _ROLE.findall(label)
     role = ""
     if len(species) == 1:
         chem = species[0].lower()
         if chem == "treo":
-            role = "treo_grade" if unit in {"%", "ppm"} else "treo_kt"
+            role = "treo_grade" if unit in {"%", "ppm"} else "treo_kt" if unit else ""
         elif chem in {"ndpr", "dytb", "mreo"}:
             role = {"ndpr": "ndpr", "dytb": "hree_dytb", "mreo": "magnet_reo"}[chem]
         elif chem[-1].isdigit():
@@ -139,13 +156,46 @@ def _start(sha, page, line, method, levels, before):
     }
 
 
+def _continuation(active, lines):
+    """Consume only a repeated, explicitly continued caption before a page-edge header or row."""
+    if not active or not lines or not active["cells"] or active["ambiguous"]:
+        return None, 0
+    if any(c["classification"] == "total" for c in active["cells"]):
+        return None, 0
+    first = " ".join(lines[0].split())
+    if _CONTINUED.search(first):
+        title = " ".join(_CONTINUED.sub("", first).split()).replace(" :", ":")
+        if re.match(r"table\s+[a-z]?\d", title, re.I) and title.casefold() == active["title"].casefold():
+            return active, 1
+        return None, 0
+    # Keep an uncaptioned page-edge reconciliation as a diagnostic only.
+    if not _CLASS.match(first) and not _header_like(first):
+        return None, 0
+    return active, 0
+
+
+def _header_like(text):
+    return not _CAPTION.search(text) and len([x for x in text.split() if _HEADER.fullmatch(x.strip("():"))]) >= 2
+
+
+def _aligned_row(table, row):
+    centers, edges, _ = table["geometry"]
+    nums = [w for w in row if _TOKEN.fullmatch(w[4])]
+    if len(nums) != len(centers) or not _CLASS.fullmatch(" ".join(w[4] for w in row[:row.index(nums[0])])):
+        return False
+    return all(abs(_center(w) - center) <= min(abs(bound - center) for bound in edges)
+               for w, center in zip(nums, centers, strict=True))
+
+
 def _page(sha, page, words, method, active, tables):
     lines, groups = word_rails(words, text=lambda w: w[4], box=lambda w: w[:4])
-    i = empty = 0
+    active, i = _continuation(active, lines)
+    diagnostic = bool(active and not i)
+    empty = 0
     while i < len(lines):
         text, row = lines[i], groups[i]
         numeric = [w for w in row if _TOKEN.fullmatch(w[4])]
-        if _EXCLUDE.search(text) or _NOTE.match(text):
+        if _EXCLUDE.search(text) or _NOTE.match(text) or _CAPTION.search(text):
             if active and _NOTE.match(text):
                 active["notes"].append(" ".join(text.split()))
             active = None
@@ -154,28 +204,33 @@ def _page(sha, page, words, method, active, tables):
             levels = [_header(row)]
             while (
                 i + 1 < len(lines)
+                and not _CAPTION.search(lines[i + 1])
                 and _header(groups[i + 1])
                 and not any(_TOKEN.fullmatch(w[4]) for w in groups[i + 1])
             ):
                 i += 1
                 levels.append(_header(groups[i]))
             new = _start(sha, page, begin + 1, method, levels, lines[max(0, begin - 6) : begin])
-            if active and begin < 3 and active["page"] < page and new["geometry"][2] == active["geometry"][2]:
+            if (active and begin <= 1 and active["page"] < page and new["geometry"][2] == active["geometry"][2]
+                    and i + 1 < len(lines) and _aligned_row(new, groups[i + 1])
+                    and _aligned_row(active, groups[i + 1])):
                 active["geometry"] = new["geometry"]
+                active["ambiguous"] |= diagnostic
             else:
                 active = new if len(new["geometry"][0]) >= 2 else None
                 if active:
                     tables.append(active)
             empty = 0
         elif active and numeric:
-            if active["page"] < page and i < 2 and len(numeric) != len(active["geometry"][0]):
+            if active["page"] < page and not _aligned_row(active, row):
                 active = None
             else:
+                active["ambiguous"] |= diagnostic and active["page"] < page
                 _row(active, row, page, i + 1)
             empty = 0
         elif active:
             empty += 1
-            if empty >= 2:
+            if empty >= 2 or active["page"] < page:
                 active = None
         i += 1
     return active
@@ -232,3 +287,47 @@ def resource_tables(sha, pages, method="native"):
         t["cutoff"] = cutoff_receipt([{"quote": s} for s in [t["title"], *t["notes"]]])
         t["reconciliation"] = category_check(cells)
         yield t
+
+
+def _inline(column, role, unit, quote):
+    # An inline unit may override geometry inherited from a preceding header,
+    # but neither another measurement nor an adjacent digit in the same row.
+    literal = r"(?<![\d.,])" + re.escape(column["value"]) + r"\s*" + re.escape(unit)
+    if role == "ore_mt" and unit.casefold() in {"mt", "kt", "t", "tonnes"}:
+        pattern = rf"\b{column['classification']} Mineral Resource of {literal}\b"
+        label = "Mineral Resource"
+    elif role == "treo_grade" and unit.casefold() in {"%", "ppm"}:
+        pattern = literal + r"\s+TREO\b(?!\s*[-+–−/])"
+        label = "TREO"
+    else:
+        return None
+    if len(re.findall(pattern, quote, re.I)) == 1:
+        return {**column, "column_label": label + " " + unit, "unit": unit, "role": role, "binding": "inline_label"}
+
+
+def physical_column(field, attempt, candidates):
+    """Bind a location diagnostic to one physical cell, never to a matching number elsewhere."""
+    quote = " ".join((attempt.get("quote") or "").split())
+    category = (attempt.get("classification") or "").casefold()
+    if _CLASS.fullmatch(category) and category not in {"measured", "indicated", "inferred", "total"}:
+        category = "mi"
+    unit = attempt.get("unit")
+    if not quote or not category or not unit:
+        return None
+    prefix, _, suffix = field.partition("_")
+    if (prefix == "inf" and category != "inferred") or (prefix == "mi" and category not in {"indicated", "mi"}):
+        return None
+    role = suffix if prefix in {"inf", "mi"} else field
+    method = "ocr" if "ocr" in attempt.get("read_method", ()) else "native"
+    aligned = [
+        c for table, c in candidates
+        if table.get("method", method) == method
+        and c["classification"] == category
+        and " ".join(c["quote"].split()) == quote
+    ]
+    if len(aligned) != 1:
+        return None
+    column = aligned[0]
+    if column["role"] == role and column["unit"].casefold() == unit.casefold():
+        return column
+    return _inline(column, role, unit, quote)

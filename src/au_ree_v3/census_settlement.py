@@ -17,6 +17,7 @@ from .census_resource_review import assess_mre, stage_and_class_applicability
 from .census_rule_trial import is_resource_field
 from .census_table_selection import original_inventory, select_table, table_options
 from .census_terminal_review import audit_terminal, final_report, proposal_queue, review_unselected, settle_gaps
+from .resource_column_map import physical_column
 from .researcher_resource_rules import (
     COORDINATES,
     LATEST_TITLES,
@@ -106,67 +107,25 @@ def _field_candidates(key, reg, scope, items, mark, build):
 
 
 def _register_tables(pid, fields, marks, scope, inventory, review):
-    labels = defaultdict(set)
+    labels, candidates = defaultdict(set), defaultdict(list)
     for sha in scope:
         for table in inventory.get(sha, ()):
             for item in table["cells"]:
                 if item["row_label"]:
-                    labels[sha, item["page"]].add(item["column_label"])
+                    page = sha, item["page"]
+                    labels[page].add(item["column_label"])
+                    if item["column_label"] and not table.get("ambiguous"):
+                        candidates[page, item["value"]].append((table, item))
     review["columns_by_page"] = {f"{s}:{p}": sorted(v) for (s, p), v in labels.items()}
     for f in fields:
-        for a in marks[pid, f]["binding_attempts"]:
-            k = a.get("sha256"), a.get("page")
-            if k not in labels or not a.get("candidate_value") or not is_resource_field(f):
-                continue
-            matches = [
-                c
-                for t in inventory.get(k[0], ())
-                for c in t["cells"]
-                if c["page"] == k[1]
-                and c["row_label"]
-                and c["column_label"]
-                and c["value"] == str(a["candidate_value"])
-            ]
-            direct = [
-                c
-                for c in matches
-                if c["role"]
-                and f.endswith(c["role"])
-                and c["unit"]
-                and c["classification"]
-                and (not a.get("unit") or a["unit"].casefold() == c["unit"].casefold())
-            ]
-            if direct and len({(c["row_label"], c["column_label"]) for c in direct}) == 1:
-                a["physical_column"] = direct[0]
-            elif matches and a.get("classification") and a.get("unit"):
-                # A prose row may contain an inline label. Do not inherit a
-                # page-edge table heading over a whole sentence.
-                text = " ".join(a["quote"].split())
-                aligned = [
-                    c
-                    for c in matches
-                    if c["quote"] == text and c["classification"] == a["classification"].casefold()
-                ]
-                unit = a["unit"]
-                literal = re.escape(str(a["candidate_value"])) + r"\s*" + re.escape(unit)
-                if aligned and re.search(
-                    r"\b(?:Inferred|Indicated|Measured) Mineral Resource of " + literal + r"\b", text, re.I
-                ):
-                    a["physical_column"] = {
-                        **aligned[0],
-                        "column_label": "Mineral Resource " + unit,
-                        "unit": unit,
-                        "role": "ore_mt",
-                        "binding": "inline_label",
-                    }
-                elif aligned and re.search(literal + r"\s+TREO\b", text, re.I):
-                    a["physical_column"] = {
-                        **aligned[0],
-                        "column_label": "TREO " + unit,
-                        "unit": unit,
-                        "role": "treo_grade",
-                        "binding": "inline_label",
-                    }
+        if not is_resource_field(f):
+            continue
+        for attempt in marks[pid, f]["binding_attempts"]:
+            attempt.pop("physical_column", None)
+            page = attempt.get("sha256"), attempt.get("page")
+            values = candidates.get((page, str(attempt.get("candidate_value"))), ())
+            if binding := physical_column(f, attempt, values):
+                attempt["physical_column"] = binding
 
 
 def _project_review(proj, reg, fields, scope, inventory, documents, env, ocr, preview, marks, offers, build):

@@ -133,14 +133,16 @@ def review_unselected(project, inventory, prior, marks, index, survey, ocr, regi
     scan = inventory.get("mre_rescan", {})
     selection = inventory["selection"]
     scope = project["cells"]["mre_scope"]
-    if (scope["status"] != "NO_MRE_IN_REVIEWED_SOURCES" or selection["tied"]
+    if (scope["entries"] or scope["status"] not in {"NO_MRE_IN_REVIEWED_SOURCES", "NEEDS_VERIFICATION"}
+            or selection["tied"]
             or not reviews_absent(inventory) or scan["candidates"] or scan["ambiguous"]
             or scan["missing_sha256"] or any(t["blocking_reason"] not in {
                 "PROJECT_SCOPE_UNBOUND", "RESOURCE_STATEMENT_UNBOUND"} for t in selection["tables"])):
         return
     documents = scan["documents"]
     sources = {doc["sha256"] for doc in documents}
-    if (not sources or sources != {doc["sha256"] for doc in inventory["documents"]}
+    if (not sources or any(not doc.get("all_pages_read") or doc.get("unreadable") for doc in documents)
+            or sources != {doc["sha256"] for doc in inventory["documents"]}
             or not sources.issuperset(scope["reviewed_sha256"])):
         return
     fields = [f for p, f in marks if p == pid and prior[p, f]["open_blocker"] == "NO_SELECTED_MRE"]
@@ -163,7 +165,8 @@ def review_unselected(project, inventory, prior, marks, index, survey, ocr, regi
         samples.setdefault(mention["sha256"], mention)
     examples = [samples.get(h, {"sha256": h, "status": "NO_MATCH"}) for h in sorted(sources)]
     proof = {"documents": documents, "keywords_sha256": keywords_sha, "attempts": examples,
-             "scope": "reviewed_documents", "reviewed_display_status": scope["status"],
+             "scope": "reviewed_documents", "prior_display_status": scope["status"],
+             "reviewed_display_status": "NO_MRE_IN_REVIEWED_SOURCES",
              "mention_index_sha256": snapshot_hash(scan["excluded"])}
     if validate_terminal(ABSENT, proof):
         inventory["unselected_review"] = {"proof": proof, "measurements": checked}

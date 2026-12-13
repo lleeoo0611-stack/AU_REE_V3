@@ -74,6 +74,31 @@ class Disposition(unittest.TestCase):
                           REGISTRY, "c" * 64)
         return review_gap(KEY, self.mark, OLD, self.project, inventory, self.survey, {}, missing)
 
+    def test_complete_current_review_can_supersede_pending_scope(self):
+        scope = self.project["cells"]["mre_scope"]
+        scope.update(status="NEEDS_VERIFICATION", reviewed_sha256=[])
+        state, proof = self.assess()
+        self.assertEqual(state, "NOT_IN_SOURCES")
+        self.assertEqual(proof["prior_display_status"], "NEEDS_VERIFICATION")
+        self.assertEqual(proof["reviewed_display_status"], "NO_MRE_IN_REVIEWED_SOURCES")
+        self.documents[0]["unreadable"] = [4]
+        self.assertNotEqual(self.assess()[0], "NOT_IN_SOURCES")
+        self.documents[0]["unreadable"] = []
+        scope["entries"] = [{"scope": "Summit", "evidence": {"page": 1, "sha256": SHA}}]
+        inventory = dict(selection=self.selection, documents=self.documents, mre_rescan=self.scan)
+        review_unselected(self.project, inventory, {KEY: OLD}, {KEY: self.mark}, {}, self.survey, EMPTY,
+                          REGISTRY, "c" * 64)
+        self.assertNotIn("unselected_review", inventory)
+
+    def test_reconcile_all_text_and_ocr_occurrences(self):
+        row = "Inferred 100 400"
+        body = "Western Ridge Project\n" + "background\n"*10 + row
+        survey = SimpleNamespace(pages=lambda _: [body])
+        result = measurement_exclusion(lead(row), TARGET, REGISTRY, survey, EMPTY)
+        self.assertIn("Western Ridge", result["context_quote"])
+        ocr = SimpleNamespace(records={(SHA,1): {"text": "Valley Project\n" + row}})
+        self.assertIsNone(measurement_exclusion(lead(row), TARGET, REGISTRY, survey, ocr))
+
     def test_auditable_negative(self):
         state, proof = self.assess()
         self.assertEqual(state, "NOT_IN_SOURCES")
