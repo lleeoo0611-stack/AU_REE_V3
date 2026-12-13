@@ -175,6 +175,32 @@ def _check_hm_classes(item,meta,quote,number):
     return Fraction(round(exact*10**places),10**places)
 
 
+def _verify_pdf_rails(pdf, lane):
+    """Second reader, independent of layout offsets. Ignore vertical margin watermarks."""
+    import pymupdf
+
+    assert sha256(pdf).hexdigest() == lane["sha256"]
+    with pymupdf.open(stream=pdf, filetype="pdf") as original:
+        sheet = original[lane["page"] - 1].get_textpage()
+        horizontal = {(block["number"], j) for block in sheet.extractDICT()["blocks"]
+                      for j, line in enumerate(block.get("lines", [])) if tuple(line["dir"]) == (1., 0.)}
+        words = [w for w in sheet.extractWORDS() if tuple(w[5:7]) in horizontal]
+    sequences = [[]]
+    for label, token in zip(("Measured", "Indicated", "Inferred", "Total"), lane["values"], strict=True):
+        matches = []
+        for word in words:
+            if word[4] != token["text"]:
+                continue
+            y = (word[1]+word[3])/2
+            row = sorted(w for w in words if w[1] < y < w[3])
+            if len(row) >= 2 and row[0][4].casefold() == label.casefold() and row[1] == word:
+                matches.append(word[:4])
+        sequences = [seq + [box] for seq in sequences for box in matches
+                     if not seq or (seq[-1][1] < box[1] and box[1] - seq[0][1] <= 100
+                                    and min(x[2] for x in seq+[box]) > max(x[0] for x in seq+[box]))]
+    assert len(sequences) == 1, (lane["sha256"], lane["page"], "ambiguous or missing class alignment")
+
+
 def _check_mass_column(project, item, lines):
     """Verify original PDF character offsets and rounded totals without the binder or Decimal."""
     evidence = item["evidence"]
@@ -271,6 +297,7 @@ def audit_links(store, previous, output):
                             assert literal in physical and number_id in literal.replace(" ","").upper()
                 if f == "mi_ore_mt" and item["origin"] == "DISPLAY_DERIVATION":
                     _check_mass_column(project, item, layout)
+                    _verify_pdf_rails((store/"objects"/e["sha256"]).read_bytes(), e["metadata"]["mass_column"])
                 _semantic_check(item,quote)
                 writes[f]+=1
                 if item["origin"]!="DISPLAY_DERIVATION":
