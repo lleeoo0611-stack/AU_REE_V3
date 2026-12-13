@@ -85,11 +85,12 @@ def attribution(rows):
     )
 
 
-def witness(v):
+def witness(v, store=None):
     a = v["evidence"]
     meta = a["metadata"]
     h = a["sha256"]
-    store = STORE if STORE.path(h).exists() else z.store
+    if store is None:
+        store = STORE if STORE.path(h).exists() else z.store
     if not (a["url"] and a["locator"] and a["quote"] and str(v["value"]).strip() and store.read(h)):
         raise ValueError("incomplete evidence", h)
     td = a.get("temporal_check") or meta.get("temporal_check") or meta.get("temporal_decision") or {}
@@ -125,7 +126,7 @@ def updates(work):
     return gains, evidence, totals
 
 
-def apply(doc, work, gains, review):
+def apply(doc, work, gains, review, *, store=None, predecessor="R343"):
     projects = project(doc)
     for (i, f), d in work.items():
         k = (i, f)
@@ -135,13 +136,13 @@ def apply(doc, work, gains, review):
             d["recheck"] = review[k]
             d["reason"] = review[k]["reason"]
         else:
-            d["reason"] = "沿用 R343 · " + d["reason"]
+            d["reason"] = f"沿用 {predecessor} · " + d["reason"]
         if k not in gains:
             continue
         t = gains[k]
         new = entries(t)
         for v in new:
-            witness(v)
+            witness(v, store)
         projects[i]["cells"][f] = cell(new)
         d.update(
             added=True,
@@ -212,10 +213,10 @@ def reconcile(board, previous, work, gains, extras):
     return diff
 
 
-def check_files(doc):
-    with (OUT / "census_fill_r344.csv").open(encoding="utf-8-sig", newline="") as f:
+def check_files(doc, out=OUT, tag="r344"):
+    with (out / f"census_fill_{tag}.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))
-    book = openpyxl.load_workbook(OUT / "census_fill_r344.xlsx", read_only=True, data_only=True)
+    book = openpyxl.load_workbook(out / f"census_fill_{tag}.xlsx", read_only=True, data_only=True)
     sheet = [["" if x is None else str(x) for x in row] for row in book["Census"].values]
     book.close()
     if rows[0] != ["Project ID", *labels] or sheet[0] != ["Project ID", *labels.values()]:

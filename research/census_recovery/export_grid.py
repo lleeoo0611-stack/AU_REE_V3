@@ -25,7 +25,7 @@ def code(t):
         return "位置"
     if t["method"] == "forecast":
         return "工程預測"
-    if t["method"] in ("descriptive", "study", "deposit"):
+    if t["column_id"] == "tenements" or t["method"] in ("descriptive", "study", "deposit"):
         return "描述與識別"
     return "衍生" if "CALCULATED" in t["entry"]["badges"] else "原報數值"
 
@@ -43,6 +43,16 @@ def show(v):
             out += "〔研究情境假設〕"
         elif ctx["qualification"].startswith("Target only"):
             out += "〔發行人目標，待審批〕"
+    if isinstance(ctx, dict) and ctx.get("historical_publication_upper_bound"):
+        if v["evidence"]["metadata"].get("approximate"):
+            out = "約 " + out
+        out += "〔歷史估算，日期不晚於 " + ctx["historical_publication_upper_bound"] + "〕"
+    if isinstance(ctx, dict) and ctx.get("historical_estimate_month") and v.get("category") == "INDICATED_ONLY":
+        out += "〔僅 Indicated〕"
+    if v.get("evidence", {}).get("metadata", {}).get("native_registered_title"):
+        out += "〔公告所列範圍〕"
+    if isinstance(ctx, dict) and ctx.get("scenario") == "Historical disclosure":
+        out += "〔歷史目標，非實產〕"
     if month:
         out += "〔歷史 " + month + "〕"
     elif isinstance(ctx, dict) and ctx.get("cited_release"):
@@ -235,7 +245,7 @@ def extras(sups):
         ]
 
 
-def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, analysis=None):
+def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, analysis=None, diagnostics=()):
     parent = project(previous) if previous else z.pr
     before = Counter(c["status"] for p in parent.values() for c in p["cells"].values())
     initial = before["PRESENT"]
@@ -322,6 +332,13 @@ def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, a
             "沿用舊證據",
             "逐格結果中「沿用」代表本輪沒有重新查核。另版歷史欄不改現行估算。",
         ]
+    if diagnostics:
+        summary.extend([
+            ["查閱順序", "缺格處理方案 → 逐案缺口", "按來源缺口分組，每格只歸一次。專案可能跨組。受影響格數不能當作可取得數量。"],
+            ["版本限制", "估算日期逐項看", "同一列可有不同估算版次。僅 Indicated 的品位不可乘上其他版次的 M&I 噸位。"],
+            ["日期", "歷史預定投產", "保留文件當時的預測。不能據此認定已投產或仍為現行目標。"],
+            ["原件歸因", "前輪來源貢獻", "『原清冊同案格數』指主要 SHA 與同一 Project ID 在 R342 合格檔案清冊同時出現。"],
+        ])
     sheet("總覽", ["指標", "內容", "說明"], summary, [23, 46, 85], 1, 46)
     sheet("Census", ["Project ID", *labels.values()], rows[1:], [29, 39] + [24] * 44, 2, 55)
     sheet(
@@ -399,6 +416,8 @@ def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, a
             2,
             68,
         )
+        for args in diagnostics:
+            sheet(*args)
         book.close()
         return
     leads = aux["leads"]

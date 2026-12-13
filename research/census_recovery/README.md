@@ -50,3 +50,30 @@ python -B research/census_recovery/reuse_projection.py
 - `identity` 的補件從舊工作區的公開取得收據找出不在前版 PDF 登錄且有完整位元組的 ASX 公告。`exact_dated_asx_pdf` 與 Temporal Gate 從該批次 72 筆固定輸入重建日期。年報、礦權表、鑽探附錄及分區對照僅支持文件所列範圍。舊權號不作現行權屬或定位。表頭跨頁須同欄且列號連續。
 - `resource` 的截值有專屬年月。`study` 區分公布 MRE 與完成可研。`production` 先查研究資格，再讀符合資格案的時程。`geo` 僅核對 G-15 代表點，重用已封存的政府回應。`deposit` 要求原案與地質肯定句均可定位。`oxide` 原件來自 R242，逐欄驗證個別品位，完整性計數以同一歷史聲明為限，算術不一致的合計只放在證據檔。
 - 新版證據僅存增量。按 Project ID 與欄位連回舊版處置，使用 `rechecked` 辨別回查鍵，其他鍵保留舊收據。原始資料、快取、模型和完整處置清冊保留在私有 CAS。重建請對照候選 ID，不以 Excel 文件建立時間判定科學等價。
+
+## R345 原件回查、同名排除及逐案處置
+
+在儲存庫根目錄用 R344 候選和 R345 證據差異重建完整投影。下列命令只用庫內資料及 Python 環境，輸出路徑須未被使用。程式比對父版本、截日與內容指紋，不會將展示資料回寫正式層。
+
+```bash
+PYTHONPATH="$PWD/src" python -B research/census_recovery/materialize.py \
+  docs/research/census_candidate_r344.json.gz docs/research/census_evidence_r345.json.gz \
+  /tmp/census_candidate_r345.json.gz
+```
+
+重新查原件另需上文的 W、T 與私有 CAS。保留 T/oxide/inventory.json 的 374 個 SHA，U/cas 包含這批原件、取得日誌、附屬物件、先前回應、舊調查表及官方登記回應。從 `round_summary_r345.json` 的 `engineering.delivery.inputs` 取 CAS 鍵，讀回工作檔名與雜湊的對照，僅接收屬於工作目錄內的相對路徑。核驗後可在空的 U 還原先前清冊與官方回應。查詢快取缺少時地理讀取器會查公開服務，重現本版須先還原當時回應。自原始工作區建立清冊使用 `archive_inventory.py` 及 `alternate_receipts.py`。重新建立時必須使用同一份唯讀來源快照。
+
+```bash
+set -e
+export PYTHONPATH="$PWD/src:$PWD/research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+for reader in resources oxides attributes plans locations titles wa scope projection
+do
+  python -B "research/census_recovery/archive_${reader}.py"
+done
+```
+
+- 研究截日沿用 R344。只有同 SHA 公開取得收據時，保留「不晚於」，不補發行日期或估算日。案件別名和 ticker 僅供搜尋。完整名稱屬於另一案時不能採用字首命中。
+- 同時見 Resource 及 Reserve 的頁面以欄位幾何隔開。不同版次的數值附年月或上界。不同化學式、原礦品位、含量和製程產品不得混用。單列歷史時程不代表已發生。
+- 官方定位與礦權代表點各用原契約。歷史退權、同名他案與研究未完成等限制不因另一次文字搜尋而消失。處置鍵以 Project ID 及欄位去重。各用途文件數、頁數及執行時間有重疊。
+- `archive_scope.py` 的決策輸出只用於審查。工作簿「本輪回查」包含文字層篩選、沿用研究資格與原件重讀，未逐一重做所有 OCR。歷史資料與正式研究的對照不可解讀成新選值。跨機雙 CAS、CI 與正式驗收仍未執行。
