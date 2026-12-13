@@ -24,7 +24,8 @@ GA_URL = ("https://services.ga.gov.au/gis/rest/services/AustralianCriticalMinera
 
 
 class CensusRequeryTests(unittest.TestCase):
-    def test_site_alias_needs_resource_heading_state_and_unambiguous_scope(self):
+    @patch("au_ree_v3.census_government_requery.transform_site_to_wgs84", return_value=(145., -22.))
+    def test_site_alias_needs_resource_heading_state_and_unambiguous_scope(self, transform):
         project = SimpleNamespace(name="Two Rocks Rare Earths and Heavy Minerals Project", state="昆士蘭州")
         proof = dict(sha256=HASH, page=8, metadata=dict(scope_witness="Mineral Resource Statement – Two Rocks",
                      scope_locator="PDF page 8, line 1", temporal_decision_id="attested"))
@@ -41,6 +42,7 @@ class CensusRequeryTests(unittest.TestCase):
         self.assertIsNone(point(state="WA"))
         self.assertIsNone(point(commodities="Cobalt"))
         self.assertIsNone(point(status="Prospect"))
+        transform.assert_called_once_with(145, -22, "EPSG:4283")
         self.assertFalse(_statement_sites({"p":project, "q":project}, {"p":c}))
         narrow = SimpleNamespace(name=project.name+" — Eastern resource scope", state=project.state)
         self.assertFalse(_statement_sites({"p":narrow}, {"p":c}))
