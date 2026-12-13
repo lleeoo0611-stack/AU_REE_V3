@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,12 +39,91 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r350":
+                    self.check_oxides(prior, board, summary, proof)
                 self.assertEqual(summary["candidate_id"], board["candidate_id"])
                 self.assertEqual(original, Counter(verified(board)))
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((1969, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((1970, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_oxides(self, prior, board, summary, proof):
+        from au_ree_v3.census_display_statement_context import oxide_disclosure_counts
+
+        path = ROOT / "census_oxide_review_r350.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        review = load(path)
+        self.assertEqual((review["base"], review["candidate"]), (prior["candidate_id"], board["candidate_id"]))
+        cohort = load(ROOT / "census_targets_r349.json.gz")
+        expected = {(r["project_id"], r["column_id"]) for r in cohort["cells"]
+                    if r["column_id"].startswith("el_") and
+                    r["reason"].startswith(("同版有化學式", "單項氧化物線索僅見於其他版本"))}
+        rows = review["cells"]
+        self.assertEqual(expected, {(r["project_id"], r["column_id"]) for r in rows})
+        self.assertEqual(len(expected), len(rows))
+        self.assertEqual(Counter(r["group"] for r in rows), {"same": 31, "cross": 116})
+        pages = {(r["source"], r["page"]) for r in review["pages"]}
+        for r in rows:
+            self.assertTrue(r["signals"])
+            self.assertEqual(r["group"] == "same", any(s["sha256"] == r["selected"]["sha256"] for s in r["signals"]))
+            self.assertTrue(all((s["sha256"], s["page"]) in pages for s in r["signals"]))
+            for shadow in r["unitless"]:
+                self.assertIsNone(shadow["unit"])
+                self.assertEqual(shadow["header"]["text"].lower(), r["column_id"][3:])
+        diffs = [(x["project_id"], k) for x, y in zip(prior["projects"], board["projects"])
+                 for k, v in x["cells"].items() if y["cells"][k] != v]
+        addition, = proof["additions"]
+        self.assertEqual(diffs, [(addition["project_id"], "el_pr6o11")])
+        target, = [r for r in rows if r["outcome"] == "HISTORICAL_DISPLAY"]
+        self.assertEqual(diffs[0], (target["project_id"], target["column_id"]))
+        value = addition["entry"]
+        self.assertEqual(("870", "ppm", "2017-07"), (value["raw_value"], value["unit"], value["statement_date"]))
+        self.assertNotIn("VERIFIED", value["badges"])
+        self.assertEqual(list(oxide_disclosure_counts({"el_pr6o11": [value]})), [])
+        self.assertEqual({pg for _, pg, _ in review["physical_panels"]}, {8, 13})
+        self.assertEqual(target["display_evidence"], value["evidence"])
+        self.assertNotEqual(target["selected"]["sha256"], value["evidence"]["sha256"])
+        meta = value["evidence"]["metadata"]
+        self.assertFalse(meta["mcda_eligible"])
+        self.assertEqual("1000", meta["cross_check"]["total_minus_classes_tonnes"])
+
+    def test_two_panels_only_bind_matching_components(self):
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from research.census_recovery import oxide_distribution
+
+        with patch.dict(sys.modules, {"oxide_distribution": oxide_distribution}):
+            from research.census_recovery import oxide_historical as reader
+
+        def line(*items):
+            return "".join(f"{t:<18}" for t in items).rstrip()
+
+        header = line("Category", "Tonnes", "Dy2O3+Tb4O7", "TREO", "Dy2O3", "Tb4O7")
+        units = line("", "", "%", "%", "ppm", "ppm")
+        table = [header, units] + [
+            line(cat, "3,000,000" if cat == "TOTAL" else "1,000,000", "0.05", "1.20", "320", "180")
+            for cat in ("Measured", "Indicated", "Inferred", "TOTAL")
+        ]
+        title = "Green Range Project"
+        caption = "Table 2: Green Range Rare Earths Resources at a 0.3%Dy2O3+Tb4O7 cut-off, May 2019"
+        jorc = "Green Range Mineral Resource was first reported May 2019 in accordance with the 2012 JORC Code"
+        printed = [title, *table, caption, jorc]
+        panel = reader.paired_panel(printed, 5)
+        scope = reader.paired_scope(printed, 5, SimpleNamespace(name=title), panel["labels"])
+        self.assertEqual(scope["month"], "2019-05")
+        self.assertIsNone(reader.paired_scope(printed, 5, SimpleNamespace(name="Other Project"), panel["labels"]))
+        overview = "\n".join(["JORC Resources at the Green Range Project, following diluted resources:", *table])
+        self.assertTrue(reader.corroborate(panel, scope, overview, 2))
+        for old, new in (("320", "321"), ("ppm", "ppb"), ("Green Range", "Other"),
+                         ("Measured", "Proved"), ("Dy2O3+Tb4O7", "Tb4O7+Dy2O3")):
+            with self.subTest(change=new):
+                self.assertIsNone(reader.corroborate(panel, scope, overview.replace(old, new), 2))
+        report = "contained Dy2O3+Tb4O7 has increased to 1,500 tonnes"
+        self.assertTrue(reader.paired_check(panel["rows"], panel["labels"][2], report, 3))
+        self.assertIsNone(reader.paired_check(panel["rows"], panel["labels"][2], report.replace("500", "900"), 3))
+        self.assertIsNone(reader.paired_check(panel["rows"], "TREO", report, 3))
 
     def check_targets(self, prior, board, summary):
         path = ROOT / "census_targets_r349.json.gz"
