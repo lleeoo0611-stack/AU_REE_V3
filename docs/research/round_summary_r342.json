@@ -1,0 +1,384 @@
+{
+  "acquisition": {
+    "distinct_sha256": 83,
+    "new_to_parent_cas": 73,
+    "registered_projects": 14,
+    "registered_targeted_and_gemis": 39,
+    "routes": {
+      "corporate": 20,
+      "search": 60,
+      "search/supplement": 4
+    },
+    "targeted_and_gemis_pdf": 64,
+    "targeted_search": {
+      "groups": {
+        "MRE": {
+          "index_or_issuer_routes_only": 36,
+          "new_registered_original": 5,
+          "pdf_without_new_scope": 3
+        },
+        "OXIDES": {
+          "index_or_issuer_routes_only": 12,
+          "new_registered_original": 5,
+          "pdf_without_new_scope": 1
+        }
+      },
+      "index_rows": 6184,
+      "index_urls": 157,
+      "projects": 62,
+      "projects_with_indices": 52,
+      "request_status": {
+        "FETCHED": 161,
+        "HTTP_404": 37,
+        "INCOMPLETE_RESPONSE": 2,
+        "MIME_MISMATCH": 12,
+        "PUBLIC_CAPTURED": 60
+      }
+    },
+    "total_unique_pages": 1979
+  },
+  "artifacts": {
+    "census_candidate_r342.json.gz": "6ca26d8fca044e9659023cdb5e2f38456224e539ce4fac1b095dd3a9ffbedae4",
+    "census_evidence_r342.json.gz": "cde3499cbbd5263a1c1293d8c755f947188f99cb2a88b4d1b728a50856ccd9ef",
+    "census_fill_r342.csv": "be6ac97168a95c071362ef5fb0de35b4840fd98135b424ddb2700aee0fee1724",
+    "census_fill_r342.xlsx": "d68ae7a73ca2e715a857ae1367180bd8df54e6912651c48316dc63594a6f420e",
+    "census_yield_r342.md": "a9e75ad665fa554b3eb385c71efba47ffaf094ec26ea5fcbe2b66f54ca63899f"
+  },
+  "base_commit": "be7fd1243914cdc49349d009bd0828d50f44c053",
+  "beneficiaries": {
+    "AU-329908ab8d4c1d1d3e03": 2,
+    "AU-4286ab9c245effb445ff": 3,
+    "AU-430f216ca620b69af5f9": 1,
+    "AU-447261eed0e81eae88bf": 2,
+    "AU-70fc8a7de18ad8209c32": 1,
+    "AU-75fe0f1a81005bd19586": 1,
+    "AU-908fd6f4461622e89548": 1,
+    "AU-97137ef07af49e3607b2": 1,
+    "AU-9b667066e6eb66753005": 3,
+    "AU-9d967ecaac6e02fc76a5": 1,
+    "AU-a8258e4989c7bd95b7af": 1,
+    "AU-b50a5b57669586191c33": 1,
+    "AU-cae6c11543b0da5f840d": 1,
+    "AU-d1e3e2803f3c4287f6db": 1,
+    "AU-d2cd77f89298d6dae330": 1
+  },
+  "candidate_id": "1c6ff0d29949ac7a3e58efee23e7098a087807921aaeefc39a2cea09332d5148",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "formal_release": {
+      "achieved": false,
+      "reason": "F5 independent fault domain unavailable.",
+      "status": "BLOCKED"
+    },
+    "only_missing_materials": {
+      "achieved": false,
+      "reason": "Evidence binding and policy conflicts remain.",
+      "status": "BLOCKED"
+    },
+    "validation": {
+      "achieved": false,
+      "reason": "Data-only candidate. No software tests, CI or replay requested.",
+      "status": "NOT_RUN"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 1833
+  },
+  "coverage_before": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 1812
+  },
+  "coverage_counting": "website_present refers to 93 × 45 candidate only. Other coordinates, listing, historical cohorts and formal controls inherited from R341. No production update.",
+  "cutoff": "2026-12-13",
+  "decision_note": "No method decision introduced or formally re-evaluated. G-15 representative point is display only.",
+  "decisions": {},
+  "display_states": {
+    "NEEDS_VERIFICATION": 630,
+    "NOT_APPLICABLE": 140,
+    "NOT_REPORTED": 220,
+    "NO_MRE_IN_REVIEWED_SOURCES": 1263,
+    "NO_SOURCE": 99,
+    "PRESENT": 1833
+  },
+  "dispositions": 2233,
+  "engineering": {
+    "basis": "R341 static measures carried forward for unchanged source. LOC net delta vs merge base. MB excludes this summary.",
+    "ci_cost": "NOT_RUN",
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "peak_rss": "UNMEASURED",
+    "private_references": 0,
+    "receipt_mb": 1.288471,
+    "runtime": "UNMEASURED",
+    "src_python_loc": 0,
+    "tests_python_loc": 0,
+    "tools_python_loc": 0
+  },
+  "file_lifecycle": {
+    "added": [
+      "census_candidate_r342.json.gz",
+      "census_evidence_r342.json.gz",
+      "census_fill_r342.csv",
+      "census_fill_r342.xlsx",
+      "census_yield_r342.md",
+      "round_summary_r342.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [],
+    "reason": "Reviewable data candidate, cell-level lineage, spreadsheet, CSV, report and receipt. Prior research immutable.",
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "governance_stop": false,
+  "increment_by_field": {
+    "coordinates": 1,
+    "hree_dytb": 1,
+    "inf_treo_kt": 2,
+    "issuer_website": 10,
+    "latest_announcement": 1,
+    "magnet_reo": 1,
+    "mi_treo_kt": 1,
+    "ndpr": 1,
+    "tenements": 3
+  },
+  "inputs": {
+    "base_commit": "be7fd1243914cdc49349d009bd0828d50f44c053",
+    "cutoff": "2026-12-13",
+    "evidence_sha256": "cde3499cbbd5263a1c1293d8c755f947188f99cb2a88b4d1b728a50856ccd9ef",
+    "parent_candidate_id": "c273b560d600b9ffa1a427104710e170ac50d549175312bf941c1d079735d215",
+    "parent_json_sha256": "010669184321396e875a88ac449712fe445755ad4a374005fdea28880ce04f5c"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "missing_selection": {
+    "affected": 1290,
+    "by_case": {
+      "AU-02d486d425ca0792bdc5": 29,
+      "AU-0832169526bb5ec07626": 29,
+      "AU-1103c5aa8bb63077ac61": 29,
+      "AU-14f7cb8ca1fcd58f536c": 28,
+      "AU-1c907e00c797bf8b3ce1": 9,
+      "AU-203b4d90e5c23a323610": 29,
+      "AU-2ab3e8eb7b5784e64f9b": 28,
+      "AU-2af694147ae21c393820": 29,
+      "AU-3a0020b6daf659f62138": 9,
+      "AU-3eaa906d8230334ef698": 28,
+      "AU-41ee0148c804293cfc39": 29,
+      "AU-430f216ca620b69af5f9": 28,
+      "AU-47d12ebe6b66df8e5936": 29,
+      "AU-557f0c9ad81bf84bbb6d": 29,
+      "AU-574465211976ec57b1ef": 29,
+      "AU-5ea2535a2de9a1a3327e": 29,
+      "AU-630885ed0d74d8641d6c": 29,
+      "AU-645024d708baf5b52bc2": 29,
+      "AU-6a5615e0ed95d955c2dd": 29,
+      "AU-6f0ecda27d291720036d": 29,
+      "AU-70cc41e3a7106f983f73": 29,
+      "AU-70fc8a7de18ad8209c32": 28,
+      "AU-7135b2eb1d3f193da9a6": 28,
+      "AU-7157ac0201b7d1e93ff7": 29,
+      "AU-75fe0f1a81005bd19586": 28,
+      "AU-794821a2df9b7a244f96": 29,
+      "AU-81b21bdd06796fa2217d": 29,
+      "AU-88dfe58aac214c33e576": 28,
+      "AU-8c5887498873bf838e09": 29,
+      "AU-97137ef07af49e3607b2": 28,
+      "AU-9d967ecaac6e02fc76a5": 28,
+      "AU-a9b72e86940271be45a3": 29,
+      "AU-b2dadf9c8046c3c68a02": 29,
+      "AU-b31d00e2272ffa6ccbd3": 29,
+      "AU-b3ae34ac85d16018bd4b": 29,
+      "AU-b50a5b57669586191c33": 29,
+      "AU-c4391f8d2a6690076436": 28,
+      "AU-c5e94422a89a23f82408": 29,
+      "AU-cefbde90dc34312547d3": 29,
+      "AU-d0827cf51def7e0014fc": 28,
+      "AU-d1394abdef4c8d971c78": 29,
+      "AU-d1e3e2803f3c4287f6db": 29,
+      "AU-d99cf357d160df73387c": 28,
+      "AU-e50ba6a268ea89226495": 29,
+      "AU-ee34781b030807146e64": 29,
+      "AU-f46f6d53e7196650495d": 9,
+      "AU-f81823bd8ba271840345": 29
+    },
+    "projects": 47
+  },
+  "net_comparable_keys": 0,
+  "net_formal_science": 0,
+  "net_gain": 21,
+  "new_numeric": 6,
+  "new_scope_arithmetic": 5,
+  "original_targets": 2233,
+  "parent_candidate_id": "c273b560d600b9ffa1a427104710e170ac50d549175312bf941c1d079735d215",
+  "prior_formal_gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "prior_state_of_remaining": {
+    "NEEDS_RESEARCHER_DECISION": 630,
+    "NOT_IN_SOURCES": 1483,
+    "UNRESOLVED_ORIGINAL_MISSING": 99
+  },
+  "remaining": 2212,
+  "remaining_actions": {
+    "bind_statement": 188,
+    "locate_evidence": 190,
+    "new_disclosure": 1483,
+    "recover_operands": 71,
+    "restore_bytes": 99,
+    "verify_candidate": 181
+  },
+  "remaining_by_original_class": {
+    "ACCESS_BLOCK": 99,
+    "DATA_GAP": 1529,
+    "ENGINEERING": 475,
+    "RULE_LIMIT": 109
+  },
+  "schema": "round-summary-v1",
+  "source_recovery": {
+    "alternative_index_checks": [
+      {
+        "at": "2026-12-13T03:49:24.175966+00:00",
+        "bytes": 1186,
+        "code": "GA8",
+        "count": 5,
+        "detail": null,
+        "final_url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/GA8/announcements?count=200",
+        "hits": [],
+        "http_status": 200,
+        "method": "index",
+        "response_mime": "application/json",
+        "sha256": "ab98c7b7e712648d45c232a36707deb614e53b82f086d06e62748347bf52f5ae",
+        "status": "FETCHED",
+        "url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/GA8/announcements?count=200"
+      },
+      {
+        "at": "2026-12-13T03:49:24.507544+00:00",
+        "bytes": null,
+        "code": "ASR",
+        "detail": "Bad Request",
+        "final_url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/ASR/announcements?count=200",
+        "http_status": 400,
+        "method": "index",
+        "response_mime": null,
+        "sha256": null,
+        "status": "HTTP_400",
+        "url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/ASR/announcements?count=200"
+      },
+      {
+        "at": "2026-12-13T03:49:24.399527+00:00",
+        "bytes": 3119,
+        "code": "GA8",
+        "detail": null,
+        "error": "Official historical index does not attest the requested company and year",
+        "final_url": "https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode=GA8&timeframe=Y&year=2024",
+        "http_status": 200,
+        "method": "archive",
+        "response_mime": "text/html",
+        "sha256": "5cedb89762d970c818e81cf05295057fe3715b1609b3741861b1b2ea10e56859",
+        "status": "FETCHED",
+        "url": "https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode=GA8&timeframe=Y&year=2024"
+      }
+    ],
+    "cas_dirs": 330,
+    "distinct_editions": 5,
+    "estimate_bound": {
+      "date": "2024-04-16",
+      "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+      "statement_and_dates_agree": true,
+      "status": "CANDIDATE"
+    },
+    "gains": 0,
+    "historical_sha_count": 8,
+    "recovered_sha_count": 0,
+    "source_intake": "45802801e56b20950eba4fdf3fd2ce71ac156b0781a82c35b24121b002bec679",
+    "target_count": 99,
+    "unique_projects": 6
+  },
+  "status": "RESEARCH_CANDIDATE",
+  "timezone": "Asia/Taipei",
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
