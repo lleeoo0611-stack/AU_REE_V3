@@ -27,19 +27,45 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347"):
+        for tag in ("r345", "r346", "r347", "r348"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
                 self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
                 proof = load(path)
+                prior = board
                 board = rebuild(board, proof)
+                if tag == "r348":
+                    self.check_maintenance(prior, board, proof)
                 self.assertEqual(summary["candidate_id"], board["candidate_id"])
                 self.assertEqual(original, Counter(verified(board)))
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((1967, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((1969, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_maintenance(self, before, after, proof):
+        changed = {}
+        for a, b in zip(before["projects"], after["projects"], strict=True):
+            self.assertEqual(a["project_id"], b["project_id"])
+            for field, cell in a["cells"].items():
+                new = b["cells"][field]
+                if new != cell:
+                    self.assertNotIn(cell["status"], {"PRESENT", "NOT_APPLICABLE"})
+                    self.assertEqual("PRESENT", new["status"])
+                    changed[field] = new["entries"][0]
+        self.assertEqual(len(proof["changes"]), 2)
+        self.assertEqual(set(changed), {"tenements", "deposit_type"})
+        self.assertEqual("Burtons Prospect", changed["deposit_type"]["scope"])
+        self.assertEqual("黏土賦存型（離子吸附未確認）", changed["deposit_type"]["value"])
+        item = changed["tenements"]
+        meta = item["evidence"]["metadata"]
+        self.assertEqual("2026-06-30", meta["schedule_date"])
+        self.assertEqual("2026-09-24", meta["issuer_index"]["day"])
+        self.assertEqual(len(meta["originals"]), 10)
+        self.assertEqual(sorted(meta["originals"]), item["value"].split(" · "))
+        self.assertTrue(all(rows and all(code in w["quote"] for w in rows)
+                            for code, rows in meta["originals"].items()))
 
     def test_reject_spliced_and_modified_deltas(self):
         base = load(ROOT / "census_candidate_r344.json.gz")
@@ -49,3 +75,110 @@ class CensusIncrementalTest(unittest.TestCase):
         proof["additions"][0]["entry"]["value"] = "unwitnessed"
         with self.assertRaisesRegex(ValueError, "fingerprint"):
             rebuild(base, proof)
+
+
+class PublisherEvidenceTests(unittest.TestCase):
+    def test_tenement_rows_require_project_status_and_geometry(self):
+        import re
+        from au_ree_v3.census_field_binding import named_schedule_rows
+
+        alias = re.compile("Green Range")
+        for heading, row in [
+            ("Project          Tenement    Status", "Green Range      EL1234      Active"),
+            ("Tenement    Project          Status", "EL1234      Green Range      Active"),
+        ]:
+            with self.subTest(heading=heading):
+                lines = [heading, row, row.replace("Green Range", "Other Range").replace("1234", "4567")]
+                self.assertEqual(named_schedule_rows(lines, 4, alias, []), [(2, "EL1234", 1)])
+                self.assertFalse(named_schedule_rows(lines, 4, alias, [alias]))
+                self.assertFalse(named_schedule_rows([heading, row.replace("Active", "Surrendered")], 4, alias, []))
+                self.assertFalse(named_schedule_rows([heading, row.replace("Active", "Inactive")], 4, alias, []))
+                self.assertFalse(named_schedule_rows([heading, " " * 36 + row], 4, alias, []))
+        self.assertFalse(named_schedule_rows(
+            ["Project          Tenement    Status", "Green Range      EL1234      Active",
+             "                 EL1235      Active"], 1, alias, []))
+
+    def test_prospect_keeps_scope_requires_both_assertions(self):
+        from types import SimpleNamespace
+        from au_ree_v3.census_field_binding import confirmed_prospect_host
+
+        project = SimpleNamespace(developer="Example Metals", listing_code="EXM",
+                                  name="Example Green Range REE–Kaolin Project")
+        cover = "Example Metals (ASX: EXM) Prospect Holes East 15 Total 15 Table 2. Green Range Kaolin-REE Prospect summary"
+        text = ("Example has identified rare earth element mineralisation in the clay-rich weathering profile "
+                "at the East Prospect on the Green Range. Example completed 15 holes at the East Prospect "
+                "to test the extent of clay hosted REE mineralisation.")
+        hit, = confirmed_prospect_host(project, cover, text)
+        self.assertEqual(hit[1:3], ("East Prospect", {"value": "黏土賦存型（離子吸附未確認）", "code": "iac"}))
+        for original, change in [("EXM", "ABC"), ("East", "West"), ("Kaolin", "Carbonate")]:
+            self.assertFalse(list(confirmed_prospect_host(project, cover.replace(original, change), text)))
+        for original, change in [("15 holes at the East", "15 holes at the West"),
+                                 ("has identified", "may have identified"), ("to test", "adjacent to")]:
+            self.assertFalse(list(confirmed_prospect_host(project, cover, text.replace(original, change))))
+
+    def test_publisher_index_requires_exact_date_url_edition_and_issuer(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from research.census_recovery.public_intake import publication_links, save, ContentStore, verify_snapshot
+
+        pid, domain = "project", "https://issuer.example/"
+        url, cutoff = domain + "report.pdf", "2026-12-13"
+        projects = {pid: {"cells": {"issuer_website": {"entries": [{"value": domain}]}}}}
+        with TemporaryDirectory() as root:
+            store = ContentStore(Path(root) / "cas")
+            body = store.put(b"index")
+            page = dict(role="issuer", status="FETCHED", final=domain, projects=[pid], sha256=body,
+                        mime="text/html", at="2026-12-13T10:00:00+08:00")
+            record = dict(role="pdf", parents=[body], receipt="receipt", sha256="document", projects=[pid])
+            save(Path(root), "routes", {url: record, domain: page})
+            receipt = {"files": {"routes.json": digest((Path(root) / "routes.json").read_bytes())}}
+            verify_snapshot(Path(root), receipt)
+            def lookup(*instants):
+                links = [(url, "pdf", "Annual Report", d) for d in instants]
+                with patch("au_ree_v3.census_discovery.child_links", return_value=links):
+                    return publication_links(Path(root), store, projects, cutoff)
+            instant = "2026-09-23T16:30:00+00:00"
+            self.assertEqual(lookup(instant)["document", "receipt", url, pid]["day"], "2026-09-24")
+            self.assertFalse(lookup("2026-09-23"))
+            self.assertFalse(lookup("2026-12-13T11:00:00+08:00"))
+            self.assertFalse(lookup(instant, "2026-09-25T08:00:00+08:00"))
+            page["final"] = "https://other.example/"
+            save(Path(root), "routes", {url: record, domain: page})
+            self.assertFalse(lookup(instant))
+            with self.assertRaises(ValueError):
+                verify_snapshot(Path(root), receipt)
+
+    def test_catalogue_refresh_archives_old_bytes_and_resumes_per_day(self):
+        import sys
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from research.census_recovery import public_intake as intake
+
+        fetched = []
+        def records(plans, *args, **kwargs):
+            for row in plans:
+                fetched.append(row["url"])
+                body = json.dumps({"data": {"symbol": "EXM", "items": []}, "version": len(fetched)}).encode()
+                yield SimpleNamespace(status="FETCHED", payload=body, http_status=200,
+                                      at=row["window"] + "T01:00:00+00:00", final_url=row["url"],
+                                      response_mime="application/json")
+
+        module = SimpleNamespace(registry={"p": SimpleNamespace(listing_code="EXM")})
+        with TemporaryDirectory() as root, patch.dict(sys.modules, {"inputs": module}), \
+                patch.object(intake, "public_responses", records):
+            path = Path(root)
+            def update(day):
+                return intake.update_catalogue(path, {"cutoff": day}, {"p": {}}, [], [])
+            old = update("2026-12-12")
+            self.assertEqual(len(fetched), 2)
+            self.assertEqual(old, update("2026-12-12"))
+            self.assertEqual(len(fetched), 2)
+            new = update("2026-12-13")
+            self.assertEqual(len(fetched), 4)
+            store = intake.ContentStore(path / "cas")
+            history = intake.read(path / "intake/index_windows.json")
+            for url, entry in old.items():
+                self.assertNotEqual(new[url]["sha256"], entry["sha256"])
+                self.assertEqual(entry, json.loads(store.read(history[url][0])))
+                self.assertEqual(digest(store.read(entry["sha256"])), entry["sha256"])
