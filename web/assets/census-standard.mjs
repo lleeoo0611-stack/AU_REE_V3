@@ -80,6 +80,14 @@ function evidenceItem(parent, item) {
   for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
   const proof = item.evidence;
+  const reported = proof.metadata?.indicated_class;
+  if (reported?.selected_cutoff) {
+    const cutoff = reported.selected_cutoff.metadata.cutoff;
+    element("p", `Indicated 原礦量 · 截值 ${cutoff.amount}${cutoff.unit} ${cutoff.analyte}`, card);
+  }
+  if (reported?.total_reconciled === false) {
+    element("p", "分級加總與原報總量不符。僅列原報分項，不用於合計。", card);
+  }
   if (proof.metadata?.published_at_upper_bound && !proof.metadata?.researcher_rules?.["R-DATE-UPPER-BOUND"]) {
     element("p", `同版最遲於 ${proof.metadata.published_at_upper_bound} 已公開`, card);
   }

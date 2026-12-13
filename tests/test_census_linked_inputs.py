@@ -245,6 +245,55 @@ def _check_mass_column(project, item, lines):
         sum(numbers[:2])+sign*sum(errors[:2]) for sign in (-1,1)]
 
 
+def _check_government_feature(store, project, item):
+    """Locate a single physical feature and reproject independently with GDAL."""
+    evidence = item["evidence"]
+    body = (store/"objects"/evidence["sha256"]).read_bytes()
+    assert sha256(body).hexdigest() == evidence["sha256"]
+    key = evidence["locator"].removeprefix("feature=")
+    feature, = (x for x in json.loads(body)["features"]
+                if str(x["attributes"].get("site_code") or x["attributes"]["objectid"]) == key)
+    reported = json.loads(evidence["quote"])
+    assert reported["native_geometry"] == feature["geometry"] == item["native_coordinates"]
+    assert reported["role"] in {"OFFICIAL_DEPOSIT_POINT", "OFFICIAL_MINE_POINT"}
+    if site := item.get("statement_site"):
+        anchor, = project["cells"]["mre_scope"]["entries"]
+        assert site["scope"] == anchor["value"] and site["sha256"] == anchor["evidence"]["sha256"]
+        assert site["name"] in project["name"].casefold() and site["name"] in anchor["value"].casefold()
+        attrs = feature["attributes"]
+        assert site["state"] == attrs.get("state","WA")
+        assert site["name"] in [(attrs.get(k) or "").casefold() for k in ("projectname","site_title","short_name")]
+    pt = feature["geometry"]
+    result = subprocess.check_output(["gdaltransform", "-s_srs", reported["native_crs"], "-t_srs", "EPSG:4326"],
+                                     text=True, input=f"{pt['x']} {pt['y']}\n").split()
+    lat, lon = map(float, item["value"].split(","))
+    assert abs(float(result[0])-lon)<1e-6 and abs(float(result[1])-lat)<1e-6
+
+
+def _check_indicated(item, quote, layout):
+    proof = item["evidence"]
+    meta = proof["metadata"]
+    group = meta["indicated_class"]
+    assert item["category"] == "INDICATED_ONLY" and item["unit"] == "Mt" and meta["display_only"]
+    assert proof["temporal_check"]["status"] == "ELIGIBLE"
+    rows = layout[proof["sha256"], proof["page"]]
+    def check(span):
+        assert rows[span["line"]-1][span["start_column"]-1:span["end_column"]] == span["text"]
+    check(group["classification"])
+    assert group["classification"]["text"].casefold() == "indicated"
+    check(group["subtotal"])
+    assert group["subtotal"]["text"] == item["value"]
+    if "restatement" in group:
+        quote(dict(proof, **group["restatement"]))
+        assert item["value"] + " Mt Indicated" in group["restatement"]["quote"]
+        assert group["selected_cutoff"]["metadata"]["cutoff"]["analyte"] in group["restatement"]["quote"]
+    else:
+        for part in group["components"]:
+            check(part)
+        values = [Fraction(x["text"]) for x in group["components"]]
+        assert abs(sum(values) - Fraction(item["value"])) <= Fraction(len(values)+1, 2)
+
+
 def audit_links(store, previous, output):
     """Independent rational arithmetic and exact PDF readback for a continuation."""
     def load(folder,name):
@@ -268,6 +317,11 @@ def audit_links(store, previous, output):
             lines[h,page]=[" ".join(line.split()) for line in body.decode().splitlines()]
             texts[h,page]=" ".join(body.decode().split())
         literal,body=" ".join(e["quote"].split()),texts[h,page]
+        if e.get("locator", "").startswith(f"PDF page {page}, bounding box "):
+            x,y,x2,y2 = map(float,e["locator"].split("bounding box ")[1].split(", "))
+            box = ["-x", str(int(x)-1), "-y", str(int(y)-1), "-W", str(int(x2-x)+2), "-H", str(int(y2-y)+2)]
+            body = " ".join(subprocess.check_output(["pdftotext","-layout","-f",str(page),"-l",str(page),
+                                                     *box,str(store/"objects"/h),"-"]).decode().split())
         if fold:
             literal,body=literal.lower(),body.lower()
         assert literal and literal in body,(h,page,e["quote"])
@@ -285,7 +339,13 @@ def audit_links(store, previous, output):
                 quote(cell["applicability_evidence"])
             for item in cell["entries"]:
                 e=item["evidence"]
+                if f=="coordinates" and e.get("metadata",{}).get("availability_basis") == "GOV_LAYER_REQUERY":
+                    _check_government_feature(store, project, item)
+                    writes[f] += 1
+                    continue
                 quote(e)
+                if f=="mi_ore_mt" and e.get("metadata", {}).get("indicated_class"):
+                    _check_indicated(item, quote, layout)
                 if f=="tenements" and item.get("title_witnesses"):
                     assert sorted(item["title_witnesses"])==item["tenement_codes"]
                     for number_id,witnesses in item["title_witnesses"].items():
