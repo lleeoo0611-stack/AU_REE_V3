@@ -662,6 +662,7 @@ def calculated(pid, field, cells, scope, survey, conflict):
 def direct(pid, f, options, cells, survey):
     from forecast_run import select
     from reuse_projection import witness
+    from oxide_historical import verified_annual
 
     records = {digest(as_json(t)): t for t in options}
     values = [records[k] for k in sorted(records)]
@@ -688,6 +689,7 @@ def direct(pid, f, options, cells, survey):
                 v
                 for v in values
                 if v.get("material") == "INDICATIVE_MIX"
+                or verified_annual(pid, f, v, parents, survey, z.registry, z.board["cutoff"])
                 or any(
                     v["evidence"]["sha256"] == s["evidence"]["sha256"]
                     and (
@@ -725,6 +727,9 @@ def decide(pid, f, values, cells, scope, survey, conflict):
     note = "同案原件已核對，保留原報版本、用途及定位。"
     if chosen and chosen[0].get("material") == "INDICATIVE_MIX":
         note = chosen[0]["scope"] + "。保留原文及示意性質，不計入現行聲明、分項計數、衍生或 MCDA。"
+    if chosen and (check := chosen[0]["evidence"].get("metadata", {}).get("cross_check")) and "total_minus_classes_tonnes" in check:
+        note = (chosen[0]["scope"] + "。原報總噸數減分類合計差 " + check["total_minus_classes_tonnes"]
+                + " t。僅展示歷史直報品位，不用於現行計數、推算或 MCDA。")
     if not chosen and not values and (f in TARGETS or f == "elements_reported"):
         chosen, detail["calculation"] = calculated(pid, f, cells, scope, survey, conflict)
         method = "recalculation"
@@ -751,14 +756,25 @@ def dependencies(fields, cells):
 
 def linked_distributions(editions, index, view, jobs, rules):
     from oxide_distribution import historical_mixes
+    from oxide_historical import annual_readings
     from urllib.parse import urlsplit
 
     mixes = defaultdict(list)
     for ed in editions:
         h = ed["sha256"]
+        marks = index[h]["roles"].get("oxide", ())
         if urlsplit(ed["final_url"]).hostname not in {"www.ga.gov.au", "ga.gov.au"}:
+            pages = [pg for pg, species, _ in marks if len(species) >= 2]
+            ids = sorted(index[h]["aliases"])
+            if len(pages) >= 2 and ids:
+                readings, ref = jobs.run(
+                    "historical", [ed, pages, ids, rules["historical"], z.board["cutoff"]],
+                    lambda: list(annual_readings(ed, view, z.registry, z.board["cutoff"], pages, ids)),
+                )
+                for i, f, record in readings:
+                    mixes[i, f].append((record, ref))
             continue
-        pages = [pg for pg, _, _ in index[h]["roles"].get("oxide", ())]
+        pages = [pg for pg, _, _ in marks]
         if not pages:
             continue
         readings, ref = jobs.run(

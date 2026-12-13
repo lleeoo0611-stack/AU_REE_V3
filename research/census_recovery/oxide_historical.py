@@ -145,3 +145,189 @@ def historical_facts(items, project, docs, survey, qualified, cutoff):
         x["statement_date"] = rec["report_month"]
         x["scope"] = x["scope"] + " · " + rec["caption"]["text"] + " · JORC " + rec["witness"]["jorc"]
         yield f, x
+
+
+# A comparative issuer report can cover several projects. A printed sum, its two
+# components and the values in a second panel must all refer to the same total.
+PAIRED_RULE = "historical-paired-resource-panels-v1"
+
+
+def paired_panel(lines, page):
+    from au_ree_v3.comparability import TOTAL_REO_15
+    from au_ree_v3.observations import NUMBER
+
+    header = one(lines, page, r"^\s*Category\s+Tonnes\s+\w+\+\w+\s+TREO\s+\w+\s+\w+\s*$")
+    total = one(lines, page, r"^\s*TOTAL\s+[\d,]+\s+")
+    if not header or not total or total.line < header.line + 5:
+        return
+    headings = spans(lines, page, header.line)
+    names = [s.text for s in headings]
+    if len(names) != 6 or names[2].split("+") != names[4:]:
+        return
+    if len(set(names[4:]).intersection(TOTAL_REO_15)) != 2:
+        return
+    units = spans(lines, page, header.line + 1)
+    if [s.text for s in units] != ["%", "%", "ppm", "ppm"]:
+        return
+    if not all(column_spans_overlap(a, b) for a, b in zip(headings[2:], units)):
+        return
+    rows = []
+    for k, cat in enumerate(("Measured", "Indicated", "Inferred", "TOTAL"), total.line - 3):
+        parts = spans(lines, page, k)
+        if len(parts) != 6 or parts[0].text.removeprefix("Total ") != cat:
+            return
+        if not all(re.fullmatch(NUMBER, v.text) for v in parts[1:]):
+            return
+        if not all(column_spans_overlap(a, b) for a, b in zip(headings[3:], parts[3:])):
+            return
+        rows.append(parts[1:])
+    return dict(labels=names, rows=[[x.text for x in row] for row in rows],
+                columns=[dict(header=a.to_dict(), unit=b.to_dict(), reading=c.to_dict())
+                         for a, b, c in zip(headings[-2:], units[-2:], rows[-1][-2:])],
+                fragments=[dict(page=page, quote=" ".join(lines[n - 1].split()))
+                           for n in [header.line, header.line + 1, *range(total.line - 3, total.line + 1)]])
+
+
+def paired_scope(lines, page, project, labels):
+    title = one(lines, page, r"^\s*[\w -]+ Project\s*$")
+    jorc = one(lines, page, r"Mineral Resource was first reported .*2012 JORC Code")
+    caption = one(lines, page, r"^\s*Table \d+: .* Resources at a .* cut-off, ")
+    if not title or not jorc or not caption:
+        return
+    total = one(lines, page, r"^\s*TOTAL\s+[\d,]+\s+")
+    if not total or total.line + 1 != caption.line or not title.line < total.line < jorc.line:
+        return
+    if not re.match(r"^\s*Category\s+Tonnes", lines[title.line]):
+        return
+    if not registered_resource_scope({"caption_anchors": [s.to_dict() for s in (title, jorc)]}, project):
+        return
+    subject = title.text.removesuffix(" Project")
+    match = re.fullmatch(r"Table \d+: " + re.escape(subject) + r" Rare Earths Resources at a "
+                         + r"(\d+(?:\.\d+)?)%" + re.escape(labels[2]) + r" cut-off, (\w+ 20\d\d)", caption.text)
+    if not match or f"{subject} Mineral Resource was first reported {match[2]} " not in jorc.text:
+        return
+    try:
+        month = datetime.strptime(match[2], "%B %Y").strftime("%Y-%m")
+    except ValueError:
+        return
+    return dict(title=title.text, month=month, cutoff=dict(amount=match[1], unit="%", analyte=labels[2]),
+                fragments=[dict(page=page, quote=s.text) for s in (title, caption, jorc)])
+
+
+def corroborate(panel, scope, text, page):
+    overview = paired_panel(text.splitlines(), page)
+    if not overview or any(overview[k] != panel[k] for k in ("labels", "rows")):
+        return
+    flat = " ".join(text.split())
+    anchor = "JORC Resources at the " + scope["title"]
+    if flat.count(anchor) != 1 or "following diluted resources" not in flat.split(anchor)[1].split("Category")[0]:
+        return
+    # In the second panel require exact left alignment of both individual grades.
+    for col in overview["columns"]:
+        if col["header"]["start_column"] != col["reading"]["start_column"]:
+            return
+    return overview["fragments"] + [dict(page=page, quote=anchor)]
+
+
+def paired_check(rows, combined, text, page):
+    tonnes, grade, treo, left, right = map(reported_interval, rows[-1])
+    lo, hi = left[1] + right[1], left[2] + right[2]
+    if tonnes[0] <= 0 or max(lo, grade[1] * 10000) > min(hi, grade[2] * 10000, treo[2] * 10000):
+        return
+    match = single(re.finditer(r"contained " + re.escape(combined)
+                               + r" has increased to ([\d,]+) tonnes", " ".join(text.split())))
+    if not match or not re.fullmatch(r"\d{1,3}(?:,\d{3})+", match[1]):
+        return
+    mass = reported_interval(match[1])[0]
+    if not lo * tonnes[0] <= mass * 1000000 <= hi * tonnes[0]:
+        return
+    # Do not reconcile class tonnages or use them to infer grade.
+    diff = tonnes[0] - sum(reported_interval(row[0])[0] for row in rows[:-1])
+    return dict(total_minus_classes_tonnes=str(diff), combined_ppm_bounds=[str(lo), str(hi)],
+                contained=dict(page=page, quote=match[0]))
+
+
+def annual_readings(ed, survey, registry, cutoff, pages, ids):
+    from au_ree_v3.contracts.temporal import TemporalDecision
+
+    h = ed["sha256"]
+    clock = publication_bound(TemporalDecision(**ed["temporal_decision"]), cutoff)
+    if not clock or ed.get("integrity") != "EXACT_SHA" or ed["temporal_decision"]["source_sha256"] != h:
+        return
+    doc = survey.pages(h)
+    code = single((n, m) for n, text in enumerate(doc[:4], 1)
+                  for m in re.finditer(r"ASX Code: ([A-Z0-9]{3})\b", text))
+    if not code or not any(registry[i].listing_code == code[1][1] for i in ed["project_ids"]):
+        return
+    issuer = dict(page=code[0], quote=code[1][0])
+    for page in pages:
+        lines = doc[page - 1].splitlines()
+        panel = paired_panel(lines, page)
+        if not panel:
+            continue
+        matches = [(i, paired_scope(lines, page, registry[i], panel["labels"]))
+                   for i in ids if registry[i].listing_code == code[1][1]]
+        match = single((i, s) for i, s in matches if s and s["month"] < cutoff[:7])
+        if not match:
+            continue
+        pid, scope = match
+        copy = single((n, check) for n in pages if n + 1 < page
+                      if (check := corroborate(panel, scope, doc[n - 1], n)))
+        if not copy:
+            continue
+        check = paired_check(panel["rows"], panel["labels"][2], doc[copy[0]], copy[0] + 1)
+        if check:
+            yield from annual_cells(ed, pid, clock, issuer, scope, panel, copy[1], check)
+
+
+def annual_cells(ed, pid, clock, issuer, scope, panel, repeat, check):
+    from au_ree_v3.census_display_evidence import source_anchor
+    from au_ree_v3.census_display_standard import entry
+    from au_ree_v3.observations import digest
+
+    cut = scope["cutoff"]
+    title = f"{scope['title']} · {scope['month']} 歷史 JORC 2012 全案稀釋資源 · {cut['amount']}% {cut['analyte']} cut-off"
+    total = panel["fragments"][-1]
+    statement = digest([pid, ed["sha256"], scope, total])
+    for col in panel["columns"]:
+        basis, raw = col["header"]["text"], col["reading"]["text"]
+        line = col["reading"]["line"]
+        proof = source_anchor(
+            ed, **total, locator=f"PDF page {total['page']}, line {line}, {basis} (ppm)",
+            column_fragments=[issuer, *scope["fragments"], *panel["fragments"], *repeat, check["contained"]],
+            rule=PAIRED_RULE, receipt=ed["receipt_sha256"], subject_project=pid, column=col,
+            historical_scope=scope, whole_project_basis=title, material="WHOLE_ORE", cutoff=cut,
+            date_role="REPORTED_ESTIMATE_MONTH", cross_check=check, display_only=True,
+            mcda_eligible=False, disclosure_count_eligible=False,
+        )
+        proof.update(clock)
+        yield pid, "el_" + basis.lower(), entry(
+            raw, "AS_REPORTED_RESOURCE", proof, scope=title, basis=basis, category="TOTAL",
+            material="WHOLE_ORE", statement_date=scope["month"], statement_id=statement,
+            unit="ppm", raw_unit="ppm", native_precision=list(map(str, reported_interval(raw)[1:])),
+            lineage_id=digest([statement, col]),
+        )
+
+
+def verified_annual(pid, field, item, parents, survey, registry, cutoff):
+    """Rebind the entire historical record. Neither a badge nor a source alias is authority."""
+    proof = item["evidence"]
+    meta = proof.get("metadata", {})
+    if meta.get("rule") != PAIRED_RULE or len(parents) != 1:
+        return False
+    parent = parents[0]["evidence"]
+    match = single(re.finditer(r"\b([A-Z][a-z]+ 20\d\d)\b", parent["quote"]))
+    if not match or proof["sha256"] == parent["sha256"] or not field.startswith("el_"):
+        return False
+    try:
+        current = datetime.strptime(match[1], "%B %Y").strftime("%Y-%m")
+    except ValueError:
+        return False
+    h = proof["sha256"]
+    for ed in survey.editions.get(h, ()):
+        if ed["receipt_sha256"] != meta.get("receipt"):
+            continue
+        pages = range(1, len(survey.pages(h)) + 1)
+        records = annual_readings(ed, survey, registry, cutoff, pages, registry)
+        return single(v for i, f, v in records if (pid, field) == (i, f)) == item and item["statement_date"] < current
+    return False

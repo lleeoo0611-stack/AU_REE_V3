@@ -349,11 +349,11 @@ def writer(
         ["位置", "展示用途", "礦權代表點有標示，非實測礦址。工程預測並非實產。"],
         [
             "分類改版",
-            name(aux["revision"]["project_id"]) if not analysis else "",
+            name(aux["revision"]["project_id"]) if analysis is None else "",
             "分類重分配不增加礦量。對照表收錄整份新聲明，未將其與舊版拼接。",
         ],
     ]
-    if analysis:
+    if analysis is not None:
         summary[-1] = [
             "比對方式",
             "沿用舊證據",
@@ -398,7 +398,7 @@ def writer(
         height=68,
         color=1,
     )
-    if analysis:
+    if analysis is not None:
         sheet(
             "前輪來源貢獻",
             ["主要來源 SHA", "原件或資料集", "涉及專案", "展示格數", "原清冊同案格數", "欄位"],
@@ -456,7 +456,7 @@ def writer(
             69,
             2 if rem else 0,
         )
-    if analysis:
+    if analysis is not None:
         if sups:
             sheet(
                 "另版條目",

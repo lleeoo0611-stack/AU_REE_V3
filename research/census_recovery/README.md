@@ -151,3 +151,25 @@ python -B research/census_recovery/resume.py --fill --workspace "$X" --round 348
 * 公開重播依上節步驟再套用 `census_evidence_r349.json.gz`。用摘要 `artifacts` 核對 `census_targets_r349.json.gz`。其中 `cells` 保存前後判定指紋、訊號及原因。清單型訊號為頁號或頁號與角色，整數型訊號是時程候選數。取件表的網址採 SHA 表示，完整路徑可依摘要 `source_refresh.targeted` 所列分組原始紀錄回查。
 * 由 R348 的私有 CAS 與本輪新增物件在**新目錄**重建。依本輪摘要 `engineering.delivery.inputs` 下的 `captures` 復原兩組快照，`publishers/` 開頭的檔存入 `publishers/2026-12-13/`，其餘存入 `intake/`。依 `source_refresh.imports` 各 SHA 恢復 `imports/<SHA>.json` 的單欄物件 `{"sha256":"<SHA>"}`，原始清冊位元組須在同名 CAS 物件。保留前節所需的工作區環境變數及原件。
 * 執行 `python -B research/census_recovery/resume.py --fill --workspace "$X" --round 349`。核對候選、輸入、逐格清冊、JSON 與 CSV 的 SHA。候選查無合格增量，仍需保留本輪來源快照。同頁出現案名和噸量、搜尋命中及新版原件均不構成同一資源聲明的證明。
+
+### 同份報告內的多案氧化物與歷史展示（R350）
+
+固定 R349 的 116 格跨版線索與 31 格同版未綁定線索。兩組共 18 案，逐格記錄在
+`docs/research/census_oxide_review_r350.json.gz`，用摘要的 `artifacts` 核對檔案。
+`cells[].signals` 是逐頁搜尋線索，`signal_review` 是代表性卡點，`unitless` 只保留未確認單位的讀值。
+`pages` 記錄 Poppler 和 PyMuPDF 文字指紋。物種名稱命中沒有選值效力。
+
+沿用 R349 的 CAS、imports、intake 與 publishers 快照，使用獨立工作目錄和空的 views、resume。
+使用前節的環境執行以下命令，省略 `--update` 以固定來源。
+
+```bash
+python -B research/census_recovery/resume.py --fill --workspace "$Y" --round 350
+```
+
+不持有原件時，可在 R344 起的公開重建步驟依序套用至 R350，或執行
+`PYTHONPATH=src python -B -m unittest discover -s tests -p test_census_incremental.py` 核對公開增量。
+完整原件回讀另需上述 CAS。前一輪新增 0 格時仍須產生回查表，前輪來源貢獻可以是空表。
+
+- 同一發行人的年報可登錄在別案名下。以印出的 ASX 識別碼、專案標題、資源表題、截值、JORC 文字與月份核對範圍。摘要與詳表的四列必須一致。以單項的原報精度檢查合併品位和含量，禁止反向拆分。
+- 唯一增量是 Yangibana 在 2017 年 7 月的歷史 Pr₆O₁₁ 870 ppm。第 8、13 頁為同一份報告的重複揭露，第 9 頁的 68,900 t 是兩項合計。原報總噸數比分類合計高 1,000 t，未校正或用於推估。該歷史值不更新 2023 年 10 月估算、元素計數、衍生輸入、SQLite 或 MCDA。
+- 另一份年報第 22 頁的 2015 年 10 月聲明另有 9 個同物種數字，需取得該表的原始分項單位。其餘線索優先查同範圍總列，排除截頂值、試驗、公式及其他專案。現行估算增量為 0。
