@@ -862,3 +862,60 @@ def actual_activity(i, h, body, record):
             rule_ref="E-5",
         )
         break
+
+
+def project_schedule(pid, page, raw, record, listing):
+    """Read dated, row-labelled annual schedules even when the project precedes the licence."""
+    from au_ree_v3.census_field_binding import named_schedule_rows
+
+    if not listing:
+        return
+    lines = raw.splitlines()
+    dates = list(re.finditer(r"\bheld at (\d{1,2} [A-Za-z]+ 20\d{2})\b", clean(raw), re.I))
+    if len(dates) != 1:
+        return
+    try:
+        as_of = publication_calendar_date(dates[0][1])
+    except ValueError:
+        return
+    if as_of > listing["day"]:
+        return
+    others = [names(other) for other in z.registry if other != pid]
+    matches = named_schedule_rows(lines, page, names(pid), others)
+    for n, title, header_line in matches:
+        record("tenements", title, evidence(page, n, lines[n-1]), "PROJECT_TENEMENT_SCHEDULE",
+               f"原報逐列標示專案的礦權清單，截至 {as_of}，非目前權屬認定。",
+               schedule_date=as_of, issuer_index=listing, schedule_header=evidence(page, header_line, lines[header_line-1]))
+
+
+PROSPECT_NOTE = "限同版原報的具名礦區或礦點，依既有賦存詞彙展示，不外推至整案或推定離子吸附。"
+
+
+def locate(body, p, quote):
+    if body.count(quote) == 1:
+        start = body.index(quote)
+        return dict(
+            page=p, quote=quote, locator=f"PDF page {p}, folded characters {start}:{start + len(quote)}"
+        )
+
+
+def prospect_descriptions(pid, pages, capture):
+    from au_ree_v3.census_field_binding import prospect_caption, confirmed_prospect_host
+    from au_ree_v3.deposit_classification import INTERPRETED_VERSION, INTERPRETED_SHA
+
+    cover = clean(pages[0])
+    reg = PROJECTS[pid]
+    if not prospect_caption(reg, cover):
+        return
+    if any(prospect_caption(other, cover) for key, other in PROJECTS.items() if key != pid):
+        return
+    for page, raw in enumerate(pages, 1):
+        text = clean(raw)
+        for quote, scope, meaning, caption in confirmed_prospect_host(reg, cover, text):
+            anchor = locate(text, page, quote)
+            link = locate(cover, 1, caption)
+            if anchor and link:
+                capture("deposit_type", meaning["value"], anchor, "CONTROLLED_GEOLOGICAL_DESCRIPTION",
+                        PROSPECT_NOTE, scope=scope, rule_ref="F-6/F-19", meaning=meaning,
+                        rules_sha256=INTERPRETED_SHA, classification_version=INTERPRETED_VERSION,
+                        column_fragments=[link])

@@ -140,6 +140,7 @@ def update_catalogue(workspace, board, projects, catalogues, history, *, timeout
         for path in sorted(root.glob("*/restrictions.json")):
             restricted.update(read(path))
     restricted.update(read(folder / "restrictions.json", {}))
+    restricted.update(read(workspace / "publishers" / board["cutoff"] / "restrictions.json", {}))
     editions = read(folder / "editions.json", [])
     symbols = collections.defaultdict(list)
     for pid, item in registry.items():
@@ -148,14 +149,28 @@ def update_catalogue(workspace, board, projects, catalogues, history, *, timeout
     queue = {}
     from au_ree_v3.issuer_publication import recent_index_url
 
+    # One check per catalogue URL and frozen Taipei day. Never mutate an old version in CAS.
+    checked = read(folder / "index_windows.json", {})
     for symbol, members in sorted(symbols.items()):
         for make_url in (index_url, recent_index_url):
             try:
                 endpoint = make_url(symbol)
             except ValueError:
                 continue
-            if endpoint not in prior and urlsplit(endpoint).hostname not in restricted:
-                add(projects, queue, routes, endpoint, members, "index", symbol)
+            if urlsplit(endpoint).hostname in restricted:
+                continue
+            old = routes.get(endpoint)
+            if old and old.get("window") == board["cutoff"]:
+                continue
+            if old:
+                archived = cas.put(json.dumps(old, sort_keys=True).encode())
+                if archived not in checked.setdefault(endpoint, []):
+                    checked[endpoint].append(archived)
+                save(folder, "index_windows", checked)
+                routes.pop(endpoint)
+            add(projects, queue, routes, endpoint, members, "index", symbol)
+            if endpoint in queue:
+                queue[endpoint]["window"] = board["cutoff"]
 
     def run(stage):
         known = {e["sha256"] for e in editions}
@@ -241,3 +256,158 @@ def update_catalogue(workspace, board, projects, catalogues, history, *, timeout
     consumed[key] = sorted(set(catalogues))
     save(folder, "processed", consumed)
     return routes
+
+
+def demand(project):
+    """Discovery ranking only. A link never provides a measurement."""
+    from au_ree_v3.census_discovery import TOPICS, discovery_topics
+
+    columns = project["cells"]
+    missing = {f for f, c in columns.items() if c["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
+    terms = [TOPICS[t] for t in discovery_topics(project)]
+    if any(f.startswith("el_") for f in missing):
+        terms.append(r"oxide|distribution|composition|assays?|resource.statement|technical.report")
+    if missing & {"development_stage", "deposit_type", "coordinates", "tenements"}:
+        terms.append(r"rock.chip|soil.sampl|geochem|drill|explor|geolog|tenure")
+    return re.compile("|".join(terms) or "(?!)", re.I)
+
+
+def schedule_links(projects, pages, cas, seen, restricted):
+    """Extend only registered public publisher pages, with field-specific topics."""
+    from au_ree_v3.census_discovery import child_links
+    from au_ree_v3.issuer_status import index_scope_aliases
+    from inputs import registry
+
+    interests = {pid: demand(p) for pid, p in projects.items()}
+    aliases = {i: [a.lower() for a in index_scope_aliases(r) if len(a) > 4] for i, r in registry.items()}
+    pending = {}
+    for page in pages:
+        if page.get("role") != "issuer" or page.get("status") != "FETCHED" or not page.get("sha256"):
+            continue
+        if not (page.get("mime") or "").startswith("text/html") or not is_public_https_url(page["final"]):
+            continue
+        raw = cas.read(page["sha256"])
+        ids = sorted(set(page["projects"]) & projects.keys())
+        for url, kind, title, instant in child_links(page, raw, re.compile(".")):
+            if url in seen or urlsplit(url).hostname in restricted:
+                continue
+            label = title + " " + urlsplit(url).path
+            if re.search(r"dividend|share.buy.back|notice.of.meeting|change.of.director|equity.securities", label, re.I):
+                continue
+            named = [i for i in ids if any(a in label.lower() for a in aliases[i])]
+            linked = named or [i for i in ids if interests[i].search(label)]
+            if not linked and kind == "issuer" and re.search("reports?|announcements?|presentations?", label, re.I):
+                linked = ids
+            if not linked:
+                continue
+            add(projects, pending, seen, url, linked, kind, page.get("code", ""), title, instant, page["sha256"])
+            if url in pending:
+                technical = bool(re.search(r"resource|JORC|study|feasibility|oxide|rare.earth", label, re.I))
+                weight = 2 * bool(named) + technical
+                pending[url]["priority"] = max(pending[url].get("priority", 0), weight)
+    return sorted(pending.values(), key=lambda r: (-r["priority"], r["url"]))
+
+
+def refresh_publishers(root, board, projects, *, history=(), timeout=16, page_limit=280, pdf_limit=225):
+    """One bounded, resumable discovery pass per frozen interval, without minting new versions on retry."""
+    folder = root / "publishers" / board["cutoff"]
+    folder.mkdir(exist_ok=True, parents=True)
+    cas = ContentStore(root / "cas")
+    routes = read(folder / "routes.json", {})
+    restricted = read(folder / "restrictions.json", {})
+    editions = read(folder / "editions.json", [])
+    seen = set()
+    for parent in history:
+        restricted.update(read(parent / "restrictions.json", {}))
+        captures = read(parent / "routes.json", {})
+        if isinstance(captures, dict):
+            seen.update(url for url, r in captures.items() if isinstance(r, dict) and r.get("role") == "pdf")
+    restricted.update(read(root / "intake/restrictions.json", {}))
+    previous = read(folder / "complete.json")
+    if previous:
+        verify_snapshot(folder, previous)
+    if previous:
+        if previous["pages"] >= page_limit and previous["reports"] >= pdf_limit:
+            return folder
+        cas.put((folder / "complete.json").read_bytes())
+        (folder / "complete.json").unlink()
+    queue = {}
+    for i, project in projects.items():
+        if not any(c["status"] not in {"PRESENT", "NOT_APPLICABLE"} for c in project["cells"].values()):
+            continue
+        for url in values(projects, i, "issuer_website"):
+            if urlsplit(url).hostname not in restricted:
+                add(projects, queue, routes, url, [i], "issuer")
+
+    def collect(stage):
+        known = {ed["sha256"] for ed in editions}
+        acquire((board["cutoff"], cas, queue, editions, routes, restricted,
+                 lambda k, v: save(folder, k, v), lambda h: h if h in known else None, 25, "editions"), stage, timeout)
+
+    if queue:
+        collect("issuer_home")
+    for depth in range(3):
+        pending = schedule_links(projects, routes.values(), cas, seen | routes.keys(), restricted)
+        kind, limit = ("issuer", page_limit) if depth < 2 else ("pdf", pdf_limit)
+        available = max(0, limit - sum(r["role"] == kind for r in routes.values()))
+        selected = [r for r in pending if r["role"] == kind][:available]
+        queue.update((r["url"], r) for r in selected)
+        if queue:
+            collect("issuer_reports" if kind == "pdf" else "issuer_archive")
+    seal = {k: cas.put((folder / k).read_bytes()) for k in ("editions.json", "routes.json", "restrictions.json")
+            if (folder / k).exists()}
+    save(folder, "complete", dict(pages=page_limit, reports=pdf_limit, queued=len(routes), files=seal,
+                                 deferred=[r for r in pending if r["url"] not in routes]))
+    return folder
+
+
+def verify_snapshot(folder, snapshot):
+    expected = snapshot["files"]
+    for name in ("editions.json", "routes.json", "restrictions.json"):
+        path = folder / name
+        if (sha256(path.read_bytes()).hexdigest() if path.exists() else None) != expected.get(name):
+            raise ValueError("publisher snapshot changed", name)
+
+
+def publication_links(folder, cas, projects, cutoff):
+    """Verify each exact PDF link against the issuer's archived HTML. Only rank eligible disclosures."""
+    from datetime import datetime
+    from au_ree_v3.census_discovery import child_links
+
+    routes = read(folder / "routes.json", {})
+    by_page = collections.defaultdict(list)
+    for item in routes.values():
+        if item["role"] == "issuer" and item.get("status") == "FETCHED" and item.get("sha256"):
+            by_page[item["sha256"]].append(item)
+    verified = collections.defaultdict(list)
+    for sha, pages in by_page.items():
+        body = cas.read(sha)
+        for page in pages:
+            if not (page.get("mime") or "").startswith("text/html"):
+                continue
+            host = urlsplit(page["final"]).hostname
+            for url, kind, title, instant in child_links(page, body, re.compile(".")):
+                record = routes.get(url)
+                if not instant or not record or not record.get("receipt") or sha not in record["parents"]:
+                    continue
+                try:
+                    published = datetime.fromisoformat(instant)
+                    retrieved = datetime.fromisoformat(page["at"])
+                except (ValueError, TypeError):
+                    continue
+                if published.utcoffset() is None or retrieved.utcoffset() is None or published > retrieved:
+                    continue
+                if retrieved.astimezone(ZONE).date().isoformat() > cutoff:
+                    continue
+                day = published.astimezone(ZONE).date().isoformat()
+                if day > cutoff or kind != "pdf":
+                    continue
+                for pid in sorted(set(record["projects"]) & set(page["projects"]) & projects.keys()):
+                    if not any(urlsplit(u).hostname == host for u in values(projects, pid, "issuer_website")):
+                        continue
+                    key = (record["sha256"], record["receipt"], url, pid)
+                    witness = dict(url=page["final"], sha256=sha, pdf_url=url, posted_at=instant,
+                                   captured_at=page["at"], day=day, title=title)
+                    verified[key].append(witness)
+    return {k: sorted(rows, key=lambda row: row["sha256"])[0] for k, rows in verified.items()
+            if len({r["day"] for r in rows}) == 1}

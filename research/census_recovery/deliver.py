@@ -114,6 +114,8 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
         raise ValueError("incomplete work census")
     if any(not a["reason"] or not a["evidence"].get("decision") for a in reviewed.values()):
         raise ValueError("missing decision")
+    if any("trace" not in r["evidence"] for r in reviewed.values()):
+        raise ValueError("unaccounted reader result")
     for key, addition in gains.items():
         if key != (addition["project_id"], addition["column_id"]):
             raise ValueError("misplaced addition")
@@ -121,6 +123,16 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
             proof = e["evidence"]
             if not z.survey.witness(proof["sha256"], proof["page"], proof["quote"]):
                 raise ValueError("printed value not reproducible", key)
+            meta = proof.get("metadata", {})
+            witnesses = list(meta.get("column_fragments", []))
+            if "schedule_header" in meta:
+                witnesses.append(meta["schedule_header"])
+                if not jobs.store.read(meta["issuer_index"]["sha256"]):
+                    raise ValueError("unavailable issuer listing")
+            for rows in meta.get("originals", {}).values():
+                witnesses.extend(rows)
+            if any(not z.survey.witness(proof["sha256"], r["page"], r["quote"]) for r in witnesses):
+                raise ValueError("secondary witness not reproducible", key)
     manifest = jobs.store.put(as_json(dict(inputs, checkpoints=jobs.used)))
     counts = {
         lane: dict(

@@ -75,10 +75,14 @@ def collect(h, i, edition, pages, reader, *, requested=None):
     if "development_stage" in fields and pages:
         mineral_milestone(i, h, pages[0], capture)
         actual_activity(i, h, pages[0], capture)
+    if "deposit_type" in fields and pages and i in edition["project_ids"]:
+        prospect_descriptions(i, pages, capture)
     for p, body in enumerate(pages, 1):
         raw = body.splitlines()
         lines = [clean(l) for l in raw]
         page_text = clean(body)
+        if "tenements" in fields and "tenement" in page_text.lower():
+            project_schedule(i, p, body, capture, edition.get("issuer_listing", {}).get(i))
         scoped = hs.search(page_text)
         for f in fields:
             if not HINTS[f].search(page_text):
@@ -123,6 +127,11 @@ def selection(i, f, options):
     if not options:
         return None, ""
     if f == "tenements":
+        # Where every eligible row has an issuer listing, rank by its explicit publication day.
+        # Keep capture dates and the Temporal Gate intact, and let the existing selector reject ties.
+        if all(t["metadata"].get("issuer_index") for t in options):
+            last = max(t["metadata"]["issuer_index"]["day"] for t in options)
+            options = [t for t in options if t["metadata"]["issuer_index"]["day"] == last]
         item = latest_title_list(options, PROJECTS[i])
         if not item:
             return None, "TITLE_LIST_CONFLICT"

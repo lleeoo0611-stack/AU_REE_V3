@@ -126,7 +126,7 @@ def pinned_inputs(workspace, cas, paths):
 
 def inventory(root, parent, projects, feed, update):
     import inputs as z
-    from public_intake import update_catalogue
+    from public_intake import update_catalogue, refresh_publishers, publication_links, verify_snapshot
     from archive_inventory import U, verified_documents, verify_intake
 
     previous = Path(os.environ["V"])
@@ -144,10 +144,14 @@ def inventory(root, parent, projects, feed, update):
             "traits/editions.json",
         ],
     )
+    history = [z.D, z.R, z.W, Path(os.environ["T"]), U, previous]
+    publishers = root / "publishers" / parent["cutoff"]
     if update is not None:
+        refresh_publishers(root, parent, projects,
+                           history=[t.parent for path in history for t in sorted(path.glob("*/routes.json"))])
         files = [v["sha"] for v in z.read(previous / "sources/fresh_index.json").values()]
         update_catalogue(
-            root, parent, projects, files + update, [z.D, z.R, z.W, Path(os.environ["T"]), U, previous]
+            root, parent, projects, files + update, history
         )
     records = [*z.editions, *verified_documents().values()]
     files = [previous / k / "editions.json" for k in ("resources", "sources", "traits")]
@@ -166,6 +170,12 @@ def inventory(root, parent, projects, feed, update):
             raise ValueError("import pointer mismatch")
         cas.read(pin.stem)
         files.append(cas.path(pin.stem))
+    listing = {}
+    if (publishers / "complete.json").exists():
+        verify_snapshot(publishers, z.read(publishers / "complete.json"))
+        listing = publication_links(publishers, cas, projects, parent["cutoff"])
+        if (publishers / "editions.json").exists():
+            files.append(publishers / "editions.json")
     rejected = []
     for path in files:
         for row in z.read(path):
@@ -189,6 +199,12 @@ def inventory(root, parent, projects, feed, update):
         except (OSError, IntegrityError) as error:
             rejected.append([h, ref, str(error)])
             continue
+        # Only the receipt, URLs and project on the checked issuer record can bind a listing.
+        details = {i: listing[h, ref, ed["url"], i] for i in ed["project_ids"]
+                   if (h, ref, ed["url"], i) in listing}
+        ed = {k: v for k, v in ed.items() if k != "issuer_listing"}
+        if details:
+            ed["issuer_listing"] = details
         verified[fingerprint(ed)] = ed
     return [verified[q] for q in sorted(verified)], rejected
 
@@ -251,6 +267,23 @@ def possible_projects(text):
     words = set(re.findall("[a-z0-9]+", text))
     index = possible_projects.tokens
     return sorted(set().union(*(index[w] for w in words & index.keys())))
+
+
+def index_version():
+    """A change to name expressions or routing code invalidates hints, never PDF bytes."""
+    import inspect
+    import inputs as z
+    from descriptive_evidence import names, clean
+    from disclosure_catalogues import bindings, pat
+    from disclosure_positions import REE, RES
+    from archive_scope import TONNES
+    from archive_oxides import page_role, record_page
+
+    expressions = [(pid, names(pid).pattern, pat[pid].pattern if pid in pat else None)
+                   for pid in sorted(z.registry)]
+    patterns = [(r.pattern, r.flags) for r in (REE, RES, TONNES)]
+    readers = [inspect.getsource(f) for f in (document_index, possible_projects, clean, record_page, page_role)]
+    return fingerprint([bindings, expressions, patterns, readers])
 
 
 def policies(overrides):
@@ -359,6 +392,43 @@ def policies(overrides):
     return result
 
 
+def review_updates(number, parent, editions, index, rules, jobs, view, cache):
+    """Existing cells stay immutable. Check new project/document pairs for competing readings."""
+    from archive_projection import PARENT, project, route_editions, HINTS, FIELDS, read_project, direct, prerequisite
+
+    summary = json.loads((PARENT / f"round_summary_r{number - 1}.json").read_bytes())
+    prior = summary["engineering"]["delivery"].get("inputs")
+    if not prior:
+        return dict(available=False)
+    pin = json.loads(jobs.store.read(prior))["editions"]
+    previous = json.loads(jobs.store.read(pin))
+    registered = {(i, row["sha256"]) for row in previous for i in row["project_ids"]}
+    projects = project(parent)
+    scoped, _ = route_editions(editions, index, view, projects, jobs)
+    current = {(i, row["sha256"]) for row in editions for i in row["project_ids"]} - registered
+    tasks, changes = [], []
+    for pid, rows in sorted(scoped.items()):
+        fresh = {h: ed for h, ed in rows.items() if (pid, h) in current}
+        if not fresh:
+            continue
+        cells = projects[pid]["cells"]
+        fields = {f for f, c in cells.items() if c["status"] == "PRESENT"
+                  and (f in HINTS or f in FIELDS or f == "coordinates" or f.startswith(("mi_", "inf_", "el_", "mre_")))}
+        options, _, refs = read_project(pid, fields, fresh, index, rules, jobs, view, cache)
+        tasks.append(dict(project_id=pid, editions=sorted(fresh), readings=dict(refs)))
+        for field in sorted(fields):
+            if not options[field]:
+                continue
+            old = cells[field]["entries"]
+            checked = direct(pid, field, options[field], cells, view)
+            if not checked or {x["value"] for x in checked} == {x["value"] for x in old}:
+                continue
+            affected = sorted(f for f in cells if field in prerequisite(f, cells))
+            changes.append(dict(project_id=pid, column_id=field, affected=affected, proposed=checked,
+                                previous_sha256=fingerprint(old), purpose="REVIEW_ONLY"))
+    return dict(available=True, baseline=pin, tasks=tasks, changes=changes)
+
+
 def fill(args):
     from copy import deepcopy
     import inputs as z
@@ -391,15 +461,21 @@ def fill(args):
         view = z.CensusSourceSurvey(editions, root / "cas")
         try:
             z.survey, z.pr, z.store, z.editions = view, projects, jobs.store, editions
+            revision = index_version()
             index = {
-                h: jobs.run("index", [h, "aliases-1"], lambda: document_index(h, view))[0]
+                h: jobs.run("index", [h, revision], lambda: document_index(h, view))[0]
                 for h in sorted(view.editions)
             }
+            revisions = review_updates(args.round, parent, editions, index, rules, jobs, view, cache)
             gains, reviewed = process_board(parent, work, editions, index, rules, jobs, view, cache)
             captures = {
                 p.name: jobs.store.put(p.read_bytes()) for p in sorted((root / "intake").glob("*.json"))
             }
+            for filename in sorted((root / "publishers" / parent["cutoff"]).glob("*.json")):
+                captures["publishers/" + filename.name] = jobs.store.put(filename.read_bytes())
             inputs = dict(
+                index_version=revision,
+                revision_review=jobs.store.put(as_json(revisions)),
                 parent=parent["candidate_id"],
                 cutoff=parent["cutoff"],
                 rules=rules,
