@@ -598,3 +598,132 @@ if __name__ == "__main__":
     else:
         with using_pdf_parse_cache(root / "views"):
             run()
+
+
+def historical_index(bundle, cas, cutoff):
+    """An official dated layer, with exactly the same native record seen before cutoff.
+
+    The earlier response proves the edition. It never supplies geometry, an old
+    content hash for new bytes, or the publication date of a different record.
+    """
+    from urllib.parse import urlsplit
+    from au_ree_v3.contracts.temporal import TemporalEvidence
+
+    earlier = defaultdict(list)
+    projects = sorted(bundle["assignments"])
+    for row in bundle["earlier"]:
+        for feature, record in verified(row, projects, cas, cutoff=cutoff):
+            attrs = feature["attributes"]
+            earlier[attrs["tenid"]].append((attrs, record))
+
+    def lookup(url, sha, attrs):
+        versions = earlier[attrs["tenid"]]
+        if len(versions) != 1:
+            return
+        previous, proof = versions[0]
+        path = urlsplit(url).path
+        if not path.endswith("/MapServer/15/query") or urlsplit(proof["source_url"]).path != path:
+            return
+        if previous != attrs or not attrs.get("extract_date") or attrs.get("tenstatus") != "Dead":
+            return
+        public = proof["temporal_decision"]["earliest_proven_public_date"]
+        if not day(attrs["extract_date"]) <= public <= cutoff:
+            return
+        return TemporalEvidence(
+            sha, "PUBLISHER_EDITION_RECORD", public,
+            proof["source_url"] + "#objectid=" + str(attrs["objectid"]) + "&receipt=" + proof["receipt_sha256"],
+            proof["source_sha256"],
+        )
+
+    matched = defaultdict(list)
+    for row in bundle["polygons"]:
+        data = json.loads(cas.read(row["sha256"]))
+        if data["spatialReference"]["wkid"] != 7844:
+            raise ValueError("Unexpected native coordinate system")
+        for feature, record in verified(row, projects, cas, cutoff=cutoff, edition_lookup=lookup):
+            matched[feature["attributes"]["tenid"].replace(" ", "")].append((feature, record))
+    return matched
+
+
+def historical_row(title, matches, cas, cutoff):
+    if len(matches) != 1:
+        return
+    feature, ed = matches[0]
+    attrs = feature["attributes"]
+    if attrs["fmt_tenid"] not in {series(title), series(title) + "-I"}:
+        return
+    if not attrs["grantdate"] or not attrs["enddate"] or day(attrs["enddate"]) > cutoff:
+        return
+    rings = feature["geometry"]["rings"]
+    if not rings or any(len(r) < 4 or r[0] != r[-1] for r in rings):
+        return
+    # ArcGIS exterior rings are clockwise. Retain voids. Mixed multi-shell
+    # inputs require a containment tree, so do not guess their parent shell.
+    signed = [sum(x * v - y * u for (x, y), (u, v) in zip(r, r[1:])) for r in rings]
+    if not signed[0] < 0 or 0 in signed:
+        return
+    if all(s > 0 for s in signed[1:]):
+        geom = dict(type="Polygon", coordinates=rings)
+    elif all(s < 0 for s in signed):
+        geom = dict(type="MultiPolygon", coordinates=[[r] for r in rings])
+    else:
+        return
+    return dict(
+        licence=title, locator="tenid=" + attrs["tenid"] + " fmt_tenid=" + attrs["fmt_tenid"],
+        crs="EPSG:7844", attributes=attrs, edition=ed,
+        geometry_sha256=cas.put(canonical_json(geom).encode()),
+    )
+
+
+def schedule_links(pid, group, view):
+    """One issuer document must witness the complete set, including each licence and project."""
+    titles = set(group["titles"])
+    by_doc = defaultdict(dict)
+    for anchor in [*group["linked"].values(), *group["schedules"]]:
+        h, page, text = anchor["sha256"], anchor["page"], anchor["quote"]
+        marker = anchor.get("scope_marker")
+        if not marker or marker.casefold() not in text.casefold() or h not in view.editions or not view.witness(h, page, text):
+            continue
+        documents = [e for e in view.editions.get(h, []) if pid in e["project_ids"]
+                     and e["temporal_decision"]["status"] == "ELIGIBLE"]
+        if not documents:
+            continue
+        doc = min(documents, key=lambda e: e["receipt_sha256"])
+        found = gis.quoted_title_ids(text)
+        if found - titles:
+            continue
+        for title in sorted(found & titles):
+            by_doc[h].setdefault(title, dict(
+                sha256=h, url=doc["final_url"], page=page, quote=text, scope_marker=marker,
+                temporal_decision=doc["temporal_decision"], receipt_sha256=doc["receipt_sha256"],
+            ))
+    return next((by_doc[h] for h in sorted(by_doc) if set(by_doc[h]) == titles), None)
+
+
+def historical_point(pid, group, index, view, cutoff):
+    titles = sorted(set(group["titles"]))
+    if not titles:
+        return None, "NO_COMPLETE_SCHEDULE"
+    rows = [historical_row(t, index.get(native(t), []), view.cas, cutoff) for t in titles]
+    if not all(rows):
+        return None, "INCOMPLETE_DATED_BOUNDARY"
+    start = max(day(r["attributes"]["grantdate"]) for r in rows)
+    end = min(day(r["attributes"]["enddate"]) for r in rows)
+    if start >= end:
+        return None, "NO_COMMON_GRANT_PERIOD"
+    links = schedule_links(pid, group, view)
+    if not links:
+        return None, "NO_COMPLETE_SCHEDULE"
+    gain = representative(pid, dict(titles=titles, linked=links), rows, view.cas)
+    e = gain["entry"]
+    e["scope"] = "歷史礦權 " + start + " 至 " + end + " · " + e["scope"]
+    # The original register remains in CAS. Contact addresses do not belong in the public delta.
+    for polygon in e["evidence"]["metadata"]["polygons"]:
+        polygon["attributes"] = {k: v for k, v in polygon["attributes"].items() if k not in {"holdername", "holderaddress"}}
+    e["evidence"]["quote"] = canonical_json(e["evidence"]["metadata"]["polygons"][0]["attributes"])
+    e["evidence"]["metadata"].update(
+        historical_interval=[start, end], status_basis="PUBLISHER_EDITION_RECORD",
+        subject_project=pid, role="HISTORICAL_TENEMENT_CENTROID",
+    )
+    gain["note"] = e["scope"] + "。" + gain["note"]
+    return gain, "HISTORICAL_TENEMENT_CENTROID"

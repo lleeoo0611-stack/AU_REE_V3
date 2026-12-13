@@ -1,0 +1,18 @@
+{
+  "schema": "census-reported-context-v1",
+  "purpose": "CENSUS_DISPLAY_ONLY",
+  "formal": false,
+  "mcda_eligible": false,
+  "roles": {
+    "deposit_type": ["REPORTED_GEOLOGY", "EXPLORATION_MODEL"],
+    "coordinates": ["HISTORICAL_TENEMENT_CENTROID"],
+    "development_stage": ["STUDY_IN_PROGRESS", "PLANNED_STUDY"],
+    "product": ["PROPOSED_PRODUCT"]
+  },
+  "rules": {
+    "location": "G-15. Same public register layer, extract date and complete native attributes, complete issuer schedule, concurrent granted terms. Retain both response hashes.",
+    "geology": "Quote the named geological setting or the issuer's exploration model verbatim. Do not promote a model to a deposit classification.",
+    "plan": "Quote only project-specific studies and intended products. Never infer a completed milestone or an annual rate.",
+    "selection": "Only unresolved display cells. Keep distinct readings with their own printed context, never use for numeric aggregation."
+  }
+}

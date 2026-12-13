@@ -133,6 +133,8 @@ def apply(doc, work, gains, review, *, store=None, predecessor="R343"):
         d["prior_action"] = d["method"]
         d["prior_state"] = d["display_status"]
         if k in review:
+            if window := review[k]["evidence"].get("resource_review"):
+                projects[i]["mre_window_review"] = window["window"]
             d["recheck"] = review[k]
             d["reason"] = review[k]["reason"]
         else:

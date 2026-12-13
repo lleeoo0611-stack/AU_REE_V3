@@ -15,7 +15,7 @@ import time
 
 from archive_inventory import U, verified_documents, parent_delivery
 from export_grid import writer, code
-from archive_scope import review_records
+from archive_scope import review_records, current_review
 from gap_diagnosis import diagnostics, compare_sources, trace_sheets
 from projection import as_json, digest, indexed, project, standard_coverage
 from reuse_projection import PARENT, apply, attribution, check_files, reconcile, STORE as prior_store
@@ -268,6 +268,10 @@ def publish(
             terminal_pages=z.read(U / "scope/terminal_pages.json"),
         )
     if compact:
+        windows = {i: review["window"] for (i, _), r in reviewed.items()
+                   if (review := r["evidence"].get("resource_review"))}
+        if windows:
+            delta["mre_windows"] = windows
         delta["reviewed_blockers_sha256"] = store.put(as_json(delta.pop("reviewed_blockers")))
     doc["candidate_id"] = delta["candidate_id"] = digest(as_json(dict(display=doc, proof=delta)))
     z.save(out / f"census_candidate_{tag}.json.gz", doc)
@@ -710,7 +714,7 @@ def direct(pid, f, options, cells, survey):
     return list(values)
 
 
-def decide(pid, f, values, cells, scope, survey, conflict):
+def decide(pid, f, values, cells, scope, survey, conflict, report=None):
     detail = {"candidates": len(values)}
     chosen = [] if conflict else direct(pid, f, values, cells, survey)
     method = (
@@ -734,14 +738,15 @@ def decide(pid, f, values, cells, scope, survey, conflict):
         chosen, detail["calculation"] = calculated(pid, f, cells, scope, survey, conflict)
         method = "recalculation"
         note = "依同版聲明及合格分項重算，輸入與精度見證據。"
+    if report and not conflict and not chosen and not values:
+        detail["reported_context"] = {k: v for k, v in report.items() if k not in ("entries", "note")}
+        chosen, note = report["entries"], report["note"]
+        detail["candidates"] += len(chosen)
     if not chosen:
         return dict(audit=detail, addition=None)
-    return dict(
-        audit=detail,
-        addition=dict(
-            project_id=pid, column_id=f, method=method, entry=chosen[0], extra_entries=chosen[1:], note=note
-        ),
-    )
+    addition = dict(project_id=pid, column_id=f, method=method, entry=chosen[0],
+                    extra_entries=chosen[1:], note=note)
+    return dict(audit=detail, addition=addition)
 
 
 def dependencies(fields, cells):
@@ -848,6 +853,8 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
     from oxide_exclusions import conflicting_entries
     from descriptive_run import NEED
 
+    from reported_context import read_history, review
+    history_pack = read_history(jobs, parent["cutoff"])
     supplemental = linked_distributions(editions, index, view, jobs, rules)
     scoped, leads = route_editions(editions, index, view, z.pr, jobs)
     conflict_sources = sorted(
@@ -876,6 +883,8 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
         cells = z.pr[pid]["cells"]
         scope = scoped[pid]
         options, signals, refs = read_project(pid, cols, scope, index, rules, jobs, view, cache)
+        window = current_review(pid, scope, index, view, parent["cutoff"], jobs, rules["window"]) if "mre_scope" in cols else None
+        context = review(pid, cols, scope, index, view, parent["cutoff"], rules, jobs, history_pack)
         history = {}
         for h, r in old.items():
             if pid in r["project_ids"]:
@@ -925,11 +934,12 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
                 digest(as_json(operands)),
                 stamps,
                 conflicts.get(key),
+                digest(as_json(context[field])) if field in context else None,
             ]
             data, stamp = jobs.run(
                 "decision",
                 inputs,
-                lambda: decide(pid, field, options[field], cells, scope, view, conflicts.get(key)),
+                lambda: decide(pid, field, options[field], cells, scope, view, conflicts.get(key), context.get(field)),
             )
             ev = dict(
                 decision=stamp,
@@ -940,6 +950,8 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
                 rules=relevant,
                 **data["audit"],
             )
+            if field == "mre_scope" and window:
+                ev["resource_review"] = window
             ev["candidate_count"] = ev.pop("candidates")
             reason = review_reason(row, scope, leads[pid], history, signals[field], index, pid)
             if gain := data["addition"]:

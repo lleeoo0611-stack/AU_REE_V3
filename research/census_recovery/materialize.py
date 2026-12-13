@@ -17,6 +17,10 @@ def rebuild(parent, proof):
         raise ValueError("wrong predecessor")
     doc = deepcopy(parent)
     by_id = {p["project_id"]: p for p in doc["projects"]}
+    for pid, window in proof.get("mre_windows", {}).items():
+        if window["cutoff"] != parent["cutoff"] or by_id[pid]["cells"]["mre_scope"]["entries"]:
+            raise ValueError("misplaced resource review", pid)
+        by_id[pid]["mre_window_review"] = window
     for row in proof["additions"]:
         i, f = row["project_id"], row["column_id"]
         if by_id[i]["cells"][f]["status"] in {"PRESENT", "NOT_APPLICABLE"}:
