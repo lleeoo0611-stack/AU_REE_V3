@@ -1,4 +1,11 @@
 # AU_REE_V3 現行研究入口
+## R351 展示候選
+
+研究截日為 **2026-12-13（Asia/Taipei）**。候選 `375281f5d9e63ee1d76ad1f1acd60d508f0a74c74bcd1347336d3b7ea662aec3` 的 4,185 格中有值 1,996 格。26 案各補一格。新增地質原文 7 格、探勘模型 9 格與歷史礦權代表點 10 格。尚缺 2,028 格。正式科學值、SQLite 和發布指標維持原狀。F5 仍受阻。
+
+[逐格審計](../research/census_context_audit_r351.json.gz) · [重播及判讀限制](../../research/census_recovery/README.md#r351-批次補值與查閱範圍) · [研究收據](../research/round_summary_r351.json)
+
+## 歷史研究入口
 
 R99 開發候選為 `f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522`，研究截日為 **2026-12-01（Asia/Taipei）**。Census 1,452 格有值。候選與正式研究發布依 F5 管理。[逐格增量與重播](../research/census_original_attribute_coverage_r99.md)
 
