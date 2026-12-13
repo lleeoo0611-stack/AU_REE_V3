@@ -65,9 +65,9 @@ def extract_rows(lines, page):
     if any(len({x[i].start_column for x in values.values()}) != 1 for i in (1, 2)):
         return {}
     percentages = [amt(v[2]) for v in values.values()]
-    if not all(0 < x <= 100 for x, y, z in percentages) or not sum(y for x, y, z in percentages) <= 100 <= sum(
-        z for x, y, z in percentages
-    ):
+    if not all(0 < x <= 100 for x, y, z in percentages) or not sum(
+        y for x, y, z in percentages
+    ) <= 100 <= sum(z for x, y, z in percentages):
         return {}
     return values
 
@@ -139,7 +139,9 @@ def tie_charts(lines, page, data, cells):
         if max(low * 100 / hi, a) > min(high * 100 / lo, b):
             return
         controls[code] = dict(
-            printed_pct=str(v), interval=[str(a), str(b)], from_ore=[str(low * 100 / hi), str(high * 100 / lo)]
+            printed_pct=str(v),
+            interval=[str(a), str(b)],
+            from_ore=[str(low * 100 / hi), str(high * 100 / lo)],
         )
     return controls
 
@@ -216,3 +218,157 @@ def chart_facts(project, edition, survey, qualified, cutoff):
                 native_precision=[str(lo), str(hi)],
             )
             yield "el_" + code.lower(), rec
+
+
+def deposit_links(doc, page, subject, projects):
+    """Require a unique project map naming the child deposit, not a neighbouring analogue."""
+    from descriptive_evidence import short_name
+
+    for n in range(max(1, page - 3), page + 1):
+        lines = doc.pages[n - 1].splitlines()
+        for pos, line in enumerate(lines):
+            if not re.search(r"\b(?:geological map|map of|cross-section)\b", line, re.I):
+                continue
+            quote = " ".join(" ".join(lines[pos : pos + 3]).split())
+            if not re.search(
+                r"\b(?:outlines?|boundaries|locations?) of "
+                + re.escape(subject)
+                + r"\b.{0,100}\bdeposits?\b",
+                quote,
+                re.I,
+            ):
+                continue
+            for pid, project in projects.items():
+                key = re.sub(r"^Mt\.? ", "Mount ", short_name(project))
+                if len(key) >= 4 and re.match(
+                    re.escape(key) + r"\b.{0,60}\brare[- ]earth.{0,20}deposit\b", quote, re.I
+                ):
+                    yield pid, dict(page=n, line=pos + 1, quote=quote)
+
+
+def reported_mix(raw):
+    """Read one native column through its source citation. Preserve every reported digit and reject partial parses."""
+    lines = raw.splitlines()
+    for start, line in enumerate(lines):
+        code = re.search(r"\bThe ([A-Z][a-z]+(?: [a-zA-Z]+){0,3}) deposit \([A-Z]{2,6}\)\s*$", line)
+        if not code:
+            continue
+        column = max((m.end() for m in re.finditer(r" {3,}", line[: code.start()])), default=0)
+        if column and any(
+            s[:column].strip() and s[column - 2 : column].strip() for s in lines[start : start + 2]
+        ):
+            continue
+        group = []
+        for j in range(start, min(start + 12, len(lines))):
+            portion = lines[j][column:].strip()
+            if not portion or (column and lines[j][column - 2 : column].strip()):
+                break
+            group.append(portion)
+            if re.search(r"\b(?:19|20)\d\d\)\.", portion):
+                break
+        paragraph = " ".join(group)
+        if not re.search(
+            r"deposit \([A-Z]+\) contains an indicative mix of .*?\b(?:LREE|HREE|REO|REE)\b", paragraph
+        ):
+            continue
+        citation = re.search(r"%: ([^()]{2,70}, (?:19|20)\d\d)\)\.", paragraph)
+        if not citation or re.search(
+            r"similar to|compared|testwork|concentrate|potential|could|may contain", paragraph, re.I
+        ):
+            continue
+        body = paragraph[: citation.end()]
+        pairs = re.findall(r"\b([A-Z][a-z]?\d*O\d+) \((\d+(?:\.\d+)?)%(?=[:)])", body)
+        if len(pairs) < 2 or len(pairs) != body.count("%") or len(dict(pairs)) != len(pairs):
+            continue
+        if any(s not in TOTAL_REO_15 or not 0 < Decimal(v) <= 100 for s, v in pairs):
+            continue
+        if sum(Decimal(v) for _, v in pairs) > 100:
+            continue
+        subject = code[1]
+        mass = re.search(
+            re.escape(subject) + r" \(\d+(?:\.\d+)? (?:Mt|kt) @ \d+(?:\.\d+)?% (?:T?REO)\)",
+            " ".join(s[column:].strip() for s in lines[:start]),
+        )
+        if not mass:
+            continue
+        yield dict(
+            subject=subject,
+            pairs=pairs,
+            reference=citation[1],
+            resource=mass[0],
+            column=column + 1,
+            first=start + 1,
+            last=start + len(group),
+            paragraph=body,
+            quote=" ".join(" ".join(lines[start : start + len(group)]).split()),
+        )
+
+
+def historical_mixes(ed, survey, projects, cutoff, pages):
+    """Display-only public geological compilation. No resource class, TREO denominator or estimate date inferred."""
+    from au_ree_v3.contracts.temporal import TemporalDecision
+    from urllib.parse import urlsplit
+
+    if urlsplit(ed["final_url"]).hostname not in {"ga.gov.au", "www.ga.gov.au"}:
+        return
+    h = ed["sha256"]
+    doc = survey.document(h)
+    clock = publication_bound(TemporalDecision(**ed["temporal_decision"]), cutoff)
+    if not doc or not clock:
+        return
+    imprint = single(
+        (n, m[0])
+        for n, s in enumerate(doc.pages[:4], 1)
+        for m in re.finditer(r"© Commonwealth of Australia (?:19|20)\d{2}", s)
+    )
+    if not imprint or imprint[1][-4:] > cutoff[:4]:
+        return
+    for page in pages:
+        for mix in reported_mix(doc.pages[page - 1]):
+            link = single(deposit_links(doc, page, mix["subject"], projects))
+            if not link or not survey.witness(h, link[1]["page"], link[1]["quote"]):
+                continue
+            pid, anchor = link
+            statement = digest([h, page, mix["first"], mix["subject"]])
+            label = f"{mix['subject']} · {mix['reference']} · 礦床示意組成，非現行資源品位"
+            for species, amount in mix["pairs"]:
+                proof = source_anchor(
+                    ed,
+                    page=page,
+                    quote=mix["quote"],
+                    locator=f"PDF page {page}, lines {mix['first']}-{mix['last']}, column {mix['column']} onward",
+                    display_only=True,
+                    mcda_eligible=False,
+                    disclosure_count_eligible=False,
+                    source_imprint=imprint,
+                    source_report=mix["reference"],
+                    subject_project=pid,
+                    deposit_map=anchor,
+                    section=mix["paragraph"],
+                    historical_scope=mix["resource"],
+                    receipt=ed["receipt_sha256"],
+                    rule="reported-mineral-composition",
+                    material="INDICATIVE_MIX",
+                    cutoff=None,
+                )
+                proof.update(clock)
+                _, low, high = reported_interval(amount)
+                yield (
+                    pid,
+                    "el_" + species.lower(),
+                    entry(
+                        amount,
+                        "AS_REPORTED_MINERAL_COMPOSITION",
+                        proof,
+                        basis=species,
+                        statement_id=statement,
+                        category="DISTRIBUTION",
+                        material="INDICATIVE_MIX",
+                        raw_value=amount,
+                        raw_unit="%",
+                        unit="%（組成）",
+                        scope=label,
+                        context=dict(historical_mix=label),
+                        native_precision=[str(low), str(high)],
+                    ),
+                )

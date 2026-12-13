@@ -1,10 +1,10 @@
 """Single display projection from the sealed source records. Never writes the formal research store."""
 
 from pathlib import Path
-import json, os, resource, time, csv, io
+import resource, time, csv, io
 from collections import Counter
 import openpyxl
-from projection import snapshot, cut, base, LANES, get, group, entries, project, labels
+from projection import snapshot, cut, base, get, entries
 from export_grid import writer, board_rows, code, changes
 from ledger_bundle import report_policy
 from au_ree_v3.census_display_exports import digest, as_json
@@ -102,6 +102,88 @@ def deliver():
     )
     z.save(out / "balance.json", result)
     print(result)
+
+
+def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, started):
+    """Reconcile once at quiescence. Never point at a partial generation."""
+    from archive_projection import publish
+    from reuse_projection import formal_keys
+    import tempfile
+
+    if set(work) != set(reviewed) or not gains.keys() <= work.keys():
+        raise ValueError("incomplete work census")
+    if any(not a["reason"] or not a["evidence"].get("decision") for a in reviewed.values()):
+        raise ValueError("missing decision")
+    for key, addition in gains.items():
+        if key != (addition["project_id"], addition["column_id"]):
+            raise ValueError("misplaced addition")
+        for e in entries(addition):
+            proof = e["evidence"]
+            if not z.survey.witness(proof["sha256"], proof["page"], proof["quote"]):
+                raise ValueError("printed value not reproducible", key)
+    manifest = jobs.store.put(as_json(dict(inputs, checkpoints=jobs.used)))
+    counts = {
+        lane: dict(
+            reviews=sum(t["lane"] == lane for t in reviewed.values()),
+            added=sum(reviewed[k]["lane"] == lane for k in gains),
+        )
+        for lane in sorted({r["lane"] for r in reviewed.values()})
+    }
+    target = root / "generations"
+    target.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target) as stage:
+        out = Path(stage)
+        result = publish(
+            root, number, parent, work, prior, gains, reviewed, counts, manifest, started, out=out
+        )
+        tag = f"r{number}"
+        candidate = z.read(out / f"census_candidate_{tag}.json.gz")
+        old = Counter(c["status"] for pr in parent["projects"] for c in pr["cells"].values())
+        new = Counter(c["status"] for pr in candidate["projects"] for c in pr["cells"].values())
+        if (
+            new["PRESENT"] - old["PRESENT"] != len(gains)
+            or old["NOT_APPLICABLE"] != new["NOT_APPLICABLE"]
+            or len(work) - len(gains) != sum(result["remaining"].values())
+        ):
+            raise ValueError("cell balance")
+        book = openpyxl.load_workbook(out / f"census_fill_{tag}.xlsx", read_only=True, data_only=True)
+        sizes = {s.title: s.max_row - 1 for s in book}
+        book.close()
+        expected = {
+            "逐格結果": len(work),
+            "本輪回查": len(work),
+            "剩餘受阻": len(work) - len(gains),
+            "新增值": len(gains),
+            "原件證據": len(gains),
+            "版本異動": len(gains),
+        }
+        if any(sizes[k] != n for k, n in expected.items()):
+            raise ValueError("workbook ledger", sizes, expected)
+        result.update(states=new, formal=len({k for k, _ in formal_keys(candidate)}), sheets=sizes)
+        dest = target / result["candidate"]
+        if dest.exists():
+            sealed = z.read(dest / "balance.json")
+            if (
+                sealed["candidate"] != result["candidate"]
+                or sealed["inputs"] != manifest
+                or sealed["files"] != result["files"]
+                or sealed["ledger"] != result["ledger"]
+                or any(jobs.store.read(h) != (dest / k).read_bytes() for k, h in sealed["files"].items())
+            ):
+                raise ValueError("immutable output differs")
+            result = sealed
+        else:
+            z.save(out / "balance.json", result)
+            out.rename(dest)
+    z.save(
+        root / "current.json",
+        dict(
+            candidate=result["candidate"],
+            inputs=manifest,
+            balance=jobs.store.put((dest / "balance.json").read_bytes()),
+        ),
+    )
+    return result
 
 
 if __name__ == "__main__":

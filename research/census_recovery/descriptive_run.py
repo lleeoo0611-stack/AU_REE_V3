@@ -28,8 +28,8 @@ NEED = {
 }
 
 
-def collect(h, i, edition, pages, reader):
-    fields = FIELD[i]
+def collect(h, i, edition, pages, reader, *, requested=None):
+    fields = FIELD[i] if requested is None else requested
     clock = proof_day(edition["temporal_decision"])
     d = verified_source_date(pages)
     revision = revised_scope(i, h)

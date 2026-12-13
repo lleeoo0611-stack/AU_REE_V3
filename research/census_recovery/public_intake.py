@@ -9,7 +9,13 @@ from au_ree_v3.census_discovery import ZONE
 from au_ree_v3.issuer_publication import index_url, archive_index_url
 from au_ree_v3.issuer_status import index_scope_aliases
 from au_ree_v3.registry import load_registry
-from au_ree_v3.sources import ContentStore, capture_edition, fetch_public, public_responses, is_public_https_url
+from au_ree_v3.sources import (
+    ContentStore,
+    capture_edition,
+    fetch_public,
+    public_responses,
+    is_public_https_url,
+)
 from hashlib import sha256
 
 
@@ -72,7 +78,9 @@ def acquire(inputs, stage, timeout=14):
     print(stage, "queue", len(plans), flush=True)
     for item, resp in zip(
         plans,
-        public_responses(plans, "GET", 5, timeout, limit * 1024 * 1024, fetch_public, restricted_hosts=restricted),
+        public_responses(
+            plans, "GET", 5, timeout, limit * 1024 * 1024, fetch_public, restricted_hosts=restricted
+        ),
         strict=True,
     ):
         item.update(
@@ -111,3 +119,125 @@ def acquire(inputs, stage, timeout=14):
         save("routes", routes)
         save("restrictions", restricted)
         print(item["status"], u[:112], item.get("size", ""), flush=True)
+
+
+def update_catalogue(workspace, board, projects, catalogues, history, *, timeout=20):
+    """Collect new technical notices only. Preserve failed attempts and host restrictions across restarts."""
+    from au_ree_v3.issuer_publication import file_url, parse_index
+    from inputs import registry
+
+    folder = workspace / "intake"
+    folder.mkdir(exist_ok=True)
+    cas = ContentStore(workspace / "cas")
+    routes = read(folder / "routes.json", {})
+    restricted = {}
+    prior = set()
+    for root in history:
+        for path in sorted(root.glob("*/routes.json")):
+            records = read(path)
+            if isinstance(records, dict):
+                prior.update(records)
+        for path in sorted(root.glob("*/restrictions.json")):
+            restricted.update(read(path))
+    restricted.update(read(folder / "restrictions.json", {}))
+    editions = read(folder / "editions.json", [])
+    symbols = collections.defaultdict(list)
+    for pid, item in registry.items():
+        if item.listing_code and pid in projects:
+            symbols[item.listing_code].append(pid)
+    queue = {}
+    from au_ree_v3.issuer_publication import recent_index_url
+
+    for symbol, members in sorted(symbols.items()):
+        for make_url in (index_url, recent_index_url):
+            try:
+                endpoint = make_url(symbol)
+            except ValueError:
+                continue
+            if endpoint not in prior and urlsplit(endpoint).hostname not in restricted:
+                add(projects, queue, routes, endpoint, members, "index", symbol)
+
+    def run(stage):
+        known = {e["sha256"] for e in editions}
+        acquire(
+            (
+                board["cutoff"],
+                cas,
+                queue,
+                editions,
+                routes,
+                restricted,
+                lambda k, v: save(folder, k, v),
+                lambda h: h if h in known else None,
+                40,
+                "editions",
+            ),
+            stage,
+            timeout,
+        )
+
+    if queue:
+        run("public_announcement_indexes")
+    for route in list(routes.values()):
+        if route.get("role") != "index" or not route.get("sha256"):
+            continue
+        if route.get("invalid_index"):
+            continue
+        if route.get("checked_index") == route["sha256"]:
+            catalogues.append(route["sha256"])
+            continue
+        try:
+            parse_index(cas.read(route["sha256"]), route["code"])
+        except (TypeError, KeyError, ValueError):
+            route["invalid_index"] = True
+            save(folder, "routes", routes)
+            continue
+        route["checked_index"] = route["sha256"]
+        catalogues.append(route["sha256"])
+    if (
+        routes
+        and any(row.get("checked_index") for row in routes.values())
+        and read(folder / "routes.json") != routes
+    ):
+        save(folder, "routes", routes)
+    pattern = re.compile(
+        r"resource|reserves|rare earth|scoping|feasibility|JORC|metallurg|TREO|\bREE\b|"
+        r"production|quarterly|annual report|presentation|tenement|drilling|project update",
+        re.I,
+    )
+    # Commit the feed cursor last. A crash leaves only unrecorded routes to retry.
+    consumed = read(folder / "processed.json", {})
+    key = sha256(
+        json.dumps(
+            [pattern.pattern, sorted((k, sorted(v)) for k, v in symbols.items()), sorted(set(catalogues))],
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+    if key in consumed:
+        return routes
+    for sha in sorted(set(catalogues)):
+        data = cas.read(sha)
+        symbol = json.loads(data)["data"]["symbol"]
+        for row in parse_index(data, symbol)["items"]:
+            if not row.get("documentKey") or not pattern.search(row.get("headline") or ""):
+                continue
+            url = file_url(row["documentKey"])
+            if url in prior or urlsplit(url).hostname in restricted:
+                continue
+            add(
+                projects,
+                queue,
+                routes,
+                url,
+                symbols[symbol],
+                "pdf",
+                symbol,
+                row["headline"],
+                row["date"],
+                sha,
+            )
+    if queue:
+        run("public_technical_reports")
+    consumed[key] = sorted(set(catalogues))
+    save(folder, "processed", consumed)
+    return routes

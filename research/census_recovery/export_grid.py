@@ -22,6 +22,8 @@ def short(x, n=360):
 
 
 def code(t):
+    if t["entry"].get("material") == "INDICATIVE_MIX":
+        return "歷史礦床示意組成"
     if t["entry"].get("material") == "REPORTED_TREO_VALUATION_BASKET":
         return "原報估值組成"
     if t["column_id"] == "coordinates":
@@ -34,6 +36,8 @@ def code(t):
 
 
 def report_labels(v, ctx, out, month):
+    if ctx.get("historical_mix"):
+        out += f"〔{ctx['historical_mix']}〕"
     if ctx.get("alternate_estimate_month"):
         out += f" {v['basis']}〔僅 {ctx['alternate_estimate_month']} 版，{ctx['unresolved_parent_date']} 版仍缺〕"
     if ctx.get("reported_area"):
