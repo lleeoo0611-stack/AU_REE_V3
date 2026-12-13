@@ -22,6 +22,7 @@ from au_ree_v3.sources import ContentStore
 from au_ree_v3.normalization import reported_interval
 from oxide_distribution import one, single, spans
 from oxide_settlement import lineage
+from au_ree_v3.census_binding_resources import OXIDE_GROUPS
 from au_ree_v3.census_recalculation import GROUPS, calculate
 import inputs as z
 
@@ -147,7 +148,9 @@ def sources(cas):
             raw = archive.read(h)
             if not raw.startswith(b"%PDF"):
                 continue
-            pin = dict(source_sha256=cas.put(raw), url=d["url"], intake_sha256=cas.put(receipt.read_bytes()))
+            pin = dict(
+                source_sha256=cas.put(raw), url=d["url"], intake_sha256=cas.put(receipt.read_bytes())
+            )
             selection.append(pin)
     z.save(OUT / "pins.json", selection)
     yield from selection
@@ -286,7 +289,9 @@ def run():
     begin = time.monotonic()
     cas = ContentStore(ROOT / "cas")
     parent = z.read("docs/research/census_evidence_r343.json.gz")
-    missing = {(x["project_id"], x["column_id"]) for x in parent["dispositions"] if x["outcome"] == "BLOCKED"}
+    missing = {
+        (x["project_id"], x["column_id"]) for x in parent["dispositions"] if x["outcome"] == "BLOCKED"
+    }
     pages = 0
     gains = []
     records = []
@@ -369,3 +374,94 @@ def run():
 if __name__ == "__main__":
     with using_pdf_parse_cache(OUT / "views"):
         run()
+
+
+def group_measurement(i, field, items, project, scope, survey, proof):
+    """A historical distribution is not an ore grade, even when every species is printed."""
+    from au_ree_v3.contracts.temporal import TemporalDecision
+    from au_ree_v3.census_recalculation import resolved_calculation
+
+    if any(v["material"] == "REPORTED_TREO_VALUATION_BASKET" for v in items):
+        raise ValueError("估值樣本涉及未估區，僅展示原報組成。")
+    if len({v["statement_id"] for v in items}) != 1:
+        raise ValueError("各項不屬同一聲明。")
+    edition = scope.get(items[0]["evidence"]["sha256"])
+    if not edition:
+        raise ValueError("缺同案原件版本。")
+    td = TemporalDecision(**edition["temporal_decision"])
+    if items[0]["evidence"]["metadata"].get("rule") == RULE:
+        panel = {
+            k: v
+            for k, c in project["cells"].items()
+            if k.startswith("el_")
+            for v in c["entries"]
+            if v["statement_id"] == items[0]["statement_id"]
+        }
+        audit = supplemental(panel, edition, td, survey, z.board["cutoff"])
+        proof["closure"] = {k: v for k, v in audit.items() if k not in GROUPS}
+        if not audit["intervals_overlap"]:
+            raise ValueError("同版分項合計與原報總品位的捨入區間未交疊。")
+    key = edition.get("display_temporal_key", edition["receipt_sha256"])
+    value, ev, detail = resolved_calculation(field, items, (i, scope, survey, {key: td}, z.board["cutoff"]))
+    return lineage(entry(value, "DISPLAY_DERIVATION", ev, **detail))
+
+
+def group_reviews(projects, required, gains, store):
+    """Recheck each missing aggregate using raw operands, never an already displayed proxy."""
+    from archive_inventory import fresh_editions, verified_documents
+    from oxide_exclusions import conflicting_entries
+    from itertools import product
+
+    editions = (
+        fresh_editions(store.root.parent)
+        + list(verified_documents().values())
+        + z.editions
+        + z.read(OUT / "editions.json")
+    )
+    survey = CensusSourceSurvey(editions, store.root)
+    scopes = {i: {e["sha256"]: e for e in editions if i in e["project_ids"]} for i in projects}
+    conflicts = conflicting_entries(scopes, survey)
+    results, additions = {}, {}
+    for i, f in sorted(required):
+        if f not in GROUPS:
+            continue
+        operands = {
+            k: ([gains[i, k]["entry"]] if (i, k) in gains else projects[i]["cells"][k]["entries"])
+            for k in GROUPS[f]
+        }
+        missing = [k for k, values in operands.items() if not values]
+        proof = dict(
+            missing=missing,
+            inputs={k: [v["statement_id"] for v in values] for k, values in operands.items()},
+        )
+        if missing:
+            reason = (
+                "同版彙總缺少 "
+                + "、".join(k for k, s in zip(OXIDE_GROUPS[f], GROUPS[f], strict=True) if s in missing)
+                + "。"
+            )
+        elif (i, f) in conflicts:
+            proof["conflict"] = conflicts[i, f]
+            species = conflicts[i, f]["identity"]["chemical_basis"]
+            reason = f"同版原報 {species} 的兩處印刷精度區間無交集，不能作為合計輸入。"
+        else:
+            valid = []
+            proof["rejected"] = []
+            for items in product(*operands.values()):
+                try:
+                    valid.append(group_measurement(i, f, items, projects[i], scopes[i], survey, proof))
+                except ValueError as exc:
+                    proof["rejected"].append(str(exc))
+            if len(valid) == 1:
+                reason = "同一原報、材料與分母，依原報精度合計。"
+                additions[i, f] = dict(
+                    project_id=i, column_id=f, method="recalculation", entry=valid[0], note=reason
+                )
+            else:
+                reason = (
+                    " ".join(dict.fromkeys(proof["rejected"]))
+                    if not valid
+                    else "存在多筆合計，缺唯一選用依據。"
+                )
+        results[i, f] = dict(project_id=i, column_id=f, evidence=proof, reason=reason, lane="aggregates")
+    return results, additions

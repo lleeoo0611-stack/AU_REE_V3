@@ -2,12 +2,18 @@
 
 from collections import Counter
 from copy import deepcopy
+import argparse
 import json
+from pathlib import Path
+import re
+from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
+from contrast_read import empty_layer_checks
+from oxide_reuse import group_reviews
 import resource
 from materialize import rebuild
 import time
 
-from archive_inventory import U, verified_documents
+from archive_inventory import U, verified_documents, parent_delivery
 from export_grid import writer, code
 from archive_scope import review_records
 from gap_diagnosis import diagnostics, compare_sources, trace_sheets
@@ -20,16 +26,23 @@ STORE = z.ContentStore(U / "cas")
 LANES = ("resources", "oxides", "traits", "plans", "locations", "titles", "wa", "scope")
 
 
-def frozen():
-    report = z.read(PARENT / "round_summary_r344.json")
+def frozen(tag="r344", store=prior_store):
+    report = z.read(PARENT / f"round_summary_{tag}.json")
     for path, h in report["artifacts"].items():
         if digest((PARENT / path).read_bytes()) != h:
             raise ValueError("baseline fingerprint mismatch", path)
-    parent = z.read(PARENT / "census_candidate_r344.json.gz")
-    proof = z.read(PARENT / "census_evidence_r344.json.gz")
+    candidate = f"census_candidate_{tag}.json.gz"
+    delivery = report["engineering"]["delivery"]
+    if candidate in report["artifacts"]:
+        parent = z.read(PARENT / candidate)
+    else:
+        import gzip
+
+        parent = json.loads(gzip.decompress(store.read(delivery["files"][candidate])))
+    proof = z.read(PARENT / f"census_evidence_{tag}.json.gz")
     if not parent["candidate_id"] == report["candidate_id"] == proof["candidate_id"]:
         raise ValueError("different parent candidate")
-    prior = json.loads(prior_store.read(report["engineering"]["delivery"]["ledger"]))
+    prior = json.loads(store.read(delivery["ledger"]))
     work = indexed([r for r in prior if r["outcome"] == "BLOCKED"])
     keys = {
         (i, f)
@@ -42,15 +55,17 @@ def frozen():
     for d in work.values():
         if "recheck" in d:
             d["prior_review"] = d.pop("recheck")
-        d["reason"] = d["reason"].removeprefix("沿用 R343 · ")
+        d["reason"] = re.sub(r"^(?:沿用 R[0-9]+ · )+", "", d["reason"])
     return parent, work, proof
 
 
-def merge(work):
+def merge(work, root=U, lanes=LANES):
     gains, reviewed, counts = {}, {}, {}
-    for lane in LANES:
-        folder = U / lane
-        rows = indexed(list(review_records()) if lane == "scope" else z.read(folder / "findings.json"))
+    for lane in lanes:
+        folder = root / lane
+        rows = indexed(
+            list(review_records(folder)) if lane == "scope" else z.read(folder / "findings.json")
+        )
         additions = indexed(z.read(folder / "gains.json")) if lane != "scope" else {}
         if not additions.keys() <= rows.keys() <= work.keys() or gains.keys() & additions.keys():
             raise ValueError("unmatched claim or repeated addition", lane)
@@ -61,7 +76,7 @@ def merge(work):
                 if lane != "wa" or reviewed[k]["lane"] != "locations" or k in gains:
                     raise ValueError("duplicate uncoordinated reviews", lane, k)
                 r["evidence"]["site_review"] = reviewed[k]
-            if lane == "scope":
+            if lane == "scope" and root == U:
                 r["reason"] += " 前版判定：" + work[k]["reason"]
             reviewed[k] = dict(r, lane=lane)
         counts[lane] = dict(reviews=len(rows), added=len(additions))
@@ -96,23 +111,79 @@ def archive_index():
     return pins
 
 
-def archive_inputs():
-    paths = list(U.glob("*/*.json")) + [U / "editions.json", U / "archive_inventory.json"]
+def archive_inputs(root=U, store=STORE):
+    paths = [p for p in root.glob("*/*.json") if p.parent.name not in {"output", "pages"}]
+    if root == U:
+        paths += [U / "editions.json", U / "archive_inventory.json"]
+    else:
+        paths.extend(root.glob("sources/*/routes.json"))
     pins = {}
     for path in sorted(paths):
-        if path.parent.name == "output" or path.name in {"warm.json", "metrics.json", "missing.json"}:
+        if path.name in {"warm.json", "metrics.json", "missing.json"}:
             continue
-        pins[str(path.relative_to(U))] = STORE.put(path.read_bytes())
-    return STORE.put(as_json(pins))
+        pins[str(path.relative_to(root))] = store.put(path.read_bytes())
+    return store.put(as_json(pins))
 
 
-def main():
+def review_pages(work, reviewed, cache):
+    pages = empty_layer_checks(work, z.survey, cache)
+    for k, records in pages.items():
+        item = work[k]
+        review = reviewed.setdefault(
+            k, dict(project_id=k[0], column_id=k[1], lane="pages", evidence={}, reason=item["reason"])
+        )
+        review["evidence"]["empty_layer_checks"] = records
+        source = item["evidence"]
+        if not (
+            all(r["background_only"] for r in records)
+            and not source.get("blocked_refs")
+            and not source.get("counts", {}).get("unreadable")
+            and all(code == "OCR_UNREADABLE" for _, _, code in source.get("issues", []))
+        ):
+            continue
+        if review["evidence"].get("candidates") or review["evidence"].get("ambiguous"):
+            continue
+        details = source.get("required", review["reason"])
+        review["reason"] = "回讀空文字層頁，僅見重複底圖或簡單色塊。" + details
+        item.update(
+            category="DATA_GAP",
+            prior_category=item["category"],
+            next="取同案已完成研究的產品、產量與首產時程。",
+        )
+    return len(pages)
+
+
+def settle(doc, work, reviewed, gains, store, root, counts):
+    required = {k for k, row in work.items() if row["group"] == "E"}
+    with using_pdf_parse_cache(root / "views") as cache:
+        groups, additions = group_reviews(project(doc), required, gains, store)
+        n = review_pages(work, reviewed, cache)
+    if groups.keys() & reviewed.keys() or not required <= reviewed.keys() | groups.keys():
+        raise ValueError("missing or repeated source review")
+    for k, row in groups.items():
+        if row["evidence"].get("missing"):
+            work[k]["next"] = "補同版同分母原報分項：" + "、".join(row["evidence"]["missing"])
+    reviewed.update(groups)
+    gains.update(additions)
+    counts.update(
+        aggregates=dict(reviews=len(groups), added=len(additions)), pages=dict(reviews=n, added=0)
+    )
+
+
+def main(root=U, number=345, lanes=LANES):
+    tag, prev = f"r{number}", f"r{number - 1}"
+    out, store = root / "output", z.ContentStore(root / "cas")
+    incremental = root != U
     start = time.monotonic()
-    OUT.mkdir(exist_ok=True)
-    parent, work, prior = frozen()
-    gains, reviewed, counts = merge(work)
+    out.mkdir(exist_ok=True)
+    parent, work, prior = frozen(prev, store if incremental else prior_store)
+    if incremental and parent_delivery()[0]["candidate"] != parent["candidate_id"]:
+        raise ValueError("Readers were run against a different parent")
+    gains, reviewed, counts = merge(work, root, lanes)
     doc = deepcopy(parent)
-    projects = apply(doc, work, gains, reviewed, store=STORE, predecessor="R344")
+    if incremental:
+        settle(doc, work, reviewed, gains, store, root, counts)
+    projects = apply(doc, work, gains, reviewed, store=store, predecessor=prev.upper())
     diff = reconcile(doc, parent, work, gains, [])
     doc["coverage"] = standard_coverage(doc["projects"], doc["columns"])
     doc["parent_candidate_id"] = doc.pop("candidate_id")
@@ -125,56 +196,76 @@ def main():
     comparison, history = compare_sources(
         {
             "R342": z.ev["additions"],
-            "R343": z.read(PARENT / "census_evidence_r343.json.gz")["additions"],
-            "R344": prior["additions"],
-            "R345": additions,
+            **{
+                f"R{r}": z.read(PARENT / f"census_evidence_r{r}.json.gz")["additions"]
+                for r in range(343, number - 1)
+            },
+            prev.upper(): prior["additions"],
+            tag.upper(): additions,
         },
         attribution,
     )
-    sheets.extend([comparison, *trace_sheets(reviewed)])
-    ledger = STORE.put(as_json([work[k] for k in sorted(work)]))
-    inputs = archive_inputs()
+    sheets.append(comparison)
+    sheets.extend(sheet for sheet in trace_sheets(reviewed) if sheet[2])
+    ledger = store.put(as_json([work[k] for k in sorted(work)]))
+    inputs = archive_inputs(root, store)
     delta = dict(
         parent_candidate_id=parent["candidate_id"],
         cutoff=doc["cutoff"],
         additions=additions,
-        rechecked=[reviewed[k] for k in sorted(reviewed)],
         changes=diff,
         remaining=pending,
         scope=counts,
-        archived=archive_index(),
         prior_sources=sources,
         new_sources=attribution(additions),
         gap_groups=groups,
         history=history,
         ledger=ledger,
         inputs=inputs,
-        terminal_pages=z.read(U / "scope/terminal_pages.json"),
     )
+    if incremental:
+        delta["reviewed_blockers"] = [
+            dict(
+                project_id=i,
+                column_id=f,
+                category=r["category"],
+                reason=r["reason"],
+                previous_category=r.get("prior_category"),
+            )
+            for (i, f), r in sorted(work.items())
+            if "recheck" in r and not r["added"]
+        ]
+        delta["recheck_sha256"] = store.put(as_json([reviewed[k] for k in sorted(reviewed)]))
+    else:
+        delta.update(
+            rechecked=[reviewed[k] for k in sorted(reviewed)],
+            archived=archive_index(),
+            terminal_pages=z.read(U / "scope/terminal_pages.json"),
+        )
     doc["candidate_id"] = delta["candidate_id"] = digest(as_json(dict(display=doc, proof=delta)))
-    z.save(OUT / "census_candidate_r345.json.gz", doc)
-    z.save(OUT / "census_evidence_r345.json.gz", delta)
-    restored = rebuild(parent, z.read(OUT / "census_evidence_r345.json.gz"))
-    if restored != z.read(OUT / "census_candidate_r345.json.gz"):
+    z.save(out / f"census_candidate_{tag}.json.gz", doc)
+    z.save(out / f"census_evidence_{tag}.json.gz", delta)
+    restored = rebuild(parent, z.read(out / f"census_evidence_{tag}.json.gz"))
+    if restored != z.read(out / f"census_candidate_{tag}.json.gz"):
         raise ValueError("lossy serialization")
     writer(
-        OUT,
+        out,
         doc,
         work,
         gains,
         {},
         [],
         {},
-        tag="r345",
+        tag=tag,
         previous=parent,
         analysis=sources["rows"],
         diagnostics=sheets,
     )
-    check_files(restored, OUT, "r345")
+    check_files(restored, out, tag)
     pins = {}
-    for p in OUT.glob("census_*r345.*"):
-        pins[p.name] = STORE.put(p.read_bytes())
-        STORE.read(pins[p.name])
+    for p in out.glob(f"census_*{tag}.*"):
+        pins[p.name] = store.put(p.read_bytes())
+        store.read(pins[p.name])
     result = dict(
         ledger=ledger,
         inputs=inputs,
@@ -189,9 +280,16 @@ def main():
         seconds=time.monotonic() - start,
         peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
     )
-    z.save(OUT / "balance.json", result)
+    z.save(out / "balance.json", result)
     print(result["counts"], result["types"], pending)
 
 
 if __name__ == "__main__":
-    main()
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--workspace", type=Path, default=U)
+    cli.add_argument("--round", type=int, default=345)
+    cli.add_argument("--readers", nargs="+", default=LANES)
+    args = cli.parse_args()
+    if (args.round == 345) != (args.workspace.resolve() == U.resolve()):
+        cli.error("choose a separate workspace for each new projection")
+    main(args.workspace, args.round, args.readers)

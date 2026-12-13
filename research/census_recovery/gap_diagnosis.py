@@ -166,13 +166,13 @@ def compare_sources(evidence, identify):
             [
                 label,
                 *metrics[label].values(),
-                batch["rows"][0][0],
-                batch["rows"][0][3],
+                batch["rows"][0][0] if gains else "",
+                batch["rows"][0][3] if gains else 0,
                 "每格只歸給第一項原件，輔證不重數。",
             ]
         )
     sheet = (
-        "四輪來源比較",
+        "歷輪來源比較",
         "輪次 新增有值 受益案 主要SHA 多格SHA 多格貢獻 貢獻最高的原件SHA 該原件格數 計數方式".split(),
         rows,
         [13, 13, 13, 13, 13, 13, 62, 15, 39],
@@ -184,16 +184,52 @@ def compare_sources(evidence, identify):
 
 
 def trace_sheets(review):
-    historic, foreign = [], []
+    historic, foreign, reports, images = [], [], [], {}
     for (i, f), row in review.items():
         ev = row["evidence"]
+        for rec in ev.get("historical_reports", []):
+            for t in rec["rows"]:
+                reports.append(
+                    [
+                        name(i),
+                        rec["anumber"],
+                        rec["released"],
+                        t["registered"],
+                        t["operator"],
+                        t["report_from"],
+                        t["report_to"],
+                        t["granted"],
+                        t["surrendered"],
+                        t["title"],
+                        t["wamex"]["source_sha256"],
+                        t["historical"]["source_sha256"],
+                        t["issuer"].get("source_sha256"),
+                        row["reason"],
+                        i,
+                    ]
+                )
+        for r in ev.get("empty_layer_checks", []):
+            k = i, r["sha256"], r["page"]
+            images.setdefault(
+                k,
+                [
+                    name(i),
+                    r["sha256"],
+                    r["page"],
+                    r["visible_operators"],
+                    r.get("shared_with"),
+                    r["background_only"],
+                    0,
+                    r["pixels_sha256"],
+                ],
+            )[6] += 1
         for title, refs in ev.get("retired", {}).items():
             for hit in refs:
                 historic.append(
                     [name(i), title, hit["title"], hit["reason"], hit["ended"], hit["sha256"], i]
                 )
         if f == "mre_scope":
-            for hit in ev["candidates"]:
+            for hit in ev.get("candidates", []):
                 foreign.append(
                     [
                         name(i),
@@ -206,6 +242,24 @@ def trace_sheets(review):
                     ]
                 )
     return [
+        (
+            "交回權號逐報",
+            "專案 報告號 公開日 歷史權號 業者 起日 迄日 授予日 交回日 標題 報告來源SHA 歷史登記SHA 業者來源SHA 限制 Project_ID".split(),
+            reports,
+            [36, 14, 18, 20, 37, 16, 16, 16, 16, 58, 40, 40, 40, 55, 28],
+            2,
+            76,
+            1,
+        ),
+        (
+            "影像覆核",
+            "專案 原件SHA 頁次 可見圖元 相同影像所在頁 僅背景 牽動格數 像素SHA".split(),
+            list(images.values()),
+            [37, 55, 10, 27, 20, 15, 13, 62],
+            1,
+            55,
+            1,
+        ),
         (
             "西澳歷史礦權",
             "專案 原權號 官方權號 終止原因 終止日 登記SHA Project_ID".split(),

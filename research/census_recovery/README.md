@@ -77,3 +77,41 @@ done
 - 同時見 Resource 及 Reserve 的頁面以欄位幾何隔開。不同版次的數值附年月或上界。不同化學式、原礦品位、含量和製程產品不得混用。單列歷史時程不代表已發生。
 - 官方定位與礦權代表點各用原契約。歷史退權、同名他案與研究未完成等限制不因另一次文字搜尋而消失。處置鍵以 Project ID 及欄位去重。各用途文件數、頁數及執行時間有重疊。
 - `archive_scope.py` 的決策輸出只用於審查。工作簿「本輪回查」包含文字層篩選、沿用研究資格與原件重讀，未逐一重做所有 OCR。歷史資料與正式研究的對照不可解讀成新選值。跨機雙 CAS、CI 與正式驗收仍未執行。
+
+## 同一輪共享取件與逐格對帳（R346）
+
+沿用既存投影及 `materialize.py`。在儲存庫根目錄依序套用兩份差異檔，輸出到未使用的檔名。
+
+```bash
+set -eu
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+out="$(mktemp -d)"
+parent=docs/research/census_candidate_r344.json.gz
+for tag in r345 r346
+do
+  python -B research/census_recovery/materialize.py "$parent" \
+    "docs/research/census_evidence_$tag.json.gz" "$out/$tag.json.gz"
+  parent="$out/$tag.json.gz"
+done
+sha256sum "$parent" docs/research/census_fill_r346.csv
+```
+
+完整候選與工作簿以 `round_summary_r346.json` 的 `engineering.delivery.files` 對照 CAS。取得 R345 基準時，以該版收據的 `engineering.delivery` 原樣還原至 U/output/balance.json。原件回讀另需 W、T、U 和新的工作區 V。V/cas 須含歷史物件、取得紀錄、影像及本輪使用的原件。讀回本版 `engineering.delivery.inputs` 指定的 CAS 物件，將清冊內各相對路徑對應的物件核對 SHA 後還原到 V 內。不要覆蓋已封存的工作區。這份清冊保留取件成果，不保證再對外搜尋會得到相同內容。
+
+```bash
+set -eu
+: "${W:?}" "${T:?}" "${U:?}" "${V:?}"
+export W T U V PYTHONPATH="$PWD/src:$PWD/research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+for reader in resources oxides attributes plans scope
+do
+  python -B "research/census_recovery/archive_${reader}.py"
+done
+python -B research/census_recovery/archive_wa.py --registered-rights
+python -B research/census_recovery/archive_projection.py --workspace "$V" --round 346 \
+  --readers resources oxides traits plans locations scope
+```
+
+- V 指向新工作區。重現 R345 時取消 V 環境變數。共用讀取器以三份取件清冊和既有時間契約核對版本。相同 SHA 的多份取得紀錄保留，專案路由僅作尋找證據用。
+- 各讀取器寫入同一份父版對應的 findings、gains 與 metrics。程式核對缺格鍵、重複新增、物件指紋與全部正式條目。公開差異中的 `reviewed_blockers` 僅含本輪覆核後仍未通過的格子。未重查的部分查完整 CAS 處置清冊 `ledger`。
+- 估值樣本的百分比以獨立聲明列示，不納入原礦彙總、原估算已公布元素數或 MCDA。交回礦權按報號與日期分列。影像複核只處理空文字層阻礙，無法據此推定專案不適用。

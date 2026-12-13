@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 import re
+import os
 import resource
 import time
 
@@ -11,14 +12,15 @@ from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
 from au_ree_v3.census_binding_resources import BlankPageOCR
 from au_ree_v3.census_resource_review import assess_mre
 from au_ree_v3.contracts.temporal import TemporalDecision
-from archive_inventory import verified_documents, U
+from archive_inventory import verified_documents, predecessor, fresh_editions, U
 from disclosure_catalogues import bindings, pat
 from disclosure_positions import REE, RES
 from disclosure_review import model
 from projection import project
 import inputs as z
 
-OUT = U / "scope"
+ROOT = Path(os.getenv("V", U))
+OUT = ROOT / "scope"
 TONNES = re.compile(r"(?:\d[\d.,]*\s*(?:Mt|kt|million tonnes|tonnes)|tonnage|\(Mt\))\b", re.I)
 
 
@@ -99,9 +101,9 @@ def search(survey, docs, pending):
 
 def run(cache):
     t = time.monotonic()
-    docs = verified_documents()
-    survey = z.CensusSourceSurvey(list(docs.values()), U / "cas")
-    parent = project(z.read("docs/research/census_candidate_r344.json.gz"))
+    docs = verified_documents() if ROOT == U else {e["sha256"]: e for e in fresh_editions(ROOT)}
+    survey = z.CensusSourceSurvey(list(docs.values()), ROOT / "cas")
+    parent = project(predecessor(ROOT))
     pending = sorted(
         i
         for i in bindings
@@ -156,11 +158,12 @@ def run(cache):
     )
     z.save(OUT / "findings.json", findings)
     z.save(OUT / "metrics.json", stats)
-    z.save(OUT / "terminal_pages.json", list(image_context(survey.cas)))
+    if ROOT == U:
+        z.save(OUT / "terminal_pages.json", list(image_context(survey.cas)))
     print(stats)
 
 
-def resolve_mentions():
+def resolve_mentions(folder=OUT):
     """A prefix in another registered name cannot identify an estimate for the shorter name."""
     from au_ree_v3.issuer_status import index_scope_aliases
 
@@ -169,7 +172,7 @@ def resolve_mentions():
 
     aliases = {i: {normalized(s) for s in index_scope_aliases(q) if s} for i, q in z.registry.items()}
     decisions = []
-    for path in sorted(OUT.glob("AU-*.json")):
+    for path in sorted(folder.glob("AU-*.json")):
         pid = path.stem
         for h, assessment in z.read(path).items():
             for candidate in assessment["candidates"]:
@@ -204,12 +207,12 @@ def resolve_mentions():
     return decisions
 
 
-def review_records():
+def review_records(folder=OUT):
     """Retain ambiguous leads separately. No return from here can mint an MRE or nonapplicability."""
-    collisions = resolve_mentions()
-    for row in z.read(OUT / "findings.json"):
+    collisions = resolve_mentions(folder)
+    for row in z.read(folder / "findings.json"):
         pid = row["project_id"]
-        items = z.read(OUT / (pid + ".json"))
+        items = z.read(folder / (pid + ".json"))
         pending = sum(len(r["ambiguous"]) for r in items.values())
         other = [r for r in collisions if r["requested"] == pid]
         row["evidence"].update(ambiguous=pending, candidates=other)
@@ -225,5 +228,5 @@ def review_records():
 
 
 if __name__ == "__main__":
-    with using_pdf_parse_cache(U / "views") as cache:
+    with using_pdf_parse_cache(ROOT / "views") as cache:
         run(cache)

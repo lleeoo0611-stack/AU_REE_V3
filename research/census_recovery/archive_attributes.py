@@ -1,6 +1,7 @@
 """Bind registered issuer, named scope and independent activity/host spans from the archived PDFs."""
 
 from collections import Counter, defaultdict
+from itertools import chain
 import os
 from pathlib import Path
 import re
@@ -23,12 +24,15 @@ from au_ree_v3.development import (
     exploration_date_role,
 )
 from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
+from au_ree_v3.issuer_publication import IssuerFrames
+from archive_inventory import verified_documents, predecessor, fresh_editions
 from deposit_reuse import locate, EXCLUDE
 from descriptive_evidence import DATES, REE, clean, names, publication, publication_calendar_date, proof_day
 from descriptive_run import as_entry, selection, NEED, HINTS
 
 ROOT = Path(os.environ["U"])
-OUT = ROOT / "traits"
+RUN = Path(os.getenv("V", ROOT))
+OUT = RUN / "traits"
 DEP = "deposit_type"
 DEV = "development_stage"
 ABN = re.compile(r"\bABN\s*:?\s*(\d{2}\s*\d{3}\s*\d{3}\s*\d{3})\b", re.I)
@@ -161,6 +165,117 @@ def activity(i, head, clock):
             )
 
 
+def published_notice(view, ed, day, head):
+    """Require a single issuer-index row, its published frame and the same PDF capture."""
+    routes = z.read(OUT / "routes.json")
+    url = ed["url"]
+    if (
+        routes.get(url, {}).get("sha256") != ed["sha256"]
+        or routes[url].get("receipt") != ed["receipt_sha256"]
+    ):
+        return
+    if len(routes[url]["parents"]) != 1:
+        return
+    (preview,) = routes[url]["parents"]
+    frame = IssuerFrames()
+    frame.feed(view.cas.read(preview).decode("utf8"))
+    if frame.sources != [url]:
+        return
+    for u, row in routes.items():
+        if row.get("sha256") != preview or row.get("status") != "FETCHED":
+            continue
+        if len(row["parents"]) != 1:
+            continue
+        (archive,) = row["parents"]
+        rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", view.cas.read(archive).decode("utf8"), re.S | re.I)
+        selected = [s for s in rows if f"<td>{u}</td>" in s]
+        if len(selected) != 1:
+            continue
+        cells = re.findall(r"<td>([^<>]+)</td>", selected[0])
+        if (
+            len(cells) >= 4
+            and cells[0][:10] == day
+            and cells[1].casefold() in head.casefold()
+            and cells[3] == u
+        ):
+            for item in routes.values():
+                home = item.get("issuer_page", {})
+                if (
+                    item.get("sha256") != archive
+                    or not home
+                    or not set(ed["project_ids"]) <= set(home["projects"])
+                ):
+                    continue
+                links = IssuerFrames()
+                links.feed(view.cas.read(home["sha256"]).decode("utf8"))
+                if item["url"] in links.sources:
+                    return dict(
+                        index_sha256=archive,
+                        row=clean(selected[0]),
+                        preview_sha256=preview,
+                        frame=url,
+                        issuer_page=home,
+                        index_url=item["url"],
+                    )
+
+
+def section_results(i, body, ed, clock, view):
+    """A completed exploration result in a named multi-commodity section is not a REE assay."""
+    if RUN == ROOT or not re.match(r"ASX (?:Announcement|Release)\b", body, re.I):
+        return
+    match = DATES.search(body[:100])
+    if not match or z.registry[i].developer.casefold() not in body[:350].casefold():
+        return
+    try:
+        day = publication_calendar_date(match[0])
+    except ValueError:
+        return
+    if day > clock["publication_sort_day"] or clock["published_at"] not in (None, day):
+        return
+    for m in re.finditer(
+        r"(?P<title>[\w -]{2,70}Project) • (?P<claim>[A-Z0-9]{3,6} completed [^•]{0,80}soil sampling program [^•]{15,320})",
+        body,
+    ):
+        q = m["claim"].strip()
+        named = names(i).search(q)
+        if not named or not names(i).search(m["title"]) or not REE.search(q):
+            continue
+        if q.split()[0] != z.registry[i].listing_code or not re.search(
+            r"soil sampling program at its .+ project .+ identified ", q, re.I
+        ):
+            continue
+        if any(names(j).search(q) for j in z.registry if i != j):
+            continue
+
+        def span(start, q, role):
+            return SimpleNamespace(
+                page=1, text_span=dict(start=start, end=start + len(q)), quote=q, role="DEVELOPMENT_" + role
+            )
+
+        date = span(0, body[: match.end()], "EXPLORATION_RESULTS_DATE")
+        statement = span(m.start("claim"), q, "STAGE_CLAIM")
+        scope = span(m.start("claim") + named.start(), named[0], "PROJECT_SCOPE")
+        if not exploration_activity_matches(match[0], statement, scope, [date]):
+            continue
+        release = published_notice(view, ed, day, body[:350])
+        if release and view.witness(ed["sha256"], 1, date.quote):
+            note = "跨礦種專案的原報地表採樣。日期為發行人索引與同版公告共同證實的結果發布日。僅表示探勘活動，不將其他礦種異常作為稀土分析值。"
+            yield (
+                q,
+                "探勘（結果公布 " + day + "）",
+                "DATED_EXPLORATION_EVENT",
+                note,
+                dict(
+                    rule_ref="E-5",
+                    policy_sha256=EXPLORATION_POLICY_SHA,
+                    publication_date=day,
+                    date_role=exploration_date_role(match[0], statement, [date]),
+                    notice=release,
+                    anchors=[vars(v) for v in (date, statement, scope)],
+                ),
+            )
+
+
 def geological(i, body, ed, clock, linked):
     for m in re.finditer(r"[^.;•]{10,510}(?:\.|;|•|$)", body):
         q = m[0].strip()
@@ -248,6 +363,8 @@ def hold_example(i, f, body, n):
 
 
 def shortfall(f, docs):
+    if any(d.get("period_conflict") for d in docs.values()):
+        return "採樣完成清單未載作業日，另段明示當財年未做重大工作。需具名採樣原報，不能將結帳日套入。"
     cited = next((d["excluded"]["reason"] for d in docs.values() if "excluded" in d), None)
     if cited:
         return cited
@@ -275,6 +392,14 @@ def check(i, f, ed, view, linked, choices):
         if not names(i).search(body):
             continue
         audit["named"].append(n)
+        if RUN != ROOT and f == DEV:
+            negative = re.search(
+                r"no significant work was performed at the [^.]{2,90} during the financial year\.",
+                body,
+                re.I,
+            )
+            if negative and names(i).search(negative[0]) and view.witness(h, n, negative[0]):
+                audit["period_conflict"] = locate(body, n, negative[0])
         if not HINTS[f].search(body) and not (f == DEP and HOST.search(body)):
             continue
         audit["signals"].append(n)
@@ -283,7 +408,11 @@ def check(i, f, ed, view, linked, choices):
                 audit["excluded"] = sample
         if f == DEV and n != 1:
             continue
-        hits = activity(i, body, clock) if f == DEV else geological(i, body, ed, clock, linked)
+        hits = (
+            chain(activity(i, body, clock), section_results(i, body, ed, clock, view))
+            if f == DEV
+            else geological(i, body, ed, clock, linked)
+        )
         for q, value, role, note, info in hits:
             ref = locate(body, n, q)
             if not ref or not view.witness(h, n, q):
@@ -315,7 +444,7 @@ def check(i, f, ed, view, linked, choices):
 
 def main():
     started = time.monotonic()
-    board = z.read("docs/research/census_candidate_r344.json.gz")
+    board = predecessor(RUN)
     keys = {
         (p["project_id"], f)
         for p in board["projects"]
@@ -323,23 +452,10 @@ def main():
         if p["cells"][f]["status"] not in ("PRESENT", "NOT_APPLICABLE")
     }
     inventory = z.read(ROOT / "archive_inventory.json")
-    extra_registered = z.read(ROOT / "other/supplement.json")
-    old = list(publication([*z.editions, *extra_registered]))
-    extra = z.read(ROOT / "editions.json") + z.read(ROOT / "other/editions.json")
-    docs = {
-        e["sha256"]: e
-        for e in extra
-        if proof_day(e["temporal_decision"]) and e["sha256"] == e["temporal_decision"]["source_sha256"]
-    }
-    docs.update(
-        {
-            e["sha256"]: e
-            for e in extra_registered
-            if proof_day(e["temporal_decision"])
-            and e["sha256"] == e["temporal_decision"]["source_sha256"]
-            and e["sha256"] not in docs
-        }
-    )
+    docs = verified_documents()
+    fresh = [] if RUN == ROOT else fresh_editions(RUN)
+    scoped = [e for e in docs.values() if e.get("project_ids")]
+    old = list(publication([*z.editions, *scoped, *fresh]))
     blocked = [dict(sha256=h, kind="pdf") for h in sorted(set(inventory) - set(docs))]
     lookup = defaultdict(dict)
     for h, i, ed in old:
@@ -349,8 +465,8 @@ def main():
     choices = defaultdict(list)
     audits = defaultdict(dict)
     reads = {}
-    with using_pdf_parse_cache(ROOT / "views") as cache:
-        view = CensusSourceSurvey([*z.editions, *docs.values(), *blocked], ROOT / "cas")
+    with using_pdf_parse_cache(RUN / "views") as cache:
+        view = CensusSourceSurvey([*z.editions, *docs.values(), *blocked, *fresh], RUN / "cas")
         for raw in blocked:
             h = raw["sha256"]
             reads[h] = len(view.pages(h))
@@ -404,6 +520,7 @@ def main():
         documents=len(reads),
         pages=sum(reads.values()),
         archived=len(docs),
+        fresh_receipts=len(fresh),
         archive_read=sum(reads[h] > 0 for h in inventory),
         archive_unbound={d["sha256"]: reads[d["sha256"]] for d in blocked},
         coverage=dict(Counter(f for i, f in keys)),

@@ -194,6 +194,18 @@ def historical(projects, gains):
     return extra
 
 
+def formal_keys(obj):
+    """Include review and detail entries, excluding badges without a scientific key."""
+    if isinstance(obj, dict):
+        if obj.get("formal_key") and "VERIFIED" in obj.get("badges", ()):
+            yield tuple(obj["formal_key"]), digest(as_json(obj))
+        for child in obj.values():
+            yield from formal_keys(child)
+    elif isinstance(obj, list):
+        for child in obj:
+            yield from formal_keys(child)
+
+
 def reconcile(board, previous, work, gains, extras):
     old = project(previous)
     new = project(board)
@@ -208,8 +220,13 @@ def reconcile(board, previous, work, gains, extras):
                 raise ValueError("old evidence lost", i, f)
             if (i, f) not in gains and c["status"] != current["status"]:
                 raise ValueError("status changed", i, f)
-    if board["verified_formal_entries"] != previous["verified_formal_entries"]:
-        raise ValueError("formal")
+    formal = Counter(formal_keys(previous))
+    if (
+        board["verified_formal_entries"] != previous["verified_formal_entries"]
+        or len({k for k, _ in formal}) != previous["verified_formal_entries"]
+        or formal != Counter(formal_keys(board))
+    ):
+        raise ValueError("formal entries changed or missing")
     return diff
 
 
@@ -260,7 +277,16 @@ def main():
     # Keep the entire prior disposition context in private CAS. The public delta only duplicates affected keys.
     ledger = STORE.put(as_json([work[k] for k in sorted(work)]))
     writer(
-        OUT, doc, work, gains, {}, extra, {}, tag="r344", previous=previous, analysis=attribution_data["rows"]
+        OUT,
+        doc,
+        work,
+        gains,
+        {},
+        extra,
+        {},
+        tag="r344",
+        previous=previous,
+        analysis=attribution_data["rows"],
     )
     check_files(z.read(OUT / "census_candidate_r344.json.gz"))
     for p in OUT.glob("census_*r344.*"):

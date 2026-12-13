@@ -1,5 +1,6 @@
 """Human-readable survey export. Keep dates and high-precision literals as text."""
 
+from datetime import datetime
 import json, csv
 from collections import Counter
 from pathlib import Path
@@ -21,6 +22,8 @@ def short(x, n=360):
 
 
 def code(t):
+    if t["entry"].get("material") == "REPORTED_TREO_VALUATION_BASKET":
+        return "原報估值組成"
     if t["column_id"] == "coordinates":
         return "位置"
     if t["method"] == "forecast":
@@ -30,35 +33,42 @@ def code(t):
     return "衍生" if "CALCULATED" in t["entry"]["badges"] else "原報數值"
 
 
-def show(v):
-    ctx = v.get("context") or {}
-    month = ctx.get("historical_estimate_month") if isinstance(ctx, dict) else ""
-    out = " ".join(str(w) for w in (v["value"], v.get("unit")) if w not in (None, ""))
-    if isinstance(ctx, dict) and ctx.get("alternate_estimate_month"):
+def report_labels(v, ctx, out, month):
+    if ctx.get("alternate_estimate_month"):
         out += f" {v['basis']}〔僅 {ctx['alternate_estimate_month']} 版，{ctx['unresolved_parent_date']} 版仍缺〕"
-    if isinstance(ctx, dict) and ctx.get("reported_area"):
+    if ctx.get("reported_area"):
         out += f"〔{ctx['reported_area']} · {ctx['schedule_date']}〕"
-    if isinstance(ctx, dict) and ctx.get("qualification") and ctx.get("scenario"):
+    if ctx.get("qualification") and ctx.get("scenario"):
         if ctx["qualification"].startswith("Model assumption"):
             out += "〔研究情境假設〕"
         elif ctx["qualification"].startswith("Target only"):
             out += "〔發行人目標，待審批〕"
-    if isinstance(ctx, dict) and ctx.get("historical_publication_upper_bound"):
+    if ctx.get("valuation_basket_label"):
+        out += f"〔{ctx['valuation_basket_label']} · {ctx['historical_publication_upper_bound']}〕"
+    elif ctx.get("historical_publication_upper_bound"):
         if v["evidence"]["metadata"].get("approximate"):
             out = "約 " + out
         out += "〔歷史估算，日期不晚於 " + ctx["historical_publication_upper_bound"] + "〕"
-    if isinstance(ctx, dict) and ctx.get("historical_estimate_month") and v.get("category") == "INDICATED_ONLY":
+    if ctx.get("historical_estimate_month") and v.get("category") == "INDICATED_ONLY":
         out += "〔僅 Indicated〕"
     if v.get("evidence", {}).get("metadata", {}).get("native_registered_title"):
         out += "〔公告所列範圍〕"
-    if isinstance(ctx, dict) and ctx.get("scenario") == "Historical disclosure":
+    if ctx.get("scenario") == "Historical disclosure":
         out += "〔歷史目標，非實產〕"
     if month:
         out += "〔歷史 " + month + "〕"
-    elif isinstance(ctx, dict) and ctx.get("cited_release"):
+    elif ctx.get("cited_release"):
         out += "〔引述公告 " + ctx["cited_release"] + "〕"
     if v["origin"] in ("ENGINEERING_PLAN", "FORECAST") and v.get("statement_date"):
         out += "〔預測版本 " + v["statement_date"] + "〕"
+    return out
+
+
+def show(v):
+    ctx = v.get("context") or {}
+    month = ctx.get("historical_estimate_month") if isinstance(ctx, dict) else ""
+    out = " ".join(str(w) for w in (v["value"], v.get("unit")) if w not in (None, ""))
+    out = report_labels(v, ctx if isinstance(ctx, dict) else {}, out, month)
     if "DISPLAY_ROUNDING_SENSITIVITY_ONLY" == v.get("evidence", {}).get("metadata", {}).get(
         "precision_status"
     ):
@@ -245,7 +255,9 @@ def extras(sups):
         ]
 
 
-def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, analysis=None, diagnostics=()):
+def writer(
+    out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, analysis=None, diagnostics=()
+):
     parent = project(previous) if previous else z.pr
     before = Counter(c["status"] for p in parent.values() for c in p["cells"].values())
     initial = before["PRESENT"]
@@ -256,7 +268,13 @@ def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, a
     book = xlsxwriter.Workbook(
         out / f"census_fill_{tag}.xlsx", {"strings_to_formulas": False, "strings_to_urls": False}
     )
-    book.set_properties({"title": "AU_REE_V3    /    Census 研究展示候選", "author": "AU_REE_V3"})
+    book.set_properties(
+        {
+            "title": "AU_REE_V3    /    Census 研究展示候選",
+            "author": "AU_REE_V3",
+            "created": datetime.fromisoformat(doc["cutoff"]),
+        }
+    )
     shade = ["#103347", "#006D66", "#734A37"]
 
     def fmt(**kw):
@@ -281,7 +299,12 @@ def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, a
             sh.set_column(c, c, w)
         n = 0
         for n, row in enumerate(values, 1):
-            sh.set_row(n, height)
+            sh.set_row(
+                n,
+                max(height, 117)
+                if title == "Census" and any("估值籃子" in str(s) for s in row)
+                else height,
+            )
             for c, val in enumerate(row):
                 v = text(val)
                 style = body[n % 2]
@@ -333,12 +356,34 @@ def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, a
             "逐格結果中「沿用」代表本輪沒有重新查核。另版歷史欄不改現行估算。",
         ]
     if diagnostics:
-        summary.extend([
-            ["查閱順序", "缺格處理方案 → 逐案缺口", "按來源缺口分組，每格只歸一次。專案可能跨組。受影響格數不能當作可取得數量。"],
-            ["版本限制", "估算日期逐項看", "同一列可有不同估算版次。僅 Indicated 的品位不可乘上其他版次的 M&I 噸位。"],
-            ["日期", "歷史預定投產", "保留文件當時的預測。不能據此認定已投產或仍為現行目標。"],
-            ["原件歸因", "前輪來源貢獻", "『原清冊同案格數』指主要 SHA 與同一 Project ID 在 R342 合格檔案清冊同時出現。"],
-        ])
+        summary.extend(
+            [
+                [
+                    "查閱順序",
+                    "缺格處理方案 → 逐案缺口",
+                    "按來源缺口分組，每格只歸一次。專案可能跨組。受影響格數不能當作可取得數量。",
+                ],
+                [
+                    "版本限制",
+                    "估算日期逐項看",
+                    "同一列可有不同估算版次。僅 Indicated 的品位不可乘上其他版次的 M&I 噸位。",
+                ],
+                ["日期", "歷史預定投產", "保留文件當時的預測。不能據此認定已投產或仍為現行目標。"],
+                [
+                    "原件歸因",
+                    "前輪來源貢獻",
+                    "『原清冊同案格數』指主要 SHA 與同一 Project ID 在 R342 合格檔案清冊同時出現。",
+                ],
+            ]
+        )
+    if any(code(t) == "原報估值組成" for t in added.values()):
+        summary.append(
+            [
+                "估值組成",
+                "按樣本估值，分母為 TREO",
+                "歷史估值涵蓋未估區，不能作為全案原礦品位。原聲明的已公布元素數、資源加總與正式研究均不受影響。",
+            ]
+        )
     sheet("總覽", ["指標", "內容", "說明"], summary, [23, 46, 85], 1, 46)
     sheet("Census", ["Project ID", *labels.values()], rows[1:], [29, 39] + [24] * 44, 2, 55)
     sheet(
@@ -408,14 +453,15 @@ def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, a
             2 if rem else 0,
         )
     if analysis:
-        sheet(
-            "另版條目",
-            "用途 案名 性質 欄位 數值 說明 SHA 定位 引文 補充".split(),
-            extras(sups),
-            [15, 34, 25, 22, 35, 54, 41, 30, 62, 55],
-            2,
-            68,
-        )
+        if sups:
+            sheet(
+                "另版條目",
+                "用途 案名 性質 欄位 數值 說明 SHA 定位 引文 補充".split(),
+                extras(sups),
+                [15, 34, 25, 22, 35, 54, 41, 30, 62, 55],
+                2,
+                68,
+            )
         for args in diagnostics:
             sheet(*args)
         book.close()

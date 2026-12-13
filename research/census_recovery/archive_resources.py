@@ -3,6 +3,7 @@
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+import json
 import os
 import re
 import resource
@@ -17,7 +18,7 @@ from au_ree_v3.observations import digest
 from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
 from au_ree_v3.researcher_resource_rules import publication_bound
 from au_ree_v3.sources import ContentStore
-from archive_inventory import verified_documents
+from archive_inventory import verified_documents, predecessor, estimate_fields, fresh_editions
 from mass_measurements import compute
 from mass_panels import LABEL, box, class_rows, coordinates, line, rails, unique_match, x
 from mass_sources import norm, proof, selected
@@ -345,5 +346,210 @@ def run():
     print(metrics)
 
 
+def refresh_reports(folder, project_ids):
+    """Follow issuer media listings through the shared public-intake path, reusing recorded attempts."""
+    from urllib.parse import urlsplit
+    import public_intake as pi
+
+    folder.mkdir(exist_ok=True)
+    routes = pi.read(folder / "routes.json", {})
+    additions = pi.read(folder / "editions.json", [])
+    restricted = pi.read(folder.parent / "sources/restrictions.json", {}) | pi.read(
+        folder / "restrictions.json", {}
+    )
+    queue = {}
+    cas = z.ContentStore(folder.parent / "cas")
+    options = (
+        z.board["cutoff"],
+        cas,
+        queue,
+        additions,
+        routes,
+        restricted,
+        lambda k, v: z.save(folder / (k + ".json"), v),
+        lambda h: z.store.path(h).exists() or None,
+        165,
+        "editions",
+    )
+    for pid in sorted(project_ids):
+        for root in pi.values(z.pr, pid, "issuer_website"):
+            if urlsplit(root).hostname in restricted:
+                continue
+            for term in (z.registry[pid].name.split()[0], "MRE", "REE"):
+                pi.add(
+                    z.pr,
+                    queue,
+                    routes,
+                    root.rstrip("/") + "/wp-json/wp/v2/media?search=" + term + "&per_page=100",
+                    [pid],
+                    "issuer",
+                    title=term,
+                )
+    pi.acquire(options, "issuer_report_listing")
+    known = {r["url"] for r in z.editions + list(verified_documents().values())}
+    for ref in routes.values():
+        if ref["role"] != "issuer" or not ref.get("sha256"):
+            continue
+        raw = cas.read(ref["sha256"])
+        if not raw.lstrip().startswith(b"["):
+            continue
+        for record in json.loads(raw):
+            url = record.get("source_url", "")
+            if (
+                url in known
+                or not url.endswith(".pdf")
+                or re.search(
+                    "Land-Access|Getting-it|Benefits|community_engagement|Greenhouse|Meeting|BDAR|MNES",
+                    url,
+                    re.I,
+                )
+            ):
+                continue
+            pi.add(
+                z.pr,
+                queue,
+                routes,
+                url,
+                ref["projects"],
+                "pdf",
+                parent_sha=ref["sha256"],
+                title=record["title"]["rendered"],
+            )
+    pi.acquire(options, "issued_reports", 80)
+
+
+def recompute_scope(pid, current, fields):
+    """Replay only the matching class operands, retaining a separate balance for the newer split table."""
+    from mass_panels import panel
+    from mass_review import notes
+    from mass_hm import hm
+
+    loaded = unique_match(panel(pid))
+    if loaded:
+        loaded["notes_for_grade"] = notes(pid, loaded)
+        results = compute(pid, loaded)
+    else:
+        loaded, results = hm(pid) or ({}, {})
+    prior = selected(pid).get("mi_ore_mt", {}).get("evidence", {})
+    if prior.get("metadata", {}).get("source_role") != "SEPARATE_EDITION":
+        return loaded, results
+    h = prior["sha256"]
+    page = prior["page"]
+    data, limit = split_resource(z.survey.document(h), h, page)
+    if limit[0] not in selected(pid)["mi_ore_mt"]["scope"]:
+        raise ValueError("Unbound alternate resource caption")
+    values = compute(pid, data)
+    current["separate_statement"] = dict(
+        sha256=h,
+        page=page,
+        caption=limit[0],
+        rows=data["rows"],
+        ore=data["ore_check"],
+        assay=data["treo_check"],
+        derived=sorted(fields.intersection(values)),
+    )
+    return loaded, results
+
+
+def review_reports(refresh):
+    """Screen all outstanding ore, grade and mass keys against project, class and material."""
+    from mass_sources import review_document, sources
+    from mass_review import context as read_context
+    from mass_yield import deficit
+
+    started = time.monotonic()
+    work = Path(os.environ["V"])
+    output = work / "resources"
+    baseline = predecessor(work)
+    z.pr = {p["project_id"]: p for p in baseline["projects"]}
+    pending = defaultdict(set)
+    for i, f in estimate_fields(("mi_", "inf_")):
+        pending[i].add(f)
+    if refresh:
+        refresh_reports(output, pending)
+    reports = z.read(output / "editions.json")
+    z.editions = z.editions + list(verified_documents().values()) + fresh_editions(work)
+    z.store = ContentStore(work / "cas")
+    z.survey = CensusSourceSurvey(z.editions, z.store.root)
+    seen, findings, gains = {}, [], []
+    covers = z.read(Path(os.environ["T"]) / "archived.json")
+    with using_pdf_parse_cache(work / "views") as cache:
+        for pid, fields in sorted(pending.items()):
+            records = []
+            registered = sources(pid)
+            leads = {h: e for h, e in covers.items() if pid in e["cover_hits"] and h not in registered}
+            for h, ed in sorted((registered | leads).items()):
+                pages = z.survey.pages(h)
+                seen[h] = len(pages)
+                records.append(
+                    dict(
+                        **proof(ed),
+                        unbound_lead_only=h in leads,
+                        **{k: v for k, v in review_document(pid, h, pages).items() if k != "sha256"},
+                    )
+                )
+            ctx = read_context(pid, records)
+            table, values = recompute_scope(pid, ctx, fields)
+            evidence = {
+                k: ctx[k]
+                for k in (
+                    "sha256",
+                    "page",
+                    "url",
+                    "quote",
+                    "temporal_decision_id",
+                    "physical_page_review",
+                    "survey",
+                    "referred_witnesses",
+                    "method",
+                )
+            }
+            evidence["calculation"] = {
+                k: table[k] for k in ("failed", "cross_checks", "ore_check", "treo_check") if k in table
+            }
+            evidence["separate_statement"] = ctx.get("separate_statement")
+            for field in sorted(fields):
+                ore = table.get("ore_check", {})
+                rounding = ore.get("rounding_note") and ore["insignificant_integer_zeros"]["overlap"]
+                reason, action = deficit(ctx, {} if rounding and not table.get("assay") else table, field)
+                if (other := ctx.get("separate_statement")) and not other["assay"]["overlap"]:
+                    reason += " 另版分類含量加總與同表 Total 也不相容。"
+                    action = "取得舊版原報精度說明或新版發行人更正的分類品位及含量。"
+                elif field in values:
+                    item = render(pid, ctx, table, field, values[field])
+                    gains.append(dict(item, method="mass"))
+                    reason, action = item["note"], ""
+                findings.append(
+                    dict(
+                        project_id=pid,
+                        column_id=field,
+                        reason=reason,
+                        evidence=dict(evidence, next_action=action),
+                    )
+                )
+        metrics = cache.statistics()
+    metrics.update(
+        pdf=len(seen),
+        pages=sum(seen.values()),
+        fields=len(findings),
+        gains=len(gains),
+        issuer_pdf=len({r["sha256"] for r in reports}),
+        seconds=time.monotonic() - started,
+        peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+    )
+    for name, items in [("gains", gains), ("findings", findings), ("metrics", metrics)]:
+        z.save(output / f"{name}.json", items)
+    print(metrics)
+
+
+def recheck(refresh=False):
+    """Limit the existing mass reader's shared inputs to this review, even if a file fails."""
+    state = z.pr, z.store, z.survey, z.editions
+    try:
+        review_reports(refresh)
+    finally:
+        z.pr, z.store, z.survey, z.editions = state
+
+
 if __name__ == "__main__":
-    run()
+    recheck() if "V" in os.environ else run()

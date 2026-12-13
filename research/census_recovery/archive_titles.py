@@ -123,16 +123,16 @@ def day(ms):
     return datetime.fromtimestamp(ms / 1000, timezone.utc).date().isoformat()
 
 
-def verified(row, ids):
+def verified(row, ids, store=store, *, source_key="WA_TITLES"):
     url = row["requested_url"]
     if not url.startswith("https://services.slip.wa.gov.au/") or row["final_url"] != url:
         raise ValueError(url)
     seed = dict(
         url=url,
-        source_key="WA_TITLES",
+        source_key=source_key,
         project_ids=sorted(ids),
         publisher="services.slip.wa.gov.au",
-        source_keys=["WA_TITLES"],
+        source_keys=[source_key],
         historical_sha256=[],
         references=[],
     )

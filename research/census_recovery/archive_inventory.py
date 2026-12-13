@@ -1,6 +1,8 @@
 """Join orphaned PDF objects to their exact public intakes. Never infer a release date from a GET."""
 
 import os
+import gzip
+import json
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -109,3 +111,70 @@ def verified_documents():
                 raise ValueError("Ambiguous or ineligible archive member", h)
             items[h] = ed
     return items
+
+
+def parent_delivery():
+    info = z.read(U / "output/balance.json")
+    (candidate,) = (k for k in info["files"] if k.startswith("census_candidate_"))
+    tag = candidate.removeprefix("census_candidate_").split(".")[0]
+    report = z.read(Path("docs/research") / f"round_summary_{tag}.json")
+    if info != report["engineering"]["delivery"] or info["candidate"] != report["candidate_id"]:
+        raise ValueError("Reader inputs differ from the recorded parent")
+    return info, candidate
+
+
+def predecessor(root):
+    """Load a digest-pinned input for every reader. Never use a partial most-recent output."""
+    if root == U:
+        return z.read("docs/research/census_candidate_r344.json.gz")
+    info, filename = parent_delivery()
+    pin = info["files"][filename]
+
+    board = json.loads(gzip.decompress(ContentStore(U / "cas").read(pin)))
+    if info["candidate"] != board["candidate_id"] or board["cutoff"] != z.board["cutoff"]:
+        raise ValueError("Parent ledger identity mismatch")
+    return board
+
+
+def estimate_fields(prefix):
+    """Use the same parent ledger and keys for individual species and ore quantities."""
+
+    info, _ = parent_delivery()
+    rows = json.loads(ContentStore(U / "cas").read(info["ledger"]))
+    return {
+        (r["project_id"], r["column_id"])
+        for r in rows
+        if not r["added"] and r["group"] == "E" and r["column_id"].startswith(prefix)
+    }
+
+
+def verify_intake(store, ed, cutoff):
+    """Reproduce the document's exact temporal decision from its original capture format."""
+    from au_ree_v3.source_inventory import CheckedSourceBody, verify_source_edition
+    from au_ree_v3.sources import source_json_bytes
+
+    h = ed["sha256"]
+    if "temporal_evidence" in ed:
+        body = CheckedSourceBody(store, h, store.read(h))
+        verified = verify_source_edition(ed, body, cutoff, ZONE)
+        if verified["status"] != "ELIGIBLE":
+            raise ValueError("Edition failed replay", h, verified["reason"])
+        return ed
+    pin = dict(url=ed["url"], source_sha256=h, intake_sha256=ed["receipt_sha256"])
+    matched = edition(store, pin, cutoff)
+    if source_json_bytes(matched["temporal_decision"]) != source_json_bytes(ed["temporal_decision"]):
+        raise ValueError("Capture decision changed", h)
+    return matched
+
+
+def fresh_editions(root):
+    """Keep all captures and project links. Each reader selects its own scope after byte verification."""
+    store = ContentStore(root / "cas")
+    return [
+        verify_intake(store, ed, z.board["cutoff"])
+        for folder in ("sources", "resources", "traits")
+        for ed in z.read(root / folder / "editions.json")
+        if ed["kind"] == "pdf"
+        and ed["integrity"] == "EXACT_SHA"
+        and ed["temporal_decision"]["status"] == "ELIGIBLE"
+    ]
