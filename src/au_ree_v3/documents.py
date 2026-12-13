@@ -475,3 +475,7 @@ class DocumentCache:
                 raise DocumentError("EVIDENCE_INSUFFICIENT", "CSV_ROW_WIDTH_MISMATCH")
             self._csv[source_sha256] = CSVDocument(source_sha256, tuple(rows), tuple(lines))
         return self._csv[source_sha256]
+
+
+# Public entry points for evidence-bound Census readback.
+rendered_page_ocr = _ocr_text

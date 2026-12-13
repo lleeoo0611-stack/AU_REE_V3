@@ -877,3 +877,8 @@ def _valid_tenement_point(evidence):
         and evidence["selection_id"] == sha256(canonical_json({key: value for key, value in evidence.items()
                                                               if key != "selection_id"}).encode()).hexdigest()
     )
+
+
+# Public entry points for evidence-bound Census readback.
+unique_government_point = _unique_government_point
+wgs84_point = _wgs84_point

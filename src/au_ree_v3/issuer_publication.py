@@ -315,3 +315,7 @@ def verify_publisher_edition(record, *, receipt, edition, timezone, reference_sh
     else:
         raise ValueError("Unknown official ASX publication evidence")
     return TemporalEvidence(edition["sha256"], "PUBLISHER_EDITION_RECORD", published.isoformat(), reference, reference_sha)
+
+
+# Public entry points for evidence-bound Census readback.
+IssuerFrames = _IssuerFrames

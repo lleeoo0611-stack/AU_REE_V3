@@ -641,3 +641,7 @@ def forecast_display_facts(profile: Path, sources: Path, assets: Path, bindings:
                         raw_unit=case["native_unit"], locator=anchor["locator"], quote=anchor["quote"], **annual),
         ))
     return tuple(facts)
+
+
+# Public entry points for evidence-bound Census readback.
+PRODUCTION_SCENARIOS = _SCENARIOS

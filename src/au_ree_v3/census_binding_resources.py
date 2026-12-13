@@ -731,3 +731,7 @@ def checked_hm_pairs(project, fields, scope, survey, qualified, cutoff, review):
 
 def _grade_sum(readings, species):
     return tuple(format(sum(readings[s][i] for s in species), "f") for i in range(3))
+
+
+# Public entry points for evidence-bound Census readback.
+reported_grade_sum = _grade_sum

@@ -269,3 +269,8 @@ def eligible_discoveries(completion,registry,store,existing,cutoff):
         check["status"]="registered"
         existing.add(h)
         yield e
+
+
+# Public entry points for evidence-bound Census readback.
+child_links = _child_links
+discovery_seed = _seed

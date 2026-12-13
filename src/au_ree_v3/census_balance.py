@@ -438,3 +438,7 @@ def _hm_subtotal(project,scope,survey,qualified,cutoff):
         extra={k:ore[k] for k in ("statement_id","statement_date","category","scope","material")}
         extra.update(unit=unit,raw_unit=unit,raw_value=value,badges=["CALCULATED"],basis="TREO")
         yield field,value,dict({**source,**clock},metadata=meta),extra
+
+
+# Public entry points for evidence-bound Census readback.
+species_index = _species_index

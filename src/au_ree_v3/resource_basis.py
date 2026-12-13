@@ -180,3 +180,7 @@ def replay_heavy_mineral_evidence(proof):
     if (Decimal(proof["normalized_decimal"]), *map(Decimal, proof["normalized_interval"])) != quantities:
         raise ValueError("Heavy-mineral conversion result differs from the reported quantities")
     return quantities
+
+
+# Public entry points for evidence-bound Census readback.
+concentration_interval = _concentration_interval

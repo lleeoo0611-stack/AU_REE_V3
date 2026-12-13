@@ -446,3 +446,10 @@ def audit_reviewed_mre(evidence, project, field, registry, survey):
                     if match["role"] == "SCOPED_MRE":
                         return result | {"status": "MISSED_COMPATIBLE_VALUE", "evidence": match}
     return result
+
+
+# Public entry points for evidence-bound Census readback.
+CONDITIONAL_ESTIMATE = _CONDITIONAL_ESTIMATE
+exploration_proof = _exploration_proof
+other_statement_links = _other_statement_links
+page_mentions = _page_mentions

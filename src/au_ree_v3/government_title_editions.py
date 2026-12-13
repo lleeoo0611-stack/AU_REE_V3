@@ -415,3 +415,16 @@ def review_title_editions(spec, settings, projects, scope_resolver, content):
             output[item["project_id"]].append({"tenement_id":item["tenement_id"], "reason":reason,
                                                "jurisdiction":jurisdiction, "holders":holders})
     return dict(output)
+
+
+# Public entry points for evidence-bound Census readback.
+NT_MEMBER = _NT_MEMBER
+NT_TAG = _NT_TAG
+bind_register_capture = _bind_capture
+edition_date = _edition_date
+live_holders = _live_holders
+nsw_holder = _nsw_holder
+nt_groups = _nt_groups
+qld_holder = _qld_holder
+recorded_headers = _recorded_headers
+title_scope_aliases = _title_scope_aliases

@@ -177,3 +177,7 @@ def recalculate(project, scope, survey, qualified, cutoff, review):
                                         formula=proof["metadata"]["formula_id"]))
             if not entries[field] and len(results) == 1:
                 yield field, value, proof, extra
+
+
+# Public entry points for evidence-bound Census readback.
+calculation_witness = _witness

@@ -996,3 +996,5 @@ def combine_acquisition(
                            **({"prior_cutoff": prior_cutoff} if prior_cutoff is not None else {}),
                            primary_readback={"status": "PASS", "verified_objects": len(readbacks)},
                            **({"archived_publication_policy": archival_mode} if archival_mode is not None else {}))
+
+source_json_bytes = _json_bytes
