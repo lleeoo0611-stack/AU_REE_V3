@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,6 +39,8 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r351":
+                    self.check_context(prior, board, summary, proof)
                 if tag == "r350":
                     self.check_oxides(prior, board, summary, proof)
                 self.assertEqual(summary["candidate_id"], board["candidate_id"])
@@ -46,7 +48,79 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((1970, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((1996, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_context(self, prior, board, summary, proof):
+        profile = json.loads((ROOT.parents[1] / "config/research_profiles/census_reported_context_v1.json").read_bytes())
+        path = ROOT / "census_context_audit_r351.json.gz"
+        self.assertEqual(digest(path.read_bytes()), summary["artifacts"][path.name])
+        audit = load(path)
+        self.assertEqual((prior["candidate_id"], board["candidate_id"]), (audit["base"], audit["candidate"]))
+        empty = {(p["project_id"], f) for p in prior["projects"] for f, c in p["cells"].items()
+                 if c["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
+        keys = {(c["project_id"], c["column_id"]) for c in audit["cells"]}
+        self.assertEqual((len(audit["cells"]), keys), (2054, empty))
+        self.assertEqual({i for i, f in keys if f == "mre_scope"}, set(proof["mre_windows"]))
+        self.assertEqual(len(proof["mre_windows"]), 49)
+        self.assertTrue(all(w["cutoff"] == board["cutoff"] for w in proof["mre_windows"].values()))
+        self.assertEqual(len(audit["classes"]), 16)
+        self.assertEqual(9, len({c["project_id"] for c in audit["classes"]}))
+        self.assertEqual(len(proof["additions"]), 26)
+        self.assertEqual(len(audit["audit"]), 26)
+        roles = Counter()
+        for addition in proof["additions"]:
+            pid, field, item = addition["project_id"], addition["column_id"], addition["entry"]
+            reference = item["evidence"]
+            meta = reference["metadata"]
+            roles[meta["role"]] += 1
+            self.assertIn(meta["role"], profile["roles"][field])
+            self.assertTrue(meta["display_only"])
+            self.assertFalse(meta["mcda_eligible"])
+            self.assertEqual(pid, meta["subject_project"])
+            self.assertNotIn("VERIFIED", item["badges"])
+            if field == "coordinates":
+                self.assertEqual(item["coordinates"], audit["audit"][pid]["coordinates"])
+                self.assertEqual(set(meta["tenements"]), set(meta["issuer_scope"]))
+                self.assertEqual(set(meta["tenements"]), {r["licence"] for r in meta["polygons"]})
+                self.assertLess(meta["historical_interval"][0], meta["historical_interval"][1])
+                for native in meta["polygons"]:
+                    edition = meta["editions"][native["sha256"]]
+                    prior_hash = edition["edition_witness"]["reference_sha256"]
+                    self.assertNotEqual(prior_hash, native["sha256"])
+                    self.assertEqual("Dead", native["attributes"]["tenstatus"])
+                    self.assertNotIn("holderaddress", native["attributes"])
+                    self.assertEqual("ELIGIBLE", edition["temporal_decision"]["status"])
+                    self.assertLessEqual(edition["edition_witness"]["public_on"], board["cutoff"])
+            else:
+                self.assertIn(item["raw_value"], reference["quote"])
+                self.assertEqual(meta["temporal_decision"]["source_sha256"], reference["sha256"])
+        self.assertEqual(roles, {"HISTORICAL_TENEMENT_CENTROID": 10, "EXPLORATION_MODEL": 9, "REPORTED_GEOLOGY": 7})
+        bad = {**proof, "mre_windows": {}}
+        with self.assertRaisesRegex(ValueError, "fingerprint differs"):
+            rebuild(prior, bad)
+
+    def test_quoted_context_requires_local_statement_and_preserves_modality(self):
+        import re
+        from research.census_recovery.reported_context import context
+
+        project = re.compile(r"\bGreen Vale\b")
+        for phrase in (
+            "Green Vale Project contains no carbonatite.",
+            "Similar to a nearby carbonatite, Green Vale Project is under evaluation.",
+            "Green Vale Project is almost identical to global carbonatite deposits.",
+            "The pegmatites differ from typical mineralisation at the Other Project.",
+            "Exploration at Green Vale Project is different from the carbonatite occurrence.",
+            "A mineral sands company acquired the Green Vale Project.",
+            "Green Vale Project. " + "word " * 40 + "carbonatite deposit.",
+        ):
+            self.assertIsNone(context("deposit_type", phrase, project), phrase)
+        self.assertEqual("EXPLORATION_MODEL", context("deposit_type", "Potential carbonatite target at Green Vale.", project)[0])
+        self.assertEqual("REPORTED_GEOLOGY", context("deposit_type", "Green Vale Project is a mineral sands deposit.", project)[0])
+        self.assertEqual("PROPOSED_PRODUCT", context("product", "Green Vale will produce mixed rare earth carbonate.", project)[0])
+        self.assertIsNone(context("product", "Green Vale sells equipment for rare earth concentrate.", project))
+        self.assertEqual("STUDY_IN_PROGRESS", context("development_stage", "A PFS is underway at Green Vale.", project)[0])
+        self.assertIsNone(context("development_stage", "Green Vale completed a PFS.", project))
+        self.assertIsNone(context("latest_study", "Green Vale plans a DFS.", project))
 
     def check_oxides(self, prior, board, summary, proof):
         from au_ree_v3.census_display_statement_context import oxide_disclosure_counts

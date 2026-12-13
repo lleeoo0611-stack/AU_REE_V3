@@ -173,3 +173,42 @@ python -B research/census_recovery/resume.py --fill --workspace "$Y" --round 350
 - 同一發行人的年報可登錄在別案名下。以印出的 ASX 識別碼、專案標題、資源表題、截值、JORC 文字與月份核對範圍。摘要與詳表的四列必須一致。以單項的原報精度檢查合併品位和含量，禁止反向拆分。
 - 唯一增量是 Yangibana 在 2017 年 7 月的歷史 Pr₆O₁₁ 870 ppm。第 8、13 頁為同一份報告的重複揭露，第 9 頁的 68,900 t 是兩項合計。原報總噸數比分類合計高 1,000 t，未校正或用於推估。該歷史值不更新 2023 年 10 月估算、元素計數、衍生輸入、SQLite 或 MCDA。
 - 另一份年報第 22 頁的 2015 年 10 月聲明另有 9 個同物種數字，需取得該表的原始分項單位。其餘線索優先查同範圍總列，排除截頂值、試驗、公式及其他專案。現行估算增量為 0。
+
+### R351 批次補值與查閱範圍
+
+截至 2026-12-13，93 案 × 45 欄。2,054 個原缺格各有一筆判定。[逐格審計](../../docs/research/census_context_audit_r351.json.gz) 將 26 個新增展示值與其餘 2,028 格分開。[公開增量](../../docs/research/census_evidence_r351.json.gz) 包含 SHA、定位、引文、座標計算和新版查閱紀錄。完整重播仍須持有私有 CAS。[收據](../../docs/research/round_summary_r351.json) 的輸入指紋同時固定規則及來源。
+
+|展示角色|新增格|讀法|
+|---|---:|---|
+|地質原文|7|原報之地質背景、圍岩或樣本描述，保留原詞|
+|探勘模型|9|保留「可能」、「靶區」及所涉礦種，未升級成已證實的礦床分類|
+|歷史礦權代表點|10|37 張已終止礦權的共同有效區間。只能說明歷史空間位置|
+|新 MRE、品位、含量、年產與研究完成|0|不借用其他聲明、其他礦物或未完成的計畫|
+
+**範圍與判讀**
+
+- 52 案共 72 個地質與座標缺格。29 個座標缺格中，21 案有西澳清單。10 案通過，4 案無法證明完整清單，4 案無共同核准期間，3 案缺完整同版界線。其餘 8 案未經這條西澳歷史礦權規則補值。地質尚缺 27 格。
+- 西澳官方圖層 15 的兩批回應分別留存。晚取得的幾何沒有沿用早期回應的 SHA。核對原生識別碼、官方資料版次、全屬性及截日前公開紀錄，69 個要素相符。早期登記可證明該官方資料版次，未包含當時的幾何位元組。圖形取自後一次回應。以 EPSG:3577 聯集取面積中心，再轉 WGS84。圖形不作礦址、現存權利、距離計分或 MCDA 輸入。完整登記含聯絡地址，僅存 CAS。
+- 49 案重算 2023-12-14 至 2026-12-13 的查閱範圍。13 案有聲明字樣，11 案在限定已讀範圍未見，25 案未完成判定。新舊資料合併查詢時請讀取專案的 `mre_window_review`。舊格內的原件清單及否定敘述仍指當時所查 SHA。Gilberton 和 Aramac 新增同一季報的字樣，包含黃金資源聲明，不能視作 REE 資源量。另保留舊版與未授權跨案線索，無日期者不推定在窗內。
+- 9 案 16 組有分類礦量、缺品位的輸入逐一回讀。12 組缺相應全礦 TREO，2 組僅見其他氧化物，另有分類總量及礦床小計品位衝突各 1 組。相依的 16 個含量欄隨之保留缺值。
+- 新查詢政府資料 40 次，38 次 HTTP 200，2 次 403。PDF 取件清單 178 筆有 175 筆請求紀錄。151 筆取得 PDF，1 筆已持有，150 個新 SHA 於臺北 12 月 14 日取得，當次未取得合格的截日前同版證明。留作後續更新。未將取得成功數當作可用數。
+- 另用原生 Esri JSON 解碼並重算十組座標。16 個文字值的原始引文均通過原讀取器定位，PyMuPDF 可還原其中 14 段完整字序。2 段版面有浮水印或錯欄，交叉核對僅通過當頁專案名及原詞鄰近定位。不能據此推算未填格召回率。
+
+**離線操作**
+
+有 R350 延伸工作區、私有輸入和 R351 CAS 時，在獨立空白工作目錄還原收據的 `source_refresh.history` 物件為 `history.json`。它包含 `earlier`、`polygons` 與 `assignments`，分別為原生登記回應紀錄、邊界回應紀錄及已登錄的發行人清單。前者由既有 `archive_wa.fetch` 保存，最後一項沿用 `geo/verified-groups.json` 中的西澳分組。新批次使用新工作目錄，不改寫既有快照。
+
+```bash
+export PYTHONPATH="$PWD/src:$PWD/research/census_recovery:${PYTHONPATH:-}"
+pin=$(python -c 'import json;print(json.load(open("docs/research/round_summary_r351.json"))["source_refresh"]["history"])')
+test "$(sha256sum "$J/cas/objects/$pin" | cut -d" " -f1)" = "$pin"
+cp -n "$J/cas/objects/$pin" "$J/history.json"
+test "$(sha256sum "$J/history.json" | cut -d" " -f1)" = "$pin"
+python -B research/census_recovery/resume.py --fill --workspace "$J" --round 351
+```
+
+無私有原件時可用下列公開測試由 R344 逐版重建並比對新增欄位、49 案查閱證據、91 筆 VERIFIED 指紋與候選 ID。
+
+```bash
+PYTHONPATH=".:src" python -B -m unittest discover -s tests -p test_census_incremental.py
+```

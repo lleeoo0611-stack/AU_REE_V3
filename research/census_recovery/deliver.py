@@ -116,12 +116,17 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
         raise ValueError("missing decision")
     if any("trace" not in r["evidence"] for r in reviewed.values()):
         raise ValueError("unaccounted reader result")
+    verified_registers = {}
     for key, addition in gains.items():
         if key != (addition["project_id"], addition["column_id"]):
             raise ValueError("misplaced addition")
         for e in entries(addition):
             proof = e["evidence"]
-            if not z.survey.witness(proof["sha256"], proof["page"], proof["quote"]):
+            if proof.get("metadata", {}).get("role") == "HISTORICAL_TENEMENT_CENTROID":
+                from reported_context import verify_point
+                if key[1] != "coordinates" or not verify_point(e, z.survey, jobs.store, parent["cutoff"], verified_registers):
+                    raise ValueError("historical geometry not reproducible", key)
+            elif not z.survey.witness(proof["sha256"], proof["page"], proof["quote"]):
                 raise ValueError("printed value not reproducible", key)
             meta = proof.get("metadata", {})
             witnesses = list(meta.get("column_fragments", []))

@@ -3,6 +3,7 @@
 import json
 import re
 import resource
+from dataclasses import asdict
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -123,7 +124,7 @@ def day(ms):
     return datetime.fromtimestamp(ms / 1000, timezone.utc).date().isoformat()
 
 
-def verified(row, ids, store=store, *, source_key="WA_TITLES"):
+def verified(row, ids, store=store, *, source_key="WA_TITLES", edition_lookup=None, cutoff=None):
     url = row["requested_url"]
     if not url.startswith("https://services.slip.wa.gov.au/") or row["final_url"] != url:
         raise ValueError(url)
@@ -150,12 +151,18 @@ def verified(row, ids, store=store, *, source_key="WA_TITLES"):
     for f in d["features"]:
         a = f["attributes"]
         stamp = day(a.get("extract_da") or a["extract_date"])
+        extra = ()
+        if edition_lookup:
+            historical = edition_lookup(url, row["sha256"], a)
+            if historical is None:
+                continue
+            extra = (historical,)
         decision = evaluate_temporal(
             source_sha256=row["sha256"],
-            cutoff=doc["cutoff"],
+            cutoff=cutoff or doc["cutoff"],
             acquired_at=row["at"],
             effective_date=stamp,
-            evidence=(proof,),
+            evidence=(proof, *extra),
         )
         if decision.status != "ELIGIBLE":
             raise ValueError("Register edition ineligible")
@@ -167,6 +174,7 @@ def verified(row, ids, store=store, *, source_key="WA_TITLES"):
                     receipt_sha256=receipt["receipt_sha256"],
                     source_url=url,
                     dataset_version_date=stamp,
+                    **({"edition_witness": asdict(historical)} if extra else {}),
                     temporal_decision=decision.to_dict(),
                 ),
             )

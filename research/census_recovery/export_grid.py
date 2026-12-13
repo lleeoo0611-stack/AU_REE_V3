@@ -78,7 +78,8 @@ def show(v):
     ):
         out += "〔捨入敏感〕"
     if v.get("geometry_role") and "REPRESENTATIVE" in v["geometry_role"]:
-        out += "〔代表點〕"
+        interval = v["evidence"].get("metadata", {}).get("historical_interval")
+        out += "〔歷史礦權代表點 " + "–".join(interval) + "〕" if interval else "〔代表點〕"
     return out
 
 

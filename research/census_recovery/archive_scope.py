@@ -230,3 +230,40 @@ def review_records(folder=OUT):
 if __name__ == "__main__":
     with using_pdf_parse_cache(ROOT / "views") as cache:
         run(cache)
+
+
+def current_review(pid, scope, index, view, cutoff, jobs, revision):
+    """Refresh the rolling display audit. Keep predecessor leads outside the dated window."""
+    from au_ree_v3.census_display_standard import edition_index
+    from au_ree_v3.census_resource_window import audit_mre_window
+    from au_ree_v3.contracts.temporal import TemporalDecision
+
+    docs = []
+    for h, ed in sorted(scope.items()):
+        td = ed["temporal_decision"]
+        if td["status"] != "ELIGIBLE" or td["cutoff"] > cutoff or td["source_sha256"] != h:
+            raise ValueError("invalid source clock")
+        if ed.get("integrity", "EXACT_SHA") != "EXACT_SHA" or not view.cas.read(h):
+            raise ValueError("missing PDF")
+        # Older inventories lack convenience fields. A title or URL never supplies a date.
+        docs.append(dict(ed, integrity="EXACT_SHA", source_key=ed.get("source_key", h),
+                         publication_date=ed.get("publication_date") or td.get("publication_date")))
+    _, publications = edition_index(dict(editions=docs, cutoff=cutoff))
+    qualified = {e.get("display_temporal_key", e["receipt_sha256"]): TemporalDecision(**e["temporal_decision"])
+                 for e in docs}
+    profile = z.read(Path(__file__).resolve().parents[2] / "config/research_profiles/census_resource_scope_sections_v1.json")
+    ids = [[e["sha256"], e["receipt_sha256"], e["temporal_decision"]["decision_id"]] for e in docs]
+    window, ref = jobs.run(
+        "resource_window", [pid, cutoff, revision, ids],
+        lambda: audit_mre_window(docs, publications, view, pid, cutoff, registry=z.registry,
+                                 scope_profile=profile, qualified=qualified),
+    )
+    # Search the full eligible index, including earlier editions and unassigned
+    # references. An alias in an issuer's portfolio grants no selection rights.
+    mentioned = {}
+    for h, record in index.items():
+        aliases = record["aliases"].get(pid)
+        if aliases and record["roles"].get("statement"):
+            pages = sorted(set(aliases).intersection(record["roles"]["statement"]))
+            mentioned[h] = dict(local=pages, registered=h in scope, statement=record["roles"]["statement"])
+    return dict(reference=ref, window=window, leads=mentioned)

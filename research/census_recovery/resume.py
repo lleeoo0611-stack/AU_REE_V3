@@ -356,7 +356,15 @@ def policies(overrides):
             for f in HINTS
         )
     }
+    profile = policy.parent / "research_profiles/census_reported_context_v1.json"
     result.update(
+        window=stamp("window", "resource_selection_v1", root / "archive_scope.py",
+                     profile.with_name("census_resource_scope_sections_v1.json"),
+                     code / "census_resource_window.py", code / "census_display_standard.py"),
+        context=stamp("context", "deposit_type_v1", profile, root / "reported_context.py"),
+        historic_location=stamp("historic_location", "location_v1", profile, root / "reported_context.py",
+                                root / "archive_titles.py", root / "archive_wa.py",
+                                root / "geo_project.py", code / "geography.py"),
         historical=stamp("historical", "resource_selection_v1", root / "oxide_distribution.py", root / "oxide_historical.py"),
         plans=stamp(
             "plans",
@@ -473,6 +481,8 @@ def fill(args):
             }
             for filename in sorted((root / "publishers" / parent["cutoff"]).glob("*.json")):
                 captures["publishers/" + filename.name] = jobs.store.put(filename.read_bytes())
+            if (root / "history.json").is_file():
+                captures["history.json"] = jobs.store.put((root / "history.json").read_bytes())
             inputs = dict(
                 index_version=revision,
                 revision_review=jobs.store.put(as_json(revisions)),
