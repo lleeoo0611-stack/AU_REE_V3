@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348"):
+        for tag in ("r345", "r346", "r347", "r348", "r349"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -37,12 +37,48 @@ class CensusIncrementalTest(unittest.TestCase):
                 board = rebuild(board, proof)
                 if tag == "r348":
                     self.check_maintenance(prior, board, proof)
+                if tag == "r349":
+                    self.check_targets(prior, board, summary)
                 self.assertEqual(summary["candidate_id"], board["candidate_id"])
                 self.assertEqual(original, Counter(verified(board)))
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
         self.assertEqual((1969, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_targets(self, prior, board, summary):
+        path = ROOT / "census_targets_r349.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        audit = load(path)
+        self.assertEqual(prior["candidate_id"], audit["base"])
+        self.assertEqual(board["candidate_id"], audit["candidate"])
+        self.assertEqual(prior["projects"], board["projects"])
+        self.assertEqual(summary["engineering"]["delivery"]["ledger"], audit["ledger"])
+        cells = audit["cells"]
+        self.assertEqual(488, len(cells))
+        self.assertEqual(488, len({(r["project_id"], r["column_id"]) for r in cells}))
+        self.assertEqual(Counter(cue=445, operand=18, scope=49),
+                         Counter(label for r in cells for label in r["targets"]))
+        self.assertEqual({r["project_id"] for r in cells if "scope" in r["targets"]},
+                         {p["project_id"] for p in prior["projects"]
+                          if not p["cells"]["mre_scope"]["entries"]
+                          and p["cells"]["mre_scope"]["status"] != "NOT_APPLICABLE"})
+        self.assertTrue(all(r["outcome"] == "BLOCKED" and r["reason"] for r in cells))
+        operands = [r for r in cells if "operand" in r["targets"]]
+        self.assertTrue(all(r["existing_operand"]["page"] > 0 and len(r["missing"]) == 1
+                            for r in operands))
+        self.assertEqual(Counter(inf_treo_grade=8, mi_treo_grade=8, el_tb4o7=2),
+                         Counter(r["missing"][0] for r in operands))
+        rechecked = [p for p in audit["projects"] if "second_read" in p]
+        self.assertEqual(49, len(rechecked))
+        self.assertTrue(all(bool(p["statement_pages"]) == bool(p["second_read"]["cooccurrence"])
+                            for p in rechecked))
+        self.assertEqual({r["project_id"] for r in cells},
+                         {i for r in audit["acquisition"] for i in r["project_ids"]})
+        captures = {r["sha256"] for r in audit["acquisition"] if r["receipt"]}
+        self.assertTrue(set(audit["new_pdf_pages"]) <= captures)
+        self.assertEqual(208, len(audit["new_pdf_pages"]))
+        self.assertEqual(5464, sum(audit["new_pdf_pages"].values()))
 
     def check_maintenance(self, before, after, proof):
         changed = {}

@@ -143,3 +143,11 @@ python -B research/census_recovery/resume.py --fill --workspace "$X" --round 348
 * 只有可回讀的發行人索引、同一份 PDF 的直接連結和一致的上架日才用於排列礦權表。原件表內的權利日期另存。礦點描述保留個別礦點範圍、雙重原文定位和既有分類。新舊值不同時，查 `inputs` 下的 `revision_review` 物件。這些差異僅待覆核，不更動已選值。
 * `balance.json` 的 `ledger` 可查每格 `recheck.evidence.trace` 的線索份數、缺少的輸入及阻礙。程式只對新增的可採用原件與缺格使用正式的展示讀取器。已填欄的新讀法另計。正式科學層及發布指標不變。
 * 公開重播承接 R344，依序套用 r345、r346、r347、r348 的差異。執行 `PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremental.py` 核對逐格差異與 91 筆正式值。工作簿建立時間不列入跨工作區的科學指紋。
+
+### 指定缺格的取件與逐格回讀（R349）
+
+沿用 R348 截日與讀取器。先從 R348 凍結的 2,055 筆受阻紀錄取出有原文線索的 445 格、只缺一個輸入的 18 格及 49 案的估算範圍欄。24 個範圍欄也有原文線索，去重後共 488 格。新增的資料僅供查核，這批沒有合格補格。既有欄位的新讀法仍在 `revision_review`，不取代已填值。
+
+* 公開重播依上節步驟再套用 `census_evidence_r349.json.gz`。用摘要 `artifacts` 核對 `census_targets_r349.json.gz`。其中 `cells` 保存前後判定指紋、訊號及原因。清單型訊號為頁號或頁號與角色，整數型訊號是時程候選數。取件表的網址採 SHA 表示，完整路徑可依摘要 `source_refresh.targeted` 所列分組原始紀錄回查。
+* 由 R348 的私有 CAS 與本輪新增物件在**新目錄**重建。依本輪摘要 `engineering.delivery.inputs` 下的 `captures` 復原兩組快照，`publishers/` 開頭的檔存入 `publishers/2026-12-13/`，其餘存入 `intake/`。依 `source_refresh.imports` 各 SHA 恢復 `imports/<SHA>.json` 的單欄物件 `{"sha256":"<SHA>"}`，原始清冊位元組須在同名 CAS 物件。保留前節所需的工作區環境變數及原件。
+* 執行 `python -B research/census_recovery/resume.py --fill --workspace "$X" --round 349`。核對候選、輸入、逐格清冊、JSON 與 CSV 的 SHA。候選查無合格增量，仍需保留本輪來源快照。同頁出現案名和噸量、搜尋命中及新版原件均不構成同一資源聲明的證明。
