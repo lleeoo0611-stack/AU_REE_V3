@@ -331,3 +331,27 @@ def physical_column(field, attempt, candidates):
     if column["role"] == role and column["unit"].casefold() == unit.casefold():
         return column
     return _inline(column, role, unit, quote)
+
+
+def positioned_inline(field, attempt, words):
+    """Verify a literal measurement on one OCR rail without inferring a table header."""
+    if "ocr" not in attempt.get("read_method", ()) or not words:
+        return None
+    quote = " ".join(attempt["quote"].split())
+    category = (attempt.get("classification") or "").casefold()
+    prefix, _, role = field.partition("_")
+    if (prefix, category) not in {("inf", "inferred"), ("mi", "indicated")}:
+        return None
+    lines, groups = word_rails(words, text=lambda w: w[4], box=lambda w: w[:4])
+    rows = [(i, group) for i, group in enumerate(groups) if " ".join(lines[i].split()) == quote]
+    if len(rows) != 1 or not re.search(rf"\b{category} Mineral Resource of\b", quote, re.I):
+        return None
+    line, group = rows[0]
+    values = [w for w in group if w[4] == str(attempt["candidate_value"])]
+    if len(values) != 1 or len(values[0]) < 6 or not values[0][5] or not attempt.get("unit"):
+        return None
+    word = values[0]
+    column = dict(page=attempt["page"], line=line+1, bbox=list(word[:4]), row_label=category,
+                  classification=category, quote=quote, value=word[4], confidence=word[5],
+                  sha256=attempt["sha256"], method="ocr")
+    return _inline(column, role, attempt["unit"], quote)

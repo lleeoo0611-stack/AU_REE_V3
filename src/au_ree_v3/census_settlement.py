@@ -17,7 +17,7 @@ from .census_resource_review import assess_mre, stage_and_class_applicability
 from .census_rule_trial import is_resource_field
 from .census_table_selection import original_inventory, select_table, table_options
 from .census_terminal_review import audit_terminal, final_report, proposal_queue, review_unselected, settle_gaps
-from .resource_column_map import physical_column
+from .resource_column_map import physical_column, positioned_inline
 from .researcher_resource_rules import (
     COORDINATES,
     LATEST_TITLES,
@@ -160,7 +160,7 @@ def _project_review(proj, reg, fields, scope, inventory, documents, env, ocr, pr
     return report
 
 
-def _protected_ocr_controls(project, scope, inventory, ocr, open_fields):
+def _protected_ocr_controls(project, scope, inventory, ocr, open_fields, ocr_words=None):
     """Rebind pinned OCR text to fresh physical labels outside the writable cohort."""
     pid = project["project_id"]
     controls = {}
@@ -181,6 +181,11 @@ def _protected_ocr_controls(project, scope, inventory, ocr, open_fields):
                         and match.get("unit") and match["unit"].casefold() == item["raw_unit"].casefold()):
                     attempts.append({**match, "rule_id": OCR_LABELLED})
     _register_tables(pid, [f for _, f in controls], controls, scope, inventory, {})
+    for (_, field), mark in controls.items():
+        for hit in mark["binding_attempts"]:
+            words = (ocr_words or {}).get((hit["sha256"], hit["page"]))
+            if "physical_column" not in hit and (binding := positioned_inline(field, hit, words)):
+                hit["physical_column"] = binding
     return controls
 
 
@@ -324,6 +329,7 @@ def settle_checkpoint(
     _, survey, m, registry, _, _, editions, qualified, _ = environment
     cutoff = m["cutoff"]
     policy = Path(__file__).resolve().parents[2] / "config/research_profiles/region_ocr_v1.json"
+    ocr_words = {}
     inventory, documents, failures = original_inventory(
         survey,
         editions,
@@ -331,7 +337,7 @@ def settle_checkpoint(
         stamp["positioned_ocr_sha256"],
         prior.get("location_parent", board["candidate_id"]),
         sha256(policy.read_bytes()).hexdigest(),
-        preview if stamp.get("completion") else None,
+        preview if stamp.get("completion") else None, ocr_words=ocr_words,
     )
     reviews, scopes, references = {}, {}, defaultdict(list)
     protected = {}
@@ -340,7 +346,7 @@ def settle_checkpoint(
         fields = sorted(f for p, f in marks if pid == p)
         scope = versions(pid, editions[pid], trial["source_reviews"][pid], survey, qualified)
         scopes[pid] = scope
-        protected.update(_protected_ocr_controls(project, scope, inventory, ocr, fields))
+        protected.update(_protected_ocr_controls(project, scope, inventory, ocr, fields, ocr_words))
         reviews[pid] = _project_review(
             project,
             registry[pid],

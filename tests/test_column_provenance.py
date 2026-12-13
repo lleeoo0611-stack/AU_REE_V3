@@ -2,7 +2,7 @@
 from unittest import TestCase
 
 from au_ree_v3.census_settlement import _register_tables
-from au_ree_v3.resource_column_map import resource_tables
+from au_ree_v3.resource_column_map import positioned_inline, resource_tables
 
 
 def words(*lines):
@@ -70,3 +70,19 @@ class PrintedProvenance(TestCase):
         self.assertEqual(self.bind(table, **evidence)["binding"], "inline_label")
         self.assertIsNone(self.bind(table, field="inf_treo_grade", **evidence))
         self.assertIsNone(self.bind(table, quote=text))
+
+    def test_ocr_control_uses_actual_word_coordinates_on_one_rail(self):
+        phrase = "An Indicated Mineral Resource of 14 Mt at 560 ppm TREO"
+        boxes = [(*w, "92.0") for w in words(phrase, "Indicated 14 560")]
+        match = dict(read_method=["ocr"], classification="Indicated", unit="Mt", page=3, sha256="sha",
+                     candidate_value="14", quote=phrase)
+        ore = positioned_inline("mi_ore_mt", match, boxes)
+        self.assertEqual(ore["bbox"], list(boxes[5][:4]))
+        self.assertEqual((ore["method"], ore["confidence"], ore["line"]), ("ocr","92.0",1))
+        grade = match | dict(unit="ppm", candidate_value="560")
+        self.assertEqual(positioned_inline("mi_treo_grade", grade, boxes)["bbox"], list(boxes[8][:4]))
+        for bad in (match | dict(quote=phrase + "x"), match | dict(read_method=["text_layer"]),
+                    match | dict(unit="kt"), match | dict(candidate_value="4")):
+            self.assertIsNone(positioned_inline("mi_ore_mt", bad, boxes))
+        self.assertIsNone(positioned_inline("mi_ore_mt", match, [(*w,"90") for w in words(phrase, phrase)]))
+        self.assertIsNone(positioned_inline("mi_ore_mt", match, words(phrase)))
