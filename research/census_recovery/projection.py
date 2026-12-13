@@ -136,7 +136,7 @@ def propagate(pr, disp, added, extras):
     return audits
 
 
-def append_oxide_details(pr, extras):
+def append_oxide_details(pr, extras, check_origin=require_origin):
     affected = set()
     for t in extras:
         if t.get("kind") != "HISTORICAL_STATEMENT" or "entry" not in t:
@@ -146,7 +146,7 @@ def append_oxide_details(pr, extras):
         c = pr[i]["cells"][f]
         if c["status"] != "PRESENT" or v in c["entries"]:
             continue
-        require_origin(v)
+        check_origin(v)
         c["entries"].append(v)
         affected.add((i, v["statement_id"]))
     for i, statement in sorted(affected):
@@ -174,7 +174,7 @@ def append_oxide_details(pr, extras):
                 precision="INTEGER_COUNT",
             )
             v = entry(value, "REVIEWED_ORIGINALS", a, **x, context=components[0].get("context", {}))
-            require_origin(v)
+            check_origin(v)
             target["entries"].append(v)
             extras.append(
                 dict(

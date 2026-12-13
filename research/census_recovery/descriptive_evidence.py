@@ -566,11 +566,11 @@ def geology(i, p, lines, record, extra):
                 continue
             desc = descriptive_value("deposit_type", phrase)
             if re.search(
-                r"(?:combined|and the|prospectus|limited|table|figure|other|nearby|within [^ ]+ of)", phrase, re.I
+                r"\b(?:combined|and the|prospectus|limited|table|figure|other|nearby|within [^ ]+ of)\b", phrase, re.I
             ):
                 continue
             if not re.search(
-                r"(?:is an?|is hosted|are hosted|hosts?|confirmed|identified|occurs? in|discovered|intersected|contains?)",
+                r"\b(?:is an?|is hosted|are hosted|hosts?|confirmed|identified|occurs? in|discovered|intersected|contains?)\b",
                 phrase,
                 re.I,
             ):

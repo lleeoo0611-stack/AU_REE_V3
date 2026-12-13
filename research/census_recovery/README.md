@@ -26,3 +26,27 @@ python -B research/census_recovery/resume.py
 - `resume.py` 列出離線工作順序。`projection.py` 在唯一主鍵上合併直接結果與不適用證據，按聲明重算。輸入與規則指紋變動後需重新擷取。`deliver.py` 比對舊值與 Excel、CSV，保存候選及證據至工作 CAS。停機後可使用完整封存重建，或在原工作區保留既有取得檔再執行受影響的讀值模組及投影。請勿將上次的負結果視為新原件的判定。
 
 可在 Excel 的「新增值」和「原件證據」以 Project ID 與欄位 ID 查閱同鍵多條目。歷史品位與分布不可混算。所有方法選項僅供研究者審查。輸入包保存逐欄證據、每條取得路徑的結果及重算所需的檔案映射，無密鑰、原始 PDF 或模型權重。
+
+## 從既有原件補查其他用途
+
+R344 的程式與證據讀取基準是 `33a0d48215f5cb45f31f17144e7f2b3d86d97343`。另設可寫的空白工作區 T，將私有增補 CAS 掛到 T/cas。W 是先前的原件及已展開登錄工作區，需含各用途先前處置和原件。R343 上述重建方法可用來備妥 W。資料檔和命令要在儲存庫根目錄使用。此處只描述實際批次入口與按清冊重建的方式，尚未做跨機驗收。
+
+```bash
+set -e
+export PYTHONPATH="$PWD/src:$PWD/research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+export W=/workspace/au-ree-r343
+export T="$(mktemp -d /workspace/review.XXXXXXXX)"
+cp -al /workspace/au-ree-r344/cas "$T/cas"
+python -B research/census_recovery/reuse_projection.py --prepare
+for reader in identity resource study production geo deposit oxide
+do
+  python -B "research/census_recovery/${reader}_reuse.py"
+done
+python -B research/census_recovery/reuse_projection.py
+```
+
+- 來源貢獻以每一新增格首筆條目的原件 SHA 計，同一鍵不因多個情境重複加總。R343 的「既有來源」限定主 SHA 與 Project ID 同時出現在先前合格清冊。同來源多格與原件重用可重疊，不能相加。這是觀察性歸因，沒有測量個別方法的因果效果。
+- `identity` 的補件從舊工作區的公開取得收據找出不在前版 PDF 登錄且有完整位元組的 ASX 公告。`exact_dated_asx_pdf` 與 Temporal Gate 從該批次 72 筆固定輸入重建日期。年報、礦權表、鑽探附錄及分區對照僅支持文件所列範圍。舊權號不作現行權屬或定位。表頭跨頁須同欄且列號連續。
+- `resource` 的截值有專屬年月。`study` 區分公布 MRE 與完成可研。`production` 先查研究資格，再讀符合資格案的時程。`geo` 僅核對 G-15 代表點，重用已封存的政府回應。`deposit` 要求原案與地質肯定句均可定位。`oxide` 原件來自 R242，逐欄驗證個別品位，完整性計數以同一歷史聲明為限，算術不一致的合計只放在證據檔。
+- 新版證據僅存增量。按 Project ID 與欄位連回舊版處置，使用 `rechecked` 辨別回查鍵，其他鍵保留舊收據。原始資料、快取、模型和完整處置清冊保留在私有 CAS。重建請對照候選 ID，不以 Excel 文件建立時間判定科學等價。

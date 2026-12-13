@@ -149,12 +149,12 @@ def wa_screens(states, scopes, options):
     return out
 
 
-def evidence_rows(rows):
+def evidence_rows(rows, store=store):
     return [dict(row, geometry=json.loads(store.read(row["geometry_sha256"]))) for row in rows]
 
 
-def representative(p, x, rows):
-    selected = evidence_rows(rows)
+def representative(p, x, rows, store=store):
+    selected = evidence_rows(rows, store)
     if len({r["crs"] for r in rows}) != 1 or len({r["edition"]["dataset_version_date"] for r in rows}) != 1:
         raise ValueError("Mixed edition or native CRS")
     if any(r["edition"]["temporal_decision"]["status"] != "ELIGIBLE" for r in rows):

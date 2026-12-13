@@ -21,11 +21,11 @@ def short(x, n=360):
 
 
 def code(t):
-    if t["method"] == "geo":
+    if t["column_id"] == "coordinates":
         return "位置"
     if t["method"] == "forecast":
         return "工程預測"
-    if t["method"] == "descriptive":
+    if t["method"] in ("descriptive", "study", "deposit"):
         return "描述與識別"
     return "衍生" if "CALCULATED" in t["entry"]["badges"] else "原報數值"
 
@@ -34,13 +34,24 @@ def show(v):
     ctx = v.get("context") or {}
     month = ctx.get("historical_estimate_month") if isinstance(ctx, dict) else ""
     out = " ".join(str(w) for w in (v["value"], v.get("unit")) if w not in (None, ""))
+    if isinstance(ctx, dict) and ctx.get("alternate_estimate_month"):
+        out += f" {v['basis']}〔僅 {ctx['alternate_estimate_month']} 版，{ctx['unresolved_parent_date']} 版仍缺〕"
+    if isinstance(ctx, dict) and ctx.get("reported_area"):
+        out += f"〔{ctx['reported_area']} · {ctx['schedule_date']}〕"
+    if isinstance(ctx, dict) and ctx.get("qualification") and ctx.get("scenario"):
+        if ctx["qualification"].startswith("Model assumption"):
+            out += "〔研究情境假設〕"
+        elif ctx["qualification"].startswith("Target only"):
+            out += "〔發行人目標，待審批〕"
     if month:
         out += "〔歷史 " + month + "〕"
     elif isinstance(ctx, dict) and ctx.get("cited_release"):
         out += "〔引述公告 " + ctx["cited_release"] + "〕"
     if v["origin"] in ("ENGINEERING_PLAN", "FORECAST") and v.get("statement_date"):
         out += "〔預測版本 " + v["statement_date"] + "〕"
-    if "DISPLAY_ROUNDING_SENSITIVITY_ONLY" == v.get("evidence", {}).get("metadata", {}).get("precision_status"):
+    if "DISPLAY_ROUNDING_SENSITIVITY_ONLY" == v.get("evidence", {}).get("metadata", {}).get(
+        "precision_status"
+    ):
         out += "〔捨入敏感〕"
     if v.get("geometry_role") and "REPRESENTATIVE" in v["geometry_role"]:
         out += "〔代表點〕"
@@ -109,6 +120,7 @@ def origins(added):
                 a.get("temporal_decision_id")
                 or m.get("temporal_decision_id")
                 or m.get("time_and_scope", {}).get("temporal_decision_id")
+                or (m.get("temporal_decision") or {}).get("decision_id")
             )
             yield [
                 name(i),
@@ -172,11 +184,11 @@ def ledger(disp, added):
         ]
 
 
-def changes(doc, added, na):
+def changes(doc, added, na, parent=None):
     for p in doc["projects"]:
         i = p["project_id"]
         for f, c in p["cells"].items():
-            old = z.pr[i]["cells"][f]
+            old = (parent or z.pr)[i]["cells"][f]
             if old == c:
                 continue
             what = (
@@ -223,17 +235,24 @@ def extras(sups):
         ]
 
 
-def writer(out, doc, disp, added, na, sups, aux):
+def writer(out, doc, disp, added, na, sups, aux, *, tag="r343", previous=None, analysis=None):
+    parent = project(previous) if previous else z.pr
+    before = Counter(c["status"] for p in parent.values() for c in p["cells"].values())
+    initial = before["PRESENT"]
+    denominator = len(parent) * len(labels)
+    initial_na = before["NOT_APPLICABLE"]
     rows = board_rows(doc)
-    (out / "census_fill_r343.csv").write_bytes(b"\xef\xbb\xbf" + csv_bytes(rows))
+    (out / f"census_fill_{tag}.csv").write_bytes(b"\xef\xbb\xbf" + csv_bytes(rows))
     book = xlsxwriter.Workbook(
-        out / "census_fill_r343.xlsx", {"strings_to_formulas": False, "strings_to_urls": False}
+        out / f"census_fill_{tag}.xlsx", {"strings_to_formulas": False, "strings_to_urls": False}
     )
     book.set_properties({"title": "AU_REE_V3    /    Census 研究展示候選", "author": "AU_REE_V3"})
     shade = ["#103347", "#006D66", "#734A37"]
 
     def fmt(**kw):
-        return book.add_format({"font_name": "Microsoft JhengHei", "font_size": 10, "valign": "vcenter", **kw})
+        return book.add_format(
+            {"font_name": "Microsoft JhengHei", "font_size": 10, "valign": "vcenter", **kw}
+        )
 
     heads = [fmt(bold=True, font_color="#FFFFFF", bg_color=c, text_wrap=True) for c in shade]
     body = [
@@ -276,9 +295,13 @@ def writer(out, doc, disp, added, na, sups, aux):
     counts = Counter(x["category"] for x in disp.values() if x["outcome"] == "BLOCKED")
     summary = [
         ["版本", doc["candidate_id"], "展示候選，未改正式研究。研究截日 " + doc["cutoff"] + "，台北時間。"],
-        ["母體", "93 × 45 = 4,185", "R342 有值 1,833，不適用 140，原始缺格 2,212。"],
+        [
+            "母體",
+            "93 × 45 = 4,185",
+            f"基準有值 {initial:,}，不適用 {initial_na:,}，原始缺格 {denominator - initial - initial_na:,}。",
+        ],
         ["新增有值", len(added), "綠色標示新增格。同格多個條目只算一格。歷史估算及預測以各自的版次為準。"],
-        ["目前有值", 1833 + len(added), f"{(1833 + len(added)) / 4185:.2%}。不得由展示層回寫 MCDA。"],
+        ["目前有值", initial + len(added), f"{(initial + len(added)) / 4185:.2%}。不得由展示層回寫 MCDA。"],
         ["新增不適用", len(na), "僅列適用性異動，不計新增有值。已查原件未見 MRE 不代表無資源。"],
         ["剩餘缺格", sum(counts.values()), " / ".join(f"{k} {n}" for k, n in counts.items())],
         [
@@ -289,10 +312,16 @@ def writer(out, doc, disp, added, na, sups, aux):
         ["位置", "展示用途", "礦權代表點有標示，非實測礦址。工程預測並非實產。"],
         [
             "分類改版",
-            name(aux["revision"]["project_id"]),
+            name(aux["revision"]["project_id"]) if not analysis else "",
             "分類重分配不增加礦量。對照表收錄整份新聲明，未將其與舊版拼接。",
         ],
     ]
+    if analysis:
+        summary[-1] = [
+            "比對方式",
+            "沿用舊證據",
+            "逐格結果中「沿用」代表本輪沒有重新查核。另版歷史欄不改現行估算。",
+        ]
     sheet("總覽", ["指標", "內容", "說明"], summary, [23, 46, 85], 1, 46)
     sheet("Census", ["Project ID", *labels.values()], rows[1:], [29, 39] + [24] * 44, 2, 55)
     sheet(
@@ -303,15 +332,39 @@ def writer(out, doc, disp, added, na, sups, aux):
         height=68,
         color=1,
     )
-    sheet(
-        "優先查核",
-        "編號 類型 專案 欄位 結果 新值 類別 原因或限定 頁碼 線索SHA Project_ID 欄位ID".split(),
-        focus(added, disp),
-        [15, 10, 31, 24, 18, 26, 18, 61, 14, 47, 27, 20],
-        3,
-        76,
-        1,
-    )
+    if analysis:
+        sheet(
+            "前輪來源貢獻",
+            ["主要來源 SHA", "原件或資料集", "涉及專案", "展示格數", "原清冊同案格數", "欄位"],
+            analysis,
+            [42, 52, 38, 16, 20, 55],
+            1,
+            67,
+            1,
+        )
+        sheet(
+            "本輪回查",
+            ["專案", "欄位", "結果", "本輪證據摘要", "Project ID", "欄位 ID"],
+            (
+                [name(i), labels[f], d["outcome"], d["recheck"]["reason"], i, f]
+                for (i, f), d in sorted(disp.items())
+                if "recheck" in d
+            ),
+            [34, 20, 19, 75, 28, 24],
+            2,
+            66,
+            1,
+        )
+    else:
+        sheet(
+            "優先查核",
+            "編號 類型 專案 欄位 結果 新值 類別 原因或限定 頁碼 線索SHA Project_ID 欄位ID".split(),
+            focus(added, disp),
+            [15, 10, 31, 24, 18, 26, 18, 61, 14, 47, 27, 20],
+            3,
+            76,
+            1,
+        )
     sheet(
         "原件證據",
         "專案 欄位 值 原件SHA 網址 定位 引文 時間判定ID 規則 聲明ID 公式 輸入ID 精度 Project_ID 欄位ID".split(),
@@ -323,7 +376,7 @@ def writer(out, doc, disp, added, na, sups, aux):
     sheet(
         "版本異動",
         "專案 欄位 異動 原狀態 新狀態 原展示 新展示 Project_ID 欄位ID".split(),
-        changes(doc, added, na),
+        changes(doc, added, na, parent),
         [33, 19, 16, 22, 22, 42, 42, 27, 20],
     )
     hdr = "組別 專案 欄位 結果 新值 阻礙 原因 後續所需 上輪工作 原狀態 新狀態 Project_ID 欄位ID".split()
@@ -337,6 +390,17 @@ def writer(out, doc, disp, added, na, sups, aux):
             69,
             2 if rem else 0,
         )
+    if analysis:
+        sheet(
+            "另版條目",
+            "用途 案名 性質 欄位 數值 說明 SHA 定位 引文 補充".split(),
+            extras(sups),
+            [15, 34, 25, 22, 35, 54, 41, 30, 62, 55],
+            2,
+            68,
+        )
+        book.close()
+        return
     leads = aux["leads"]
     sheet(
         "來源追查",

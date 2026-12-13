@@ -65,7 +65,7 @@ def sealed_records():
     return json.loads(store.read(sha)) | dict(sha256=sha)
 
 
-def edition(event, freeze):
+def edition(event, freeze, store=store):
     key = event["key"]
     digest = event["sha256"]
     if key.startswith("SA_"):

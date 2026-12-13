@@ -16,7 +16,7 @@ from geo_register import settings
 from geo_fetch import base, read, save
 
 
-def reviewed(p, x):
+def reviewed(p, x, report=save):
     refs = x["linked"]
     witnesses = {(q["sha256"], q["page"], q["scope_marker"], q["receipt_sha256"]) for q in refs.values()}
     if len(witnesses) != 1:
@@ -92,7 +92,7 @@ def reviewed(p, x):
             set(),
             sha256(canonical_json(spec).encode()).hexdigest(),
         )
-        save("wa-" + p + "-" + layer[:7] + ".json", {"spec": spec, "selected": selected, "summary": summary})
+        report("wa-" + p + "-" + layer[:7] + ".json", {"spec": spec, "selected": selected, "summary": summary})
         if p in selected:
             candidates.append(selected[p])
     if not candidates:
