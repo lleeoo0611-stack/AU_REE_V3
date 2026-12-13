@@ -142,3 +142,18 @@ def secondary():
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArchiveAnnotationsTest(unittest.TestCase):
+    def test_older_annotation_never_valid_in_new_output(self):
+        from tools.check_reason_codes import archived_annotations
+
+        root = Path(__file__).resolve().parents[1]
+        codes = load_catalog(root)
+        bound = archived_annotations(root, codes)
+        uses = UseRegistry()
+        uses.setdefault("BLANK_PAGE", next(iter(bound["BLANK_PAGE"])))
+        self.assertFalse(audit_uses(uses, codes, {}, {}, bound)["uncatalogued"])
+        uses.setdefault("BLANK_PAGE", "new.json.reason")
+        self.assertEqual({"BLANK_PAGE": "new.json.reason"},
+                         audit_uses(uses, codes, {}, {}, bound)["uncatalogued"])

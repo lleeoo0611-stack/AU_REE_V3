@@ -343,6 +343,26 @@ def native_alias_locations(root, catalog):
     return accepted
 
 
+def archived_annotations(root, catalog):
+    """Resolve historical reader annotations only inside the exact immutable receipt."""
+    lookup = root / "docs/development/census_archive_reason_map.json"
+    result = defaultdict(set)
+    for location, record in json.loads(lookup.read_bytes()).items():
+        file = (root / location).resolve()
+        if file.parent != (root / "docs/research").resolve() or not file.name.endswith(".json.gz"):
+            raise ValueError("Expected an archived research receipt")
+        payload = file.read_bytes()
+        if sha256(payload).hexdigest() != record["sha256"]:
+            raise ValueError("Archive reason map requires the exact receipt")
+        uses = UseRegistry()
+        _parse_receipt(file.name, payload, location, uses)
+        for code, target in record["aliases"].items():
+            if target not in catalog or code not in uses or code in catalog:
+                raise ValueError(f"Invalid archival annotation: {code}")
+            result[code].update(uses.locations[code])
+    return result
+
+
 def audit_uses(uses, catalog, aliases, added, native=None):
     new_legacy = {}
     for code in (set(uses) & set(aliases)) - set(catalog):
@@ -392,6 +412,8 @@ def main():
     catalog = load_catalog(root)
     aliases = load_legacy_crosswalk(root, catalog)
     native = native_alias_locations(root, catalog)
+    for code, refs in archived_annotations(root, catalog).items():
+        native.setdefault(code, set()).update(refs)
     issues = audit_uses(uses, catalog, aliases, added_source_lines(root, args.base), native)
     for kind, findings in issues.items():
         for code, location in sorted(findings.items()):
