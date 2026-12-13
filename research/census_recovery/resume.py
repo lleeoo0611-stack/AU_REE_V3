@@ -428,6 +428,36 @@ def fill(args):
         print(json.dumps(metrics, ensure_ascii=False))
 
 
+def supervise(args):
+    """Keep the workspace lock for one bounded restart after an external worker interruption."""
+    import signal
+
+    def cancel(signum, frame):
+        raise SystemExit(128 + signum)
+
+    for attempt in range(2):
+        pid = os.fork()
+        if not pid:
+            return fill(args)
+        prior = signal.signal(signal.SIGTERM, cancel)
+        try:
+            _, status = os.waitpid(pid, 0)
+        except (SystemExit, KeyboardInterrupt):
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            raise
+        finally:
+            signal.signal(signal.SIGTERM, prior)
+        code = os.waitstatus_to_exitcode(status)
+        if code == 0:
+            return
+        if attempt or code not in (-signal.SIGTERM, -signal.SIGKILL):
+            raise SystemExit(code if code > 0 else 128 - code)
+        print(f"Worker interrupted ({code}). Resuming from verified checkpoints.", file=sys.stderr, flush=True)
+
+
 def cli():
     import argparse, fcntl
 
@@ -443,7 +473,7 @@ def cli():
     args.workspace.mkdir(exist_ok=True, parents=True)
     with (args.workspace / ".lock").open("a") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        fill(args)
+        supervise(args)
 
 
 if __name__ == "__main__":
