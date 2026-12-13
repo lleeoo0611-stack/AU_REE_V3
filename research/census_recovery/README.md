@@ -1,0 +1,132 @@
+# Census 展示候選的批次重建
+
+本目錄保存 R343 的批次讀取、跨用途證據關聯與展示投影。這份隔離的工作記錄沒有寫入 SQLite、變動選值、變更網站或啟動發布。正式治理驗證仍未執行。
+
+## 固定輸入與執行方式
+
+在儲存庫根目錄執行。需要可讀的 R342 提交 `bb5381669c1debd8173bea132dc2b9a1e0f5fcc2`。若本機沒有，可先執行 `git fetch origin data/census-original-evidence`。使用專案的科學運算環境，本次使用 Python 3.12、PyMuPDF 1.26.6、pdfplumber 0.11.9、Scrapling 0.5.2、Pillow 13.0.0、XlsxWriter 3.2.9、openpyxl 3.1.5、Poppler、Tesseract 英文模型與既有 GIS 相依。使用另一工作區時須連同私有 CAS 移轉，原件不隨公開 Git 分送。CAS 必須包含 `objects/<SHA>`，來源統整使用 `inputs.json.gz` 的 `cas_objects`、`files.output/source_register.json`、`files.base/eligible.json.gz` 與 `historical_binding` 指紋。整份工作區 CAS 可直接掛載。目標目錄與 CAS 使用同一檔案系統，僅做硬連結，不提供獨立備份。
+
+```bash
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+export CENSUS_CAS=/workspace/au-ree-r343/cas
+export W="$(mktemp -d /workspace/census-display.XXXXXXXX)"
+python -B research/census_recovery/resume.py
+```
+
+預設從實際取得紀錄與各用途判定重建，重新計算相依欄位、核對來源 SHA 及 4,185 格。資料在 `$W/output/`。對照候選 ID，Excel 封裝時間及效能紀錄會變動。從原件再做分類、OCR 和投影時，請以另一個空白目錄執行相同命令並加上 `--extract`，另需歷史 OCR、表格和逐格輸入 CAS 物件及系統 Tesseract 英文權重。來源取得已封存，這兩個入口都不主動更新公告。未完成跨機重播或全套驗收。
+
+## 批次相依與原件取得
+
+- `prepare.freeze` 讀取指定提交及收據，`inputs` 建立互斥清冊。以 `source_register.py` 核對每個不同 PDF 的頁數、適用案與來源時鐘。同一 SHA 的發行人關聯仍需各自查核。
+- 公告取得依序使用 `disclosure_intake.py`、`disclosure_catalogues.py`、`disclosure_mirrors.py`、`disclosure_embedded.py --download`、`disclosure_direct.py`、`disclosure_archive.py`。全文與範圍重查使用 `disclosure_review.py --new`、`disclosure_followthrough.py`、`disclosure_results.py`。另按舊登錄及歷史網址執行 `restore_intake.py`、`restore_links.py`、`restore_archives.py`。取得日不冒充首發日。
+- 資源與組成公開補件使用 `mass_intake.py` 和 `oxide_intake.py`、`oxide_catalogue.py`、`oxide_issuer.py`、`oxide_register.py`、`oxide_appendices.py`、`oxide_crosslink.py`。描述與工程依序使用 `descriptive_intake.py`、`descriptive_notices.py`、`descriptive_publishers.py`、`forecast_intake.py`。
+- 地理資料使用 `geo_fetch.py`、`geo_boundaries.py`、`geo_scope.py`、`geo_expand.py`、`geo_related.py`、`geo_register.py`、`geo_project.py`。新增礦權需重新綁定，凍結重算由 `geo_refresh.py` 核對權號變化。
+- 上述線上步驟需另外備妥先前工作根目錄 `D`（R341 取得鏈及原件）與 `R`（R342 公告與狀態）。另開新取得工作區與新版本，避免追加到本次封存。先前網站連結可能過期，取得結果須另核 SHA、時間與用途。
+- `resume.py` 列出離線工作順序。`projection.py` 在唯一主鍵上合併直接結果與不適用證據，按聲明重算。輸入與規則指紋變動後需重新擷取。`deliver.py` 比對舊值與 Excel、CSV，保存候選及證據至工作 CAS。停機後可使用完整封存重建，或在原工作區保留既有取得檔再執行受影響的讀值模組及投影。請勿將上次的負結果視為新原件的判定。
+
+可在 Excel 的「新增值」和「原件證據」以 Project ID 與欄位 ID 查閱同鍵多條目。歷史品位與分布不可混算。所有方法選項僅供研究者審查。輸入包保存逐欄證據、每條取得路徑的結果及重算所需的檔案映射，無密鑰、原始 PDF 或模型權重。
+
+## 從既有原件補查其他用途
+
+R344 的程式與證據讀取基準是 `33a0d48215f5cb45f31f17144e7f2b3d86d97343`。另設可寫的空白工作區 T，將私有增補 CAS 掛到 T/cas。W 是先前的原件及已展開登錄工作區，需含各用途先前處置和原件。R343 上述重建方法可用來備妥 W。資料檔和命令要在儲存庫根目錄使用。此處只描述實際批次入口與按清冊重建的方式，尚未做跨機驗收。
+
+```bash
+set -e
+export PYTHONPATH="$PWD/src:$PWD/research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+export W=/workspace/au-ree-r343
+export T="$(mktemp -d /workspace/review.XXXXXXXX)"
+cp -al /workspace/au-ree-r344/cas "$T/cas"
+python -B research/census_recovery/reuse_projection.py --prepare
+for reader in identity resource study production geo deposit oxide
+do
+  python -B "research/census_recovery/${reader}_reuse.py"
+done
+python -B research/census_recovery/reuse_projection.py
+```
+
+- 來源貢獻以每一新增格首筆條目的原件 SHA 計，同一鍵不因多個情境重複加總。R343 的「既有來源」限定主 SHA 與 Project ID 同時出現在先前合格清冊。同來源多格與原件重用可重疊，不能相加。這是觀察性歸因，沒有測量個別方法的因果效果。
+- `identity` 的補件從舊工作區的公開取得收據找出不在前版 PDF 登錄且有完整位元組的 ASX 公告。`exact_dated_asx_pdf` 與 Temporal Gate 從該批次 72 筆固定輸入重建日期。年報、礦權表、鑽探附錄及分區對照僅支持文件所列範圍。舊權號不作現行權屬或定位。表頭跨頁須同欄且列號連續。
+- `resource` 的截值有專屬年月。`study` 區分公布 MRE 與完成可研。`production` 先查研究資格，再讀符合資格案的時程。`geo` 僅核對 G-15 代表點，重用已封存的政府回應。`deposit` 要求原案與地質肯定句均可定位。`oxide` 原件來自 R242，逐欄驗證個別品位，完整性計數以同一歷史聲明為限，算術不一致的合計只放在證據檔。
+- 新版證據僅存增量。按 Project ID 與欄位連回舊版處置，使用 `rechecked` 辨別回查鍵，其他鍵保留舊收據。原始資料、快取、模型和完整處置清冊保留在私有 CAS。重建請對照候選 ID，不以 Excel 文件建立時間判定科學等價。
+
+## R345 原件回查、同名排除及逐案處置
+
+在儲存庫根目錄用 R344 候選和 R345 證據差異重建完整投影。下列命令只用庫內資料及 Python 環境，輸出路徑須未被使用。程式比對父版本、截日與內容指紋，不會將展示資料回寫正式層。
+
+```bash
+PYTHONPATH="$PWD/src" python -B research/census_recovery/materialize.py \
+  docs/research/census_candidate_r344.json.gz docs/research/census_evidence_r345.json.gz \
+  /tmp/census_candidate_r345.json.gz
+```
+
+重新查原件另需上文的 W、T 與私有 CAS。保留 T/oxide/inventory.json 的 374 個 SHA，U/cas 包含這批原件、取得日誌、附屬物件、先前回應、舊調查表及官方登記回應。從 `round_summary_r345.json` 的 `engineering.delivery.inputs` 取 CAS 鍵，讀回工作檔名與雜湊的對照，僅接收屬於工作目錄內的相對路徑。核驗後可在空的 U 還原先前清冊與官方回應。查詢快取缺少時地理讀取器會查公開服務，重現本版須先還原當時回應。自原始工作區建立清冊使用 `archive_inventory.py` 及 `alternate_receipts.py`。重新建立時必須使用同一份唯讀來源快照。
+
+```bash
+set -e
+export PYTHONPATH="$PWD/src:$PWD/research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+for reader in resources oxides attributes plans locations titles wa scope projection
+do
+  python -B "research/census_recovery/archive_${reader}.py"
+done
+```
+
+- 研究截日沿用 R344。只有同 SHA 公開取得收據時，保留「不晚於」，不補發行日期或估算日。案件別名和 ticker 僅供搜尋。完整名稱屬於另一案時不能採用字首命中。
+- 同時見 Resource 及 Reserve 的頁面以欄位幾何隔開。不同版次的數值附年月或上界。不同化學式、原礦品位、含量和製程產品不得混用。單列歷史時程不代表已發生。
+- 官方定位與礦權代表點各用原契約。歷史退權、同名他案與研究未完成等限制不因另一次文字搜尋而消失。處置鍵以 Project ID 及欄位去重。各用途文件數、頁數及執行時間有重疊。
+- `archive_scope.py` 的決策輸出只用於審查。工作簿「本輪回查」包含文字層篩選、沿用研究資格與原件重讀，未逐一重做所有 OCR。歷史資料與正式研究的對照不可解讀成新選值。跨機雙 CAS、CI 與正式驗收仍未執行。
+
+## 同一輪共享取件與逐格對帳（R346）
+
+沿用既存投影及 `materialize.py`。在儲存庫根目錄依序套用兩份差異檔，輸出到未使用的檔名。
+
+```bash
+set -eu
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+out="$(mktemp -d)"
+parent=docs/research/census_candidate_r344.json.gz
+for tag in r345 r346
+do
+  python -B research/census_recovery/materialize.py "$parent" \
+    "docs/research/census_evidence_$tag.json.gz" "$out/$tag.json.gz"
+  parent="$out/$tag.json.gz"
+done
+sha256sum "$parent" docs/research/census_fill_r346.csv
+```
+
+完整候選與工作簿以 `round_summary_r346.json` 的 `engineering.delivery.files` 對照 CAS。取得 R345 基準時，以該版收據的 `engineering.delivery` 原樣還原至 U/output/balance.json。原件回讀另需 W、T、U 和新的工作區 V。V/cas 須含歷史物件、取得紀錄、影像及本輪使用的原件。讀回本版 `engineering.delivery.inputs` 指定的 CAS 物件，將清冊內各相對路徑對應的物件核對 SHA 後還原到 V 內。不要覆蓋已封存的工作區。這份清冊保留取件成果，不保證再對外搜尋會得到相同內容。
+
+```bash
+set -eu
+: "${W:?}" "${T:?}" "${U:?}" "${V:?}"
+export W T U V PYTHONPATH="$PWD/src:$PWD/research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+for reader in resources oxides attributes plans scope
+do
+  python -B "research/census_recovery/archive_${reader}.py"
+done
+python -B research/census_recovery/archive_wa.py --registered-rights
+python -B research/census_recovery/archive_projection.py --workspace "$V" --round 346 \
+  --readers resources oxides traits plans locations scope
+```
+
+- V 指向新工作區。重現 R345 時取消 V 環境變數。共用讀取器以三份取件清冊和既有時間契約核對版本。相同 SHA 的多份取得紀錄保留，專案路由僅作尋找證據用。
+- 各讀取器寫入同一份父版對應的 findings、gains 與 metrics。程式核對缺格鍵、重複新增、物件指紋與全部正式條目。公開差異中的 `reviewed_blockers` 僅含本輪覆核後仍未通過的格子。未重查的部分查完整 CAS 處置清冊 `ledger`。
+- 估值樣本的百分比以獨立聲明列示，不納入原礦彙總、原估算已公布元素數或 MCDA。交回礦權按報號與日期分列。影像複核只處理空文字層阻礙，無法據此推定專案不適用。
+
+## 一次啟動補值與對帳
+
+在儲存庫根目錄使用現有研究環境。D、R、W、T、U、V 依序掛載 R341–R346 的封存工作區，V/cas 包含上一版交付與來源鏈。新工作區須與 V 在相同檔案系統，保留原件及其硬連結。本次使用下列命令。
+
+```bash
+source /workspace/au-ree-r346/env
+python -B research/census_recovery/resume.py --fill --workspace /workspace/au-ree-r347 --round 347 --update
+```
+
+- 同一個工作區只用一個父版與截日。執行時持有互斥鎖。若只有工作程序受到 SIGTERM 或 SIGKILL，啟動程序會自動接手一次，從已核對的 CAS 結果接續。再次中斷、資料驗證失敗或停止啟動程序時不會重試。整機重啟後再啟動同一命令即可續跑，未寫完的暫存檔不會當成成功。此命令可由外部排程啟動，沒有安裝常駐服務。
+- `--update` 使用封存的發行人清冊，並補查尚未嘗試的公開索引與技術公告。保留主機限制及失敗紀錄，不反覆要求同一網址。更新同一網址的內容時，傳入 `--catalogue <新版公告清冊的 CAS SHA>` 或 `--editions <取得清冊.json>`，可重複指定。後者需是取得程式產出的 PDF 版本陣列，含收據、原件與時間依據，對應物件先登錄至工作 CAS。新 SHA 獨立建檔。離線處理省略 `--update` 和 `--catalogue`。
+- 依原件 SHA 重用頁面索引。每份原件依專案、版本、證據與規則分別判定。適用的政策及輸入指紋由程式讀取。`--rules <版本.json>` 可另附已核准的規則版本標籤，例如 `{"coordinates":"revision-2"}`，只使指定家族失效，不改變研究門檻。續跑時沿用相同版本檔。欄位家族見 `resume.policies`。更換父版時另用新工作區與對應 CAS。
+- 對父版未決格依前置條件排序。只在候選證據、前置值、規則或阻礙條件改變時重新判定。研究用途與展示分開，地質文獻的歷史示意組成須有唯一礦床定位，排除於現行氧化物計數、彙總及 MCDA 之外。
+- 末端核對原件、正式條目、全部格位、證據差異、CSV 和工作簿後，才更新本機 `current.json`。依其 `candidate` 查 `generations/<candidate>/balance.json`，依 `inputs` 在 CAS 查來源和各次判定。執行成本與重用次數見 `runs/`。只有候選資料會改變。公開資料重建沿用上節流程，將迴圈改成 `for tag in r345 r346 r347`，最後依 R347 收據核對候選 SHA。原件查核仍需工作 CAS。

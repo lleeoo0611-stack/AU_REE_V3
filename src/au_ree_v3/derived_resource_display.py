@@ -130,3 +130,7 @@ def derived_resource_reviews(specs, statements, editions, review, content, cache
         })
         direct_projects.add(project)
     return tuple(results)
+
+
+# Public entry points for evidence-bound Census readback.
+rounding_digits = _rounding_digits

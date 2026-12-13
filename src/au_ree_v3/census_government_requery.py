@@ -354,3 +354,8 @@ def coordinate_matches(receipt_sha, store, missing, board, registry, cutoff, pro
                    "title_polygons":len(options.get((pid,"tenements"),[])), "distance_matches":matches[pid],
                    "reference_pairs":len(references.get(pid,[]))} for pid in sorted(project_ids)}
     return {k:v for k,v in options.items() if k[1]=="coordinates"},record
+
+
+# Public entry points for evidence-bound Census readback.
+STATE_PREFIXES = _STATE
+fold_location_name = _fold

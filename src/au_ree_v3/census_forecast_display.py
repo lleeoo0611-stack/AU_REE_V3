@@ -755,3 +755,7 @@ def configured_study_projections(inputs, sources, registry, survey, timezone, cu
             continue
         for fact in facts:
             yield pid, fact
+
+
+# Public entry points for evidence-bound Census readback.
+CONCENTRATE_OUTPUT = _CONCENTRATE_OUTPUT

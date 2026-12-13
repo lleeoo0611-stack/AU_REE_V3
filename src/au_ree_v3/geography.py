@@ -702,3 +702,10 @@ def evaluate_infrastructure_candidates(tenements_path: Path, sources_path: Path,
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(canonical_json(result) + "\n", encoding="utf-8")
     return result
+
+
+# Public entry points for evidence-bound Census readback.
+complete_licence_list_quote = _complete_licence_list_quote
+quoted_title_ids = _quoted_title_ids
+read_title_layer = _read_layer
+tenement_centroid = _tenement_centroid

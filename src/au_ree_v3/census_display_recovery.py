@@ -31,7 +31,6 @@ from .resource_statement_text import (
 from .resource_table_binding import candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans
 from .sources import validate_edition_proofs
 
-
 _METHOD = "census-display-original-facts-v1"
 _WEBSITE = re.compile(r"(?<![@.\w/])(?:https?://|www\.)[a-z\d.-]+\.[a-z]{2,}(?=\s|[/:.,;)\]]|$)", re.I)
 _CORPORATE_SITE = re.compile(r"(?:\b(?:company[’']s|our)\s+(?:corporate\s+)?website\b|\bwebsite\s*:|"
@@ -90,14 +89,11 @@ _NAMED_ESTIMATE = re.compile(
     r"\bMineral Resource Estimate\s+(?:is reported\b|in accordance with the JORC\s*\(20\d\d\)\s+Code$)", re.I,
 )
 
-
 def _plain(value):
     return " ".join(value.split())
 
-
 def _key(value):
     return re.sub(r"[^a-z0-9]", "", value.casefold())
-
 
 def _issuer_matches(name, host):
     words = canonical_issuer_name(name).split()
@@ -109,7 +105,6 @@ def _issuer_matches(name, host):
         label == _key("".join(words)) or label.endswith("ltd") and label[:-3] == _key("".join(core))
         or any(len(_key(word)) >= 3 and label.startswith(_key(word)) for word in core)
     ))
-
 
 def _issuer_contact(project, host, lines):
     domain = host.removeprefix("www.").casefold()
@@ -1019,3 +1014,8 @@ def _registered_title_facts(jurisdiction, source, capture, records, bindings, pr
                                    "frozen_verification_sha256": pin["frozen_verification_sha256"],
                                    "intake_sha256": pin["intake_sha256"], "temporal_decision_id": temporal["decision_id"],
                                }}
+
+
+# Public entry points for evidence-bound Census readback.
+FORECAST_DATE_WINDOW = _DATE_WINDOW
+planned_start_tokens = _planned_start_tokens

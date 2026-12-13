@@ -353,3 +353,8 @@ def _sarig_license(pin, editions, store, manifest, cache):
     except IntegrityError as error:
         return {"status": "FAIL", "reason": str(error)}
     return {"status": "PASS", "source_url": edition["url"], "source_sha256": edition["sha256"], **_field(text)}
+
+
+# Public entry points for evidence-bound Census readback.
+STATE_WFS = _STATE_WFS
+read_geography_edition = _read_edition

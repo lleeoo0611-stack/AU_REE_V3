@@ -1,0 +1,32 @@
+{
+  "automatic_restarts": 1,
+  "baseline_receipt_commit": "5c1fc37eed55dbe0fd4af6bac78f980cb76b5044",
+  "candidate": "8efc75286978c772b1fddc68789da8c0bc06875ab15d51d93529fdebc83ac4b7",
+  "decisions": {
+    "executed": 1769,
+    "reused": 296
+  },
+  "elapsed_s": 16.691,
+  "final_reconciliation": {
+    "candidate": "2e1bb1607149dc178a700eef63d425efba122d986579b66061a5e77a165b381c",
+    "checkpoints": {
+      "reused": 2065
+    },
+    "new_jobs": 0,
+    "rss_kib": 393256,
+    "seconds": 6.999
+  },
+  "launcher_sha256": "01f65a8b344cb28ed25f77f5bc15ff7dee93e89fb359d19d0e70fe301fc5df3d",
+  "launches": 1,
+  "matches_prior_isolated_candidate": true,
+  "partial_pointer": false,
+  "research_python_net_lines": 1414,
+  "scenario": "Isolated imported editions and coordinates revision. Sent SIGTERM to worker, not the launcher. Reused page and reader caches. No partial pointer at interruption.",
+  "unchanged_ast_metrics": true,
+  "views": {
+    "hits": 1,
+    "misses": 0,
+    "unavailable": 0
+  },
+  "worker_interruption": "SIGTERM"
+}
