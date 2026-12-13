@@ -381,6 +381,8 @@ def group_measurement(i, field, items, project, scope, survey, proof):
     from au_ree_v3.contracts.temporal import TemporalDecision
     from au_ree_v3.census_recalculation import resolved_calculation
 
+    if any(v["evidence"].get("metadata", {}).get("disclosure_count_eligible") is False for v in items):
+        raise ValueError("歷史展示限定值不得作為合計輸入。")
     if any(v["material"] == "REPORTED_TREO_VALUATION_BASKET" for v in items):
         raise ValueError("估值樣本涉及未估區，僅展示原報組成。")
     if len({v["statement_id"] for v in items}) != 1:

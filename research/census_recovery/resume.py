@@ -357,7 +357,7 @@ def policies(overrides):
         )
     }
     result.update(
-        historical=stamp("historical", "resource_selection_v1", root / "oxide_distribution.py"),
+        historical=stamp("historical", "resource_selection_v1", root / "oxide_distribution.py", root / "oxide_historical.py"),
         plans=stamp(
             "plans",
             "applicability_forecast_v1",
