@@ -156,11 +156,57 @@ def _fold(value):
     return " ".join(re.findall(r"[a-z\d]+", value.casefold()))
 
 
-def _matched_point(project, kind, feature):
+_STATE = {"西澳大利亞州":"WA", "北領地":"NT", "維多利亞州":"VIC", "南澳大利亞州":"SA",
+          "昆士蘭州":"QLD", "新南威爾斯州":"NSW", "塔斯馬尼亞州":"TAS"}
+_PROJECT = re.compile(r"(.+?) (?:Heavy )?(?:Rare Earths?|REE)(?: and (?:Heavy Minerals|Niobium|Mineral Sands))? Project", re.I)
+
+
+def _statement_sites(registry, cells):
+    """Resolve a commodity suffix only with an independent, same-state resource heading."""
+    sites = {}
+    owners = defaultdict(set)
+    for pid, project in registry.items():
+        state = _STATE.get(getattr(project, "state", ""))
+        name, _, scope = project.name.partition(" — ")
+        match = _PROJECT.fullmatch(name)
+        if not state or not match:
+            continue
+        alias = _fold(match[1])
+        owners[state,alias].add(pid)
+        # Never collapse a named deposit, licence, block or area to its parent.
+        if scope and not re.fullmatch(r"(?:As at \d{1,2} [A-Za-z]+ \d{4}|TOTAL INDICATED RESOURCES) resource scope", scope, re.I):
+            continue
+        anchors = cells.get(pid, {}).get("mre_scope", {}).get("entries", ())
+        if len(anchors) != 1 or len(alias)<5:
+            continue
+        anchor, = anchors
+        proof = anchor["evidence"]
+        meta = proof.get("metadata", {})
+        identified = anchor.get("statement_id") or (meta.get("scope_witness")==anchor["value"]
+                     and meta.get("scope_locator") and meta.get("temporal_decision_id"))
+        if (not identified or not proof.get("sha256") or not proof.get("page")
+                or "OCR_UNCHECKED" in anchor.get("badges", ()) or anchor.get("evidence_grade") == "OCR_UNCHECKED"):
+            continue
+        heading = _fold(anchor["value"])
+        if re.search(r"\b" + re.escape(alias) + r"\b", heading) and re.search(r"\bresource(?:s)?\b", heading):
+            sites[pid] = dict(name=alias, state=state, statement_id=anchor.get("statement_id"),
+                              scope=anchor["value"], sha256=proof["sha256"], page=proof["page"],
+                              locator=meta.get("scope_locator") or proof.get("locator"))
+    return {pid:s for pid,s in sites.items() if len(owners[s["state"],s["name"]])==1}
+
+
+def _matched_point(project, kind, feature, site=None):
     attrs = feature["attributes"]
     columns = ("short_name", "site_title", "proj_title") if kind == "WA" else ("projectname",)
-    if not any(_fold(attrs.get(column) or "") in _aliases(project) for column in columns):
-        return None
+    registered = _aliases(project)
+    if not any(_fold(attrs.get(column) or "") in registered for column in columns):
+        state = "WA" if kind == "WA" else attrs.get("state")
+        roles = ("short_name", "site_title") if kind == "WA" else ("projectname",)
+        if (not site or state != site["state"] or not any(_fold(attrs.get(k) or "")==site["name"] for k in roles)
+                or not re.search(r"rare earth|\bree\b", attrs.get("commodities") or attrs.get("site_commo") or "", re.I)):
+            return None
+    else:
+        site = None
     native_role = attrs.get("site_type_") or attrs.get("status") or ""
     role = official_point_role(native_role.split(" - ", 1)[0])
     if role not in SITE_ROLES:
@@ -175,7 +221,7 @@ def _matched_point(project, kind, feature):
     value = f"{latitude:.6f}, {longitude:.6f}"
     identity = attrs.get("site_code") or attrs["objectid"]
     quote = canonical_json({k: attrs.get(k) for k in columns} | {"role": role, "native_geometry": point, "native_crs": crs})
-    return "coordinates", value, identity, quote, {"unit": "degrees", "geometry_role": "GOVERNMENT_SITE_POINT",
+    return "coordinates", value, identity, quote, {**({"statement_site": site} if site else {}), "unit": "degrees", "geometry_role": "GOVERNMENT_SITE_POINT",
         "latitude": str(latitude), "longitude": str(longitude), "datum": "WGS84", "native_coordinates": point,
         "transformation": f"{crs} to EPSG:4326"}
 
@@ -223,6 +269,7 @@ def requery_options(receipt_sha, store, missing, board, registry, cutoff, *, tit
     cells = {p["project_id"]: p["cells"] for p in board["projects"]}
     options, recovered = defaultdict(list), set()
     title_scopes = title_scopes or {}
+    sites = _statement_sites(registry, cells)
     for row in receipt["layers"]:
         if row["query_url"] not in prior[row["old_sha256"]]["urls"] or row["availability_basis"] != BASIS:
             raise ValueError("Government requery does not match the original registered request")
@@ -236,7 +283,7 @@ def requery_options(receipt_sha, store, missing, board, registry, cutoff, *, tit
         for pid in sorted({pid for pid, _ in prior[row["old_sha256"]]["cells"]}):
             for digest, feature in features:
                 result = (_matched_title(cells[pid], feature, title_scopes.get(pid, {})) if kind == "VIC"
-                          else _matched_point(registry[pid], kind, feature))
+                          else _matched_point(registry[pid], kind, feature, sites.get(pid)))
                 if result is None:
                     continue
                 field, value, identity, quote, extra = result
@@ -285,7 +332,8 @@ def coordinate_matches(receipt_sha, store, missing, board, registry, cutoff, pro
             continue
         for item in items:
             item["entry"]["validation"] = "government_native_feature"
-            item["metadata"]["matched_by"] = "registered_name_or_alias"
+            item["metadata"]["matched_by"] = ("registered_name_and_resource_heading" if item["entry"].get("statement_site")
+                                              else "registered_name_or_alias")
     matches = defaultdict(list)
     for layer in layers:
         for sha in layer["page_sha256s"]:

@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
+from au_ree_v3.census_display_evidence import replay_study_milestones
 from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.census_forecast_display import (
     annual_product_rows, archived_study_product_rows, archived_study_rate_rows, configured_product_descriptions,
@@ -20,6 +21,29 @@ from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_dated_display_requires_exact_replayed_study(self):
+        day = "2025-02-01"
+        proof = dict(sha256="a" * 64, quote="Results", locator="Table", page=1, published_at=day,
+                     metadata={"temporal_decision_id": "b" * 64})
+        item = dict(value="DFS · " + day, origin="PUBLISHED_MILESTONE", context={"stage": "DFS"},
+                    statement_date=day, date_basis="RESULTS_RELEASE_DATE", scope="A", evidence=proof)
+        project = {"project_id": "p", "cells": {"latest_study": {"entries": [item]}}}
+        fact = ("p", "DFS", day, "RESULTS_RELEASE_DATE", "A", proof)
+
+        def replay(*facts):
+            with patch("au_ree_v3.census_display_evidence.study_facts", return_value=facts):
+                return list(replay_study_milestones(
+                    project, {"census_historical_study_releases_v1": {}}, {}, {}, None,
+                    {"cutoff": "2026-12-13", "timezone": "Asia/Taipei"}))
+
+        self.assertEqual(replay(fact)[0][0], item)
+        self.assertFalse(replay())
+        for pos, change in enumerate(("another", "PFS", "2024-02-01", "PUBLICATION_UPPER_BOUND",
+                                      "B", dict(proof, sha256="c" * 64))):
+            self.assertFalse(replay((*fact[:pos], change, *fact[pos + 1:])))
+        for edit in ({"metadata": {}}, {"page": 5}, {"quote": "unrelated"}, {"published_at": "2027-01-01"}):
+            self.assertFalse(replay((*fact[:-1], {**proof, **edit})))
+
     def test_archived_products_require_selected_milestone_and_exact_receipt(self):
         sha, intake = "a" * 64, "b" * 64
         url, scope = "https://example.org/study.pdf", "Example Rare Earths Feasibility Study"

@@ -95,3 +95,81 @@ def published_contact_websites(project, edition, survey, temporal, *, matches_is
                         issuer_quote=issuer_quote, exchange_quote=exchange_quote, role=role[0], role_quote=role[1], printed_url=ref,
                         rule="census-issuer-original-contact-format-v1",
                     )
+
+
+def _printed_company_domains(issuer):
+    """Match the corporate name in full, including standard national abbreviations."""
+    label = re.sub(r"[^a-z0-9]", "", canonical_issuer_name(issuer).removesuffix(" ltd").removesuffix(" nl").removesuffix(" pty"))
+    if label.startswith("australian"):
+        suffix = label.removeprefix("australian")
+        if len(suffix) >= 4:
+            return {label, "aus" + suffix, "au" + suffix}
+    return {label} if len(label) >= 5 else set()
+
+
+def _company_contact(lines, index, host, identity):
+    domain = host.removeprefix("www.")
+    legal = re.compile(r"\b(?:ACN:?\s+\d{3}|ABN:?\s+\d{2}\s+\d{3})(?:\s+\d{3}){2}\b", re.I)
+    footer = next((line for line in lines[max(0, index-4):index]
+                   if identity.search(line) and legal.search(line)), "")
+    if footer and re.search(r"\|\s*Page\s+\d+\s+of\s+\d+\s*$", lines[index], re.I):
+        return "REGISTERED_COMPANY_FOOTER", footer, footer
+    preceding = lines[max(0, index-4):index]
+    company = next((line for line in preceding if identity.search(line)), "")
+    registration = next((line for line in preceding if legal.search(line)), "")
+    if company and registration and not any(_EXTERNAL_SECTION.search(line) for line in preceding):
+        return "ISSUER_DIRECTORY", company, registration
+    contact = lines[index:index+13]
+    name = next((line for line in contact if identity.search(line)), "")
+    mail = re.compile(rf"\b[\w.+-]+@{re.escape(domain)}(?![\w.-])", re.I)
+    email = next((line for line in contact if mail.search(line)), "")
+    if name and email and not any(_EXTERNAL_SECTION.search(line) for line in contact):
+        return "ISSUER_CONTACT_DOMAIN", name, email
+
+
+def _registered_footer(lines, index, host, identity, listing):
+    block = _company_contact(lines, index, host, identity)
+    if block:
+        return block
+    issuer = listing if identity.search(listing) else ""
+    following = [line for line in lines[index+1:] if line]
+    if not issuer or len(following) != 1:
+        return
+    address = following[0]
+    if re.search(r"\b[A-Z]{2,3} \d{4} Australia$|^ACN:?\s*\d{3} \d{3} \d{3}$", address):
+        return "ISSUER_COVER_FOOTER", issuer, address
+
+
+def corroborated_company_sites(project, edition, survey, temporal):
+    """Verify a standalone publisher domain against its legal footer or contact block."""
+    if project.project_id not in edition["project_ids"]:
+        return
+    identity = _literal_identity(project.developer)
+    if not identity:
+        return
+    ticker = project.listing_code
+    exchange = re.compile(rf"\bASX\s*:\s*{re.escape(ticker)}\b", re.I) if ticker else None
+    domains = _printed_company_domains(project.developer)
+    for page, native in enumerate(survey.pages(edition["sha256"])[:3], 1):
+        lines = [" ".join(line.split()) for line in native.splitlines()]
+        listing = max((line for line in lines if exchange and exchange.search(line)
+                       and not _EXTERNAL_SECTION.search(line)), key=lambda line: bool(identity.search(line)), default="")
+        if ticker and not listing:
+            continue
+        for index, line in enumerate(lines):
+            ref = line.split("|", 1)[0].strip().removeprefix(f"{page} ")
+            if not _LINK.fullmatch(ref):
+                continue
+            url = public_source_url(ref if "://" in ref else "https://" + ref)
+            host = urlsplit(url).hostname if url else None
+            label, _, suffix = (host or "").removeprefix("www.").partition(".")
+            if label not in domains or suffix not in {"com.au", "au", "com", "net", "net.au", "co.uk"}:
+                continue
+            if contact := _registered_footer(lines, index, host, identity, listing):
+                role, issuer, witness = contact
+                yield url, source_anchor(
+                    edition, page=page, quote=line, locator=f"PDF page {page}, line {index+1}",
+                    published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                    issuer_quote=issuer, exchange_quote=listing, role=role, role_quote=witness,
+                    printed_url=ref, as_printed_only=True, rule="census-corporate-contact-block-v1",
+                )

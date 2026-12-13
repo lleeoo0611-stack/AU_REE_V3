@@ -678,3 +678,29 @@ node web/tests/census-standard.mjs "$OUT"
 [綁定方案與結果](../research/census_binding_r340.md) · [摘要](../research/round_summary_r340.json) · [逐格判定](../research/census_missing_cells_r340.json.gz) · [證據](../research/census_review_evidence_r340.json.gz) · [政策佇列](../research/decision_queue_r340.json)
 
 展示候選 `c03501e8b4736c180b0b427fca30b89bffc46684a7d602e7cf5f9d984997dafa`。以 R339 為比較基準，沿用上節 R339 的完整命令與五個釘選 SHA。保持 R338 checkpoint 和 R337 reopen-from，於本輪程式版本執行，使用兩個不同的 CAS 根和空白輸出目錄。另對每份輸出執行 `PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R337" "$OUT"`，核對欄距、分級與原報精度。兩份輸出逐檔比對後，再與 R339 的 4,185 格逐格核對。展示重播與正式門檻分開記錄，禁止改動正式指標。
+
+## R341 原件補值
+
+[可重用提示詞](census_yield_prompt_r341.md) · [實際增量](../research/census_yield_r341.md) · [摘要與公開取件](../research/round_summary_r341.json) · [逐格清冊](../research/census_missing_cells_r341.json.gz) · [原件、讀值與差異](../research/census_review_evidence_r341.json.gz) · [規則佇列](../research/decision_queue_r341.json)
+
+展示截日 2026-12-13（Asia/Taipei），候選 `c273b560d600b9ffa1a427104710e170ac50d549175312bf941c1d079735d215`，1,812 格有值。以 R340 比對，沿用 R338 checkpoint 與 R337 reopen-from。兩份 CAS 各用獨立輸出與快取目錄，必須包含新 discovery 收據及其中釘選的原件。依下列命令各執行一次，勿從網路重抓來代替固定輸入。完整命令內建影子評估，不得透過模型填值。正式發布指標維持不變。
+
+```bash
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1 python -B -m au_ree_v3 census complete \
+  --all-projects --all-fields --discover-sources --refresh-existing --replay-originals \
+  --rebuild-evidence --recalculate-all --train-extraction --until-exhausted \
+  --baseline "$R319" --checkpoint "$R338" --reopen-from "$R337" \
+  --sources "$SOURCES" --assets "$CAS" --ocr-cache "$CACHE" --database "$DATABASE" --out "$OUT" \
+  --publication-intake-sha256 3cf391b94e75474366339ace1046323ccf63352ad2e661ee13e56bd91926984d \
+  --government-requery-sha256 d104030b23b9002d41221d2a809a5097471e764c37a4005f6e2a43b54dcf880d \
+  --refresh-sha256 a91028f2ff41dfb98b7191972a9687d25ca7ba94ccfc5ba2bda3696d50c79ed1 \
+  --discovery-sha256 f7a84091c7562d73d05bbf92a279895097689e2f72fee9f709f6f085808a520d \
+  --claims-sha256 401a9b8e6ca305ea5683264f48d95f96dc9e0ee21ce4e8bf61a84bc4602baa43
+```
+
+正式重播缺檔時回傳 2。核對 manifest 中 `exact_latest_science` 受阻及其餘驗收欄，另執行以下檢查。兩次執行後逐檔比對產物。候選重播、2,500 格挑戰、治理 §8.3 和正式發布各自判定。
+
+```bash
+PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R337" "$OUT"
+node web/tests/census-standard.mjs "$OUT"
+```

@@ -11,7 +11,7 @@ from au_ree_v3.census_binding_loop import build_decision_queue
 from au_ree_v3.census_evidence_locations import resource_attempts_from_text
 from au_ree_v3.census_field_binding import resolve_binding
 from au_ree_v3.census_resource_review import _page_mentions
-from au_ree_v3.census_government_requery import acquire_requeries, requery_options
+from au_ree_v3.census_government_requery import _matched_point, _statement_sites, acquire_requeries, requery_options
 from au_ree_v3.positioned_table_text import word_rails
 from au_ree_v3.sources import ContentStore, HttpResult
 
@@ -24,6 +24,33 @@ GA_URL = ("https://services.ga.gov.au/gis/rest/services/AustralianCriticalMinera
 
 
 class CensusRequeryTests(unittest.TestCase):
+    @patch("au_ree_v3.census_government_requery.transform_site_to_wgs84", return_value=(145., -22.))
+    def test_site_alias_needs_resource_heading_state_and_unambiguous_scope(self, transform):
+        project = SimpleNamespace(name="Two Rocks Rare Earths and Heavy Minerals Project", state="昆士蘭州")
+        proof = dict(sha256=HASH, page=8, metadata=dict(scope_witness="Mineral Resource Statement – Two Rocks",
+                     scope_locator="PDF page 8, line 1", temporal_decision_id="attested"))
+        anchor = dict(value=proof["metadata"]["scope_witness"], evidence=proof)
+        c = {"mre_scope":{"entries":[anchor]}}
+        registry = {"p":project}
+        site = _statement_sites(registry, {"p":c})["p"]
+        attrs = dict(objectid=42, projectname="Two Rocks", state="QLD", status="Mineral deposit", commodities="REE")
+        def point(**changes):
+            feature = dict(attributes=attrs | changes, geometry={"x":145, "y":-22})
+            return _matched_point(project, "GA", feature, site)
+        self.assertEqual(point()[-1]["statement_site"]["sha256"], HASH)
+        self.assertIsNone(point(projectname="Two Rocks South"))
+        self.assertIsNone(point(state="WA"))
+        self.assertIsNone(point(commodities="Cobalt"))
+        self.assertIsNone(point(status="Prospect"))
+        transform.assert_called_once_with(145, -22, "EPSG:4283")
+        self.assertFalse(_statement_sites({"p":project, "q":project}, {"p":c}))
+        narrow = SimpleNamespace(name=project.name+" — Eastern resource scope", state=project.state)
+        self.assertFalse(_statement_sites({"p":narrow}, {"p":c}))
+        for change in (dict(value="Other resource", statement_id="verified"), dict(badges=["OCR_UNCHECKED"]),
+                       dict(evidence=dict(proof, page=None)), dict(evidence=dict(proof, metadata={}))):
+            with self.subTest(change=change):
+                self.assertFalse(_statement_sites(registry, {"p":{"mre_scope":{"entries":[anchor | change]}}}))
+
     def test_arcgis_requery_walks_last_page_and_pins_each_reply(self):
         routes = []
 

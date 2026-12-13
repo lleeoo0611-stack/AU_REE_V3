@@ -3,10 +3,11 @@
 from collections import Counter
 import re
 
-from .census_display_evidence import display_temporal
+from .census_display_evidence import display_temporal, replay_study_milestones
 from .census_display_recovery import issuer_websites, public_studies
 from .census_display_standard import entry
-from .census_field_binding import FIELD_RULES, descriptive_value, local_project_context, newest_binding, resolve_binding
+from .census_issuer_contacts import corroborated_company_sites
+from .census_field_binding import FIELD_RULES, corroborated_title_statements, descriptive_value, local_project_context, newest_binding, resolve_binding
 from .issuer_status import index_scope_aliases
 from .researcher_resource_rules import DESCRIPTIVE, publication_bound
 
@@ -68,6 +69,14 @@ def _assertion(field, quote):
 def _clauses(project, registry, edition, pages, wanted, clock, build, counts):
     cover = " ".join(pages[0].split())[:1100]
     seen = set()
+    if "tenements" in wanted:
+        for page, line, quote, clause in corroborated_title_statements(project, registry, edition, pages):
+            record = dict(clock, sha256=edition["sha256"], page=page, quote=quote, locator=f"PDF page {page}, line {line}",
+                          context_quote=quote, source_url=edition["url"], source_role="ORIGINAL",
+                          rule_id=FIELD_RULES["tenements"], candidate_value=clause["value"], clause=clause,
+                          blocking_reason="", read_method=["text_layer"], attempt_result="LOCATED")
+            record["entry"] = build("tenements", record, project)
+            yield "tenements", record
     for number, body in enumerate(pages,1):
         for field,line,quote,prior in paragraphs(body,wanted):
             if (field,number,quote) in seen:
@@ -90,6 +99,9 @@ def _clauses(project, registry, edition, pages, wanted, clock, build, counts):
 
 def _typed(fields, project, edition, survey, temporal, clock, inputs):
     if "issuer_website" in fields:
+        for site, proof in corroborated_company_sites(project, edition, survey, temporal):
+            yield "issuer_website", entry(site, "ORIGINAL_ISSUER_REFERENCE", proof,
+                                         statement_date=clock["publication_sort_day"], basis="歷史原件所載網址 · 未證實現況")
         for after in (False,True):
             for site,proof in issuer_websites(project,edition,survey,temporal,after_cover=after):
                 if proof.get("page") and proof.get("quote"):
@@ -144,6 +156,9 @@ def linked_inputs(proj, fields, scope, env, build, audit):
             if re.search(r"\bASX\b",cover,re.I) and any(n.casefold() in cover.casefold() for n in aliases):
                 proof = dict(clock,sha256=h,url=edition["url"],page=1,locator="PDF page 1",quote=cover[:420])
                 yield "latest_announcement",_typed_record(entry(clock["published_at"],"SOURCE_EVIDENCE",proof),clock)
+    if "development_stage" in fields:
+        for item, clock in replay_study_milestones(proj, inputs, scope, registry, survey, manifest):
+            yield "development_stage", _typed_record(item, clock)
     audit["paragraphs_checked"] = dict(counts)
 
 

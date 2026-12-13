@@ -17,7 +17,7 @@ from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.deposit_classification import (
     ADAPTER, APPROVED_LABELS, CLAY_ROLE, POLICY_SHA, SCOPED_CLAY_VERSION, SPECULATIVE_ROLE, V2_BLOBS, V2_REF,
     deposit_description_reviews, legacy_deposit_match, load_deposit_routes, matches_reported_mineral_sands,
-    matches_scoped_clay_host, reported_geological_host,
+    matches_scoped_clay_host, registered_deposit_description, reported_geological_host,
 )
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.fresh_research import verify_source_manifest
@@ -40,6 +40,14 @@ EXPECTED_TYPES = {
 
 
 class ScopedClayHostTests(unittest.TestCase):
+    def test_drill_result_can_have_a_flattened_footnote_without_claiming_adsorption(self):
+        quote = "The drilling highlighted broad zones of shallow, flat-laying clay-hosted REE mineralisation1 during a prior programme."
+        self.assertEqual(registered_deposit_description(quote), ("iac", APPROVED_LABELS["iac"]))
+        for negative in ("No " + quote, "In a nearby district " + quote, "If " + quote,
+                         quote.replace("highlighted", "will test"), quote.replace("1 during", "1234 during"),
+                         quote.replace("clay-hosted", "clay-bearing")):
+            self.assertIsNone(registered_deposit_description(negative))
+
     RESOURCE_QUOTE = (
         "The Mineral Resource estimate JORC (2012) of the Example Project comprises 10 Mt of "
         "Inferred Resources at the clay hosted Rare Earth Element (REE) deposits (Table 1)."
