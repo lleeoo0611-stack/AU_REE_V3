@@ -7,6 +7,7 @@ from .census_rule_trial import is_resource_field
 from .census_display_standard import cell, entry
 from .census_evidence_locations import is_resource_definition
 from .census_field_binding import registered_subject_conflict
+from .census_estimate_scope import competing_section, foreign_measurement, foreign_table
 from .census_binding_resources import MI_FIELDS, inferred_proof
 from .issuer_status import index_scope_aliases
 from .observations import NUMBER
@@ -143,23 +144,27 @@ def measurement_exclusion(hit, project, registry, survey, ocr):
         return None
     quote = " ".join(hit["quote"].split())
     views = (("text_layer", pages[number - 1]), ("ocr", ocr.records.get((sha, number), {}).get("text", "")))
+    matches = []
+    names = _names(project)
     for method, text in views:
         lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
-        matches = []
         for i, line in enumerate(lines):
             if line != quote:
                 continue
             before, after = lines[max(0, i - 7):i], lines[i + 1:i + 3]
             role = _measurement_role(quote, before, after, project, registry)
+            context = " ".join([*before, quote, *after])
+            if not role and not names.search(context):
+                heading = competing_section(lines, i, project, registry, names)
+                if heading:
+                    role, context = "OTHER_PROJECT", heading + " | " + context
             if not role:
                 return None
-            matches.append((role, " ".join([*before, quote, *after])))
-        if matches:
-            if len({role for role, _ in matches}) != 1:
-                return None
-            return {**hit, "status": "EXCLUDED", "exclusion": matches[0][0],
-                    "context_method": method, "context_quote": matches[0][1]}
-    return None
+            matches.append((role, method, context))
+    if len({role for role, _, _ in matches}) != 1:
+        return None
+    return {**hit, "status": "EXCLUDED", "exclusion": matches[0][0],
+            "context_method": matches[0][1], "context_quote": matches[0][2]}
 
 
 def _line_role(text, window, names):
@@ -220,6 +225,21 @@ def _other_statement_links(pages, project, registry):
     return aliases, pairs
 
 
+def _local_subject(quote, window, lines, index, project, registry, names, text):
+    role = _line_role(quote, window, names)
+    if role in {"SCOPED_MRE", "UNRESOLVED"} and not names.search(quote):
+        section = competing_section(lines, index, project, registry, names)
+        if section and not names.search(window):
+            role, window = "OTHER_PROJECT", section + " | " + window
+        elif section or (role == "SCOPED_MRE" and registered_subject_conflict(quote, "", "", project, registry)):
+            role = "UNRESOLVED"
+    if role == "UNRESOLVED" and foreign_measurement(quote, window):
+        role = "OTHER_COMMODITY"
+    if role == "UNRESOLVED" and _TITLE.match(quote) and (foreign := foreign_table(quote, text)):
+        role, window = "OTHER_COMMODITY", foreign
+    return role, window
+
+
 def _page_mentions(edition, page, text, method, project, registry, cover="", previous_page="", links=None, companion=""):
     names = _names(project)
     lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
@@ -228,7 +248,7 @@ def _page_mentions(edition, page, text, method, project, registry, cover="", pre
             continue
         previous = " ".join(lines[max(0,index - 2):index])
         window = " ".join(lines[max(0,index - 2):index + 4])
-        role = _line_role(quote, window, names)
+        role, window = _local_subject(quote, window, lines, index, project, registry, names, text)
         if role == "UNRESOLVED" and (excluded := _context_exclusion(quote, window, names, companion)):
             role, window = excluded
         subject = quote if names.search(quote) else window
@@ -274,8 +294,14 @@ def _coverage(edition, survey, ocr, registry, project):
         if not any(c.variable in {"ore_mt", "grade", "contained_treo_kt"} for c in row.cells):
             continue
         if anchor := registered_resource_scope({"caption_anchors": labels}, project):
-            leads.append({"sha256": sha, "page": anchor.page, "quote": anchor.text, "locator": anchor.locator,
-                          "read_method": "table_structure", "role": "SCOPED_MRE"})
+            hit = {"sha256": sha, "page": anchor.page, "quote": anchor.text, "locator": anchor.locator,
+                   "read_method": "table_structure"}
+            foreign = foreign_table(anchor.text, native[anchor.page - 1])
+            if foreign and not any(c.variable in {"grade", "contained_treo_kt"} for c in row.cells):
+                hits.append(hit | {"status": "EXCLUDED", "role": "OTHER_COMMODITY",
+                                   "exclusion": "OTHER_COMMODITY", "context_quote": foreign})
+            else:
+                leads.append(hit | {"role": "SCOPED_MRE"})
     for page, text in enumerate(native, 1):
         views = [("text_layer", text)]
         if page in images:

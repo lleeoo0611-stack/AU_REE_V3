@@ -8,8 +8,8 @@ import re
 from .census_display_evidence import display_temporal
 from .census_display_standard import entry
 from .census_rule_trial import check_native_resource_triplet
-from .issuer_status import index_scope_aliases
-from .researcher_resource_rules import CUTOFF, LABEL, OCR_LABELLED, SCOPE, publication_bound, scope_receipt
+from .census_estimate_scope import estimate_link
+from .researcher_resource_rules import CUTOFF, LABEL, OCR_LABELLED, SCOPE, publication_bound
 from .resource_column_map import resource_tables
 
 _RESOURCE = re.compile(r"\b(?:MRE|Mineral Resources?|Resource (?:estimate|summary|statement))\b", re.I)
@@ -18,7 +18,7 @@ _NOT_RESOURCE = re.compile(
 )
 
 
-def original_inventory(survey, editions, ocr, packet, parent, policy_sha, preview=None):
+def original_inventory(survey, editions, ocr, packet, parent, policy_sha, preview=None, *, ocr_words=None):
     """Re-read native bytes and the matched OCR view; record alternate reconciliation."""
     import pymupdf
 
@@ -30,6 +30,8 @@ def original_inventory(survey, editions, ocr, packet, parent, policy_sha, previe
     by_sha = defaultdict(list)
     for sha, page, words in payload["pages"]:
         by_sha[sha].append((page, words))
+        if ocr_words is not None:
+            ocr_words[sha, page] = words
     inventory, documents, failures = {}, {}, []
     for sha in sorted({e["sha256"] for group in editions.values() for e in group if e["kind"] == "pdf"}):
         pages = survey.pages(sha)
@@ -136,28 +138,16 @@ def table_facts(table):
                     yield c["role"], c, table["reconciliation"]
 
 
-def _aligned(anchor, table):
-    proof = anchor["evidence"]
-    if (proof.get("sha256"), proof.get("page")) != (table["sha256"], table["page"]):
-        return False
-    titles = re.findall(r"\btable\s+([\dA-Za-z-]+)", anchor["value"], re.I)
-    if titles:
-        return bool(re.search(r"\btable\s+" + re.escape(titles[0]) + r"\b", table["title"], re.I))
-    return _RESOURCE.search(table["title"]) is not None
-
-
 def _describe(t, anchors, reg, clock):
     title = t["title"]
-    exact = any(_aligned(a, t) for a in anchors)
-    named = any(
-        re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", title, re.I) for alias in index_scope_aliases(reg)
-    )
-    total = bool(scope_receipt([{"quote": title}]))
+    link = estimate_link(t, anchors, reg)
+    exact = bool(anchors and link["match"])
+    total = bool(link["whole_project"])
     classes = sorted({c["classification"] for c in t["cells"] if c["classification"]})
     reason = ""
     if _NOT_RESOURCE.search(title) or not (_RESOURCE.search(title) or exact):
         reason = "RESOURCE_STATEMENT_UNBOUND"
-    elif not exact and (anchors or not named or not total):
+    elif not link["match"]:
         reason = "PROJECT_SCOPE_UNBOUND"
     elif not clock:
         reason = "PUBLICATION_DATE_UNBOUND"
@@ -175,7 +165,8 @@ def _describe(t, anchors, reg, clock):
         "classes": classes,
         "publication": clock.get("publication_sort_day"),
         "date_role": "publication_upper_bound" if not clock.get("published_at") else "publication",
-        "scope": "project_total" if total else "selected_scope" if exact else "unbound_or_deposit",
+        "scope": "project_total" if total and link["match"] else "selected_scope" if exact else "unbound_or_deposit",
+        "scope_evidence": link,
         "cutoff": t["cutoff"],
         "sensitivity": t["sensitivity"],
         "blocking_reason": reason,

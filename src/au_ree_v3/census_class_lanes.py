@@ -10,6 +10,7 @@ from .census_resource_quantity_lanes import (CLASSIFIED_TREO_SUM, RESOURCE_MASS_
                                              verify_printed_group)
 from .normalization import reported_interval
 from .observations import digest
+from .resource_mass_column import classified_mass
 from .researcher_resource_rules import LABEL, SCOPE, publication_bound
 
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
@@ -57,6 +58,20 @@ def _combined(rows, header, mass):
     return ORE_PARTITION_SUM,values,tokens
 
 
+def _selected_group(page, anchor, inferred):
+    selected = anchor["evidence"]["quote"]
+    if re.search(r"\bMineral Resources?\b", selected, re.I) and "\n" not in selected:
+        return classified_mass(page, anchor, inferred)
+    if anchor["statement_id"] != inferred.get("statement_id") or anchor.get("scope") != inferred.get("scope"):
+        return
+    groups = list(partitions([" ".join(line.split()) for line in page.splitlines()]))
+    if len(groups)!=1:
+        return
+    header, rows = groups[0]
+    if rows[2][1] in " ".join(inferred["evidence"]["quote"].split()) and " ".join(selected.split()) in " ".join(page.split()):
+        return header, rows, None
+
+
 def class_subtotals(project,scope,survey,qualified,cutoff):
     cells = project["cells"]
     anchors = cells["mre_scope"]["entries"]
@@ -65,10 +80,10 @@ def class_subtotals(project,scope,survey,qualified,cutoff):
         return
     witness=inf[0]["evidence"]
     local=[a for a in anchors if all(a["evidence"].get(k)==witness.get(k) for k in ("sha256","page"))]
-    if len(local)>1 or not anchors:
+    if len(anchors)!=1 or not local:
         return
-    anchor=local[0] if local else inf[0]
-    if not local and (not anchor.get("scope") or not re.search(r"Mineral Resources?",anchor["scope"],re.I)):
+    anchor=local[0]
+    if anchor.get("evidence_grade")=="OCR_UNCHECKED" or "OCR_UNCHECKED" in anchor.get("badges",()):
         return
     source = anchor["evidence"]
     h, pg = source.get("sha256"),source.get("page")
@@ -77,24 +92,27 @@ def class_subtotals(project,scope,survey,qualified,cutoff):
     clock = publication_bound(display_temporal(qualified,scope[h]),cutoff)
     if not clock or not anchor.get("statement_id") or not 1<=pg<=len(survey.pages(h)):
         return
-    lines = [" ".join(line.split()) for line in survey.pages(h)[pg-1].splitlines()]
-    groups = list(partitions(lines))
-    if len(groups)!=1:
+    page = survey.pages(h)[pg-1]
+    bound = _selected_group(page, anchor, inf[0])
+    if not bound:
         return
-    header,rows = groups[0]
+    header,rows,lane = bound
     if (inf[0]["unit"]!="Mt" or inf[0]["evidence"]["sha256"]!=h
             or inf[0]["evidence"]["page"]!=pg or inf[0]["category"]!="INFERRED_ONLY"
             or inf[0]["value"].replace(",","")!=rows[2][2].replace(",","")):
         return
     for field,mass in (("mi_ore_mt",False),("mi_treo_kt",True)):
-        if cells[field]["entries"]:
+        if cells[field]["entries"] or (lane and mass):
             continue
         try:
             result = _combined(rows,header,mass)
         except ValueError:
             return
         if result:
-            yield field, _subtotal(result,source,clock,anchor,rows,header,mass)
+            offer = _subtotal(result,source,clock,anchor,rows,header,mass)
+            if lane:
+                offer["entry"]["evidence"]["metadata"]["mass_column"] = lane
+            yield field, offer
 
 
 def _subtotal(result,source,clock,anchor,rows,header,mass):

@@ -672,3 +672,9 @@ PYTHONPATH=src OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1 pytho
 PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R337" "$OUT"
 node web/tests/census-standard.mjs "$OUT"
 ```
+
+## R340 原表欄義、跨頁聲明與估算範圍
+
+[綁定方案與結果](../research/census_binding_r340.md) · [摘要](../research/round_summary_r340.json) · [逐格判定](../research/census_missing_cells_r340.json.gz) · [證據](../research/census_review_evidence_r340.json.gz) · [政策佇列](../research/decision_queue_r340.json)
+
+展示候選 `c03501e8b4736c180b0b427fca30b89bffc46684a7d602e7cf5f9d984997dafa`。以 R339 為比較基準，沿用上節 R339 的完整命令與五個釘選 SHA。保持 R338 checkpoint 和 R337 reopen-from，於本輪程式版本執行，使用兩個不同的 CAS 根和空白輸出目錄。另對每份輸出執行 `PYTHONPATH=src python -B tests/test_census_linked_inputs.py "$CAS" "$R337" "$OUT"`，核對欄距、分級與原報精度。兩份輸出逐檔比對後，再與 R339 的 4,185 格逐格核對。展示重播與正式門檻分開記錄，禁止改動正式指標。

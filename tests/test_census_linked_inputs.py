@@ -111,6 +111,16 @@ def _semantic_check(item, quote):
     link=meta.get("statement_link")
     if not link:
         return
+    if "target_caption" in link:
+        anchor=meta["statement_anchor"]
+        assert anchor["sha256"] == link["sha256"] == evidence["sha256"]
+        assert link["target_page"] == evidence["page"] and link["anchor_page"] == anchor["page"]
+        assert link["target_page"] != link["anchor_page"]
+        quote(anchor)
+        for value in ("heading", "row", "target_caption"):
+            quote(dict(evidence, quote=link[value]))
+        assert meta["column_binding"]["value"] == item["raw_value"]
+        return
     selected=link["selected"]
     quote(selected)
     assert link["selected_clock"] and item["statement_id"]==(link["selected_id"] or link["source_id"])
@@ -165,6 +175,76 @@ def _check_hm_classes(item,meta,quote,number):
     return Fraction(round(exact*10**places),10**places)
 
 
+def _verify_pdf_rails(pdf, lane):
+    """Second reader, independent of layout offsets. Ignore vertical margin watermarks."""
+    import pymupdf
+
+    assert sha256(pdf).hexdigest() == lane["sha256"]
+    with pymupdf.open(stream=pdf, filetype="pdf") as original:
+        sheet = original[lane["page"] - 1].get_textpage()
+        horizontal = {(block["number"], j) for block in sheet.extractDICT()["blocks"]
+                      for j, line in enumerate(block.get("lines", [])) if tuple(line["dir"]) == (1., 0.)}
+        words = [w for w in sheet.extractWORDS() if tuple(w[5:7]) in horizontal]
+    sequences = [[]]
+    for label, token in zip(("Measured", "Indicated", "Inferred", "Total"), lane["values"], strict=True):
+        matches = []
+        for word in words:
+            if word[4] != token["text"]:
+                continue
+            y = (word[1]+word[3])/2
+            row = sorted(w for w in words if w[1] < y < w[3])
+            if len(row) >= 2 and row[0][4].casefold() == label.casefold() and row[1] == word:
+                matches.append(word[:4])
+        sequences = [seq + [box] for seq in sequences for box in matches
+                     if not seq or (seq[-1][1] < box[1] and box[1] - seq[0][1] <= 100
+                                    and min(x[2] for x in seq+[box]) > max(x[0] for x in seq+[box]))]
+    assert len(sequences) == 1, (lane["sha256"], lane["page"], "ambiguous or missing class alignment")
+
+
+def _check_mass_column(project, item, lines):
+    """Verify original PDF character offsets and rounded totals without the binder or Decimal."""
+    evidence = item["evidence"]
+    meta = evidence["metadata"]
+    lane = meta["mass_column"]
+    cells = project["cells"]
+    [caption] = cells["mre_scope"]["entries"]
+    [inferred] = cells["inf_ore_mt"]["entries"]
+    assert lane["statement_id"] == item["statement_id"] == caption["statement_id"]
+    assert lane["witness_statement_id"] == inferred["statement_id"]
+    assert item["category"] == "MEASURED_INDICATED_TOTAL" and item["material"] == "WHOLE_ORE"
+    assert item["unit"] == "Mt" and item["basis"] == "ORE"
+    assert evidence["temporal_check"]["status"] == "ELIGIBLE"
+    h, page = lane["sha256"], lane["page"]
+    for source in [evidence, caption["evidence"], inferred["evidence"]]:
+        assert (h, page) == (source["sha256"], source["page"])
+    rows = lines[h, page]
+    normalized = [" ".join(line.split()) for line in rows]
+    assert normalized.count(lane["caption"]) == 1
+    assert normalized[lane["caption_line"]-1] == lane["caption"] == " ".join(caption["evidence"]["quote"].split())
+    unit = lane["unit"]
+    for span in [unit, *lane["labels"], *lane["values"]]:
+        assert span["physical_page"] == page and span["line"] > lane["caption_line"]
+        assert rows[span["line"]-1][span["start_column"]-1:span["end_column"]] == span["text"]
+        assert span["start_column"] <= unit["end_column"] and unit["start_column"] <= span["end_column"]
+    assert unit["text"].lower().strip("()") in ("mt","million")
+    assert [l["text"].lower() for l in lane["labels"]] and all(
+        l["text"].lower().rstrip("0123456789") in {"tonnes","tonne","material","ore","tonnage"} for l in lane["labels"])
+    numbers, errors = [], []
+    for label, span, operand in zip(["Measured","Indicated","Inferred","Total"],
+                                    lane["values"],meta["partition"],strict=True):
+        row = normalized[span["line"]-1]
+        assert row == operand["evidence"]["quote"]
+        assert row.split()[:2] == [label, span["text"]] and span["text"] == operand["printed_value"]
+        numbers.append(Fraction(span["text"].replace(",","")))
+        errors.append(Fraction(1,2*10**len(span["text"].partition(".")[2])))
+    assert " ".join(inferred["evidence"]["quote"].split()) == normalized[lane["values"][2]["line"]-1]
+    assert Fraction(inferred["value"].replace(",","")) == numbers[2]
+    assert abs(sum(numbers[:3])-numbers[3]) <= sum(errors)
+    assert Fraction(item["value"]) == sum(numbers[:2])
+    assert list(map(Fraction,meta["rounding_interval"])) == [
+        sum(numbers[:2])+sign*sum(errors[:2]) for sign in (-1,1)]
+
+
 def audit_links(store, previous, output):
     """Independent rational arithmetic and exact PDF readback for a continuation."""
     def load(folder,name):
@@ -176,7 +256,7 @@ def audit_links(store, previous, output):
     assert parent["science"]==child["science"]
     ledger=json.loads(gzip.decompress(load(output,"census_field_binding_loop.json.gz")))
     old={p["project_id"]:p["cells"] for p in parent["projects"]}
-    texts,writes,lines={},Counter(),{}
+    texts,writes,lines,layout={},Counter(),{},{}
 
     def quote(e,fold=False):
         h,page=e["sha256"],e["page"]
@@ -184,6 +264,7 @@ def audit_links(store, previous, output):
             pdf=(store/"objects"/h).read_bytes()
             assert sha256(pdf).hexdigest()==h
             body=subprocess.check_output(["pdftotext","-layout","-f",str(page),"-l",str(page),"-","-"],input=pdf)
+            layout[h,page]=body.decode().splitlines()
             lines[h,page]=[" ".join(line.split()) for line in body.decode().splitlines()]
             texts[h,page]=" ".join(body.decode().split())
         literal,body=" ".join(e["quote"].split()),texts[h,page]
@@ -214,6 +295,9 @@ def audit_links(store, previous, output):
                             physical=lines[e["sha256"],witness["page"]]
                             literal=" ".join(witness["quote"].split())
                             assert literal in physical and number_id in literal.replace(" ","").upper()
+                if f == "mi_ore_mt" and item["origin"] == "DISPLAY_DERIVATION":
+                    _check_mass_column(project, item, layout)
+                    _verify_pdf_rails((store/"objects"/e["sha256"]).read_bytes(), e["metadata"]["mass_column"])
                 _semantic_check(item,quote)
                 writes[f]+=1
                 if item["origin"]!="DISPLAY_DERIVATION":
