@@ -342,21 +342,29 @@ def _discover_rows(local, document, page, include_classified):
     captions = [(line, is_numbered_table_caption(raw)) for line, raw in enumerate(local, start=1)
                 if is_numbered_table_caption(raw) or _short_caption(raw)]
     hits: dict[int, list[NativeResourceRow]] = {}
+    bottom_captions = set()
     for index, (caption_line, numbered) in enumerate(captions):
         previous = captions[index - 1][0] + 1 if index else 1
         following = captions[index + 1][0] if index + 1 < len(captions) else len(local) + 1
         end = min(following, caption_line + _MAX_TABLE_LINES + 1)
         for row in _leading(local, document, page, caption_line, end, numbered, include_classified):
             hits.setdefault(row.row_line, []).append(row)
-        if numbered:
-            for row in _trailing(local, page, caption_line, previous):
-                # Prefer the earlier caption only if the following caption
-                # demonstrably starts its own grid. Otherwise both claims stand
-                # and the ambiguous position is withheld.
-                if row.row_line in hits:
-                    header = find_table_header(local, page, caption_line + 1, end)
-                    data = find_first_table_row(local, page, header, end)
-                    if header < data < end and _row_candidates(local, page, data, end, True):
-                        continue
-                hits.setdefault(row.row_line, []).append(row)
-    return tuple(items[0] for _, items in sorted(hits.items()) if len(items) == 1)
+        if not numbered:
+            continue
+        trailing = _trailing(local, page, caption_line, previous)
+        if not trailing:
+            continue
+        # A grid before the first numbered label signals bottom captions. The
+        # next grid cannot turn that label into a heading for another deposit.
+        if (bottom_captions or not index or not captions[index - 1][1]
+                or any(r.row_line not in hits for r in trailing)):
+            bottom_captions.add(caption_line)
+        elif len(trailing) == 1:
+            header = find_table_header(local, page, caption_line + 1, end)
+            data = find_first_table_row(local, page, header, end)
+            if header < data < end and _row_candidates(local, page, data, end, True):
+                continue
+        for row in trailing:
+            hits.setdefault(row.row_line, []).append(row)
+    return tuple(row for _, items in sorted(hits.items()) if len(items) == 1
+                 for row in items if row.caption_line not in bottom_captions or row.row_line < row.caption_line)

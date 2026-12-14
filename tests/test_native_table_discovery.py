@@ -31,6 +31,15 @@ class AdjacentTableTests(unittest.TestCase):
         rows = discover_page_rows(document((first, HEADER, *BODY, second, HEADER, *BODY)), page=1)
         self.assertEqual([(row.caption_line, row.row_line) for row in rows], [(1, 4), (5, 8)])
 
+    def test_three_bottom_captions_do_not_reassign_the_second_total_to_the_first_deposit(self):
+        labels = [f"Table {i}: Deposit {name} Mineral Resource Estimate"
+                  for i, name in enumerate(("East", "West", "North"), 1)]
+        page = tuple(line for label in labels for line in (HEADER, *BODY, label))
+        for classified in (True, False):
+            rows = discover_page_rows(document(page), page=1, include_classified=classified)
+            self.assertTrue(rows)
+            self.assertTrue(all(r.row_line + 1 == r.caption_line for r in rows))
+
     def test_following_resource_caption_cannot_capture_a_reserve_total(self):
         title = "Table 2: Example Mineral Resource Estimate"
         reserve = BODY[-1].replace("45", "20")
