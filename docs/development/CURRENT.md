@@ -1,4 +1,10 @@
 # AU_REE_V3 現行研究入口
+## R352 展示候選
+
+研究截日更新至 **2026-12-14（Asia/Taipei）**，候選 `8fe77f968bd7168c1f37d7c440ca5e0a7d1e8c27db4fd60cafd020c8b8e338ef`。R351 留存批次的 151 份 PDF 全數接入，淨增 150 個 SHA 和 3,424 頁。現有 1,633 份不同 PDF，60,016 頁。6 筆新讀值都對應已有內容的欄位，僅供複核。全表維持 1,996／4,185 格有值、161 格不適用、2,028 格未解。91 筆正式值未變，SQLite、MCDA、網站及正式發布指標未更新。F5 仍受阻。
+
+[來源及逐格判定](../research/census_intake_r352.json.gz) · [時間與重播](../../research/census_recovery/README.md#r352-更新研究截日與接入已取得的-pdf) · [增量](../research/census_evidence_r352.json.gz) · [收據](../research/round_summary_r352.json)
+
 ## R351 展示候選
 
 研究截日為 **2026-12-13（Asia/Taipei）**。候選 `375281f5d9e63ee1d76ad1f1acd60d508f0a74c74bcd1347336d3b7ea662aec3` 的 4,185 格中有值 1,996 格。26 案各補一格。新增地質原文 7 格、探勘模型 9 格與歷史礦權代表點 10 格。尚缺 2,028 格。正式科學值、SQLite 和發布指標維持原狀。F5 仍受阻。

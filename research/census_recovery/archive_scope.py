@@ -232,11 +232,28 @@ if __name__ == "__main__":
         run(cache)
 
 
+def window_clock(ed, store, cutoff):
+    """Reprove an undated filing's upper bound for this window from its own exact response."""
+    from archive_inventory import ZONE, evaluate_temporal
+    from au_ree_v3.sources import CAPTURE_SCHEMA, validate_capture_proof
+
+    old = TemporalDecision(**ed["temporal_decision"])
+    if old.cutoff == cutoff or ed["publication_date"] or old.reported_publication_date:
+        return old
+    ref = ed["receipt_sha256"]
+    import json
+    event = json.loads(store.read(ref))
+    if not isinstance(event, dict) or event.get("schema") != CAPTURE_SCHEMA:
+        return old  # Unsupported receipt formats cannot supply a new time bound.
+    proof = validate_capture_proof(store, ref, ed["sha256"], ZONE)
+    return evaluate_temporal(source_sha256=ed["sha256"], cutoff=cutoff, observation_role="DOCUMENT",
+                             acquired_at=event["acquired_at"], evidence=(proof,))
+
+
 def current_review(pid, scope, index, view, cutoff, jobs, revision):
     """Refresh the rolling display audit. Keep predecessor leads outside the dated window."""
     from au_ree_v3.census_display_standard import edition_index
     from au_ree_v3.census_resource_window import audit_mre_window
-    from au_ree_v3.contracts.temporal import TemporalDecision
 
     docs = []
     for h, ed in sorted(scope.items()):
@@ -249,7 +266,7 @@ def current_review(pid, scope, index, view, cutoff, jobs, revision):
         docs.append(dict(ed, integrity="EXACT_SHA", source_key=ed.get("source_key", h),
                          publication_date=ed.get("publication_date") or td.get("publication_date")))
     _, publications = edition_index(dict(editions=docs, cutoff=cutoff))
-    qualified = {e.get("display_temporal_key", e["receipt_sha256"]): TemporalDecision(**e["temporal_decision"])
+    qualified = {e.get("display_temporal_key", e["receipt_sha256"]): window_clock(e, view.cas, cutoff)
                  for e in docs}
     profile = z.read(Path(__file__).resolve().parents[2] / "config/research_profiles/census_resource_scope_sections_v1.json")
     ids = [[e["sha256"], e["receipt_sha256"], e["temporal_decision"]["decision_id"]] for e in docs]

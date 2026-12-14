@@ -124,7 +124,7 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
             proof = e["evidence"]
             if proof.get("metadata", {}).get("role") == "HISTORICAL_TENEMENT_CENTROID":
                 from reported_context import verify_point
-                if key[1] != "coordinates" or not verify_point(e, z.survey, jobs.store, parent["cutoff"], verified_registers):
+                if key[1] != "coordinates" or not verify_point(e, z.survey, jobs.store, inputs["cutoff"], verified_registers):
                     raise ValueError("historical geometry not reproducible", key)
             elif not z.survey.witness(proof["sha256"], proof["page"], proof["quote"]):
                 raise ValueError("printed value not reproducible", key)

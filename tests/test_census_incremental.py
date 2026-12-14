@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,6 +39,8 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r352":
+                    self.check_capture(prior, board, summary, proof)
                 if tag == "r351":
                     self.check_context(prior, board, summary, proof)
                 if tag == "r350":
@@ -49,6 +51,72 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
         self.assertEqual((1996, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_capture(self, prior, board, summary, proof):
+        from zoneinfo import ZoneInfo
+        from au_ree_v3.study_freeze import seal_acquisition
+
+        path = ROOT / "census_intake_r352.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        audit = load(path)
+        self.assertEqual(audit["candidate"], board["candidate_id"])
+        self.assertEqual(audit["base"], prior["candidate_id"])
+        self.assertEqual(audit["ledger"], proof["ledger"])
+        self.assertEqual(audit["inputs"], proof["inputs"])
+        self.assertEqual(audit["transition"], proof["cutoff_transition"])
+        clock = audit["transition"]
+        self.assertEqual(clock["intake_sha256"],
+                         load(ROOT / "census_context_audit_r351.json.gz")["acquisition"]["intake_sha"])
+        rows = audit["captures"]
+        self.assertEqual(len(rows), len({r["receipt_sha256"] for r in rows}))
+        self.assertEqual(151, len({r["sha256"] for r in rows}))
+        self.assertEqual(150, sum(r["new_sha"] for r in rows))
+        self.assertEqual(3424, sum(r["pages"] for r in rows if r["new_sha"]))
+        self.assertEqual(18, len({i for r in rows for i in r["project_ids"]}))
+        self.assertEqual(198, sum(len(r["project_ids"]) for r in rows))
+        self.assertEqual(6, sum(bool(r["published"]) for r in rows))
+        events, checks = [], []
+        for r in rows:
+            self.assertTrue(r["qualified_readers"])
+            self.assertEqual("ELIGIBLE", r["status"])
+            self.assertEqual("CANDIDATE" if r["new_sha"] else "ELIGIBLE", r["previous_status"])
+            self.assertLessEqual(r["eligible_by"], board["cutoff"])
+            self.assertEqual(bool(r["published"]), bool(r["publisher_record"]))
+            events.append(dict(url=r["url"], started_at=r["acquired_at"], completed_at=r["acquired_at"],
+                               receipt_sha256=r["receipt_sha256"], source_sha256=r["sha256"]))
+            checks.append([r["sha256"], r["receipt_sha256"], r["previous_decision"], r["decision_id"]])
+        frozen = seal_acquisition(events, timezone=ZoneInfo("Asia/Taipei"), sealed_at=clock["sealed_at"])
+        self.assertEqual(clock["freeze_sha256"], digest(as_json(frozen)))
+        self.assertEqual(clock["assessment_sha256"], digest(as_json(checks)))
+        self.assertEqual({k: v for k, v in frozen.items() if k != "requests"},
+                         {k: clock[k] for k in frozen if k != "requests"})
+        self.assertEqual(("2026-12-13", "2026-12-14"), (prior["cutoff"], board["cutoff"]))
+        self.assertEqual([p["cells"] for p in prior["projects"]], [p["cells"] for p in board["projects"]])
+        self.assertEqual(49, len(proof["mre_windows"]))
+        self.assertEqual(6, len(audit["revision_review"]))
+        self.assertEqual({"REVIEW_ONLY"}, {r["purpose"] for r in audit["revision_review"]})
+        missing = {(p["project_id"], f) for p in prior["projects"] for f, c in p["cells"].items()
+                   if c["status"] not in ("PRESENT", "NOT_APPLICABLE")}
+        self.assertEqual(len(missing), len(audit["cells"]))
+        self.assertEqual(missing, {(r["project_id"], r["column_id"]) for r in audit["cells"]})
+        self.assertEqual(Counter(r["category"] for r in audit["cells"]), proof["remaining"])
+
+    def test_transition_needs_bound_forward_taipei_clock(self):
+        from research.census_recovery.materialize import study_day
+
+        proof = load(ROOT / "census_evidence_r352.json.gz")
+        clock = proof["cutoff_transition"]
+        parent = dict(candidate_id=clock["parent_candidate"], cutoff="2026-12-13")
+        self.assertEqual("2026-12-14", study_day(parent, proof))
+        with self.assertRaises(ValueError):
+            study_day(parent, dict(cutoff="2026-12-14"))
+        for invalid in (dict(parent_candidate="wrong"), dict(timezone="UTC"), dict(admitted=0),
+                        dict(parent_cutoff="2026-12-12"), dict(freeze_sha256=""),
+                        dict(last_request_completed_at="2026-12-13T15:59:59+00:00"),
+                        dict(last_request_completed_at="2026-12-13T18:00:00"),
+                        dict(sealed_at="2026-12-13T16:00:00+00:00")):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                study_day(parent, dict(proof, cutoff_transition={**clock, **invalid}))
 
     def check_context(self, prior, board, summary, proof):
         profile = json.loads((ROOT.parents[1] / "config/research_profiles/census_reported_context_v1.json").read_bytes())

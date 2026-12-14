@@ -437,6 +437,74 @@ def review_updates(number, parent, editions, index, rules, jobs, view, cache):
     return dict(available=True, baseline=pin, tasks=tasks, changes=changes)
 
 
+def study_inventory(args, root, parent, projects, store):
+    """Resume the sealed batch, or inherit the exact input set of a rolled study."""
+    import inputs as z
+    from archive_projection import PARENT
+    from archive_inventory import advance_capture, verify_intake
+
+    marker = root / "time-pin.json"
+    batch = args.advance
+    if marker.exists():
+        saved = z.read(marker)
+        if saved["parent"] != parent["candidate_id"] or (batch and batch != saved["batch"]):
+            raise ValueError("use a new workspace for a different capture")
+        batch = saved["batch"]
+    if not batch and parent["cutoff"] == z.board["cutoff"]:
+        update = args.catalogue if args.update or args.catalogue else None
+        return (*inventory(root, parent, projects, args.editions, update), {}, parent)
+    if args.update or args.catalogue or (batch and (args.editions or (root / "supplements").exists())):
+        raise ValueError("Acquisition and sealed replay require separate runs")
+    summary = z.read(PARENT / f"round_summary_r{args.round - 1}.json")
+    pin = summary["engineering"]["delivery"]["inputs"]
+    base = json.loads(store.read(pin))
+    if summary["candidate_id"] != parent["candidate_id"] or base["cutoff"] != parent["cutoff"]:
+        raise ValueError("unbound parent inventory")
+    rows = json.loads(store.read(base["editions"]))
+    verified, seen = {}, set()
+    for row in rows:
+        td = row["temporal_decision"]
+        if td["status"] != "ELIGIBLE" or td["source_sha256"] != row["sha256"] or td["cutoff"] > parent["cutoff"]:
+            raise ValueError("unexpected predecessor decision")
+        for key in (row["sha256"], row["receipt_sha256"]):
+            if key not in seen:
+                store.read(key)
+                seen.add(key)
+        verified[fingerprint(row)] = row
+    binding = dict(previous_inputs_sha256=pin)
+    target = parent
+    if batch:
+        receipt, additions, rejected = advance_capture(store, parent, batch)
+        binding["cutoff_transition"] = receipt
+        binding["freeze_engine"] = {
+            name: digest((Path(__file__).parent / name).read_bytes())
+            for name in ("archive_inventory.py", "../../src/au_ree_v3/study_freeze.py",
+                         "../../src/au_ree_v3/issuer_publication.py", "../../src/au_ree_v3/sources.py")
+        }
+        target = dict(parent, cutoff=receipt["cutoff"])
+        if not marker.exists():
+            z.save(marker, dict(parent=parent["candidate_id"], batch=batch))
+    else:
+        additions, rejected = [], []
+        inbox = root / "supplements"
+        for path in args.editions:
+            payload = path.read_bytes()
+            if not isinstance(json.loads(payload), list):
+                raise ValueError("expected a list of capture editions")
+            key = store.put(payload)
+            z.save(inbox / (key + ".json"), dict(sha256=key))
+        for path in sorted(inbox.glob("*.json")):
+            if z.read(path)["sha256"] != path.stem:
+                raise ValueError("import pointer mismatch")
+            for row in json.loads(store.read(path.stem)):
+                try:
+                    additions.append(verify_intake(store, row, parent["cutoff"]))
+                except (ValueError, IntegrityError, OSError, KeyError, TypeError) as error:
+                    rejected.append([row.get("sha256"), row.get("receipt_sha256"), str(error)])
+    verified.update((fingerprint(row), row) for row in additions)
+    return [verified[k] for k in sorted(verified)], rejected, binding, target
+
+
 def fill(args):
     from copy import deepcopy
     import inputs as z
@@ -458,24 +526,22 @@ def fill(args):
         raise ValueError("use a new workspace for a different frozen baseline")
     jobs = Checkpoints(root)
     parent, work, proof = frozen(f"r{args.round - 1}", jobs.store)
-    if parent["cutoff"] != z.board["cutoff"]:
-        raise ValueError("incompatible time profile")
     projects = project(deepcopy(parent))
-    updates = args.catalogue if args.update or args.catalogue else None
-    editions, rejected = inventory(root, parent, projects, args.editions, updates)
+    editions, rejected, binding, target = study_inventory(args, root, parent, projects, jobs.store)
     rules = policies(z.read(args.rules) if args.rules else {})
-    state = z.survey, z.pr, z.store, z.editions
+    state = z.survey, z.pr, z.store, z.editions, z.board
     with using_pdf_parse_cache(root / "views") as cache:
         view = z.CensusSourceSurvey(editions, root / "cas")
         try:
             z.survey, z.pr, z.store, z.editions = view, projects, jobs.store, editions
+            z.board = dict(z.board, cutoff=target["cutoff"])
             revision = index_version()
             index = {
                 h: jobs.run("index", [h, revision], lambda: document_index(h, view))[0]
                 for h in sorted(view.editions)
             }
             revisions = review_updates(args.round, parent, editions, index, rules, jobs, view, cache)
-            gains, reviewed = process_board(parent, work, editions, index, rules, jobs, view, cache)
+            gains, reviewed = process_board(target, work, editions, index, rules, jobs, view, cache)
             captures = {
                 p.name: jobs.store.put(p.read_bytes()) for p in sorted((root / "intake").glob("*.json"))
             }
@@ -487,7 +553,8 @@ def fill(args):
                 index_version=revision,
                 revision_review=jobs.store.put(as_json(revisions)),
                 parent=parent["candidate_id"],
-                cutoff=parent["cutoff"],
+                cutoff=target["cutoff"],
+                **binding,
                 rules=rules,
                 editions=jobs.store.put(as_json(editions)),
                 rejected=rejected,
@@ -497,7 +564,7 @@ def fill(args):
                 root, args.round, parent, work, proof, gains, reviewed, jobs, inputs, started
             )
         finally:
-            z.survey, z.pr, z.store, z.editions = state
+            z.survey, z.pr, z.store, z.editions, z.board = state
         metrics = dict(
             seconds=time.monotonic() - started,
             max_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
@@ -552,6 +619,7 @@ def cli():
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--round", type=int, required=True)
     parser.add_argument("--rules", type=Path)
+    parser.add_argument("--advance", help="SHA-256 of a closed PDF capture list in this workspace CAS")
     parser.add_argument("--editions", type=Path, action="append", default=[])
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--catalogue", action="append", default=[])

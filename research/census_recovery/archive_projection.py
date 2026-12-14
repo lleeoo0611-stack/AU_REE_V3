@@ -10,7 +10,7 @@ from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
 from contrast_read import empty_layer_checks
 from oxide_reuse import group_reviews
 import resource
-from materialize import rebuild
+from materialize import rebuild, bind_study
 import time
 
 from archive_inventory import U, verified_documents, parent_delivery
@@ -268,10 +268,7 @@ def publish(
             terminal_pages=z.read(U / "scope/terminal_pages.json"),
         )
     if compact:
-        windows = {i: review["window"] for (i, _), r in reviewed.items()
-                   if (review := r["evidence"].get("resource_review"))}
-        if windows:
-            delta["mre_windows"] = windows
+        bind_study(doc, delta, json.loads(store.read(inputs)), reviewed)
         delta["reviewed_blockers_sha256"] = store.put(as_json(delta.pop("reviewed_blockers")))
     doc["candidate_id"] = delta["candidate_id"] = digest(as_json(dict(display=doc, proof=delta)))
     z.save(out / f"census_candidate_{tag}.json.gz", doc)
@@ -525,8 +522,8 @@ def route_editions(editions, index, survey, projects, jobs):
                 td = row["temporal_decision"]
                 return (
                     pid not in row["project_ids"],
-                    td["cutoff"] != z.board["cutoff"],
                     not td["publication_date"],
+                    td["cutoff"] != z.board["cutoff"],
                     pid not in row.get("issuer_listing", {}),
                     td["earliest_proven_public_date"] or "",
                     row["receipt_sha256"],
@@ -595,6 +592,8 @@ def read_project(pid, fields, scopes, index, rules, jobs, survey, cache):
                 for f in {"plans": ("latest_study", "product"), "species": ("mre_scope",)}.get(lane, ())
             ]
             params = [pid, ed, sorted(columns), rules[lane], digest(as_json(deps))]
+            if ed["temporal_decision"]["cutoff"] != z.board["cutoff"]:
+                params.append(z.board["cutoff"])
             if lane in ("table", "species"):
                 roles = index[h]["roles"]
                 params.append([roles.get(k) for k in (("oxide",) if lane == "species" else ("statement", "oxide"))])

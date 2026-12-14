@@ -45,6 +45,34 @@ class SourceCaptureTests(unittest.TestCase):
             return acquire_sources(Path("fake-profile"), self.root / name, store=self.store.root,
                                    fetcher=lambda url, method, timeout, max_bytes: results[url])
 
+    def test_sealed_pdf_batch_rolls_forward_only_from_bound_captures(self):
+        import os
+        import runpy
+        import sys
+
+        # The archive CLI normally mounts the private display at import time.
+        reader = Path(__file__).resolve().parents[1] / "research/census_recovery/archive_inventory.py"
+        with patch.dict(sys.modules, inputs=SimpleNamespace()), patch.dict(os.environ, U=str(self.root)):
+            advance = runpy.run_path(str(reader))["advance_capture"]
+        url = "https://publisher.test/report.pdf"
+        item = self.acquire("late", [seed("P1", url)], {url: fetched(url, at=AFTER)})["editions"][0]
+        self.assertEqual("CANDIDATE", item["temporal_decision"]["status"])
+        bad = [dict(item, project_ids=["P2"]), dict(item, sha256=self.store.put(PDF_B)),
+               dict(item, acquired_at="2027-01-01T09:00:00+00:00")]
+        pin = self.store.put(json.dumps([*bad, item, item]).encode())
+        parent = dict(cutoff="2026-11-28", candidate_id="a" * 64)
+        receipt, rows, errors = advance(self.store, parent, pin)
+        self.assertEqual(("2026-11-29", 1, 1, 4),
+                         (receipt["cutoff"], receipt["request_count"], len(rows), len(errors)))
+        self.assertEqual("ELIGIBLE", rows[0]["temporal_decision"]["status"])
+        self.assertIsNone(rows[0]["publication_date"])
+        self.assertEqual("CANDIDATE", item["temporal_decision"]["status"])
+        self.assertEqual((receipt, rows, errors), advance(self.store, parent, pin))
+        with self.assertRaises(ValueError):
+            advance(self.store, dict(parent, cutoff=receipt["cutoff"]), pin)
+        with self.assertRaises(ValueError):
+            advance(self.store, parent, self.store.put(json.dumps(bad).encode()))
+
     def test_same_url_changed_bytes_adds_immutable_edition(self):
         url = "https://publisher.test/report.pdf"
         first = self.acquire("first", [seed("P1", url)], {url: fetched(url)})
