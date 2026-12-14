@@ -25,7 +25,7 @@ UNCERTAIN = re.compile(
     r"yet to be tested|to be drill|co-funding|may|might|could|expected|inferred to|conceptual|believed|indicative)\b", re.I
 )
 UNRELATED = re.compile(
-    r"\b(?:not|no|without|never|lack\w*|other projects?|compared|analog\w*|"
+    r"\b(?:not|no|without|never|rejected|superseded|lack\w*|other projects?|compared|analog\w*|"
     r"identical|resemble[s]?|comparable|contrary|dissimilar|global|gold resources?|different|excluded|contrasts?|distinct|unrelated|from typical|home to|due (?:east|west|north|south)|differentiates?|surrounding|company|between|suite of|competitive district|relief|joint venture|similar|unlike|nearby|adjacent|neighbou?r\w*|regional comparison|"
     r"downstream|aquifer|benchmark\w*|peer\w*|worldwide|globally|"
     r"appendix|contents|references|see also|competitor\w*|cancel\w*|abandon\w*)\b|"
