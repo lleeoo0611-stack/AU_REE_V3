@@ -109,6 +109,20 @@ class CensusIncrementalTest(unittest.TestCase):
         self.assertEqual([15], [len(t["oxide_rows"]) for t in panels])
         self.assertEqual(["wt% in MREC", "wt% as % of TREO"], panels[0]["columns"])
 
+    def test_frozen_acquisitions_are_not_all_new_evidence(self):
+        before = load(ROOT / "census_reconstruction_r353.json.gz")
+        batch = load(ROOT / "census_targeted_r354.json.gz")
+        proof = load(ROOT / "census_evidence_r354.json.gz")
+        held = {r["sha256"] for r in before["documents"]}
+        fresh = {r["sha256"] for r in batch["documents"]} - held
+        received = [r for r in batch["requests"] if r["receipt"]]
+        new = [r for r in received if r["sha256"] in fresh]
+        self.assertEqual(fresh, {r["sha256"] for r in new})
+        self.assertEqual((334, 40, 30), (len(batch["requests"]), len(received), len(fresh)))
+        self.assertEqual([16, 13], [len({i for r in rows for i in r["projects"]}) for rows in (received, new)])
+        self.assertEqual(1, sum(a["entry"]["evidence"]["sha256"] in fresh for a in proof["additions"]))
+        self.assertFalse(any(d["statements"] for d in batch["documents"] if d["sha256"] in fresh))
+
     def test_directory_needs_whole_tenure_and_original(self):
         from research.census_recovery.disclosure_targets import directory_links
         projects = {"a": {"cells": {"tenements": {"entries": [{"value": "EL 1234"}]}}}}
@@ -130,6 +144,92 @@ class CensusIncrementalTest(unittest.TestCase):
         self.assertEqual(["b"], prioritize(groups, rows, {})[0]["projects"])
         prior = {"p": dict(role="pdf", url=rows["b"]["url"], receipt="x", size=9000000)}
         self.assertEqual(["a"], prioritize(groups, rows, prior)[0]["projects"])
+
+    def test_title_relevance_precedes_download_cost_and_downstream_fanout(self):
+        from research.census_recovery.disclosure_targets import label_for, prioritize, topics
+        self.assertFalse(topics(label_for("https://example.org/company-resources/", "Mineral Resources Ltd")))
+        self.assertIn("estimate", topics(label_for("https://example.org/MaidenResource13Aug25.pdf", "")))
+        self.assertIn("ree", topics(label_for("https://example.org/rare%20earth_assays.pdf", None)))
+        groups = {"a": dict(resource_window=True, affected=["x"] * 25, operands={}),
+                  "b": dict(oxide_panel=True, affected=["x"], operands={"el_tb4o7": ["a", "b"]})}
+        rows = {i: dict(url=f"https://{i}.example.org/report.pdf", projects=[i]) for i in groups}
+        rows["a"]["title"] = "Annual Report"
+        rows["b"]["title"] = "Rare Earth Oxide Distribution"
+        prior = {"p": dict(role="pdf", url=rows["b"]["url"], receipt="x", size=100000000)}
+        self.assertEqual(["b"], prioritize(groups, rows, prior)[0]["projects"])
+        self.assertEqual([1, 2], [rows[i]["demand"] for i in groups])
+
+    def test_publisher_and_media_apply_one_filter_without_company_false_positives(self):
+        import re, sys
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from research.census_recovery import disclosure_targets as dt
+        groups = {"a": dict(resource_window=True, operands={}), "b": dict(oxide_panel=True, operands={})}
+        env = SimpleNamespace(names=lambda i: re.compile("Hill" if i == "a" else "Creek"))
+        page = dict(role="media", projects=["a", "b"], status="FETCHED", sha256="h", code="AA")
+        def item(name, title):
+            return dict(mime_type="application/pdf", source_url=f"https://example.org/{name}.pdf",
+                        title=dict(rendered=title))
+        media = [item("policy", "Privacy policy – Hill Resources Ltd"), item("x", "Hill Maiden Resource"),
+                 item("y", "Creek rare earth oxide distribution"), item("z", "Hill Resources Ltd")]
+        store = SimpleNamespace(read=lambda _: json.dumps(media))
+        links = [dict(role="pdf", title="Whistleblower Policy of Hill Resources", code="AA",
+                      projects=["a"], instant="", url="https://example.org/w.pdf", parents=["h"])]
+        with patch.dict(sys.modules, {"descriptive_evidence": env}), patch.object(dt, "publisher_links", return_value=links):
+            result = dt.leads({"m": page}, {}, store, groups, groups, {}, [])
+            self.assertEqual([["b"], ["a"]], [r["projects"] for r in result])
+            self.assertEqual([], dt.leads({"m": page}, {}, store, groups, groups, {"example.org"}, []))
+
+    def test_same_response_only_parsed_once_per_issuer(self):
+        from research.census_recovery.disclosure_targets import metadata_pages
+        first = dict(role="index", code="A", status="FETCHED", sha256="hash", projects=["a"])
+        routes = {"u": first, "v": dict(first, projects=["b"]), "w": dict(first, code="B")}
+        records = list(metadata_pages(routes))
+        self.assertEqual([["a", "b"], ["a"]], [r["projects"] for r in records])
+        self.assertEqual(["a"], first["projects"])
+
+    def test_navigation_resumes_without_recursion(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from research.census_recovery import disclosure_targets as dt
+        links = [dict(role="issuer", url="https://example.org/reports/", title="Company Reports"),
+                 dict(role="issuer", url="https://example.org/compliance/", title="Noise monitoring"),
+                 dict(role="pdf", url="https://example.org/report.pdf", title="Annual Report")]
+        with TemporaryDirectory() as d, patch.object(dt, "publisher_links", return_value=links) as scan:
+            pending = dt.request_sections(Path(d), {}, {}, None, {}, {}, {}, [])
+            self.assertEqual([links[0]["url"]], list(pending))
+            self.assertFalse(dt.request_sections(Path(d), pending, {}, None, {}, {}, {}, []))
+            scan.assert_called_once()
+
+    def test_same_day_route_history_retains_failed_requests_across_reconstruction(self):
+        from types import SimpleNamespace
+        from research.census_recovery.disclosure_targets import prior_intake
+        day = "2026-12-14"
+        objects = dict(prev=dict(parent="a", cutoff=day, captures={"targeted.json": "t"}),
+                       t=dict(cutoff=day, parent="a", sources={"targeting/routes.json": "r",
+                                                              "targeting/restrictions.json": "blocked"}),
+                       r={"url": {"status": "HTTP_403"}}, blocked={"example.org": "HTTP_403"})
+        store = SimpleNamespace(read=lambda x: json.dumps(objects[x]))
+        latest = dict(cutoff=day, captures={}, previous_inputs_sha256="prev")
+        self.assertEqual((objects["r"], objects["blocked"], {}), prior_intake(latest, store, day))
+        self.assertEqual(({}, {}, {}), prior_intake(latest, store, "2026-12-15"))
+        objects["t"]["parent"] = "other"
+        with self.assertRaises(ValueError):
+            prior_intake(latest, store, day)
+
+    def test_new_hash_is_not_new_evidence_or_a_new_target_cell(self):
+        from research.census_recovery.disclosure_targets import conversion
+        groups = {i: dict(resource_window=i == "a", oxide_panel=i == "b", affected=["mre_scope"], operands={})
+                  for i in "abc"}
+        captures = [dict(project_ids=["a", "b"], sha256=h) for h in ("old", "n", "n", "rejected")]
+        idx = dict(n=dict(aliases={"a": [1], "b": [2]}, roles={"statement": [2], "oxide": [[2, [], ""]]}))
+        gains = {("a", "deposit_type"): dict(entry=dict(evidence=dict(sha256="n")))}
+        result = conversion(groups, captures, {"old"}, idx, gains)
+        self.assertEqual(1, result["new_pdf"])
+        self.assertEqual(dict(captured=2, new_pdf=2, named=2, same_page=1, target_additions=0, new_primary=1),
+                         result["reach"])
+        self.assertEqual({"n": [2]}, result["projects"]["b"]["same_page"])
+        self.assertEqual([], result["projects"]["c"]["captured"])
 
     def check_reconstruction(self, prior, board, summary, proof):
         from copy import deepcopy

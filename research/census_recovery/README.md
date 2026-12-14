@@ -278,8 +278,15 @@ PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremen
 python -B research/census_recovery/resume.py --fill --workspace "$NEW" --round 354 --targeted
 ```
 
-只在新取件工作區使用線上模式。公開索引與 GEMIS 經 public_intake，發行人補件使用既有 Scrapling HTTP 傳輸。請保留依賴鎖。相同 URL 依工作區路由去重，查詢種子和來源標題均不構成數值證據。發行人伺服器上傳日期不作公告日。目錄命中不表示已下載報告。僅取與登錄礦權完整相符的政府原始附件。立案時依舊有路由實測命中率、平均大小和上游需求排序。更大的批次請先確認磁碟餘量。阻擋、逾時、檔案過大及未派送的項目分別保留。新網路取件會產生新的收據。
+只在新取件工作區使用線上模式。公開索引與 GEMIS 經 public_intake，發行人補件使用既有 Scrapling HTTP 傳輸。請保留依賴鎖。相同 URL 依工作區路由去重，查詢種子和來源標題均不構成數值證據。發行人伺服器上傳日期不作公告日。目錄命中不表示已下載報告。僅取與登錄礦權完整相符的政府原始附件。立案時先比對稀土、資源估算及組成欄需求，再以每份文件的上游輸入數、歷史取件率與下載量排序。更大的批次請先確認磁碟餘量。阻擋、逾時、檔案過大及未派送的項目分別保留。新網路取件會產生新的收據。
 
 重播相同取件批次時，從封存複本還原 CAS、baseline.json、history.json、intake（含 targeted.json）、imports、publishers 及 supplements。保留兩份各自空白的 views 與 resume，移除命令的 `--targeted`，改用 `--reconstruct`，全程不必連網。R354 的線上取件分階段凍結後使用同一入口匯入。報告中的 SHA 和請求狀態以封存批次為準。只做公開展示差異重建可從 R344 以 materialize.py 逐版套用 census_evidence，另見 tests/test_census_incremental.py。
 
 地質原文及探勘模型沿用 census-reported-context-v1，勘查模型不等於證實礦床。舊版未見 MRE 的查閱紀錄會留在審查頁。當前查閱結果要求具名可讀頁。客觀的缺頁、空文字層、未取得資料不轉成不適用。詳情表保留產品的質量分率與 TREO 內占比，以及同一頁的逐字引文。百分比以各自的印刷區間檢查加總，不回填原礦欄。
+
+
+### 定向取件的效率核對
+
+新批次透過同一個 `--targeted` 入口，沿前版輸入清冊讀回同截日的既有路由、受阻主機及已查發行人頁面。相同代碼與 SHA 的清單只解析一次，合併其專案範圍。候選只依來源文字、登錄名稱及未取得的上游欄位排序。對仍無新檔的專案，在已開放的發行人媒體索引補查登記簡稱。公開導覽僅追一層，清單先存入 `targeting/navigation.json`。中斷重啟沿用這份清單。重播仍走前述離線入口。
+
+有定向取件及前版輸入時，`runs/*.json` 的 `targeting.projects` 按案記錄取得 SHA、相對前版加入索引的新 SHA、正文命名、同頁線索、目標欄新增及引用新 SHA 的首筆證據。頁碼從 1 起算，表格與聲明仍須經原有驗證。各項指標可重疊。跨文件關聯可能在同頁未命中時產生合格值，不能把統計當成採納門檻。終端只印摘要。使用 `targeting.reach` 查看涉及案數，以 `additions` 對照展示差異的新增格，另扣除移回審查的舊格。
