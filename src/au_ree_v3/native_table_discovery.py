@@ -350,8 +350,13 @@ def _discover_rows(local, document, page, include_classified):
             hits.setdefault(row.row_line, []).append(row)
         if numbered:
             for row in _trailing(local, page, caption_line, previous):
-                # A titled, leading grid has already established ownership.
-                # A later table label cannot also claim its total.
-                if row.row_line not in hits:
-                    hits[row.row_line] = [row]
+                # Prefer the earlier caption only if the following caption
+                # demonstrably starts its own grid. Otherwise both claims stand
+                # and the ambiguous position is withheld.
+                if row.row_line in hits:
+                    header = find_table_header(local, page, caption_line + 1, end)
+                    data = find_first_table_row(local, page, header, end)
+                    if header < data < end and _row_candidates(local, page, data, end, True):
+                        continue
+                hits.setdefault(row.row_line, []).append(row)
     return tuple(items[0] for _, items in sorted(hits.items()) if len(items) == 1)
