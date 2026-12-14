@@ -96,6 +96,11 @@ def rebuild(parent, proof):
         if window["cutoff"] != doc["cutoff"] or by_id[pid]["cells"]["mre_scope"]["entries"]:
             raise ValueError("misplaced resource review", pid)
         by_id[pid]["mre_window_review"] = window
+    if "review_changes" in proof:
+        if refresh_reviews(doc, proof.get("mre_windows", {})) != proof["review_changes"]:
+            raise ValueError("window transition mismatch")
+        for i, rows in proof["disclosure_details"].items():
+            by_id[i]["disclosure_details"] = rows
     for row in proof["additions"]:
         i, f = row["project_id"], row["column_id"]
         if by_id[i]["cells"][f]["status"] in {"PRESENT", "NOT_APPLICABLE"}:
@@ -115,6 +120,46 @@ def rebuild(parent, proof):
 def load(path):
     with gzip.open(path, "rt", encoding="utf-8") as stream:
         return json.load(stream)
+
+
+def archived_review(project, window):
+    """Only a former search result may expire. Never retire a measured or verified value."""
+    old = project["cells"]["mre_status"]["entries"]
+    return (not window["no_mre_in_reviewed_sources"] and len(old) == 1
+            and old[0]["origin"] == "REVIEWED_ORIGINALS" and old[0]["value"] == "已查原件未見 MRE"
+            and "VERIFIED" not in old[0]["badges"])
+
+
+def refresh_reviews(doc, windows):
+    """Reconcile display-only absence with the dated window before applying new readings."""
+    changes = []
+    for project in doc["projects"]:
+        i, cells = project["project_id"], project["cells"]
+        if i not in windows:
+            continue
+        window = windows[i]
+        negative = window["no_mre_in_reviewed_sources"]
+        sources = sorted(row["source_sha256"] for row in window["reviewed"])
+        if negative and (not sources or window["resource_mentions"]):
+            raise ValueError("invalid negative review")
+        if archived_review(project, window):
+            old = cells["mre_status"]["entries"][0]
+            project["review"].append(dict(old, basis="前版原件查閱結果，現行查閱窗已改變"))
+            cells["mre_status"] = cell()
+            changes.append(dict(project_id=i, column_id="mre_status", action="ARCHIVE_REVIEW"))
+        for field, cur in cells.items():
+            if cur["status"] != "NO_MRE_IN_REVIEWED_SOURCES":
+                continue
+            if negative and cur["reviewed_sha256"] == sources:
+                continue
+            if cur["entries"]:
+                raise ValueError("nonempty absence")
+            if negative:
+                cur["reviewed_sha256"] = sources
+            else:
+                cur.update(status="NEEDS_VERIFICATION", status_reason="EVIDENCE_UNBOUND", reviewed_sha256=[])
+            changes.append(dict(project_id=i, column_id=field, action="SYNC_WINDOW"))
+    return changes
 
 
 if __name__ == "__main__":

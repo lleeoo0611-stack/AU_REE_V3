@@ -153,7 +153,6 @@ def review_pages(work, reviewed, cache):
         )
     return len(pages)
 
-
 def settle(doc, work, reviewed, gains, store, root, counts):
     required = {k for k, row in work.items() if row["group"] == "E"}
     with using_pdf_parse_cache(root / "views") as cache:
@@ -169,7 +168,6 @@ def settle(doc, work, reviewed, gains, store, root, counts):
     counts.update(
         aggregates=dict(reviews=len(groups), added=len(additions)), pages=dict(reviews=n, added=0)
     )
-
 
 def main(root=U, number=345, lanes=LANES):
     tag, prev = f"r{number}", f"r{number - 1}"
@@ -198,7 +196,6 @@ def main(root=U, number=345, lanes=LANES):
         incremental,
     )
 
-
 def publish(
     root, number, parent, work, prior, gains, reviewed, counts, inputs, start, incremental=True, *, out=None
 ):
@@ -207,8 +204,10 @@ def publish(
     compact = out is not None
     out = out or root / "output"
     doc = deepcopy(parent)
+    from window_disclosures import refresh
+    changes = refresh(doc, work, reviewed, json.loads(store.read(inputs)), store) if compact else {}
     projects = apply(doc, work, gains, reviewed, store=store, predecessor=prev.upper())
-    diff = reconcile(doc, parent, work, gains, [])
+    diff = reconcile(doc, parent, work, gains, changes.get("review_changes", []))
     doc["coverage"] = standard_coverage(doc["projects"], doc["columns"])
     doc["parent_candidate_id"] = doc.pop("candidate_id")
     sheets, groups = diagnostics(projects, work)
@@ -233,7 +232,7 @@ def publish(
         parent_candidate_id=parent["candidate_id"],
         cutoff=doc["cutoff"],
         additions=additions,
-        changes=diff,
+        changes=diff, **changes,
         remaining=pending,
         scope=counts,
         prior_sources=sources,
@@ -303,7 +302,7 @@ def publish(
         candidate=doc["candidate_id"],
         keys=len(work),
         rechecked=len(reviewed),
-        added=len(gains),
+        added=len(gains), reopened=sum(bool(d.get("reopened")) for d in work.values()),
         remaining=pending,
         counts=counts,
         types=Counter(code(t) for t in additions),
@@ -313,7 +312,6 @@ def publish(
     z.save(out / "balance.json", result)
     print(result["counts"], result["types"], pending)
     return result
-
 
 from collections import defaultdict
 from itertools import product
@@ -325,7 +323,6 @@ from au_ree_v3.census_field_binding import coordinate_leads
 from descriptive_run import HINTS, selection, collect, as_entry
 from descriptive_evidence import clean, names
 from forecast_scan import FIELDS, START
-
 
 def read_descriptors(pid, edition, survey, fields):
     from archive_attributes import check
@@ -351,7 +348,6 @@ def read_descriptors(pid, edition, survey, fields):
         options={f: primary[pid, f] for f in sorted(fields)},
         signals={f: reader["coverage"][pid, f][h]["role_pages"] for f in sorted(fields)},
     )
-
 
 def read_table(pid, edition, survey, fields, index, cache):
     from au_ree_v3.census_resource_review import assess_mre
@@ -394,7 +390,6 @@ def read_table(pid, edition, survey, fields, index, cache):
             facts[f].append(entry(value, "AS_REPORTED_RESOURCE", a, **extra))
     return dict(options=facts, signals=index["roles"].get("statement", []), audit=audit)
 
-
 def read_species(pid, edition, survey, fields, index):
     from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
     from archive_oxides import basket_gains
@@ -419,7 +414,6 @@ def read_species(pid, edition, survey, fields, index):
                     facts[row["column_id"]].append(row["entry"])
     return dict(options=facts, signals=signals)
 
-
 def read_plan(pid, ed, survey, fields):
     from archive_plans import schedule, norm
     from forecast_run import inspect, collect
@@ -440,7 +434,6 @@ def read_plan(pid, ed, survey, fields):
     return dict(
         options=choices, signals={k: len(v) for k, v in record["hits"].items()}, secondary=len(other)
     )
-
 
 def read_point(pid, ed, survey):
     from au_ree_v3.census_display_evidence import source_anchor
@@ -478,7 +471,6 @@ def read_point(pid, ed, survey):
                 )
             )
     return dict(options={"coordinates": options}, signals=leads)
-
 
 def route_editions(editions, index, survey, projects, jobs):
     """Keep a search alias separate from the right to use an edition for a project."""
@@ -877,9 +869,14 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
         cols = {f for i, f in work if i == pid}
         cells = z.pr[pid]["cells"]
         scope = scoped[pid]
-        options, signals, refs = read_project(pid, cols, scope, index, rules, jobs, view, cache)
         window = current_review(pid, scope, index, view, parent["cutoff"], jobs, rules["window"]) if "mre_scope" in cols else None
         context = review(pid, cols, scope, index, view, parent["cutoff"], rules, jobs, history_pack)
+        if hasattr(view, "details"):
+            from window_disclosures import read_context, open_review, dated_scope
+            window = dated_scope(pid, window, index)
+            open_review(pid, z.pr[pid], window, work, cols)
+            view.details[pid] = read_context(z.pr[pid], index, scope, view, jobs, rules["sections"], window, cols, context)
+        options, signals, refs = read_project(pid, cols, scope, index, rules, jobs, view, cache)
         history = {}
         for h, r in old.items():
             if pid in r["project_ids"]:

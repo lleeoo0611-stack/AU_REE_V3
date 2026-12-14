@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,6 +39,8 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r354":
+                    self.check_disclosures(prior, board, summary, proof)
                 if tag == "r353":
                     self.check_reconstruction(prior, board, summary, proof)
                 if tag == "r352":
@@ -52,7 +54,82 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((2001, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((2002, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_disclosures(self, prior, board, summary, proof):
+        from copy import deepcopy
+        from research.census_recovery.disclosure_targets import targets
+        from research.census_recovery.materialize import refresh_reviews
+
+        path = ROOT / "census_targeted_r354.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        audit = load(path)
+        parent = {p["project_id"]: p for p in prior["projects"]}
+        old = {(i, f): c for i, p in parent.items() for f, c in p["cells"].items()}
+        new = {(p["project_id"], f): c for p in board["projects"] for f, c in p["cells"].items()}
+        vacant = {k for k, c in old.items() if c["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
+        self.assertEqual(2023, len(vacant))
+        self.assertEqual(audit["targets"], targets(parent, vacant, load(
+            ROOT / "census_reconstruction_r353.json.gz")["calculations"]))
+        self.assertEqual([122, 18, 19, 49], [len(audit[k]) for k in
+                                             ("priority_a", "priority_b", "dependencies", "priority_c")])
+        catalog = json.loads((ROOT.parents[1] / "web/assets/reason_codes_v2.json").read_bytes())["codes"]
+        self.assertTrue(all(t["reason"] in catalog for t in audit["priority_c"]))
+        self.assertEqual(Counter(t["window_state"] for t in audit["priority_c"]), audit["metrics"]["windows"])
+        self.assertEqual(1663, len({d["sha256"] for d in audit["documents"]}))
+        self.assertEqual(61034, sum(d["pages"] for d in audit["documents"]))
+        self.assertEqual(558, len(audit["calculations"]))
+        self.assertEqual({k for k in old if old[k] != new[k]},
+                         {(d["project_id"], d["column_id"]) for d in audit["changes"]})
+        retired = {k for k in old if old[k]["entries"] and not new[k]["entries"]}
+        self.assertEqual(7, len(retired))
+        self.assertTrue(all(f == "mre_status" and old[i, f]["entries"][0]["origin"] == "REVIEWED_ORIGINALS"
+                            for i, f in retired))
+        self.assertEqual(vacant | retired, {(d["project_id"], d["column_id"]) for d in audit["cells"]})
+        self.assertEqual(8, len(proof["additions"]))
+        self.assertTrue(all(d["alternate"] for d in audit["additions"]))
+        self.assertTrue(all(h["verified"] for row in audit["secondary_anchors"] for h in row["secondary"]))
+        self.assertEqual(1, summary["net_gain"])
+        bad = deepcopy(proof["mre_windows"])
+        signal = next(w for w in bad.values() if w["resource_mentions"])
+        signal["no_mre_in_reviewed_sources"] = True
+        with self.assertRaisesRegex(ValueError, "invalid negative"):
+            refresh_reviews(deepcopy(prior), bad)
+        panels = []
+        for p in board["projects"]:
+            w = p.get("mre_window_review", {})
+            if p["project_id"] in bad and not w["no_mre_in_reviewed_sources"]:
+                self.assertFalse(any(c["status"] == "NO_MRE_IN_REVIEWED_SOURCES" for c in p["cells"].values()))
+            for d in p.get("disclosure_details", []):
+                meta = d["evidence"]["metadata"]
+                self.assertTrue(meta["display_only"] and not meta["formal"] and not meta["mcda_eligible"])
+                if meta.get("oxide_rows"):
+                    panels.append(meta)
+                    self.assertFalse(any(c["entries"] for k, c in p["cells"].items() if k.startswith("el_")))
+        self.assertEqual([15], [len(t["oxide_rows"]) for t in panels])
+        self.assertEqual(["wt% in MREC", "wt% as % of TREO"], panels[0]["columns"])
+
+    def test_directory_needs_whole_tenure_and_original(self):
+        from research.census_recovery.disclosure_targets import directory_links
+        projects = {"a": {"cells": {"tenements": {"entries": [{"value": "EL 1234"}]}}}}
+        row = dict(role="discovery", projects=["a"])
+        obj = dict(name="Region", metadata={"dc.identifier.tenure": [{"value": "EL12345"}]},
+                   _links={"bundles": {"href": "https://example.org/bundles"}})
+        data = {"_embedded": {"searchResult": {"_embedded": {"objects": [{"_embedded": {"indexableObject": obj}}]}}}}
+        self.assertFalse(list(directory_links(row, data, projects)))
+        obj["metadata"]["dc.identifier.tenure"][0]["value"] = "EL1234"
+        self.assertEqual(["a"], next(directory_links(row, data, projects))[2])
+        row.update(role="bundles", title="Region")
+        self.assertFalse(list(directory_links(row, {"_embedded": {"bundles": [{"name": "THUMBNAIL"}]}}, projects)))
+
+    def test_request_cost_never_changes_project_binding(self):
+        from research.census_recovery.disclosure_targets import prioritize
+        rows = {i: dict(url=f"https://{i}.example.org/report.pdf", projects=[i]) for i in ("a", "b")}
+        groups = {i: dict(affected=["x"], operands={}) for i in rows}
+        groups["b"]["operands"] = {"x": ["y", "z"]}
+        self.assertEqual(["b"], prioritize(groups, rows, {})[0]["projects"])
+        prior = {"p": dict(role="pdf", url=rows["b"]["url"], receipt="x", size=9000000)}
+        self.assertEqual(["a"], prioritize(groups, rows, prior)[0]["projects"])
 
     def check_reconstruction(self, prior, board, summary, proof):
         from copy import deepcopy
