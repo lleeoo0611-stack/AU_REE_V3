@@ -342,7 +342,9 @@ def schedule(reader, pid, ed, pages, n, study, asset):
     if day > td["earliest_proven_public_date"] or td["source_sha256"] != h or val[-4:] < day[:4]:
         return
     if ROOT != U:
-        verify_intake(reader.cas, ed, z.board["cutoff"])
+        if td["cutoff"] > z.board["cutoff"]:
+            return
+        verify_intake(reader.cas, ed, td["cutoff"])
     proof = source_anchor(
         ed,
         **verify(reader, h, n, quote),

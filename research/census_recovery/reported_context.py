@@ -94,7 +94,7 @@ def passages(pid, fields, edition, view, cutoff):
 
     sha = edition["sha256"]
     td = edition["temporal_decision"]
-    if td["source_sha256"] != sha or td["status"] != "ELIGIBLE" or td["cutoff"] != cutoff:
+    if td["source_sha256"] != sha or td["status"] != "ELIGIBLE" or td["cutoff"] > cutoff:
         return []
     match = names(pid)
     found = []

@@ -31,7 +31,6 @@ from au_ree_v3.sources import ContentStore, validate_edition_proofs
 from zoneinfo import ZoneInfo
 
 ROOT = z.W / "descriptive"
-CUT = z.board["cutoff"]
 PROJECTS = z.registry
 KEYS = z.keys("descriptive")
 FIELD = defaultdict(set)
@@ -80,9 +79,9 @@ def names(i):
 
 
 def proof_day(t):
-    if not t or t["status"] != "ELIGIBLE" or t["cutoff"] > CUT:
+    if not t or t["status"] != "ELIGIBLE" or t["cutoff"] > z.board["cutoff"]:
         return {}
-    return publication_bound(TemporalDecision(**t), CUT)
+    return publication_bound(TemporalDecision(**t), z.board["cutoff"])
 
 
 def publication(editions):
@@ -93,7 +92,7 @@ def publication(editions):
             proof = validate_edition_proofs(z.store, ed, ZoneInfo("Asia/Taipei"))
             td = evaluate_temporal(
                 source_sha256=ed["sha256"],
-                cutoff=CUT,
+                cutoff=z.board["cutoff"],
                 observation_role="DOCUMENT",
                 publication_date=ed["publication_date"],
                 available_date=ed["available_date"],
@@ -116,7 +115,7 @@ def publication(editions):
                 candidates,
                 key=lambda q: (
                     not q["temporal_decision"]["publication_date"],
-                    q["temporal_decision"]["cutoff"] != CUT,
+                    q["temporal_decision"]["cutoff"] != z.board["cutoff"],
                     proof_day(q["temporal_decision"])["publication_sort_day"],
                     q["receipt_sha256"],
                 ),
@@ -151,7 +150,7 @@ def historical_studies():
                 continue
             proof = TemporalEvidence(h, "PUBLISHER_EDITION_RECORD", day, m["publisher_archive"], ref)
             stamp = evaluate_temporal(
-                source_sha256=h, cutoff=CUT, publication_date=day, observation_role="DOCUMENT", evidence=[proof]
+                source_sha256=h, cutoff=z.board["cutoff"], publication_date=day, observation_role="DOCUMENT", evidence=[proof]
             )
             results[i] = dict(
                 sha256=h,
@@ -245,7 +244,7 @@ def studies(i, p, raw, lines, page, record):
                 statement,
                 re.I,
             )
-            if match and match[2] <= CUT[:4]:
+            if match and match[2] <= z.board["cutoff"][:4]:
                 value = match[1] + " · " + match[2] + (" · 更新 " + match[3] if match[3] else "")
                 record(
                     "latest_study",
@@ -264,7 +263,7 @@ def studies(i, p, raw, lines, page, record):
             if not m or not j or not names(i).search(lines[j - 1]):
                 continue
             date = reported_calendar_date(m[2])
-            if date <= CUT:
+            if date <= z.board["cutoff"]:
                 record(
                     "latest_study",
                     m[1] + " · " + date,
@@ -283,7 +282,7 @@ def studies(i, p, raw, lines, page, record):
             s,
             re.I,
         )
-        if not match or not names(i).search(match[3]) or match[1] > CUT[:4]:
+        if not match or not names(i).search(match[3]) or match[1] > z.board["cutoff"][:4]:
             continue
         language = review_development_language(s)
         att = descriptive_value("development_stage", s)
@@ -492,7 +491,7 @@ def mineral_milestone(i, h, body, record):
         day = publication_calendar_date(date[0])
     except ValueError:
         return
-    if len(day) != 10 or day > CUT:
+    if len(day) != 10 or day > z.board["cutoff"]:
         return
     end = max(title.end(), issuer.end(), result.end(), action.end())
     stop = text.find(". ", end)
@@ -622,7 +621,7 @@ def activity(i, p, lines, record):
         for m in DATES.finditer(s):
             if explicit_exploration_event(m[0], s):
                 day = publication_calendar_date(m[0])
-                if day <= CUT:
+                if day <= z.board["cutoff"]:
                     record(
                         "development_stage",
                         "探勘（" + day + "）",
@@ -717,7 +716,7 @@ def issuer_news():
             stamp = evaluate_temporal(
                 source_sha256=h,
                 publication_date=tag[1],
-                cutoff=CUT,
+                cutoff=z.board["cutoff"],
                 observation_role="DOCUMENT",
                 acquired_at=e["acquired_at"],
                 evidence=[proof],
@@ -733,7 +732,7 @@ def issuer_news():
                     rule_id="R-BIND-DESCRIPTIVE",
                     sha256=h,
                     **cite,
-                    **publication_bound(stamp, CUT),
+                    **publication_bound(stamp, z.board["cutoff"]),
                     value=day,
                     candidate_value=day,
                     clause=dict(value=day),
@@ -789,7 +788,7 @@ def actual_activity(i, h, body, record):
         day = publication_calendar_date(match[0])
     except ValueError:
         return
-    if len(day) != 10 or day > CUT:
+    if len(day) != 10 or day > z.board["cutoff"]:
         return
     cut = match.end()
     head = text[:cut]

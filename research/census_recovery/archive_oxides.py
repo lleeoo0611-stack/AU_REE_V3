@@ -325,7 +325,10 @@ def run():
 
 
 def dated(ed, store, cutoff):
-    edition = verify_intake(store, ed, cutoff)
+    original = ed["temporal_decision"]["cutoff"]
+    if original > cutoff:
+        raise ValueError("Decision after study cutoff")
+    edition = verify_intake(store, ed, original)
     td = TemporalDecision(**edition["temporal_decision"])
     clock = publication_bound(td, cutoff)
     if not clock or not td.publication_date:
