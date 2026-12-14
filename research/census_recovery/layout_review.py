@@ -78,6 +78,15 @@ def visual_lines(hits):
                  for x in hits for b in [x["polygon"]])
 
 
+def scan_context(hits):
+    """OCR often drops word boundaries. A compact hit on a roadmap stays a document lead."""
+    text = re.sub("[^a-z0-9]+", "", "".join(box["text"].lower() for box in hits))
+    key = re.search("mineralresource|jorc|inferred|indicated", text)
+    element = re.search("treo|rareearth|reograde", text)
+    return dict(compact_cue=bool(key and element),
+                prospective_headline=bool(re.search("upcomingmilestones|plannedactivities|nextsteps", text[:160])))
+
+
 def screen(hits, aliases):
     """A cue only routes a page. It cannot establish column meaning or ownership."""
     from research.census_recovery.passage_relations import locate
@@ -211,7 +220,8 @@ def check_scans(workspace, store, folder):
             raw = (folder/f"{h}-{n}.json").read_bytes()
             if sha256(raw).hexdigest() != row["text_sha256"]:
                 raise ValueError("unbound scan")
-            yield dict(row, **screen(json.loads(raw), {i: names(i) for i in registered[h]}))
+            hits = json.loads(raw)
+            yield dict(row, **scan_context(hits), **screen(hits, {i: names(i) for i in registered[h]}))
 
 
 def main():
