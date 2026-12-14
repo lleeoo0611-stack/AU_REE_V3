@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import asdict, replace
-from datetime import date
+from datetime import datetime
 import gzip
 import json
 from pathlib import Path
@@ -10,14 +10,16 @@ import re
 
 from au_ree_v3.census_display_exports import as_json, digest
 from au_ree_v3.contracts.temporal import TemporalDecision
-from au_ree_v3.native_table_discovery import discover_page_rows
+from au_ree_v3.native_table_discovery import discover_page_rows, restore_native_rows
 from au_ree_v3.researcher_resource_rules import publication_bound
 
 RELEASE = re.compile(
     r"\b(?:ASX(?:\s*(?:&|and|/)\s*Media)?|Australian Securities Exchange)\s+"
     r"(?:announcement|release|notice)|\b(?:media release|publication date)\b", re.I)
-DAY = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)? (?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|"
-                 r"Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?) 20\d\d\b", re.I)
+MONTH = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|"
+                 r"Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
+DAY = re.compile(rf"\b(?:\d{{1,2}}(?:st|nd|rd|th)? {MONTH} 20\d\d|"
+                 rf"{MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? 20\d\d|20\d\d-\d\d-\d\d)\b", re.I)
 SUBSTANCE = re.compile(r"\b(?:TREO|MREO|NdPr|REO|(?:La2O3|CeO2|Pr6O11|Nd2O3|Sm2O3|Eu2O3|Gd2O3|Tb4O7|"
                        r"Dy2O3|Ho2O3|Er2O3|Tm2O3|Yb2O3|Lu2O3|Y2O3)|tonnage|tonnes|ore)\b", re.I)
 UNIT = re.compile(r"(?<![A-Za-z])(?:Mt|kt|ppm|tonnes|%)(?![A-Za-z])", re.I)
@@ -33,9 +35,18 @@ def folded(text):
     return " ".join(text.split())
 
 
+def explicit_day(label):
+    token = re.sub(r"(?i)(?<=\d)(?:st|nd|rd|th)\b|,", "", label)
+    for pattern in ("%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y"):
+        try:
+            return datetime.strptime(token, pattern).date().isoformat()
+        except ValueError:
+            continue
+    raise ValueError(label)
+
+
 def printed_notice(page):
     """Date and explicit release header on the cover, not a reporting period or referenced announcement."""
-    from au_ree_v3.development import publication_calendar_date
 
     head = [(n, folded(s)) for n, s in enumerate(page.splitlines(), 1) if s.strip()][:12]
     found = []
@@ -53,8 +64,7 @@ def printed_notice(page):
             if k == j and between.strip(" •:|/–—-"):
                 continue
             try:
-                day = publication_calendar_date(match[0])
-                date.fromisoformat(day)
+                day = explicit_day(match[0])
             except ValueError:
                 continue
             found.append(dict(day=day, page=1, line=pos, quote=label, release_line=n, release=line))
@@ -148,15 +158,16 @@ def grids(pages):
                 parents = previous[key]
                 if len(parents) == 1 and not EXCLUDE.search(title):
                     src = parents[0]
-                    if all(not v or v[0].lower() == w[0].lower() for v, w in zip(units, src["units"])):
+                    if (RESOURCE.search(src["title"]) and
+                            all(not v or v[0].lower() == w[0].lower() for v, w in zip(units, src["units"]))):
                         inherited = src
-                        units = src["units"]
+                        units = [u or old for u, old in zip(units, src["units"])]
             elif label and all(units) and not EXCLUDE.search(title):
-                current.setdefault(key, []).append(dict(page=pg, header=k+1, units=units, title=title))
+                current.setdefault(key, []).append(dict(page=pg, header=k+1, caption=start+1, units=units, title=title))
             rows = panel_rows(lines, k, terms, units)
             if rows:
                 yield dict(page=pg, line=k+1, header=folded(line), title=title, caption=start+1, rows=rows,
-                           inherited=inherited, units=units, resource=bool(RESOURCE.search(title) and not EXCLUDE.search(title)))
+                           inherited=inherited, units=units, resource=bool(inherited or RESOURCE.search(title) and not EXCLUDE.search(title)))
         previous = current
 
 
@@ -165,7 +176,7 @@ def native_rows(document):
     doc = replace(document, parse_cache=None)
     for pg in range(1, len(doc.pages) + 1):
         for row in discover_page_rows(doc, page=pg, include_classified=True):
-            yield dict(page=pg, caption=row.caption_line, line=row.row_line, strategy=row.strategy,
+            yield dict(native=asdict(row), page=pg, caption=row.caption_line, line=row.row_line, strategy=row.strategy,
                        cells=[dict(role=c.variable, unit=c.unit, species=c.chemical_basis, value=asdict(c.value),
                                    header=asdict(c.header) if c.header else None,
                                    unit_label=asdict(c.unit_label) if c.unit_label else None,
@@ -237,12 +248,12 @@ def joint(page, number):
 def study_role(text, match, plan, active):
     if not match:
         return "RATE_ONLY"
-    if re.search(r"(?i)\b(?:not|no|without|cancelled|abandoned|delayed|never)\b", text):
+    if re.search(r"(?i)\b(?:not|no|without|cancelled|abandoned|delayed|never|on hold|suspended|subject to)\b", text):
         return "QUALIFIED"
+    if active.search(text) and not re.search(r"(?i)\b(?:will|may|could|expected to)\b", text):
+        return "IN_PROGRESS"
     if plan.search(text):
         return "PLANNED"
-    if active.search(text):
-        return "IN_PROGRESS"
     if re.search(r"(?i)\b(?:completed|released|finalised|published)\b", text):
         return "COMPLETION_MENTION"
     return "UNRESOLVED"
@@ -255,14 +266,18 @@ def document_record(view, h, index, cutoff):
     pages = doc.pages
     clock = publication(h, view.editions[h], pages, cutoff)
     rows = list(native_rows(doc))
-    studies = []
+    studies, sections = [], []
     for p, page in enumerate(pages, 1):
-        for signal in joint(page, p):
+        current = list(joint(page, p))
+        for signal in current:
             signal["named_on_page"] = sorted(i for i, pp in index["aliases"].items() if p in pp)
             signal["named_in_passage"] = [i for i in signal["named_on_page"] if names(i).search(signal["quote"])]
             studies.append(signal)
+        if current and len(current[0]["named_on_page"]) == 1:
+            pid, = current[0]["named_on_page"]
+            sections.extend(dict(project=pid, **v) for v in study_sections(pid, page, p, current, names(pid)))
     tables = list(statements(rows, pages, index["aliases"]))
-    return dict(clock=clock, rows=rows, grids=list(grids(pages)), statements=tables, studies=studies)
+    return dict(clock=clock, rows=rows, grids=list(grids(pages)), statements=tables, studies=studies, sections=sections)
 
 
 def reconstruction_version():
@@ -270,7 +285,8 @@ def reconstruction_version():
     core = root.parents[1] / "src/au_ree_v3"
     paths = [Path(__file__), root / "forecast_scan.py", root / "reported_context.py",
              root / "descriptive_evidence.py", core / "native_table_discovery.py",
-             core / "researcher_resource_rules.py", core / "development.py"]
+             core / "researcher_resource_rules.py", core / "development.py", core / "resource_table_layout.py",
+             core / "resource_table_binding.py", core / "normalization.py"]
     return digest(as_json([digest(p.read_bytes()) for p in paths]))
 
 
@@ -281,15 +297,18 @@ def pack(store, record):
 def reconstruct(view, index, cutoff, jobs, revision):
     version = reconstruction_version()
     records = {}
+    view.evidence_refs = {}
     for h in sorted(index):
         clocks = sorted([r["receipt_sha256"], r["temporal_decision"]["decision_id"]] for r in view.editions[h])
         key = [version, revision, h, clocks, cutoff]
         obj, _ = jobs.run("document_evidence", key,
                           lambda: pack(jobs.store, document_record(view, h, index[h], cutoff)))
+        view.evidence_refs[h] = obj
         records[h] = json.loads(gzip.decompress(jobs.store.read(obj)))
     view.reconstruction = records
     links = list(connect(records))
-    return dict(schema="census-document-evidence-v1", documents=len(records), reader=version,
+    view.corroboration = corroboration(links)
+    return dict(schema="census-document-evidence-v2", documents=len(records), reader=version,
                 repeated_tables=pack(jobs.store, links), links=len(links))
 
 
@@ -326,3 +345,221 @@ def audit_derivations(projects, scoped, view, conflicts, jobs):
     from archive_projection import TARGETS, calculated, prerequisite
     rows = reconcile_derivations(projects, scoped, view, conflicts, TARGETS, calculated, prerequisite)
     return pack(jobs.store, rows)
+
+
+def corroboration(links):
+    """Index the other original locators for a unique named project, never its values."""
+    result = defaultdict(list)
+    for link in links:
+        if len(link["common_names"]) != 1:
+            continue
+        pid, = link["common_names"]
+        rows = link["witnesses"]
+        for r in rows:
+            if r["named_on_page"] != [pid]:
+                continue
+            for other in rows:
+                if other["sha256"] == r["sha256"] or other["named_on_page"] != [pid]:
+                    continue
+                result[pid, r["sha256"]].append(dict(page=r["page"], caption=r["line"],
+                    signature=link["signature"], other=[other[k] for k in ("sha256", "page", "line")]))
+    return result
+
+
+def projected_rows(view, h):
+    """Restore the parser's complete typed rows. An empty result is conclusive for this reader."""
+    record = getattr(view, "reconstruction", {}).get(h)
+    if record is None:
+        return None
+    native = restore_native_rows([r["native"] for r in record["rows"]])
+    if not record.get("grids"):
+        return native
+    return native + tuple(supplementary_rows(view.pages(h), record["grids"], native))
+
+
+def supplementary_rows(pages, panels, native):
+    """Require agreement with the native column reader, including for continuation headers."""
+    from au_ree_v3.resource_table_binding import classify_source_row, original_line_span, printed_unit
+    from au_ree_v3.native_table_discovery import NativeResourceRow
+
+    seen = {(r.physical_page, r.row_line) for r in native}
+    counts = defaultdict(int)
+    for panel in panels:
+        for row in panel["rows"]:
+            counts[panel["page"], row["line"]] += 1
+    for panel in panels:
+        if not panel["resource"] or not all(panel["units"]):
+            continue
+        pg, parent = panel["page"], panel["inherited"]
+        lines = pages[pg - 1].splitlines()
+        caption = (original_line_span(lines, panel["caption"], pg),)
+        if parent:
+            old = pages[pg - 2].splitlines()
+            caption = (original_line_span(old, parent["caption"], pg - 1),) + caption
+        first = panel["rows"][0]["line"]
+        for row in panel["rows"]:
+            key = pg, row["line"]
+            if key in seen or counts[key] != 1 or not CLASS.search(row["quote"]):
+                continue
+            cells = classify_source_row(lines, pg, key[1], panel["line"], first, caption)
+            if parent:
+                cells = continued_cells(cells, old, pg - 1, parent, row)
+            if (len(cells) == len(row["values"]) and len(cells) >= 2
+                    and all(c.header and c.variable and c.unit_label and c.value.text == val
+                            and c.unit == printed_unit(unit[0]) and c.header.text.casefold() == token.casefold()
+                            for c, (token, val, unit) in zip(cells, row["values"]))):
+                yield NativeResourceRow(pg, panel["caption"], key[1], "REPEATED_RESOURCE_GRID", cells)
+
+
+def continued_cells(cells, old, pg, parent, row):
+    """Use the same native classifier on the prior header only at identical horizontal positions."""
+    from au_ree_v3.resource_table_binding import classify_source_row, find_first_table_row
+
+    if not cells or len(cells) != len(row["values"]) or any(
+        c.reason not in {"HEADER_OR_UNIT_UNBOUND"} and not c.variable for c in cells
+    ):
+        return cells
+    first = find_first_table_row(old, pg, parent["header"], len(old) + 1)
+    if first > len(old) or not CLASS.search(old[first - 1]):
+        return cells
+    previous = classify_source_row(old, pg, first, parent["header"], first, cells[0].caption)
+    if len(previous) != len(cells):
+        return cells
+    from au_ree_v3.normalization import reported_interval
+    result = []
+    for current, prior in zip(cells, previous):
+        if (not prior.variable or not prior.unit_label or not prior.header or
+                current.value.end_column != prior.value.end_column or
+                (current.variable and (current.variable, current.unit) != (prior.variable, prior.unit))):
+            return cells
+        if current.variable:
+            result.append(current)
+        else:
+            _, low, high = reported_interval(current.value.text)
+            result.append(replace(current, variable=prior.variable, unit=prior.unit, header=prior.header,
+                                  unit_label=prior.unit_label, chemical_basis=prior.chemical_basis,
+                                  raw_rounding_interval=(format(low, "f"), format(high, "f")),
+                                  reason=prior.reason, layout_method="CONTINUED_TABLE_ORIGINAL_HEADER"))
+    return tuple(result)
+
+
+def field_pages(record, columns, index):
+    """Do not let a generic resource heading mark every missing oxide as disclosed."""
+    marks = {f: set(index["roles"].get("statement", ())) if not f.startswith("el_") else set()
+             for f in columns}
+    for row in record.get("rows", ()):
+        for f in columns:
+            if not f.startswith("el_") or any((c["species"] or "").lower() == f[3:] for c in row["cells"]):
+                marks[f].add(row["page"])
+    for panel in record.get("grids", ()):
+        if panel["resource"]:
+            for row in panel["rows"]:
+                for token, value, unit in row["values"]:
+                    key = "el_" + token.lower()
+                    if key in marks:
+                        marks[key].add(panel["page"])
+    return {f: sorted(pages) for f, pages in marks.items()}
+
+
+def routing(lane, idx, pid, record, default):
+    if default(lane, idx, pid):
+        return True
+    if lane == "table":
+        return bool(record.get("rows") or any(g["resource"] for g in record.get("grids", ())))
+    if lane in {"plans", "latest_study", "development_stage"}:
+        return any(pid in r["named_on_page"] for r in record.get("studies", ()))
+    return False
+
+
+def dispatch(scopes, domain, index, pid, view, default):
+    records = getattr(view, "reconstruction", {})
+    for lane, columns in sorted(domain.items()):
+        selected = [h for h in sorted(scopes) if routing(lane, index[h], pid, records.get(h, {}), default)]
+        # An index is a hint. If no edition matched, run the actual reader over
+        # every registered edition before classifying the absence of evidence.
+        for h in selected or sorted(scopes):
+            yield h, scopes[h], lane, columns
+
+
+def distinct_reason(reason):
+    """Repeated deliveries may already contain the same historical shortage sentence."""
+    return "".join(dict.fromkeys(re.findall(r"[^。]+。?", reason)))
+
+
+def named_section(text, pid, passages, alias):
+    """A single named project profile may support adjacent clauses, not unrelated portfolio text."""
+    if not passages or not any(r["named_on_page"] == [pid] for r in passages):
+        return
+    heading = alias.search(text[:175])
+    if not heading or not re.search(r"(?i)\b(?:rare earths?|REE|TREO)\b", text[:850]):
+        return
+    title = text[heading.start():heading.end()+70]
+    if not re.search(r"(?i)\b(?:project|WA|SA|NSW|NT|QLD|VIC|TAS)\b", title):
+        return
+    if not re.search(r"(?i)\b(?:project description|investment summary|project overview)\b", text[:1650]):
+        return
+    for signal in passages:
+        if signal["named_on_page"] != [pid] or not signal["study"]:
+            continue
+        quote = signal["quote"]
+        start = text.find(quote)
+        if start < heading.end() or start > 2400 or text.count(quote) != 1:
+            continue
+        excerpt = text[heading.start():start + len(quote)]
+        if re.search(r"(?i)\b(?:other projects?|adjacent|nearby|peers?|references|other deposits?|"
+                     r"compared (?:to|with)|abandoned|cancelled|on hold|withdrawn|previously)\b", excerpt):
+            continue
+        yield signal, excerpt, heading.start()
+
+
+def study_sections(project, page, number, records, alias):
+    """Keep the study, completion and any output statements distinct within the same source section."""
+    text = folded(page)
+    signals = [r for r in records if r["page"] == number]
+    for signal, excerpt, start in named_section(text, project, signals, alias):
+        end = start + len(excerpt)
+        linked = []
+        for reading in signals:
+            q = reading["quote"]
+            if not reading["annual"] or not reading["quantity"] or not reading["material"] or text.count(q) != 1:
+                continue
+            pos = text.index(q)
+            if q == signal["quote"] or (end <= pos <= end + 260 and not RESOURCE.search(text[end:pos])
+                                        and not any(r["study"] and r["quote"] in text[end:pos+len(q)] for r in signals)):
+                linked.append(reading)
+        yield dict(page=number, start=start, quote=excerpt, passage=signal,
+                   rates=linked, transfer_allowed=False)
+
+
+def binding_trace(row, audit, operands, scope, history, conflict):
+    """Distinguish broad page cues from actual readings, candidates and formula inputs."""
+    calc = audit.get("calculation", {})
+    missing = sorted(calc.get("missing", [key for key, values in operands.items() if not values]))
+    signals = audit["signals"]
+    gaps = sorted(h for h, x in history.items() if not x["available"])
+    if "selected" in audit:
+        gate = "selected"
+    elif conflict:
+        gate = "statement or value conflict"
+    elif row["category"] == "RULE_LIMIT":
+        gate = "existing description policy limit"
+    elif row["category"] == "ACCESS_BLOCK":
+        gate = "access restricted"
+    elif not scope:
+        gate = "no eligible project edition"
+    elif "mre_scope" in missing:
+        gate = "resource scope"
+    elif calc.get("rejected"):
+        gate = "calculation validation"
+    elif missing:
+        gate = "missing prerequisite"
+    elif audit["candidate_count"]:
+        gate = "selection or evidence validation"
+    elif not audit["readings"]:
+        gate = "no routed reading"
+    elif signals:
+        gate = "page cue without bound value"
+    else:
+        gate = "no field cue"
+    return dict(gate=gate, missing_inputs=missing, editions=len(scope), historical_gaps=gaps,
+                cue_sources=len({h for h, marks in signals if marks}), readers=len(audit["readings"]))

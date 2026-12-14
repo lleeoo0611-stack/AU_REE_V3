@@ -666,6 +666,88 @@ class PublisherEvidenceTests(unittest.TestCase):
 
 
 class EvidenceReconstructionTest(unittest.TestCase):
+    def test_date_formats_require_a_unique_literal_notice(self):
+        from research.census_recovery.evidence_links import printed_notice
+        for token in ("2 Mar 2026", "March 2nd, 2026", "2026-03-02"):
+            self.assertEqual("2026-03-02", printed_notice("ASX Release\n" + token)["day"])
+        for text in ("As at 2026-03-02", "ASX release\n2026-02-29",
+                     "ASX release\n2026-03-02\nMarch 3, 2026", "ASX release\n3/2/2026"):
+            self.assertIsNone(printed_notice(text))
+
+    def test_restore_complete_rows_without_rescanning_or_duplicate_measurements(self):
+        from types import SimpleNamespace
+        from au_ree_v3.documents import PDFDocument
+        from au_ree_v3.native_table_discovery import discover_page_rows
+        from research.census_recovery.evidence_links import native_rows, projected_rows, grids
+        text = ("Table 3: Example Mineral Resource\nClass       Tonnage      TREO\n"
+                "              Mt          ppm\nMeasured      11          410\nTotal         11          410")
+        document = PDFDocument("d" * 64, (text,), "synthetic")
+        expected = discover_page_rows(document, page=1, include_classified=True)
+        self.assertTrue(expected)
+        record = dict(rows=list(native_rows(document)), grids=list(grids([text])))
+        view = SimpleNamespace(reconstruction={"d": json.loads(json.dumps(record)), "blank": dict(rows=[])},
+                               pages=lambda h: (text,))
+        self.assertEqual(expected, projected_rows(view, "d"))
+        self.assertEqual((), projected_rows(view, "blank"))
+        self.assertIsNone(projected_rows(view, "other"))
+
+    def test_previous_page_requires_a_matching_printed_grid_and_typed_header(self):
+        from research.census_recovery.evidence_links import grids, supplementary_rows
+        first = ("Table 3: Example Mineral Resource\nClass       Tonnage      TREO\n"
+                 "              Mt          ppm\nMeasured      11          410")
+        next_page = "Table 3 continued\nClass       Tonnage      TREO\nInferred      12          510"
+
+        def read(a, b):
+            panels = list(grids([a, b]))
+            return [r for r in supplementary_rows([a, b], panels, []) if r.physical_page == 2]
+
+        row, = read(first, next_page)
+        self.assertEqual([("12", "Mt"), ("510", "ppm")], [(c.value.text, c.unit) for c in row.cells])
+        self.assertTrue(all(c.unit_label.physical_page == 1 and c.value.physical_page == 2 for c in row.cells))
+        for a, b in ((first.replace("Mineral Resource", "Ore Reserve"), next_page),
+                     (first.replace("410", "41"), next_page), (first, next_page.replace("3", "4")),
+                     (first, next_page.replace("Tonnage      TREO", "TREO      Tonnage")),
+                     (first, next_page.replace("continued", "continued reserves"))):
+            self.assertEqual([], read(a, b))
+
+    def test_reader_fallback_is_per_lane_and_generic_titles_do_not_mark_all_oxides(self):
+        from types import SimpleNamespace
+        from research.census_recovery.evidence_links import dispatch, field_pages, distinct_reason
+        index = {"a": {"roles": {"statement": [7]}}, "b": {"roles": {}}}
+        rec = {"rows": [{"page": 8, "cells": [{"species": "Nd2O3"}]}]}
+        opts = {"table": {"mre_scope", "el_nd2o3", "el_ceo2"}, "plans": {"planned_start"}}
+        signals = field_pages(rec, opts["table"], index["a"])
+        self.assertEqual(signals, {"mre_scope": [7, 8], "el_nd2o3": [8], "el_ceo2": []})
+        requests = dispatch(dict.fromkeys(index), opts, index, "p", SimpleNamespace(reconstruction={"b": rec}),
+                            lambda lane, idx, pid: False)
+        self.assertEqual([(h, k) for h, ed, k, cols in requests], [("a", "plans"), ("b", "plans"), ("b", "table")])
+        self.assertEqual("缺少文件。缺品位。", distinct_reason("缺少文件。" * 8 + "缺品位。"))
+
+    def test_section_requires_one_named_profile_and_keeps_separate_rates(self):
+        from research.census_recovery.evidence_links import study_sections
+        import re
+        text = "Example Project REE investment summary. DFS is underway. We will produce 20 tpa of MREC."
+        rows = [dict(page=3, quote=q, named_on_page=["p"], study=s, annual=r, quantity=r, material=r)
+                for q, s, r in (("DFS is underway.", "DFS", None), ("We will produce 20 tpa of MREC.", None, "tpa"))]
+
+        def read(body, records):
+            return list(study_sections("p", body, 3, records, re.compile("Example")))
+
+        group, = read(text, rows)
+        self.assertEqual(group["rates"], [rows[1]])
+        self.assertFalse(group["transfer_allowed"])
+        self.assertFalse(read(text, [dict(r, named_on_page=["p", "x"]) for r in rows]))
+        self.assertFalse(read(text.replace("summary", "summary near other projects"), rows))
+        self.assertFalse(read(text.replace("REE", "gold"), rows))
+
+    def test_corroboration_only_attaches_unique_locators(self):
+        from research.census_recovery.evidence_links import connect, corroboration
+        row = dict(signature="same", page=2, line=4, named_on_page=["p"])
+        records = {"a": dict(statements=[row]), "b": dict(statements=[dict(row, page=5)])}
+        self.assertEqual(corroboration(connect(records))["p", "a"][0]["other"], ["b", 5, 4])
+        records["b"]["statements"][0].update(named_on_page=["p", "other"])
+        self.assertFalse(corroboration(connect(records)))
+
     def test_notice_needs_an_unambiguous_release(self):
         from research.census_recovery.evidence_links import printed_notice
 

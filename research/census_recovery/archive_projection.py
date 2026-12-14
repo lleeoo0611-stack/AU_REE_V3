@@ -323,10 +323,11 @@ from au_ree_v3.census_field_binding import coordinate_leads
 from descriptive_run import HINTS, selection, collect, as_entry
 from descriptive_evidence import clean, names
 from forecast_scan import FIELDS, START
+from evidence_links import binding_trace, dispatch, distinct_reason, projected_rows, field_pages
 
 def read_descriptors(pid, edition, survey, fields):
     from archive_attributes import check
-    from study_reuse import sentence_records, add
+    from study_reuse import sentence_records, add, section_completion
 
     h = edition["sha256"]
     pages = survey.pages(h)
@@ -335,6 +336,10 @@ def read_descriptors(pid, edition, survey, fields):
     for field in fields:
         reader["coverage"][pid, field][h] = dict(role_pages=[], name_and_role_pages=[])
     collect(h, pid, edition, pages, reader, requested=fields)
+    if "latest_study" in fields:
+        for section in getattr(survey, "reconstruction", {}).get(h, {}).get("sections", ()):
+            if section["project"] == pid and (candidate := section_completion(section)):
+                add(primary, pid, "latest_study", edition, survey, *candidate)
     for field in sorted(fields):
         if field in ("deposit_type", "development_stage"):
             check(pid, field, edition, survey, None, primary)
@@ -385,10 +390,14 @@ def read_table(pid, edition, survey, fields, index, cache):
         for hit in report["candidates"]:
             if REE.search(hit["context_quote"]) and pat[pid].search(hit["context_quote"]):
                 facts["mre_status"].append(hit["entry"])
-    for f, value, a, extra in native_resource_facts(z.registry[pid], edition, survey, td):
+    record = getattr(survey, "reconstruction", {}).get(h, {})
+    rows = projected_rows(survey, h)
+    audit.update(native_rows=len(rows) if rows is not None else None,
+                 corroboration=getattr(survey, "corroboration", {}).get((pid, h), []))
+    for f, value, a, extra in native_resource_facts(z.registry[pid], edition, survey, td, discovered_rows=rows):
         if f in fields and survey.witness(h, a["page"], a["quote"]):
             facts[f].append(entry(value, "AS_REPORTED_RESOURCE", a, **extra))
-    return dict(options=facts, signals=index["roles"].get("statement", []), audit=audit)
+    return dict(options=facts, signals=field_pages(record, fields, index), audit=audit)
 
 def read_species(pid, edition, survey, fields, index):
     from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
@@ -421,6 +430,9 @@ def read_plan(pid, ed, survey, fields):
 
     h = ed["sha256"]
     record = inspect(survey, ed, h)
+    sections = [s for s in getattr(survey, "reconstruction", {}).get(h, {}).get("sections", ())
+                if s["project"] == pid]
+    record["study_mentions"] = sorted(set(record["study_mentions"]) | {s["page"] for s in sections})
     choices, other = collect(pid, fields, survey, {h: ed}, {h: record})
     cells = z.pr[pid]["cells"]
     if START in fields:
@@ -432,7 +444,8 @@ def read_plan(pid, ed, survey, fields):
             if asset and (item := schedule(survey, pid, ed, pages, n, study, asset[0])):
                 choices[START].append(item)
     return dict(
-        options=choices, signals={k: len(v) for k, v in record["hits"].items()}, secondary=len(other)
+        options=choices, signals={k: len(v) for k, v in record["hits"].items()}, secondary=len(other),
+        section_rates=[(s["page"], s["passage"]["role"], len(s["rates"])) for s in sections]
     )
 
 def read_point(pid, ed, survey):
@@ -570,32 +583,33 @@ def read_project(pid, fields, scopes, index, rules, jobs, survey, cache):
     """Only a new edition or a change to its reader runs a document check."""
     domain = group_fields(fields)
     options, signals, refs = defaultdict(list), defaultdict(list), defaultdict(list)
-    for h, ed in sorted(scopes.items()):
-        for lane, columns in sorted(domain.items()):
-            if not routed(lane, index[h], pid):
-                continue
-            deps = [
-                z.pr[pid]["cells"][f]
-                for f in {"plans": ("latest_study", "product"), "species": ("mre_scope",)}.get(lane, ())
-            ]
-            params = [pid, ed, sorted(columns), rules[lane], digest(as_json(deps))]
-            if ed["temporal_decision"]["cutoff"] != z.board["cutoff"]:
-                params.append(z.board["cutoff"])
-            if lane in ("table", "species"):
-                roles = index[h]["roles"]
-                params.append([roles.get(k) for k in (("oxide",) if lane == "species" else ("statement", "oxide"))])
-                if lane == "table" and "mre_status" in columns:
-                    params.append(index[h]["aliases"].get(pid))
-            row, ref = jobs.run(
-                lane, params, lambda: extract(lane, pid, ed, survey, columns, index[h], cache)
-            )
-            for f in sorted(columns):
-                refs[f].append(ref)
-                options[f].extend(row["options"].get(f, []))
-                marks = row["signals"]
-                marks = marks.get(f) if isinstance(marks, dict) else marks
-                if marks:
-                    signals[f].append([h, marks])
+    for h, ed, lane, columns in dispatch(scopes, domain, index, pid, survey, routed):
+        deps = [
+            z.pr[pid]["cells"][f]
+            for f in {"plans": ("latest_study", "product"), "species": ("mre_scope",)}.get(lane, ())
+        ]
+        params = [pid, ed, sorted(columns), rules[lane], digest(as_json(deps))]
+        if lane in {"table", "plans", "latest_study", "development_stage"} and hasattr(survey, "evidence_refs"):
+            params.append(survey.evidence_refs[h])
+            if lane == "table":
+                params.append(digest(as_json(survey.corroboration.get((pid, h), []))))
+        if ed["temporal_decision"]["cutoff"] != z.board["cutoff"]:
+            params.append(z.board["cutoff"])
+        if lane in ("table", "species"):
+            roles = index[h]["roles"]
+            params.append([roles.get(k) for k in (("oxide",) if lane == "species" else ("statement", "oxide"))])
+            if lane == "table" and "mre_status" in columns:
+                params.append(index[h]["aliases"].get(pid))
+        row, ref = jobs.run(
+            lane, params, lambda: extract(lane, pid, ed, survey, columns, index[h], cache)
+        )
+        for f in sorted(columns):
+            refs[f].append(ref)
+            options[f].extend(row["options"].get(f, []))
+            marks = row["signals"]
+            marks = marks.get(f) if isinstance(marks, dict) else marks
+            if marks:
+                signals[f].append([h, marks])
     return options, signals, refs
 
 
@@ -802,40 +816,6 @@ def review_reason(row, scope, leads, history, signals, index, pid):
     return row["reason"]
 
 
-def binding_trace(row, audit, operands, scope, history, conflict):
-    """Distinguish broad page cues from actual readings, candidates and formula inputs."""
-    calc = audit.get("calculation", {})
-    missing = sorted(calc.get("missing", [key for key, values in operands.items() if not values]))
-    signals = audit["signals"]
-    gaps = sorted(h for h, x in history.items() if not x["available"])
-    if "selected" in audit:
-        gate = "selected"
-    elif conflict:
-        gate = "statement or value conflict"
-    elif row["category"] == "RULE_LIMIT":
-        gate = "existing description policy limit"
-    elif row["category"] == "ACCESS_BLOCK":
-        gate = "access restricted"
-    elif not scope:
-        gate = "no eligible project edition"
-    elif "mre_scope" in missing:
-        gate = "resource scope"
-    elif calc.get("rejected"):
-        gate = "calculation validation"
-    elif missing:
-        gate = "missing prerequisite"
-    elif audit["candidate_count"]:
-        gate = "selection or evidence validation"
-    elif not audit["readings"]:
-        gate = "no routed reading"
-    elif signals:
-        gate = "page cue without bound value"
-    else:
-        gate = "no field cue"
-    return dict(gate=gate, missing_inputs=missing, editions=len(scope), historical_gaps=gaps,
-                cue_sources=len({h for h, marks in signals if marks}), readers=len(audit["readings"]))
-
-
 def process_board(parent, work, editions, index, rules, jobs, view, cache):
     from oxide_exclusions import conflicting_entries
     from descriptive_run import NEED
@@ -961,7 +941,7 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
                 reason = NEED[field]
             ev["trace"] = binding_trace(row, ev, operands, scope, history, conflicts.get(key))
             reviewed[key] = dict(
-                project_id=pid, column_id=field, lane=row["group"], reason=reason, evidence=ev
+                project_id=pid, column_id=field, lane=row["group"], reason=distinct_reason(reason), evidence=ev
             )
     if hasattr(view, "reconstruction"):
         from evidence_links import audit_derivations

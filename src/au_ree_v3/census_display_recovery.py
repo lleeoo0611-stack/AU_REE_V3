@@ -784,13 +784,13 @@ def record_rule_measurement(record, field, item, value, proof, fields):
         }
 
 
-def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None):
+def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None, discovered_rows=None):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     yield from archived_rns_indicated_facts(edition, temporal)
     digest = edition["sha256"]
     document = survey.document(digest)
     yield from heavy_mineral_context(project, edition, temporal, document)
-    for row in survey.native_rows(digest, include_classified=True):
+    for row in survey.native_rows(digest, include_classified=True) if discovered_rows is None else discovered_rows:
         caption = row.cells[0].caption
         scope, area_scope = scoped_resource_layout(document, row, caption, project)
         if not scope:

@@ -24,6 +24,19 @@ def document(*pages):
     return PDFDocument("a" * 64, tuple("\n".join(page) for page in pages), "synthetic")
 
 
+class AdjacentTableTests(unittest.TestCase):
+    def test_following_resource_caption_cannot_capture_a_reserve_total(self):
+        title = "Table 2: Example Mineral Resource Estimate"
+        reserve = BODY[-1].replace("45", "20")
+        for first in ("Table 1: Example Ore Reserves", "Table 1"):
+            page = document((first, HEADER, BODY[0].replace("Measured", "Probable"), reserve,
+                             title, HEADER, *BODY))
+            rows = discover_page_rows(page, page=1, include_classified=True)
+            self.assertEqual([row.row_line for row in rows if row.row_line in (4, 8)], [8])
+        trailing = discover_page_rows(document((HEADER, *BODY, title)), page=1)
+        self.assertEqual([r.row_line for r in trailing], [3])
+
+
 class LegacySourceLaneTests(unittest.TestCase):
     def test_repeated_marker_requires_a_unique_original_block(self):
         text = ("Example issue heading", "", "Example issue published its Scoping Study", "as approved.")

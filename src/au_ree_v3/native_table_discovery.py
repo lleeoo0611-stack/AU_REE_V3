@@ -298,6 +298,13 @@ def _trailing(local, page, caption_line, start):
     totals = [line for line in range(earliest, caption_line) if _total_row(local[line - 1], page, line)]
     if not totals or caption_line - totals[-1] > _MAX_CAPTION_GAP:
         return ()
+    # A heading underneath a resource grid must not claim the preceding
+    # reserves table. The previous caption is outside the body search window.
+    if start > 1 and re.search(r"\b(?:reserves?|exploration targets?)\b", local[start - 2], re.I):
+        return ()
+    if any(re.search(r"^\s*(?:proved|proven|probable|ore reserves?)\b", line, re.I)
+           for line in local[earliest - 1:totals[-1]]):
+        return ()
     headings = [line for line in range(earliest, totals[-1])
                 if _HEADER_CLASS.search(local[line - 1]) and len(layout_line_spans(local[line - 1], page, line)) >= 2]
     result = []
@@ -320,11 +327,11 @@ def discover_page_rows(document: PDFDocument, *, page: int, include_classified: 
     return document.cached_view(
         DISCOVERY_RULE, {"page": page, "layout_fingerprint": parser, "include_classified": include_classified},
         lambda: _discover_rows(local, document, page, include_classified),
-        lambda rows: [asdict(row) for row in rows], _restored_rows,
+        lambda rows: [asdict(row) for row in rows], restore_native_rows,
     )
 
 
-def _restored_rows(payload):
+def restore_native_rows(payload):
     return tuple(NativeResourceRow(
         **{**row, "cells": tuple(CellBinding.from_cache_payload(cell) for cell in row["cells"]),
            "context_anchors": tuple(Span(**span) for span in row["context_anchors"])},

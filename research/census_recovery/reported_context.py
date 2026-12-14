@@ -124,6 +124,8 @@ def passages(pid, fields, edition, view, cutoff):
                     role, value, distance = hit
                     found.append(dict(field=field, role=role, term=value, distance=distance,
                                       page=number, start=line.index(quote), quote=quote, sha256=sha))
+    from study_reuse import linked_context
+    found.extend(linked_context(pid, fields, edition, view))
     return found
 
 
@@ -190,6 +192,8 @@ def review(pid, fields, scope, index, view, cutoff, rules, jobs, history):
         if pid not in index[h]["aliases"]:
             continue
         key = [pid, cutoff, targets, h, ed["temporal_decision"]["decision_id"], rules["context"]]
+        if hasattr(view, "evidence_refs"):
+            key.append(view.evidence_refs[h])
         hits, ref = jobs.run("passages", key, lambda: passages(pid, targets, ed, view, cutoff))
         for fact in hits:
             if fact["role"] not in allowed[fact["field"]]:

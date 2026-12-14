@@ -376,3 +376,71 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def section_completion(section):
+    """Apply the existing dated study rule to the assertion, retaining the full named section."""
+    signal = section["passage"]
+    if signal["role"] != "COMPLETION_MENTION":
+        return
+    quote = signal["quote"]
+    term = STUDY_RELEASE.search(quote)
+    typed = descriptive_value(STUDY, quote)
+    if not term or not typed:
+        return
+    token = DATES.match(quote, term.end())
+    if not token:
+        return
+    try:
+        day = reported_calendar_date(token[0])
+    except ValueError:
+        return
+    if day:
+        return (cite(section["page"], section["start"], section["quote"]), "DATED_COMPLETED_STUDY",
+                typed["value"] + " · " + day, "同一專案章節明示研究成果及完成日期。",
+                dict(completed=day, meaning=typed, assertion=quote))
+
+
+def linked_context(pid, fields, ed, view):
+    """A study in progress and a proposed product are only display context."""
+    from reported_context import ACTIVE, PRODUCT, PROPOSE, UNRELATED, PLAN, STUDY as STUDY_TERM
+    from forecast_scan import ANNUAL
+
+    sha = ed["sha256"]
+    record = getattr(view, "reconstruction", {}).get(sha, {})
+    for group in record.get("sections", ()):
+        if group["project"] != pid:
+            continue
+        passage = group["passage"]
+        if passage["role"] == "QUALIFIED":
+            continue
+        body = passage["quote"]
+        source = group["quote"]
+        base = dict(page=group["page"], start=group["start"], sha256=sha, distance=len(source))
+        if STAGE in fields and not UNRELATED.search(body):
+            # A completed PFS and an ongoing DFS can share one sentence. Only
+            # accept an explicit subject and its own present-tense predicate.
+            active = [m for m in STUDY_TERM.finditer(body)
+                      if re.match(r"(?i)^\s*(?:\([A-Z]{3}\)\s*)?(?:is|remains)\s+(?:under ?way|in progress)\b",
+                                  body[m.end():]) and not re.search(r"(?i)\b(?:DFS|BFS|PFS)\b", m[0])]
+            if len(active) == 1 and ACTIVE.search(body) and not re.search(
+                r"(?i)\b(?:other|proposed|suspended|might|may|would|expected to|prior)\b", body
+            ):
+                yield dict(base, quote=source, field=STAGE, term=active[0][0], role="STUDY_IN_PROGRESS")
+        if "product" not in fields or len(group["rates"]) != 1:
+            continue
+        rate, = group["rates"]
+        text = rate["quote"]
+        product = PRODUCT.search(text)
+        action = PROPOSE.search(text)
+        if not product or not action or not PLAN.search(text) or UNRELATED.search(text):
+            continue
+        if len(PRODUCT.findall(text)) != 1 or len(ANNUAL.findall(text)) != 1:
+            continue
+        if not 0 <= product.start() - action.end() <= 60 or rate["quantity"] not in text[action.end():product.start()]:
+            continue
+        page = clean(view.pages(sha)[group["page"] - 1])
+        end = page.find(text) + len(text)
+        quote = page[group["start"]:end]
+        if quote.startswith(source) and page.count(quote) == 1:
+            yield dict(base, quote=quote, field="product", term=product[0], role="PROPOSED_PRODUCT")

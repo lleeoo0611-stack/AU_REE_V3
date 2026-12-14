@@ -312,6 +312,10 @@ def policies(overrides):
 
     def stamp(k, topic, *files):
         paths = shared + [policy / (topic + ".json"), *files]
+        if k in {"table", "plans", "latest_study", "development_stage", "context"}:
+            paths.append(root / "evidence_links.py")
+        if k == "context":
+            paths.append(root / "study_reuse.py")
         for path in tuple(paths):
             if path.parent == policy:
                 for record in json.loads(path.read_bytes()).get("effective_inputs", []):
@@ -377,6 +381,7 @@ def policies(overrides):
         table=stamp(
             "table",
             "resource_selection_v1",
+            code / "native_table_discovery.py",
             code / "census_resource_review.py",
             code / "census_display_recovery.py",
         ),
