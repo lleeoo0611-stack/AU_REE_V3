@@ -528,6 +528,9 @@ def fill(args):
     jobs = Checkpoints(root)
     parent, work, proof = frozen(f"r{args.round - 1}", jobs.store)
     projects = project(deepcopy(parent))
+    if getattr(args, "targeted", False):
+        from disclosure_targets import seal
+        seal(args, root, parent, projects, jobs.store, work)
     editions, rejected, binding, target = study_inventory(args, root, parent, projects, jobs.store)
     rules = policies(z.read(args.rules) if args.rules else {})
     state = z.survey, z.pr, z.store, z.editions, z.board
@@ -547,6 +550,10 @@ def fill(args):
                 reconstruction = reconstruct(view, index, target["cutoff"], jobs, revision)
                 z.save(root / "reconstruction.json", dict(schema=reconstruction["schema"]))
             revisions = review_updates(args.round, parent, editions, index, rules, jobs, view, cache)
+            target_pin = root / "intake/targeted.json"
+            if target_pin.exists():
+                from disclosure_targets import activate
+                activate(target_pin, parent, view, jobs.store, rules)
             gains, reviewed = process_board(target, work, editions, index, rules, jobs, view, cache)
             captures = {
                 p.name: jobs.store.put(p.read_bytes()) for p in sorted((root / "intake").glob("*.json"))
@@ -568,6 +575,8 @@ def fill(args):
             )
             if reconstruction:
                 inputs["reconstruction"] = dict(reconstruction, derivations=view.derivations)
+            if hasattr(view, "details"):
+                inputs["disclosure_details"] = jobs.store.put(as_json(view.details))
             delivery = finalize(
                 root, args.round, parent, work, proof, gains, reviewed, jobs, inputs, started
             )
@@ -630,6 +639,7 @@ def cli():
     parser.add_argument("--rules", type=Path)
     parser.add_argument("--advance", help="SHA-256 of a closed PDF capture list in this workspace CAS")
     parser.add_argument("--editions", type=Path, action="append", default=[])
+    parser.add_argument("--targeted", action="store_true", help="Collect and seal targeted public editions once")
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--catalogue", action="append", default=[])
     args = parser.parse_args()

@@ -64,7 +64,7 @@ def add(P, queue, routes, u, pids, role, code="", title="", instant="", parent_s
         item["refs"].append(ref)
 
 
-def acquire(inputs, stage, timeout=14):
+def acquire(inputs, stage, timeout=14, *, fetch=None):
     cutoff, C, queue, editions, routes, restricted, save, held, limit, bucket = inputs
     profile = SimpleNamespace(timezone=ZONE, research_cutoff=date.fromisoformat(cutoff))
     prior = C.prior_captures()
@@ -79,7 +79,7 @@ def acquire(inputs, stage, timeout=14):
     for item, resp in zip(
         plans,
         public_responses(
-            plans, "GET", 5, timeout, limit * 1024 * 1024, fetch_public, restricted_hosts=restricted
+            plans, "GET", 5, timeout, limit * 1024 * 1024, fetch or fetch_public, restricted_hosts=restricted
         ),
         strict=True,
     ):

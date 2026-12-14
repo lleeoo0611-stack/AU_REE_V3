@@ -158,7 +158,7 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
         old = Counter(c["status"] for pr in parent["projects"] for c in pr["cells"].values())
         new = Counter(c["status"] for pr in candidate["projects"] for c in pr["cells"].values())
         if (
-            new["PRESENT"] - old["PRESENT"] != len(gains)
+            new["PRESENT"] - old["PRESENT"] != len(gains) - result["reopened"]
             or old["NOT_APPLICABLE"] != new["NOT_APPLICABLE"]
             or len(work) - len(gains) != sum(result["remaining"].values())
         ):
@@ -166,14 +166,14 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
         book = openpyxl.load_workbook(out / f"census_fill_{tag}.xlsx", read_only=True, data_only=True)
         sizes = {s.title: s.max_row - 1 for s in book}
         book.close()
+        delta = z.read(out / f"census_evidence_{tag}.json.gz")
         expected = {
             "逐格結果": len(work),
             "本輪回查": len(work),
             "剩餘受阻": len(work) - len(gains),
             "新增值": len(gains),
             "原件證據": len(gains),
-            "版本異動": len(gains) + len({r["project_id"] for r in z.read(
-                out / f"census_evidence_{tag}.json.gz").get("count_extensions", [])}),
+            "版本異動": len(delta["changes"]) + len({r["project_id"] for r in delta.get("count_extensions", [])}),
         }
         if any(sizes[k] != n for k, n in expected.items()):
             raise ValueError("workbook ledger", sizes, expected)

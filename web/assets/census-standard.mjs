@@ -298,6 +298,29 @@ function evidenceItem(parent, item) {
   if (item.input_observation_ids?.length) element("p", item.input_observation_ids.join(" · "), card);
 }
 
+function disclosureDetails(panel, rows) {
+  if (!rows?.length) return;
+  const more = element("details", null, panel);
+  more.dataset.section = "disclosures";
+  element("summary", "原件摘錄與產品組成 · " + rows.length + " 筆", more);
+  element("p", "摘錄可能提及其他礦床、儲量或試驗。僅供核對原文，不計入格數、資源估算或排名。", more);
+  for (const item of rows) {
+    evidenceItem(more, item);
+    const meta = item.evidence.metadata;
+    if (!meta?.oxide_rows) continue;
+    const table = element("table", null, more);
+    element("caption", "混合碳酸稀土產品 · TREO " + meta.total_in_mrec + " wt% · 非原礦品位", table);
+    const head = element("tr", null, element("thead", null, table));
+    for (const label of ["氧化物", ...meta.columns]) element("th", label, head).scope = "col";
+    const body = element("tbody", null, table);
+    for (const [species, values] of Object.entries(meta.oxide_rows)) {
+      const row = element("tr", null, body);
+      element("th", species, row).scope = "row";
+      for (const value of values) element("td", value, row);
+    }
+  }
+}
+
 function showEvidence(project, column) {
   get("drawer-title").textContent = `${project.name} · ${column.label_zh}`;
   const panel = get("drawer-content");
@@ -384,6 +407,7 @@ function showEvidence(project, column) {
       link.rel = "noopener noreferrer";
     }
   }
+  if (["mre_status", "notes", "product"].includes(column.id)) disclosureDetails(panel, project.disclosure_details);
   const extra = column.id === "mre_status" ? project.mre_details : column.id === "notes" ? project.review : [];
   if (extra.length) {
     const more = element("details", null, panel);

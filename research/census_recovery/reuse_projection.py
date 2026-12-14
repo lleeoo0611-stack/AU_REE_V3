@@ -137,6 +137,7 @@ def apply(doc, work, gains, review, *, store=None, predecessor="R343"):
                 projects[i]["mre_window_review"] = window["window"]
             d["recheck"] = review[k]
             d["reason"] = review[k]["reason"]
+            d["display_status"] = projects[i]["cells"][f]["status"]
         else:
             d["reason"] = f"沿用 {predecessor} · " + d["reason"]
         if k not in gains:
@@ -215,12 +216,13 @@ def reconcile(board, previous, work, gains, extras):
     diff = list(changes(board, gains, {}, old))
     if {tuple(x[-2:]) for x in diff} != allowed:
         raise ValueError("unexpected change set")
+    expired = {key(x) for x in extras if x.get("action") == "ARCHIVE_REVIEW"}
     for i, p in old.items():
         for f, c in p["cells"].items():
             current = new[i]["cells"][f]
-            if c["entries"] != current["entries"][: len(c["entries"])]:
+            if (i, f) not in expired and c["entries"] != current["entries"][: len(c["entries"])]:
                 raise ValueError("old evidence lost", i, f)
-            if (i, f) not in gains and c["status"] != current["status"]:
+            if (i, f) not in allowed and c["status"] != current["status"]:
                 raise ValueError("status changed", i, f)
     formal = Counter(formal_keys(previous))
     if (
