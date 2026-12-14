@@ -24,6 +24,12 @@ th { background: #dcebe0; }
 thead { position: sticky; top: 0; z-index: 2; }
 .pin { position: sticky; left: 0; width: 11rem; max-width: 11rem; background: #e9f2e9; z-index: 1; }
 thead .pin { z-index: 3; }
+#grid td:not(.pin) { max-width: 18rem; }
+#grid td button { max-width: 17rem; white-space: normal; overflow-wrap: anywhere; scroll-margin-left: 12rem; }
+@media (max-width: 36rem) {
+  #grid .pin { width: 7rem; max-width: 7rem; overflow-wrap: anywhere; }
+  #grid td:not(.pin), #grid td button { max-width: 11rem; scroll-margin-left: 8rem; }
+}
 td button, th button { text-align: left; border: 0; background: transparent; padding: .25rem; }
 td button[data-status]:not([data-status="PRESENT"]) { color: #45594e; }
 #drawer { margin: 0 0 0 auto; max-height: 100%; height: 100%; box-sizing: border-box;

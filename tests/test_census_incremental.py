@@ -740,6 +740,16 @@ class EvidenceReconstructionTest(unittest.TestCase):
         self.assertFalse(read(text.replace("summary", "summary near other projects"), rows))
         self.assertFalse(read(text.replace("REE", "gold"), rows))
 
+    def test_interleaved_tables_are_held_out_of_selection(self):
+        from au_ree_v3.census_display_statement_context import single_resource_panel
+
+        heading = "Table 3: Mineral resources"
+        self.assertTrue(single_resource_panel(heading, "TOTAL 12.3  0.5  61500"))
+        for title, row in ((heading, "TOTAL 5.46 1.35 0.36 TOTAL 2.42 0.57 0.30 13,802"),
+                           (heading, "Total 2.2 1.1  Table 9: other deposit"),
+                           (heading + " Table 10: resources", "TOTAL 3.19 0.52")):
+            self.assertFalse(single_resource_panel(title, row))
+
     def test_portfolio_card_requires_project_state_and_company_together(self):
         from types import SimpleNamespace
         from research.census_recovery.evidence_links import profile_heading

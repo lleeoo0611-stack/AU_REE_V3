@@ -382,6 +382,7 @@ def policies(overrides):
             "table",
             "resource_selection_v1",
             code / "native_table_discovery.py",
+            code / "census_display_statement_context.py",
             code / "census_resource_review.py",
             code / "census_display_recovery.py",
         ),

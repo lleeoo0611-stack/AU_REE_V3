@@ -358,6 +358,7 @@ def read_descriptors(pid, edition, survey, fields):
 
 def read_table(pid, edition, survey, fields, index, cache):
     from au_ree_v3.census_resource_review import assess_mre
+    from au_ree_v3.census_display_statement_context import single_resource_panel
     from au_ree_v3.census_binding_resources import BlankPageOCR
     from disclosure_review import model
     from disclosure_positions import REE, pat
@@ -394,6 +395,13 @@ def read_table(pid, edition, survey, fields, index, cache):
                 facts["mre_status"].append(hit["entry"])
     record = getattr(survey, "reconstruction", {}).get(h, {})
     rows = projected_rows(survey, h)
+    if rows:
+        pages = survey.pages(h)
+        held = [(r.physical_page, r.row_line) for r in rows
+                if not single_resource_panel(pages[r.physical_page-1].splitlines()[r.caption_line-1],
+                                             pages[r.physical_page-1].splitlines()[r.row_line-1])]
+        audit["mixed_panels"] = held
+        rows = tuple(r for r in rows if (r.physical_page, r.row_line) not in held)
     audit.update(native_rows=len(rows) if rows is not None else None,
                  corroboration=getattr(survey, "corroboration", {}).get((pid, h), []))
     for f, value, a, extra in native_resource_facts(z.registry[pid], edition, survey, td, discovered_rows=rows):
