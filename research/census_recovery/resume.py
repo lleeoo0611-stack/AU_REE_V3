@@ -594,7 +594,12 @@ def fill(args):
             empty_layers=sum(len(r["roles"].get("empty", [])) for r in index.values()),
             unparsed=sorted(h for h, r in index.items() if not r["pages"]),
         )
+        if target_pin.exists() and "previous_inputs_sha256" in inputs:
+            from disclosure_targets import intake_metrics
+            metrics["targeting"] = intake_metrics(z.read(target_pin), inputs, jobs.store, index, gains)
         z.save(root / "runs" / f"{time.time_ns()}.json", metrics)
+        if "targeting" in metrics:
+            metrics["targeting"].pop("projects")
         print(json.dumps(metrics, ensure_ascii=False))
 
 
