@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354", "r355"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,6 +39,8 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r355":
+                    self.check_document_readers(prior, board, summary, proof)
                 if tag == "r354":
                     self.check_disclosures(prior, board, summary, proof)
                 if tag == "r353":
@@ -54,7 +56,79 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((2002, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((2004, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_document_readers(self, prior, board, summary, proof):
+        from au_ree_v3.census_display_statement_context import single_resource_panel
+        path = ROOT / "census_routing_r355.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        data = load(path)
+        self.assertEqual((prior["candidate_id"], board["candidate_id"]), (data["base"], data["candidate"]))
+        self.assertEqual(summary["engineering"]["delivery"]["ledger"], data["ledger"])
+        self.assertEqual(1675, len({d["sha256"] for d in data["documents"]}))
+        self.assertEqual(61370, sum(d["pages"] for d in data["documents"]))
+        cells = {(x["project_id"], x["column_id"]): x for x in data["cells"]}
+        missing = {(p["project_id"], f) for p in prior["projects"] for f, c in p["cells"].items()
+                   if c["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
+        self.assertEqual(missing, set(cells))
+        self.assertEqual(len(missing), len(data["cells"]))
+        self.assertEqual(21, sum(x["was"] == "no routed reading" for x in cells.values()))
+        self.assertNotIn("no routed reading", {x["gate"] for x in cells.values()})
+        self.assertEqual(0, summary["engineering"]["delivery"]["reopened"])
+        self.assertEqual(558, len(data["calculations"]))
+        self.assertEqual(88, len({r["url_sha"] for r in data["requests"] if r["planned"] and r["sha256"]}))
+        captured = {r["sha256"] for r in data["requests"] if r["status"] == "PUBLIC_CAPTURED"}
+        projects = data["targets"]["projects"]
+        self.assertEqual(67, len(projects))
+        window = {i for i, project in projects.items() if project["window"]}
+        scoped = Counter(pid for (pid, field), record in cells.items() if record["gate"] == "resource scope")
+        self.assertTrue(set(scoped) <= window)
+        self.assertEqual((49, 40, {21}), (len(window), len(scoped), set(scoped.values())))
+        self.assertEqual(258, sum(pid in window - scoped.keys() and row["gate"] == "access restricted"
+                                  for (pid, field), row in cells.items()))
+        self.assertEqual(14, len(captured))
+        fresh = {d["sha256"] for d in data["documents"] if "registered" in d}
+        self.assertEqual(fresh, {h for p in projects.values() for h in p["new_pdf"]})
+        self.assertEqual(12, len(fresh))
+        self.assertTrue(fresh <= captured)
+        self.assertEqual(4, len({h for p in projects.values() for h in p["named"]}))
+        reach = {key: sum(bool(p[key]) for p in projects.values()) for key in data["targets"]["reach"]}
+        self.assertEqual(summary["all_captures"]["reach"], reach)
+        self.assertEqual((3, 1, 0), (reach["named"], reach["same_page"], reach["target_additions"]))
+        cue, = data["reviewed_signal_pages"]
+        self.assertIn(cue["page"], projects[cue["project_id"]]["same_page"][cue["sha256"]])
+        self.assertTrue(any("Nd2O3+Pr6O11" in s.replace(" ", "") for s in cue["matched_lines"]))
+        self.assertFalse(cue["same_scope_admission"])
+        removed = [v for v in data["trailing"] if not v["preserved"]]
+        self.assertEqual(17, len(data["trailing"]))
+        self.assertEqual({"20.92", "20.93"}, {r["quote"].split()[1] for r in removed})
+        self.assertTrue(all(not r["before_hits"] and "29.93" in r["native_resource"][0] for r in removed))
+        recovered = data["restored_leading_rows"]
+        def positions(rows):
+            return {(v["sha"], v["page"], v["line"]) for v in rows}
+
+        self.assertEqual(51, len(positions(recovered) | positions(data["pilot_withheld"])))
+        self.assertFalse(positions(recovered) & positions(data["pilot_withheld"]))
+        self.assertEqual(37, len(recovered))
+        for row in recovered:
+            isolated = not single_resource_panel(row["title"], row["quote"])
+            self.assertEqual(isolated, row["held_for_geometry"])
+            self.assertTrue(row["exact"] or isolated)
+        self.assertEqual(2, sum(r["held_for_geometry"] for r in recovered))
+        self.assertEqual(2, len(proof["additions"]))
+        self.assertEqual(2, len(data["changes"]))
+        for r in proof["additions"]:
+            value = r["entry"]
+            meta = value["evidence"]["metadata"]
+            self.assertFalse(meta["formal"] or meta["mcda_eligible"])
+            self.assertEqual("selected", cells[r["project_id"], r["column_id"]]["gate"])
+            if r["column_id"] == "development_stage":
+                self.assertEqual("NAMED_PROFILE_ONLY", meta["scope_limit"])
+                self.assertEqual("STUDY_IN_PROGRESS", meta["role"])
+                self.assertIn("is underway", value["evidence"]["quote"])
+            else:
+                self.assertEqual("REPORTED_GEOLOGY", meta["role"])
+                self.assertIn(value["raw_value"], value["evidence"]["quote"])
 
     def check_disclosures(self, prior, board, summary, proof):
         from copy import deepcopy
@@ -666,6 +740,109 @@ class PublisherEvidenceTests(unittest.TestCase):
 
 
 class EvidenceReconstructionTest(unittest.TestCase):
+    def test_date_formats_require_a_unique_literal_notice(self):
+        from research.census_recovery.evidence_links import printed_notice
+        for token in ("2 Mar 2026", "March 2nd, 2026", "2026-03-02"):
+            self.assertEqual("2026-03-02", printed_notice("ASX Release\n" + token)["day"])
+        for text in ("As at 2026-03-02", "ASX release\n2026-02-29",
+                     "ASX release\n2026-03-02\nMarch 3, 2026", "ASX release\n3/2/2026"):
+            self.assertIsNone(printed_notice(text))
+
+    def test_restore_complete_rows_without_rescanning_or_duplicate_measurements(self):
+        from types import SimpleNamespace
+        from au_ree_v3.documents import PDFDocument
+        from au_ree_v3.native_table_discovery import discover_page_rows
+        from research.census_recovery.evidence_links import native_rows, projected_rows, grids
+        text = ("Table 3: Example Mineral Resource\nClass       Tonnage      TREO\n"
+                "              Mt          ppm\nMeasured      11          410\nTotal         11          410")
+        document = PDFDocument("d" * 64, (text,), "synthetic")
+        expected = discover_page_rows(document, page=1, include_classified=True)
+        self.assertTrue(expected)
+        record = dict(rows=list(native_rows(document)), grids=list(grids([text])))
+        view = SimpleNamespace(reconstruction={"d": json.loads(json.dumps(record)), "blank": dict(rows=[])},
+                               pages=lambda h: (text,))
+        self.assertEqual(expected, projected_rows(view, "d"))
+        self.assertEqual((), projected_rows(view, "blank"))
+        self.assertIsNone(projected_rows(view, "other"))
+
+    def test_previous_page_requires_a_matching_printed_grid_and_typed_header(self):
+        from research.census_recovery.evidence_links import grids, supplementary_rows
+        first = ("Table 3: Example Mineral Resource\nClass       Tonnage      TREO\n"
+                 "              Mt          ppm\nMeasured      11          410")
+        next_page = "Table 3 continued\nClass       Tonnage      TREO\nInferred      12          510"
+
+        def read(a, b):
+            panels = list(grids([a, b]))
+            return [r for r in supplementary_rows([a, b], panels, []) if r.physical_page == 2]
+
+        row, = read(first, next_page)
+        self.assertEqual([("12", "Mt"), ("510", "ppm")], [(c.value.text, c.unit) for c in row.cells])
+        self.assertTrue(all(c.unit_label.physical_page == 1 and c.value.physical_page == 2 for c in row.cells))
+        for a, b in ((first.replace("Mineral Resource", "Ore Reserve"), next_page),
+                     (first.replace("410", "41"), next_page), (first, next_page.replace("3", "4")),
+                     (first, next_page.replace("Tonnage      TREO", "TREO      Tonnage")),
+                     (first, next_page.replace("continued", "continued reserves"))):
+            self.assertEqual([], read(a, b))
+
+    def test_reader_fallback_is_per_lane_and_generic_titles_do_not_mark_all_oxides(self):
+        from types import SimpleNamespace
+        from research.census_recovery.evidence_links import dispatch, field_pages, distinct_reason
+        index = {"a": {"roles": {"statement": [7]}}, "b": {"roles": {}}}
+        rec = {"rows": [{"page": 8, "cells": [{"species": "Nd2O3"}]}]}
+        opts = {"table": {"mre_scope", "el_nd2o3", "el_ceo2"}, "plans": {"planned_start"}}
+        signals = field_pages(rec, opts["table"], index["a"])
+        self.assertEqual(signals, {"mre_scope": [7, 8], "el_nd2o3": [8], "el_ceo2": []})
+        requests = dispatch(dict.fromkeys(index), opts, index, "p", SimpleNamespace(reconstruction={"b": rec}),
+                            lambda lane, idx, pid: False)
+        self.assertEqual([(h, k) for h, ed, k, cols in requests], [("a", "plans"), ("b", "plans"), ("b", "table")])
+        self.assertEqual("缺少文件。缺品位。", distinct_reason("缺少文件。" * 8 + "缺品位。"))
+
+    def test_section_requires_one_named_profile_and_keeps_separate_rates(self):
+        from research.census_recovery.evidence_links import study_sections
+        import re
+        text = "Example Project REE investment summary. DFS is underway. We will produce 20 tpa of MREC."
+        rows = [dict(page=3, quote=q, named_on_page=["p"], study=s, annual=r, quantity=r, material=r)
+                for q, s, r in (("DFS is underway.", "DFS", None), ("We will produce 20 tpa of MREC.", None, "tpa"))]
+
+        def read(body, records):
+            return list(study_sections("p", body, 3, records, re.compile("Example")))
+
+        group, = read(text, rows)
+        self.assertEqual(group["rates"], [rows[1]])
+        self.assertFalse(group["transfer_allowed"])
+        self.assertFalse(read(text, [dict(r, named_on_page=["p", "x"]) for r in rows]))
+        self.assertFalse(read(text.replace("summary", "summary near other projects"), rows))
+        self.assertFalse(read(text.replace("REE", "gold"), rows))
+
+    def test_interleaved_tables_are_held_out_of_selection(self):
+        from au_ree_v3.census_display_statement_context import single_resource_panel
+
+        heading = "Table 3: Mineral resources"
+        self.assertTrue(single_resource_panel(heading, "TOTAL 12.3  0.5  61500"))
+        for title, row in ((heading, "TOTAL 5.46 1.35 0.36 TOTAL 2.42 0.57 0.30 13,802"),
+                           (heading, "Total 2.2 1.1  Table 9: other deposit"),
+                           (heading + " Table 10: resources", "TOTAL 3.19 0.52")):
+            self.assertFalse(single_resource_panel(title, row))
+
+    def test_portfolio_card_requires_project_state_and_company_together(self):
+        from types import SimpleNamespace
+        from research.census_recovery.evidence_links import profile_heading
+        project = SimpleNamespace(name="Example", state="維多利亞州", developer="Critical Assets Pty Ltd")
+        header = "Example VIC Critical Assets Ltd Private"
+        self.assertTrue(profile_heading(project, dict(quote=header)))
+        for wrong in ("Other VIC Critical Assets Ltd", "Example WA Critical Assets Ltd",
+                      "Example VIC Critical Exploration Ltd", "Example VIC Critical Assets Europe Ltd",
+                      "An issuer also mentioned " + header):
+            self.assertFalse(profile_heading(project, dict(quote=wrong)))
+
+    def test_corroboration_only_attaches_unique_locators(self):
+        from research.census_recovery.evidence_links import connect, corroboration
+        row = dict(signature="same", page=2, line=4, named_on_page=["p"])
+        records = {"a": dict(statements=[row]), "b": dict(statements=[dict(row, page=5)])}
+        self.assertEqual(corroboration(connect(records))["p", "a"][0]["other"], ["b", 5, 4])
+        records["b"]["statements"][0].update(named_on_page=["p", "other"])
+        self.assertFalse(corroboration(connect(records)))
+
     def test_notice_needs_an_unambiguous_release(self):
         from research.census_recovery.evidence_links import printed_notice
 

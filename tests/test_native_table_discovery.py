@@ -24,6 +24,34 @@ def document(*pages):
     return PDFDocument("a" * 64, tuple("\n".join(page) for page in pages), "synthetic")
 
 
+class AdjacentTableTests(unittest.TestCase):
+    def test_leading_heading_keeps_its_total_when_another_resource_table_follows(self):
+        first = "Table 2: Example Mineral Resource Estimate"
+        second = "Table 3: Example Mineral Resource Estimate for niobium"
+        rows = discover_page_rows(document((first, HEADER, *BODY, second, HEADER, *BODY)), page=1)
+        self.assertEqual([(row.caption_line, row.row_line) for row in rows], [(1, 4), (5, 8)])
+
+    def test_three_bottom_captions_do_not_reassign_the_second_total_to_the_first_deposit(self):
+        labels = [f"Table {i}: Deposit {name} Mineral Resource Estimate"
+                  for i, name in enumerate(("East", "West", "North"), 1)]
+        page = tuple(line for label in labels for line in (HEADER, *BODY, label))
+        for classified in (True, False):
+            rows = discover_page_rows(document(page), page=1, include_classified=classified)
+            self.assertTrue(rows)
+            self.assertTrue(all(r.row_line + 1 == r.caption_line for r in rows))
+
+    def test_following_resource_caption_cannot_capture_a_reserve_total(self):
+        title = "Table 2: Example Mineral Resource Estimate"
+        reserve = BODY[-1].replace("45", "20")
+        for first in ("Table 1: Example Ore Reserves", "Table 1"):
+            page = document((first, HEADER, BODY[0].replace("Measured", "Probable"), reserve,
+                             title, HEADER, *BODY))
+            rows = discover_page_rows(page, page=1, include_classified=True)
+            self.assertEqual([row.row_line for row in rows if row.row_line in (4, 8)], [8])
+        trailing = discover_page_rows(document((HEADER, *BODY, title)), page=1)
+        self.assertEqual([r.row_line for r in trailing], [3])
+
+
 class LegacySourceLaneTests(unittest.TestCase):
     def test_repeated_marker_requires_a_unique_original_block(self):
         text = ("Example issue heading", "", "Example issue published its Scoping Study", "as approved.")

@@ -136,7 +136,10 @@ def excerpts(pid, pages, numbers, unique):
             yield pg, role, quote, term
         if pg in unique:
             for text in sections(raw.splitlines(), alias):
-                if (UNCERTAIN.search(text) or re.search("(?i)tentative|fractionated|potentially", text)):
+                host = re.search(r"(?i)\bhost rocks comprising (.{12,220})[.]$", text)
+                if host and GEOLOGY.search(host[1]):
+                    yield pg, "REPORTED_GEOLOGY", text, host[0].rstrip(".")
+                elif (UNCERTAIN.search(text) or re.search("(?i)tentative|fractionated|potentially", text)):
                     yield pg, "EXPLORATION_MODEL", text, GEOLOGY.search(text)[0]
         for clause in re.split(r"(?<=[.!?])\s+(?=[A-Z])|[▪●•]", " ".join(raw.split())):
             if not 30 <= len(clause) <= 420 or not alias.search(clause):

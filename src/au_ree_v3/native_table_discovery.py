@@ -298,6 +298,13 @@ def _trailing(local, page, caption_line, start):
     totals = [line for line in range(earliest, caption_line) if _total_row(local[line - 1], page, line)]
     if not totals or caption_line - totals[-1] > _MAX_CAPTION_GAP:
         return ()
+    # A heading underneath a resource grid must not claim the preceding
+    # reserves table. The previous caption is outside the body search window.
+    if start > 1 and re.search(r"\b(?:reserves?|exploration targets?)\b", local[start - 2], re.I):
+        return ()
+    if any(re.search(r"^\s*(?:proved|proven|probable|ore reserves?)\b", line, re.I)
+           for line in local[earliest - 1:totals[-1]]):
+        return ()
     headings = [line for line in range(earliest, totals[-1])
                 if _HEADER_CLASS.search(local[line - 1]) and len(layout_line_spans(local[line - 1], page, line)) >= 2]
     result = []
@@ -320,11 +327,11 @@ def discover_page_rows(document: PDFDocument, *, page: int, include_classified: 
     return document.cached_view(
         DISCOVERY_RULE, {"page": page, "layout_fingerprint": parser, "include_classified": include_classified},
         lambda: _discover_rows(local, document, page, include_classified),
-        lambda rows: [asdict(row) for row in rows], _restored_rows,
+        lambda rows: [asdict(row) for row in rows], restore_native_rows,
     )
 
 
-def _restored_rows(payload):
+def restore_native_rows(payload):
     return tuple(NativeResourceRow(
         **{**row, "cells": tuple(CellBinding.from_cache_payload(cell) for cell in row["cells"]),
            "context_anchors": tuple(Span(**span) for span in row["context_anchors"])},
@@ -335,13 +342,29 @@ def _discover_rows(local, document, page, include_classified):
     captions = [(line, is_numbered_table_caption(raw)) for line, raw in enumerate(local, start=1)
                 if is_numbered_table_caption(raw) or _short_caption(raw)]
     hits: dict[int, list[NativeResourceRow]] = {}
+    bottom_captions = set()
     for index, (caption_line, numbered) in enumerate(captions):
         previous = captions[index - 1][0] + 1 if index else 1
         following = captions[index + 1][0] if index + 1 < len(captions) else len(local) + 1
         end = min(following, caption_line + _MAX_TABLE_LINES + 1)
         for row in _leading(local, document, page, caption_line, end, numbered, include_classified):
             hits.setdefault(row.row_line, []).append(row)
-        if numbered:
-            for row in _trailing(local, page, caption_line, previous):
-                hits.setdefault(row.row_line, []).append(row)
-    return tuple(items[0] for _, items in sorted(hits.items()) if len(items) == 1)
+        if not numbered:
+            continue
+        trailing = _trailing(local, page, caption_line, previous)
+        if not trailing:
+            continue
+        # A grid before the first numbered label signals bottom captions. The
+        # next grid cannot turn that label into a heading for another deposit.
+        if (bottom_captions or not index or not captions[index - 1][1]
+                or any(r.row_line not in hits for r in trailing)):
+            bottom_captions.add(caption_line)
+        elif len(trailing) == 1:
+            header = find_table_header(local, page, caption_line + 1, end)
+            data = find_first_table_row(local, page, header, end)
+            if header < data < end and _row_candidates(local, page, data, end, True):
+                continue
+        for row in trailing:
+            hits.setdefault(row.row_line, []).append(row)
+    return tuple(row for _, items in sorted(hits.items()) if len(items) == 1
+                 for row in items if row.caption_line not in bottom_captions or row.row_line < row.caption_line)

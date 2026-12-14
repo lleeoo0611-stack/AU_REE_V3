@@ -848,3 +848,11 @@ def oxide_display_summaries(entries, statuses, survey):
     if not entries.get("ndpr") and (pair := _matching_oxide_masses(entries, statuses, NDPR_SPECIES)):
         if formula := _classified_ndpr_formula(pair, statuses, survey):
             yield "ndpr", *_mass_display(pair, formula)
+
+
+def single_resource_panel(title, row):
+    """Exclude horizontally interleaved tables until their two column groups are independently located."""
+    heading = r"\bTable\s+\d+"
+    return (len(re.findall(heading, title, re.I)) <= 1
+            and not re.search(heading, row, re.I)
+            and len(re.findall(r"\bTotals?\b", row, re.I)) <= 1)
