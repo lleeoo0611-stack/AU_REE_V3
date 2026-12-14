@@ -73,6 +73,9 @@ class CensusIncrementalTest(unittest.TestCase):
             ROOT / "census_reconstruction_r353.json.gz")["calculations"]))
         self.assertEqual([122, 18, 19, 49], [len(audit[k]) for k in
                                              ("priority_a", "priority_b", "dependencies", "priority_c")])
+        catalog = json.loads((ROOT.parents[1] / "web/assets/reason_codes_v2.json").read_bytes())["codes"]
+        self.assertTrue(all(t["reason"] in catalog for t in audit["priority_c"]))
+        self.assertEqual(Counter(t["window_state"] for t in audit["priority_c"]), audit["metrics"]["windows"])
         self.assertEqual(1663, len({d["sha256"] for d in audit["documents"]}))
         self.assertEqual(61034, sum(d["pages"] for d in audit["documents"]))
         self.assertEqual(558, len(audit["calculations"]))

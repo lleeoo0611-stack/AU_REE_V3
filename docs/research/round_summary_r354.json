@@ -1,7 +1,7 @@
 {
   "artifacts": {
     "census_evidence_r354.json.gz": "9bba8689c28cd553bb3070c72d3afeb5bcfcc8b603c3a825dd7a04e86d17939e",
-    "census_targeted_r354.json.gz": "c40f0ceaff0a357fa6ca3c77ff9d2750ea2241b3150bbece02114f39a586299c"
+    "census_targeted_r354.json.gz": "d34f2f64b599722b8aa746982158edf9719439e57ef16fabc9975c30da3dd534"
   },
   "audit": {
     "completed": 8,
@@ -668,7 +668,7 @@
       "status": "PASS",
       "wall_seconds": 13.894520596999428
     },
-    "receipt_mb": 0.58865,
+    "receipt_mb": 0.588793,
     "repeat": {
       "candidate": "348b0790270c50d347d192bdbee3d3e383185e1546184f15c4254893cd5409d0",
       "checkpoints": {
@@ -852,7 +852,7 @@
       "modules": 231
     },
     "src_python_loc": 0,
-    "tests_python_loc": 74,
+    "tests_python_loc": 77,
     "timing_scope": "Elapsed successful workspace projection after incremental edits. Cold runs started together. Reused source CAS on one failure domain, independent empty parse caches and decisions. XLSX reconciled by rows. Architecture scope src only, unchanged. Research and test lines reported separately.",
     "tools_python_loc": 0
   },
