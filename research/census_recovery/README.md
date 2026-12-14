@@ -308,3 +308,16 @@ PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremen
 ```
 
 [逐案與逐格收據](../../docs/research/census_routing_r355.json.gz) 的 `targets.projects` 保存 67 案取件結果、未通過關卡及相依欄位。`reviewed_signal_pages` 保留同頁線索，`restored_leading_rows` 區別可獨立復核的列和必須隔離的並排表格。單一路由執行紀錄只涵蓋主批次，合併補充清冊及去重後的數量以 [輪次摘要](../../docs/research/round_summary_r355.json) 的 `all_captures` 為準。
+
+### R356 候選證據與重算對照
+
+使用上述環境、固定原件與 R355 父版。將 R355 的完整 CAS 與 history.json 還原到新的私有工作區，baseline.json 指定 `{"parent_round":355}`。保留父版清冊，從空的 resume 和 views 開始。不匯入新的網址或下載批次。
+
+```bash
+python -B research/census_recovery/resume.py --fill --workspace "$R356_WORKSPACE" --round 356 --reconstruct
+PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremental.py
+```
+
+第一行以原件重建。第二行可單獨離線重建公開展示，核對歷代 91 筆正式條目、全部缺格及計算差異。固定重播比較清冊、逐格處置、JSON、CSV 及各試算表內容。不同執行的計時、記憶體、試算表封裝時間不參與科學比對。
+
+`current.json` 的 inputs 指向 CAS 清冊，`reconstruction.preselection.ledger` 是 gzip 原文與定位的內容 SHA。原始候選使用專案、原件、頁、欄、行、量測基準與時間證據，保留未通過項。臨時索引可丟棄。公開逐格收據只含統計及綁定指紋，原件與完整候選不隨版本庫發布。表題指向另一專案時僅重查目標案已登錄的同版原件。跨版識別鍵缺少限定條件時保持空白。重算差異僅在詳情顯示。

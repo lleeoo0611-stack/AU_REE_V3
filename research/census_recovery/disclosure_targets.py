@@ -278,10 +278,6 @@ def intake_metrics(pin, inputs, store, index, gains):
 
 
 def activate(path, parent, view, store, rules):
-    import json
-    from hashlib import sha256
-    from pathlib import Path
-
     pin = api.read(path)
     if pin["parent"] != parent["candidate_id"] or pin["cutoff"] != parent["cutoff"]:
         raise ValueError("target plan belongs to another study")
@@ -291,6 +287,15 @@ def activate(path, parent, view, store, rules):
         store.read(h)
     if not hasattr(view, "reconstruction"):
         raise ValueError("targeted capture requires reconstruction")
+    enable_sections(view, rules)
+
+
+def enable_sections(view, rules):
+    """Offline reconstruction inherits section review, never the previous capture request."""
+    from hashlib import sha256
+    import json
+    from pathlib import Path
+
     view.details = {}
     directory = Path(__file__).parent
     rules["sections"] = sha256(json.dumps([rules["context"], rules["window"], *[

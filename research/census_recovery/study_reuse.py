@@ -408,6 +408,11 @@ def linked_context(pid, fields, ed, view):
 
     sha = ed["sha256"]
     record = getattr(view, "reconstruction", {}).get(sha, {})
+    if "product" in fields and pid in ed["project_ids"]:
+        for page, raw in enumerate(view.pages(sha), 1):
+            if "flowsheet" in raw.casefold():
+                for fact in project_product(" ".join(raw.split()), z.registry[pid]):
+                    yield dict(fact, page=page, sha256=sha)
     for group in record.get("sections", ()):
         if group["project"] != pid:
             continue
@@ -444,3 +449,37 @@ def linked_context(pid, fields, ed, view):
         quote = page[group["start"]:end]
         if quote.startswith(source) and page.count(quote) == 1:
             yield dict(base, quote=quote, field="product", term=product[0], role="PROPOSED_PRODUCT")
+
+
+def project_product(text, project):
+    """Connect a proposed flowsheet to its own issuer's named project paragraph.
+
+    Anchor both the heading and subject. Require a repeated corporate identifier,
+    the same jurisdiction and an explicit product objective in the next sentence.
+    """
+    name = project.name
+    code = project.listing_code
+    if not code or not project.developer or not name.lower().endswith(" project"):
+        return
+    if not re.search(r"(?i)\b" + re.escape(project.developer) + r"\b", text[:500]):
+        return
+    heading = re.compile(
+        rf"\b{re.escape(name)}\s+[–—-]\s+([A-Z][a-z]+(?: [A-Z][a-z]+){{0,2}}?) "
+        rf"(?:The Company[’']s|{re.escape(code)}[’']s) (?:100% owned )?{re.escape(name)} in \1 "
+        r"(?:hosts|contains|has) [^.]{1,260}\. ", re.I)
+    targets = re.compile(
+        rf"{re.escape(code)} (?:is (?:advancing|developing)|has proposed) (?:an? )?[^.;]{{0,45}}?flowsheet\b"
+        r"[^.;]{0,175}?\b(?:targeting|for) (?:the )?production of (?:an? )?(?:high[- ]quality )?"
+        r"(?P<product>mixed rare earth (?:carbonate(?:/hydroxide)?|hydroxide|oxide)|"
+        r"(?:monazite|xenotime|rare earths?|heavy mineral) concentrate|NdPr oxide) product\b[^.;]{0,160}\.", re.I)
+    for match in heading.finditer(text):
+        target = targets.match(text, match.end())
+        if not target:
+            continue
+        quote = text[match.start():target.end()]
+        if (text.count(quote) != 1 or re.search(r"(?i)\b(?:no|not|other|another|other projects?|"
+                r"testwork|pilot|sample|trial|lab|cancelled|abandoned|instead|except|alternative|could|may)\b",
+                quote) or re.search(r"(?i)\b(?:project|deposit|prospect)\b", target[0])):
+            continue
+        yield dict(field="product", role="PROPOSED_PRODUCT", quote=quote, start=match.start(),
+                   term=target["product"], distance=target.start("product")-match.end())

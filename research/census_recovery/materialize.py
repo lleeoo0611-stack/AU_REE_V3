@@ -85,6 +85,24 @@ def study_day(parent, proof):
     return clock["cutoff"]
 
 
+def attach_comparisons(doc, comparisons):
+    """Validate private recomputation links against the actual display, without replacing cells."""
+    for p in doc["projects"]:
+        cells = p["cells"]
+        p.pop("calculation_review", None)
+        reports = comparisons.get(p["project_id"], {})
+        for field, report in reports.items():
+            if not report["display_only"] or not any(
+                v["statement_id"] == report["statement_id"] and v["value"] == report["reported"]
+                and v["evidence"]["sha256"] == report["source_sha256"] for v in cells[field]["entries"]
+            ):
+                raise ValueError("unbound reported quantity")
+            if any(digest(as_json(cells[k]["entries"])) != h for k, h in report["inputs"].items()):
+                raise ValueError("unbound arithmetic inputs")
+        if reports:
+            p["calculation_review"] = reports
+
+
 def rebuild(parent, proof):
     """Only display materialisation, independent from private CAS verification."""
     if parent["candidate_id"] != proof["parent_candidate_id"]:
@@ -108,6 +126,8 @@ def rebuild(parent, proof):
         by_id[i]["cells"][f] = cell([row["entry"], *row.get("extra_entries", [])])
     if "count_extensions" in proof and extend_counts(doc) != proof["count_extensions"]:
         raise ValueError("unreproducible direct disclosure count")
+    if "calculation_review" in proof:
+        attach_comparisons(doc, proof["calculation_review"])
     doc["coverage"] = standard_coverage(doc["projects"], doc["columns"])
     doc["parent_candidate_id"] = doc.pop("candidate_id")
     bound = proof.copy()

@@ -264,7 +264,17 @@ def publish(
             terminal_pages=z.read(U / "scope/terminal_pages.json"),
         )
     if compact:
-        bind_study(doc, delta, json.loads(store.read(inputs)), reviewed)
+        settings = json.loads(store.read(inputs))
+        bind_study(doc, delta, settings, reviewed)
+        if batch := settings.get("reconstruction"):
+            import gzip
+            from materialize import attach_comparisons
+            cards = {}
+            for row in json.loads(gzip.decompress(store.read(batch["derivations"]))):
+                if comparison := row["audit"].get("display_comparison"):
+                    cards.setdefault(row["project_id"], {})[row["column_id"]] = comparison
+            attach_comparisons(doc, cards)
+            delta["calculation_review"] = cards
         delta["reviewed_blockers_sha256"] = store.put(as_json(delta.pop("reviewed_blockers")))
     doc["candidate_id"] = delta["candidate_id"] = digest(as_json(dict(display=doc, proof=delta)))
     z.save(out / f"census_candidate_{tag}.json.gz", doc)
@@ -358,7 +368,7 @@ def read_descriptors(pid, edition, survey, fields):
 
 def read_table(pid, edition, survey, fields, index, cache):
     from au_ree_v3.census_resource_review import assess_mre
-    from au_ree_v3.census_display_statement_context import single_resource_panel
+    from binding_review import native_panel, native_review
     from au_ree_v3.census_binding_resources import BlankPageOCR
     from disclosure_review import model
     from disclosure_positions import REE, pat
@@ -395,33 +405,36 @@ def read_table(pid, edition, survey, fields, index, cache):
                 facts["mre_status"].append(hit["entry"])
     record = getattr(survey, "reconstruction", {}).get(h, {})
     rows = projected_rows(survey, h)
+    checks, held = [], []
     if rows:
-        pages = survey.pages(h)
-        held = [(r.physical_page, r.row_line) for r in rows
-                if not single_resource_panel(pages[r.physical_page-1].splitlines()[r.caption_line-1],
-                                             pages[r.physical_page-1].splitlines()[r.row_line-1])]
-        audit["mixed_panels"] = held
-        rows = tuple(r for r in rows if (r.physical_page, r.row_line) not in held)
+        rows, held = native_panel(rows, survey.pages(h))
+        audit["mixed_panels"] = [(r.physical_page, r.row_line) for r, _ in held]
     audit.update(native_rows=len(rows) if rows is not None else None,
                  corroboration=getattr(survey, "corroboration", {}).get((pid, h), []))
-    for f, value, a, extra in native_resource_facts(z.registry[pid], edition, survey, td, discovered_rows=rows):
+    for f, value, a, extra in native_resource_facts(z.registry[pid], edition, survey, td, discovered_rows=rows, row_checks=checks):
         if f in fields and survey.witness(h, a["page"], a["quote"]):
             facts[f].append(entry(value, "AS_REPORTED_RESOURCE", a, **extra))
-    return dict(options=facts, signals=field_pages(record, fields, index), audit=audit)
+    review = []
+    if rows or held:
+        patterns = {i: names(i) for i in index["aliases"]}
+        pairs = [*zip(rows, checks, strict=True), *held]
+        review = list(native_review(pid, h, survey.document(h), pairs, patterns))
+    return dict(options=facts, signals=field_pages(record, fields, index), audit=audit, review=review)
 
 def read_species(pid, edition, survey, fields, index):
     from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
-    from archive_oxides import basket_gains
+    from archive_oxides import basket_gains, local_oxide_roles
     from oxide_unlabelled import unlabelled
 
     h = edition["sha256"]
     td = TemporalDecision(**edition["temporal_decision"])
-    facts, signals = defaultdict(list), defaultdict(list)
+    facts, signals, review = defaultdict(list), defaultdict(list), []
     for f, value, a, extra in coordinate_oxide_facts(z.registry[pid], edition, survey, td, fields):
         if f in fields and survey.witness(h, a["page"], a["quote"]):
             facts[f].append(entry(value, "AS_REPORTED_RESOURCE", a, **extra))
     for n, species, role in index["roles"].get("oxide", []):
         raw = survey.pages(h)[n - 1]
+        review.extend(local_oxide_roles(raw, n, fields))
         panel = unlabelled(raw.splitlines(), n, z.registry[pid]) if "Grand Total" in raw else None
         for s in species:
             f = "el_" + s.lower()
@@ -431,11 +444,11 @@ def read_species(pid, edition, survey, fields, index):
             for row in basket_gains(edition, survey.document(h), z.pr[pid], n, z.board["cutoff"], z.store):
                 if row["column_id"] in fields:
                     facts[row["column_id"]].append(row["entry"])
-    return dict(options=facts, signals=signals)
+    return dict(options=facts, signals=signals, review=review)
 
 def read_plan(pid, ed, survey, fields):
     from archive_plans import schedule, norm
-    from forecast_run import inspect, collect
+    from forecast_run import inspect, collect, plan_review
     from production_reuse import read_schedules
 
     h = ed["sha256"]
@@ -454,7 +467,8 @@ def read_plan(pid, ed, survey, fields):
             if asset and (item := schedule(survey, pid, ed, pages, n, study, asset[0])):
                 choices[START].append(item)
     return dict(
-        options=choices, signals={k: len(v) for k, v in record["hits"].items()}, secondary=len(other),
+        options=choices, signals={k: len(v) for k, v in record["hits"].items()}, secondary=len(other), secondary_readings=other,
+        review=list(plan_review(pid, survey.pages(h), record["hits"], fields)),
         section_rates=[(s["page"], s["passage"]["role"], len(s["rates"])) for s in sections]
     )
 
@@ -671,6 +685,10 @@ def calculated(pid, field, cells, scope, survey, conflict):
         except ValueError as exc:
             audit["rejected"].append(str(exc))
     audit["eligible"] = len(choices)
+    if len(choices) == 1 and cells[field]["entries"]:
+        from binding_review import compare_reported
+        if comparison := compare_reported(choices[0], cells[field]["entries"], items):
+            audit["display_comparison"] = comparison
     return choices if len(choices) == 1 else [], audit
 
 
@@ -678,6 +696,7 @@ def direct(pid, f, options, cells, survey):
     from forecast_run import select
     from reuse_projection import witness
     from oxide_historical import verified_annual
+    from binding_review import matches_statement
 
     records = {digest(as_json(t)): t for t in options}
     values = [records[k] for k in sorted(records)]
@@ -705,16 +724,7 @@ def direct(pid, f, options, cells, survey):
                 for v in values
                 if v.get("material") == "INDICATIVE_MIX"
                 or verified_annual(pid, f, v, parents, survey, z.registry, z.board["cutoff"])
-                or any(
-                    v["evidence"]["sha256"] == s["evidence"]["sha256"]
-                    and (
-                        v["statement_id"]
-                        and v["statement_id"] == s["statement_id"]
-                        or v["evidence"]["page"] == s["evidence"]["page"]
-                        and clean(v["scope"]) == clean(s["value"])
-                    )
-                    for s in parents
-                )
+                or any(matches_statement(v, parent, clean) for parent in parents)
             ]
         values = select_readback_items(f, values)
     for item in values:
@@ -954,7 +964,9 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
                 project_id=pid, column_id=field, lane=row["group"], reason=distinct_reason(reason), evidence=ev
             )
     if hasattr(view, "reconstruction"):
-        from evidence_links import audit_derivations
+        from evidence_links import audit_derivations, pack
+        from binding_review import annotate
+        view.preselection = annotate(jobs, z.pr, reviewed, view, pack, scoped, rules, index, read_table)
         view.derivations = audit_derivations(z.pr, scoped, view, conflicts, jobs)
     return gains, reviewed
 
