@@ -748,6 +748,36 @@ def record_rule_measurement(record, field, item, value, proof, fields):
         }
 
 
+def _qualified_panel(document, row, line, classification, survey, witnesses, check):
+    """Resolve the printed class and panel once for both audit and display."""
+    caption = row.cells[0].caption
+    headers = ()
+    if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" and re.match(r"\s*ALL\s+(?:Indicated|Inferred)\b", line, re.I):
+        headers = tuple(item.header for item in row.cells if item.variable and item.header)
+    try:
+        (category, tag), class_metadata = qualify_table_class(document, row, caption, classification)
+        if not category:
+            check["issue"] = "JORC_CLASSIFICATION_UNBOUND"
+            return
+        check["category"] = category
+        class_metadata.update(whole_project_resource_basis(document, caption))
+        binding = bind_statement_qualifiers(
+            document, caption, physical_page=row.physical_page, row_line=row.row_line,
+            row_text=line, reviewed=survey.date_candidates(document.source_sha256), trailing_headers=headers,
+            include_table_witnesses=witnesses,
+        )
+        qualifiers = binding["roles"]
+    except (DocumentError, ValueError) as exc:
+        check["detail"] = str(exc)
+        check["issue"] = "RESOURCE_STATEMENT_UNBOUND"
+        return
+    check["roles"] = qualifiers
+    if qualifiers["CUTOFF"]["status"] == "CONFLICT" or qualifiers["MATERIAL_BASIS"]["status"] == "CONFLICT":
+        check["issue"] = "CUTOFF_CONFLICT" if qualifiers["CUTOFF"]["status"] == "CONFLICT" else "MATERIAL_BASIS_MISMATCH"
+        return
+    return category, tag, class_metadata, binding
+
+
 def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None, discovered_rows=None, row_checks=None):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     yield from archived_rns_indicated_facts(edition, temporal)
@@ -770,30 +800,11 @@ def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=
         if panel and row.row_line <= panel[0]:
             check["issue"] = "RESOURCE_SCOPE_CONFLICT"
             continue
-        headers = ()
-        if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" and re.match(r"\s*ALL\s+(?:Indicated|Inferred)\b", line, re.I):
-            headers = tuple(item.header for item in row.cells if item.variable and item.header)
-        try:
-            (category, tag), class_metadata = qualify_table_class(document, row, caption, classification)
-            if not category:
-                check["issue"] = "JORC_CLASSIFICATION_UNBOUND"
-                continue
-            check["category"] = category
-            class_metadata.update(whole_project_resource_basis(document, caption))
-            binding = bind_statement_qualifiers(
-                document, caption, physical_page=row.physical_page, row_line=row.row_line,
-                row_text=line, reviewed=survey.date_candidates(digest), trailing_headers=headers,
-                include_table_witnesses=rebinding_rows is not None,
-            )
-            qualifiers = binding["roles"]
-        except (DocumentError, ValueError) as exc:
-            check["detail"] = str(exc)
-            check["issue"] = "RESOURCE_STATEMENT_UNBOUND"
+        qualified = _qualified_panel(document, row, line, classification, survey, rebinding_rows is not None, check)
+        if not qualified:
             continue
-        check["roles"] = qualifiers
-        if qualifiers["CUTOFF"]["status"] == "CONFLICT" or qualifiers["MATERIAL_BASIS"]["status"] == "CONFLICT":
-            check["issue"] = "CUTOFF_CONFLICT" if qualifiers["CUTOFF"]["status"] == "CONFLICT" else "MATERIAL_BASIS_MISMATCH"
-            continue
+        category, tag, class_metadata, binding = qualified
+        qualifiers = binding["roles"]
         cutoff = _context(qualifiers, "CUTOFF")
         area_caption = " ".join(part.text for part in caption) if area_scope else ""
         area_cutoff = resource_area_caption_cutoff(area_caption)
