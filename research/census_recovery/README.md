@@ -290,3 +290,21 @@ python -B research/census_recovery/resume.py --fill --workspace "$NEW" --round 3
 新批次透過同一個 `--targeted` 入口，沿前版輸入清冊讀回同截日的既有路由、受阻主機及已查發行人頁面。相同代碼與 SHA 的清單只解析一次，合併其專案範圍。候選只依來源文字、登錄名稱及未取得的上游欄位排序。對仍無新檔的專案，在已開放的發行人媒體索引補查登記簡稱。公開導覽僅追一層，清單先存入 `targeting/navigation.json`。中斷重啟沿用這份清單。重播仍走前述離線入口。
 
 有定向取件及前版輸入時，`runs/*.json` 的 `targeting.projects` 按案記錄取得 SHA、相對前版加入索引的新 SHA、正文命名、同頁線索、目標欄新增及引用新 SHA 的首筆證據。頁碼從 1 起算，表格與聲明仍須經原有驗證。各項指標可重疊。跨文件關聯可能在同頁未命中時產生合格值，不能把統計當成採納門檻。終端只印摘要。使用 `targeting.reach` 查看涉及案數，以 `additions` 對照展示差異的新增格，另扣除移回審查的舊格。
+
+### R355 文件回讀
+
+保留 R354 為父版，沿用 2026-12-14 截日。重播環境需使用此版程式、受控套件及上述環境設定。由 R355 的凍結來源複本還原 `cas`、`baseline.json`、`history.json`、`imports`、`publishers`、`intake` 及 `supplements`。包含 `intake/targeted.json` 與大檔重試的 `intake/large_public_routes.json` 及對應補充清冊。每份工作區各有自己的 `views`、`resume` 及鎖檔。離線重播不使用 `--targeted` 或 `--update`。
+
+```bash
+python -B research/census_recovery/resume.py --fill --workspace "$R355_WORKSPACE" --round 355 --reconstruct
+```
+
+比較兩份輸出的候選 ID、輸入清冊、逐格決策、展示差異與 CSV 雜湊。試算表由 openpyxl 逐工作表比較儲存格內容，避免用封裝時間判定研究差異。兩份封存先各自從空快取解碼與索引，最終版重用各自的原件索引及相同 PDF 版面快取的私有複本，清空文件綁定與判定快取。相同版本再執行應只重用已核實的檢查點。兩次重播共用不可變原始位元組，不能證明備份位於獨立故障域。
+
+沒有原件時可只驗證公開展示。下列回歸從 R344 公開父版逐版套用差異，檢查 91 筆正式值及 R355 逐格處置。這項驗證無法代替 PDF 回讀。
+
+```bash
+PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremental.py
+```
+
+[逐案與逐格收據](../../docs/research/census_routing_r355.json.gz) 的 `targets.projects` 保存 67 案取件結果、未通過關卡及相依欄位。`reviewed_signal_pages` 保留同頁線索，`restored_leading_rows` 區別可獨立復核的列和必須隔離的並排表格。單一路由執行紀錄只涵蓋主批次，合併補充清冊及去重後的數量以 [輪次摘要](../../docs/research/round_summary_r355.json) 的 `all_captures` 為準。

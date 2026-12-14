@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354", "r355"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,6 +39,8 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r355":
+                    self.check_document_readers(prior, board, summary, proof)
                 if tag == "r354":
                     self.check_disclosures(prior, board, summary, proof)
                 if tag == "r353":
@@ -54,7 +56,73 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((2002, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((2004, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_document_readers(self, prior, board, summary, proof):
+        from au_ree_v3.census_display_statement_context import single_resource_panel
+        path = ROOT / "census_routing_r355.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        data = load(path)
+        self.assertEqual((prior["candidate_id"], board["candidate_id"]), (data["base"], data["candidate"]))
+        self.assertEqual(summary["engineering"]["delivery"]["ledger"], data["ledger"])
+        self.assertEqual(1675, len({d["sha256"] for d in data["documents"]}))
+        self.assertEqual(61370, sum(d["pages"] for d in data["documents"]))
+        cells = {(x["project_id"], x["column_id"]): x for x in data["cells"]}
+        missing = {(p["project_id"], f) for p in prior["projects"] for f, c in p["cells"].items()
+                   if c["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
+        self.assertEqual(missing, set(cells))
+        self.assertEqual(len(missing), len(data["cells"]))
+        self.assertEqual(21, sum(x["was"] == "no routed reading" for x in cells.values()))
+        self.assertNotIn("no routed reading", {x["gate"] for x in cells.values()})
+        self.assertEqual(0, summary["engineering"]["delivery"]["reopened"])
+        self.assertEqual(558, len(data["calculations"]))
+        self.assertEqual(88, len({r["url_sha"] for r in data["requests"] if r["planned"] and r["sha256"]}))
+        captured = {r["sha256"] for r in data["requests"] if r["status"] == "PUBLIC_CAPTURED"}
+        projects = data["targets"]["projects"]
+        self.assertEqual(67, len(projects))
+        self.assertEqual(14, len(captured))
+        fresh = {d["sha256"] for d in data["documents"] if "registered" in d}
+        self.assertEqual(fresh, {h for p in projects.values() for h in p["new_pdf"]})
+        self.assertEqual(12, len(fresh))
+        self.assertTrue(fresh <= captured)
+        self.assertEqual(4, len({h for p in projects.values() for h in p["named"]}))
+        reach = {key: sum(bool(p[key]) for p in projects.values()) for key in data["targets"]["reach"]}
+        self.assertEqual(summary["all_captures"]["reach"], reach)
+        self.assertEqual((3, 1, 0), (reach["named"], reach["same_page"], reach["target_additions"]))
+        cue, = data["reviewed_signal_pages"]
+        self.assertIn(cue["page"], projects[cue["project_id"]]["same_page"][cue["sha256"]])
+        self.assertTrue(any("Nd2O3+Pr6O11" in s.replace(" ", "") for s in cue["matched_lines"]))
+        self.assertFalse(cue["same_scope_admission"])
+        removed = [v for v in data["trailing"] if not v["preserved"]]
+        self.assertEqual(17, len(data["trailing"]))
+        self.assertEqual({"20.92", "20.93"}, {r["quote"].split()[1] for r in removed})
+        self.assertTrue(all(not r["before_hits"] and "29.93" in r["native_resource"][0] for r in removed))
+        recovered = data["restored_leading_rows"]
+        def positions(rows):
+            return {(v["sha"], v["page"], v["line"]) for v in rows}
+
+        self.assertEqual(51, len(positions(recovered) | positions(data["pilot_withheld"])))
+        self.assertFalse(positions(recovered) & positions(data["pilot_withheld"]))
+        self.assertEqual(37, len(recovered))
+        for row in recovered:
+            isolated = not single_resource_panel(row["title"], row["quote"])
+            self.assertEqual(isolated, row["held_for_geometry"])
+            self.assertTrue(row["exact"] or isolated)
+        self.assertEqual(2, sum(r["held_for_geometry"] for r in recovered))
+        self.assertEqual(2, len(proof["additions"]))
+        self.assertEqual(2, len(data["changes"]))
+        for r in proof["additions"]:
+            value = r["entry"]
+            meta = value["evidence"]["metadata"]
+            self.assertFalse(meta["formal"] or meta["mcda_eligible"])
+            self.assertEqual("selected", cells[r["project_id"], r["column_id"]]["gate"])
+            if r["column_id"] == "development_stage":
+                self.assertEqual("NAMED_PROFILE_ONLY", meta["scope_limit"])
+                self.assertEqual("STUDY_IN_PROGRESS", meta["role"])
+                self.assertIn("is underway", value["evidence"]["quote"])
+            else:
+                self.assertEqual("REPORTED_GEOLOGY", meta["role"])
+                self.assertIn(value["raw_value"], value["evidence"]["quote"])
 
     def check_disclosures(self, prior, board, summary, proof):
         from copy import deepcopy

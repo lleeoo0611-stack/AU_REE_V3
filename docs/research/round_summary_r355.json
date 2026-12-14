@@ -1,0 +1,2394 @@
+{
+  "all_captures": {
+    "additions": 2,
+    "new_pdf": 12,
+    "new_primary": 1,
+    "note": "All source manifests, including the supplementary size retry. The targeting field within runner logs describes the primary source manifest only.",
+    "oracle_release_check": {
+      "date_only": 3,
+      "exact": 547
+    },
+    "planned_project_count": 32,
+    "project_count": 67,
+    "reach": {
+      "captured": 12,
+      "named": 3,
+      "new_pdf": 11,
+      "new_primary": 1,
+      "same_page": 1,
+      "target_additions": 0
+    },
+    "signal_review": [
+      {
+        "matched_lines": [
+          "• 15.31% Nd2O3 + Pr6O11 with 92.8% recovery",
+          "• 10.76% Nd2O3 + Pr6O11 with 85.9% recovery",
+          "TREO Nd2O3+Pr6O11 NdPr:TREO Contained Contained Cut-Off",
+          "(%) (kg/t) (%) TREO (t) Nd2O3+Pr6O11 (t) (%TREO)",
+          "Yin Indicated + Inferred Resource as adjusted for different cut-off grades."
+        ],
+        "page": 6,
+        "project_id": "AU-8f3fe174a998d20ee4cf",
+        "remaining_fields": [
+          "el_ceo2",
+          "el_dy2o3",
+          "el_er2o3",
+          "el_eu2o3",
+          "el_gd2o3",
+          "el_ho2o3",
+          "el_la2o3",
+          "el_lu2o3",
+          "el_nd2o3",
+          "el_pr6o11",
+          "el_sm2o3",
+          "el_tb4o7",
+          "el_tm2o3",
+          "el_y2o3",
+          "el_yb2o3",
+          "hree_dytb",
+          "magnet_reo"
+        ],
+        "same_scope_admission": [],
+        "sha256": "ff66758f6544e4d40e151d095d72ec187de1bcd833542ebbce86876c079a8311"
+      }
+    ]
+  },
+  "artifacts": {
+    "census_evidence_r355.json.gz": "8ed3cad55b6e06cf523f1c64011222ea117023b7c4b2565391f52bd4334ee44d",
+    "census_routing_r355.json.gz": "5ce3705f15927de8e3c76fa938cb56cd9642da442e44f0ff16fdd12b0d5cf1a5"
+  },
+  "audit": {
+    "completed": 4,
+    "miss_rate": 0.0,
+    "missed": 0,
+    "missed_cells": [],
+    "sample_size": 4,
+    "scope": "All additions and both excluded reserve totals via separate PyMuPDF original-page read. Not a recall estimate.",
+    "seed": 20261214,
+    "status": "PASS"
+  },
+  "base_commit": "62d097a6111fe5bba89f90aeec4a1a00582dba1b",
+  "beneficiaries": {
+    "AU-7135b2eb1d3f193da9a6": 1,
+    "AU-7537d9555628040fab40": 1
+  },
+  "branch": "fix/census-document-integration",
+  "candidate_id": "3cf950b38b91698c1a0d238a14102d3ddd555b623ac2b92f643ec9ca0596f6ed",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "code_commit": "d699a0ee206a758e3e8dac478ccd25278a1d1ac6",
+  "completion": {
+    "cold_replay": {
+      "achieved": true,
+      "reason": "Separate checks on delta, candidate, ledger and workbook contents.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": true,
+      "reason": "Net new display values after withdrawals.",
+      "status": "PASS"
+    },
+    "fixed_inventory": {
+      "achieved": true,
+      "reason": "88 fixed routes. Original SHA and physical page counts checked separately.",
+      "status": "PASS"
+    },
+    "numeric_gain": {
+      "achieved": false,
+      "reason": "No new eligible scientific, resource or forecast amount.",
+      "status": "FAIL"
+    },
+    "only_missing_sources": {
+      "achieved": false,
+      "reason": "Open role, scope, policy and conflict cases remain.",
+      "status": "FAIL"
+    },
+    "reserve_isolation": {
+      "achieved": true,
+      "reason": "Both adjacent reserve totals excluded, 15 other candidate positions retained.",
+      "status": "PASS"
+    },
+    "routing": {
+      "achieved": true,
+      "reason": "All prior unresolved keys have reader or prerequisite receipts.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 2004
+  },
+  "coverage_before": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 2002
+  },
+  "coverage_counting": "93×45 display candidate only. website_present counts the data projection. No website, SQLite, release or MCDA write. Historical coverage other than website_present, worklist_1180, gaps_67, listing_status and prior_formal_gates are inherited from R342 and were not re-evaluated.",
+  "cutoff": "2026-12-14",
+  "decision_note": "Inherited fixed reports and formal metrics. No new decision. No SQLite, MCDA or site write.",
+  "decision_queue": [],
+  "decisions": {},
+  "display_states": {
+    "NEEDS_VERIFICATION": 1596,
+    "NOT_APPLICABLE": 161,
+    "NOT_REPORTED": 186,
+    "NO_MRE_IN_REVIEWED_SOURCES": 140,
+    "NO_SOURCE": 98,
+    "PRESENT": 2004
+  },
+  "display_states_before": {
+    "NEEDS_VERIFICATION": 1598,
+    "NOT_APPLICABLE": 161,
+    "NOT_REPORTED": 186,
+    "NO_MRE_IN_REVIEWED_SOURCES": 140,
+    "NO_SOURCE": 98,
+    "PRESENT": 2002
+  },
+  "disposition_counts": {
+    "ACCESS_BLOCK": 260,
+    "DATA_GAP": 1755,
+    "RULE_LIMIT": 5
+  },
+  "dispositions": 2022,
+  "engineering": {
+    "architecture_audit_commit": "d699a0ee206a758e3e8dac478ccd25278a1d1ac6",
+    "browser": {
+      "candidate": "3cf950b38b91698c1a0d238a14102d3ddd555b623ac2b92f643ec9ca0596f6ed",
+      "cases": [
+        {
+          "additions": [
+            [
+              "AU-7135b2eb1d3f193da9a6",
+              "deposit_type"
+            ],
+            [
+              "AU-7537d9555628040fab40",
+              "development_stage"
+            ]
+          ],
+          "browser": "156.0.8078.79",
+          "errors": [],
+          "panel_rows": 15,
+          "projects": 93,
+          "width": 1366
+        },
+        {
+          "additions": [
+            [
+              "AU-7135b2eb1d3f193da9a6",
+              "deposit_type"
+            ],
+            [
+              "AU-7537d9555628040fab40",
+              "development_stage"
+            ]
+          ],
+          "browser": "156.0.8078.79",
+          "errors": [],
+          "panel_rows": 15,
+          "projects": 93,
+          "width": 390
+        }
+      ],
+      "seconds": 10.173925103001238,
+      "status": "PASS"
+    },
+    "browser_previous": {
+      "candidate": "348b0790270c50d347d192bdbee3d3e383185e1546184f15c4254893cd5409d0",
+      "cases": [
+        {
+          "additions": [
+            [
+              "AU-1103c5aa8bb63077ac61",
+              "deposit_type"
+            ],
+            [
+              "AU-14f7cb8ca1fcd58f536c",
+              "deposit_type"
+            ],
+            [
+              "AU-3eaa906d8230334ef698",
+              "deposit_type"
+            ],
+            [
+              "AU-645024d708baf5b52bc2",
+              "deposit_type"
+            ],
+            [
+              "AU-70fc8a7de18ad8209c32",
+              "deposit_type"
+            ],
+            [
+              "AU-9d967ecaac6e02fc76a5",
+              "deposit_type"
+            ],
+            [
+              "AU-d1e3e2803f3c4287f6db",
+              "deposit_type"
+            ],
+            [
+              "AU-d99cf357d160df73387c",
+              "deposit_type"
+            ]
+          ],
+          "browser": "156.0.8078.79",
+          "errors": [],
+          "panel_rows": 15,
+          "projects": 93,
+          "width": 1366
+        },
+        {
+          "additions": [
+            [
+              "AU-1103c5aa8bb63077ac61",
+              "deposit_type"
+            ],
+            [
+              "AU-14f7cb8ca1fcd58f536c",
+              "deposit_type"
+            ],
+            [
+              "AU-3eaa906d8230334ef698",
+              "deposit_type"
+            ],
+            [
+              "AU-645024d708baf5b52bc2",
+              "deposit_type"
+            ],
+            [
+              "AU-70fc8a7de18ad8209c32",
+              "deposit_type"
+            ],
+            [
+              "AU-9d967ecaac6e02fc76a5",
+              "deposit_type"
+            ],
+            [
+              "AU-d1e3e2803f3c4287f6db",
+              "deposit_type"
+            ],
+            [
+              "AU-d99cf357d160df73387c",
+              "deposit_type"
+            ]
+          ],
+          "browser": "156.0.8078.79",
+          "errors": [],
+          "panel_rows": 15,
+          "projects": 93,
+          "width": 390
+        }
+      ],
+      "seconds": 11.085173696999846,
+      "status": "PASS"
+    },
+    "cold": {
+      "cold-e": {
+        "before_panel_filter": {
+          "balance": "d7f992cf58274f97e69f374d86cc1dc4912ed3a593a515a0be0c54cf2c125c88",
+          "candidate": "b2a4c5cf4a0d052f74bb76562b2bb4dbf6b20f3928876f7752b4c29523658c0e",
+          "inputs": "9b8fa568fc3230bc7733f28ad5731309e98fad40ae0d24ef9a176c6aa0b72ff8"
+        },
+        "candidate": "3cf950b38b91698c1a0d238a14102d3ddd555b623ac2b92f643ec9ca0596f6ed",
+        "checkpoints": {
+          "boundary": {
+            "executed": 11
+          },
+          "conflicts": {
+            "executed": 1
+          },
+          "coordinates": {
+            "executed": 324
+          },
+          "cover": {
+            "executed": 393,
+            "reused": 589
+          },
+          "decision": {
+            "executed": 2022
+          },
+          "deposit_type": {
+            "executed": 133
+          },
+          "development_stage": {
+            "executed": 88
+          },
+          "document_evidence": {
+            "executed": 1675
+          },
+          "historical": {
+            "executed": 451
+          },
+          "index": {
+            "reused": 1675
+          },
+          "issuer_website": {
+            "executed": 30
+          },
+          "latest_announcement": {
+            "executed": 39
+          },
+          "latest_study": {
+            "executed": 628
+          },
+          "listing": {
+            "executed": 41
+          },
+          "passages": {
+            "executed": 478
+          },
+          "plans": {
+            "executed": 488
+          },
+          "resource_window": {
+            "executed": 49
+          },
+          "section_context": {
+            "executed": 1246
+          },
+          "species": {
+            "executed": 613
+          },
+          "table": {
+            "executed": 827
+          },
+          "tenements": {
+            "executed": 39
+          }
+        },
+        "documents": 1675,
+        "empty_layers": 471,
+        "files": {
+          "census_candidate_r355.json.gz": "87b2dce47854976c1a835aa9cdd3bd6f28af261cd12d36233d5adbd6b6b21ad1",
+          "census_evidence_r355.json.gz": "8ed3cad55b6e06cf523f1c64011222ea117023b7c4b2565391f52bd4334ee44d",
+          "census_fill_r355.csv": "f0aedc757b7b1015455759643ba2c8bd6410ef1f1d30a91073f24f970733fcd9",
+          "census_fill_r355.xlsx": "7b155ead2e95a9cd10889cfc54992b2b8c37e1703fcc61dbb6fab0eaa4e327c4"
+        },
+        "from_empty": {
+          "peak": 547768,
+          "revision": "64316c101fd39563d61eecf956e1cbee29af61e6aaaf1722dbabde1ab2535442",
+          "stats": {
+            "index": {
+              "executed": 1663
+            }
+          },
+          "views": {
+            "hits": 0,
+            "misses": 1663,
+            "unavailable": 0
+          },
+          "wall": 405.76123464600096
+        },
+        "independent_resume": {
+          "candidate": "16e98f14541b3ab40f67a38fe112808da34a68eb81ef650e453059cc3f27cf4b",
+          "checkpoints": {
+            "boundary": {
+              "reused": 11
+            },
+            "conflicts": {
+              "reused": 1
+            },
+            "coordinates": {
+              "reused": 324
+            },
+            "cover": {
+              "reused": 982
+            },
+            "decision": {
+              "executed": 1556,
+              "reused": 466
+            },
+            "deposit_type": {
+              "reused": 133
+            },
+            "development_stage": {
+              "reused": 88
+            },
+            "document_evidence": {
+              "reused": 1675
+            },
+            "historical": {
+              "reused": 451
+            },
+            "index": {
+              "reused": 1675
+            },
+            "issuer_website": {
+              "reused": 30
+            },
+            "latest_announcement": {
+              "reused": 39
+            },
+            "latest_study": {
+              "reused": 628
+            },
+            "listing": {
+              "reused": 41
+            },
+            "passages": {
+              "reused": 478
+            },
+            "plans": {
+              "reused": 488
+            },
+            "resource_window": {
+              "reused": 49
+            },
+            "section_context": {
+              "reused": 1246
+            },
+            "species": {
+              "reused": 613
+            },
+            "table": {
+              "executed": 827
+            },
+            "tenements": {
+              "reused": 39
+            }
+          },
+          "documents": 1675,
+          "empty_layers": 471,
+          "max_rss_kib": 1071264,
+          "pages": 61370,
+          "rejected": 0,
+          "seconds": 360.8311904990005,
+          "targeting": {
+            "additions": 2,
+            "new_pdf": 11,
+            "new_primary": 1,
+            "reach": {
+              "captured": 12,
+              "named": 3,
+              "new_pdf": 11,
+              "new_primary": 1,
+              "same_page": 1,
+              "target_additions": 0
+            }
+          },
+          "unparsed": [],
+          "views": {
+            "hits": 7,
+            "misses": 3733,
+            "unavailable": 0
+          }
+        },
+        "initial_run": {
+          "candidate": "b2a4c5cf4a0d052f74bb76562b2bb4dbf6b20f3928876f7752b4c29523658c0e",
+          "checkpoints": {
+            "boundary": {
+              "executed": 11
+            },
+            "conflicts": {
+              "executed": 1
+            },
+            "coordinates": {
+              "executed": 324
+            },
+            "cover": {
+              "executed": 393,
+              "reused": 589
+            },
+            "decision": {
+              "executed": 2022
+            },
+            "deposit_type": {
+              "executed": 133
+            },
+            "development_stage": {
+              "executed": 88
+            },
+            "document_evidence": {
+              "executed": 1675
+            },
+            "historical": {
+              "executed": 451
+            },
+            "index": {
+              "executed": 12,
+              "reused": 1663
+            },
+            "issuer_website": {
+              "executed": 30
+            },
+            "latest_announcement": {
+              "executed": 39
+            },
+            "latest_study": {
+              "executed": 628
+            },
+            "listing": {
+              "executed": 41
+            },
+            "passages": {
+              "executed": 478
+            },
+            "plans": {
+              "executed": 488
+            },
+            "resource_window": {
+              "executed": 49
+            },
+            "section_context": {
+              "executed": 1246
+            },
+            "species": {
+              "executed": 613
+            },
+            "table": {
+              "executed": 827
+            },
+            "tenements": {
+              "executed": 39
+            }
+          },
+          "documents": 1675,
+          "empty_layers": 471,
+          "max_rss_kib": 1075840,
+          "pages": 61370,
+          "rejected": 0,
+          "seconds": 311.06411645700064,
+          "targeting": {
+            "additions": 2,
+            "new_pdf": 11,
+            "new_primary": 1,
+            "reach": {
+              "captured": 12,
+              "named": 3,
+              "new_pdf": 11,
+              "new_primary": 1,
+              "same_page": 1,
+              "target_additions": 0
+            }
+          },
+          "unparsed": [],
+          "views": {
+            "hits": 1711,
+            "misses": 2739,
+            "unavailable": 0
+          }
+        },
+        "inputs": "538bb8e645b5d115a9458a673f927be718ca73b77e5161bfe08e8efb93dc2dae",
+        "ledger": "fd3ef08a0c88aa8bbeef17f40830cf466eb28103677bb583e43fab2af1338d33",
+        "max_rss_kib": 905108,
+        "pages": 61370,
+        "rejected": 0,
+        "seconds": 238.99111681100112,
+        "targeting": {
+          "additions": 2,
+          "new_pdf": 11,
+          "new_primary": 1,
+          "reach": {
+            "captured": 12,
+            "named": 3,
+            "new_pdf": 11,
+            "new_primary": 1,
+            "same_page": 1,
+            "target_additions": 0
+          }
+        },
+        "total_wall_seconds": 1316.6476584130032,
+        "unparsed": [],
+        "views": {
+          "hits": 2038,
+          "misses": 2409,
+          "unavailable": 0
+        }
+      },
+      "cold-f": {
+        "before_panel_filter": {
+          "balance": "c397f5aa92a78284d167cda19528d1afc2f5812d27ed6ea4e41bbc1574f6cc7b",
+          "candidate": "b2a4c5cf4a0d052f74bb76562b2bb4dbf6b20f3928876f7752b4c29523658c0e",
+          "inputs": "9b8fa568fc3230bc7733f28ad5731309e98fad40ae0d24ef9a176c6aa0b72ff8"
+        },
+        "candidate": "3cf950b38b91698c1a0d238a14102d3ddd555b623ac2b92f643ec9ca0596f6ed",
+        "checkpoints": {
+          "boundary": {
+            "executed": 11
+          },
+          "conflicts": {
+            "executed": 1
+          },
+          "coordinates": {
+            "executed": 324
+          },
+          "cover": {
+            "executed": 393,
+            "reused": 589
+          },
+          "decision": {
+            "executed": 2022
+          },
+          "deposit_type": {
+            "executed": 133
+          },
+          "development_stage": {
+            "executed": 88
+          },
+          "document_evidence": {
+            "executed": 1675
+          },
+          "historical": {
+            "executed": 451
+          },
+          "index": {
+            "reused": 1675
+          },
+          "issuer_website": {
+            "executed": 30
+          },
+          "latest_announcement": {
+            "executed": 39
+          },
+          "latest_study": {
+            "executed": 628
+          },
+          "listing": {
+            "executed": 41
+          },
+          "passages": {
+            "executed": 478
+          },
+          "plans": {
+            "executed": 488
+          },
+          "resource_window": {
+            "executed": 49
+          },
+          "section_context": {
+            "executed": 1246
+          },
+          "species": {
+            "executed": 613
+          },
+          "table": {
+            "executed": 827
+          },
+          "tenements": {
+            "executed": 39
+          }
+        },
+        "documents": 1675,
+        "empty_layers": 471,
+        "files": {
+          "census_candidate_r355.json.gz": "87b2dce47854976c1a835aa9cdd3bd6f28af261cd12d36233d5adbd6b6b21ad1",
+          "census_evidence_r355.json.gz": "8ed3cad55b6e06cf523f1c64011222ea117023b7c4b2565391f52bd4334ee44d",
+          "census_fill_r355.csv": "f0aedc757b7b1015455759643ba2c8bd6410ef1f1d30a91073f24f970733fcd9",
+          "census_fill_r355.xlsx": "7b155ead2e95a9cd10889cfc54992b2b8c37e1703fcc61dbb6fab0eaa4e327c4"
+        },
+        "from_empty": {
+          "peak": 546132,
+          "revision": "64316c101fd39563d61eecf956e1cbee29af61e6aaaf1722dbabde1ab2535442",
+          "stats": {
+            "index": {
+              "executed": 1663
+            }
+          },
+          "views": {
+            "hits": 0,
+            "misses": 1663,
+            "unavailable": 0
+          },
+          "wall": 405.4290872769998
+        },
+        "independent_resume": {
+          "candidate": "16e98f14541b3ab40f67a38fe112808da34a68eb81ef650e453059cc3f27cf4b",
+          "checkpoints": {
+            "boundary": {
+              "reused": 11
+            },
+            "conflicts": {
+              "reused": 1
+            },
+            "coordinates": {
+              "reused": 324
+            },
+            "cover": {
+              "reused": 982
+            },
+            "decision": {
+              "executed": 1556,
+              "reused": 466
+            },
+            "deposit_type": {
+              "reused": 133
+            },
+            "development_stage": {
+              "reused": 88
+            },
+            "document_evidence": {
+              "reused": 1675
+            },
+            "historical": {
+              "reused": 451
+            },
+            "index": {
+              "reused": 1675
+            },
+            "issuer_website": {
+              "reused": 30
+            },
+            "latest_announcement": {
+              "reused": 39
+            },
+            "latest_study": {
+              "reused": 628
+            },
+            "listing": {
+              "reused": 41
+            },
+            "passages": {
+              "reused": 478
+            },
+            "plans": {
+              "reused": 488
+            },
+            "resource_window": {
+              "reused": 49
+            },
+            "section_context": {
+              "reused": 1246
+            },
+            "species": {
+              "reused": 613
+            },
+            "table": {
+              "executed": 827
+            },
+            "tenements": {
+              "reused": 39
+            }
+          },
+          "documents": 1675,
+          "empty_layers": 471,
+          "max_rss_kib": 1015636,
+          "pages": 61370,
+          "rejected": 0,
+          "seconds": 362.1229721210002,
+          "targeting": {
+            "additions": 2,
+            "new_pdf": 11,
+            "new_primary": 1,
+            "reach": {
+              "captured": 12,
+              "named": 3,
+              "new_pdf": 11,
+              "new_primary": 1,
+              "same_page": 1,
+              "target_additions": 0
+            }
+          },
+          "unparsed": [],
+          "views": {
+            "hits": 7,
+            "misses": 3733,
+            "unavailable": 0
+          }
+        },
+        "initial_run": {
+          "candidate": "b2a4c5cf4a0d052f74bb76562b2bb4dbf6b20f3928876f7752b4c29523658c0e",
+          "checkpoints": {
+            "boundary": {
+              "executed": 11
+            },
+            "conflicts": {
+              "executed": 1
+            },
+            "coordinates": {
+              "executed": 324
+            },
+            "cover": {
+              "executed": 393,
+              "reused": 589
+            },
+            "decision": {
+              "executed": 2022
+            },
+            "deposit_type": {
+              "executed": 133
+            },
+            "development_stage": {
+              "executed": 88
+            },
+            "document_evidence": {
+              "executed": 1675
+            },
+            "historical": {
+              "executed": 451
+            },
+            "index": {
+              "executed": 12,
+              "reused": 1663
+            },
+            "issuer_website": {
+              "executed": 30
+            },
+            "latest_announcement": {
+              "executed": 39
+            },
+            "latest_study": {
+              "executed": 628
+            },
+            "listing": {
+              "executed": 41
+            },
+            "passages": {
+              "executed": 478
+            },
+            "plans": {
+              "executed": 488
+            },
+            "resource_window": {
+              "executed": 49
+            },
+            "section_context": {
+              "executed": 1246
+            },
+            "species": {
+              "executed": 613
+            },
+            "table": {
+              "executed": 827
+            },
+            "tenements": {
+              "executed": 39
+            }
+          },
+          "documents": 1675,
+          "empty_layers": 471,
+          "max_rss_kib": 1083744,
+          "pages": 61370,
+          "rejected": 0,
+          "seconds": 307.9191656539988,
+          "targeting": {
+            "additions": 2,
+            "new_pdf": 11,
+            "new_primary": 1,
+            "reach": {
+              "captured": 12,
+              "named": 3,
+              "new_pdf": 11,
+              "new_primary": 1,
+              "same_page": 1,
+              "target_additions": 0
+            }
+          },
+          "unparsed": [],
+          "views": {
+            "hits": 1711,
+            "misses": 2739,
+            "unavailable": 0
+          }
+        },
+        "inputs": "538bb8e645b5d115a9458a673f927be718ca73b77e5161bfe08e8efb93dc2dae",
+        "ledger": "fd3ef08a0c88aa8bbeef17f40830cf466eb28103677bb583e43fab2af1338d33",
+        "max_rss_kib": 905072,
+        "pages": 61370,
+        "rejected": 0,
+        "seconds": 238.8957856579982,
+        "targeting": {
+          "additions": 2,
+          "new_pdf": 11,
+          "new_primary": 1,
+          "reach": {
+            "captured": 12,
+            "named": 3,
+            "new_pdf": 11,
+            "new_primary": 1,
+            "same_page": 1,
+            "target_additions": 0
+          }
+        },
+        "total_wall_seconds": 1314.367010709997,
+        "unparsed": [],
+        "views": {
+          "hits": 2038,
+          "misses": 2409,
+          "unavailable": 0
+        }
+      }
+    },
+    "cycles": 0,
+    "delivery": {
+      "added": 2,
+      "candidate": "3cf950b38b91698c1a0d238a14102d3ddd555b623ac2b92f643ec9ca0596f6ed",
+      "counts": {
+        "A": {
+          "added": 0,
+          "reviews": 1270
+        },
+        "B": {
+          "added": 0,
+          "reviews": 87
+        },
+        "C": {
+          "added": 0,
+          "reviews": 98
+        },
+        "D": {
+          "added": 0,
+          "reviews": 2
+        },
+        "E": {
+          "added": 0,
+          "reviews": 347
+        },
+        "F": {
+          "added": 2,
+          "reviews": 109
+        },
+        "G": {
+          "added": 0,
+          "reviews": 91
+        },
+        "H": {
+          "added": 0,
+          "reviews": 18
+        }
+      },
+      "files": {
+        "census_candidate_r355.json.gz": "87b2dce47854976c1a835aa9cdd3bd6f28af261cd12d36233d5adbd6b6b21ad1",
+        "census_evidence_r355.json.gz": "8ed3cad55b6e06cf523f1c64011222ea117023b7c4b2565391f52bd4334ee44d",
+        "census_fill_r355.csv": "f0aedc757b7b1015455759643ba2c8bd6410ef1f1d30a91073f24f970733fcd9",
+        "census_fill_r355.xlsx": "7b155ead2e95a9cd10889cfc54992b2b8c37e1703fcc61dbb6fab0eaa4e327c4"
+      },
+      "formal": 91,
+      "inputs": "538bb8e645b5d115a9458a673f927be718ca73b77e5161bfe08e8efb93dc2dae",
+      "keys": 2022,
+      "ledger": "fd3ef08a0c88aa8bbeef17f40830cf466eb28103677bb583e43fab2af1338d33",
+      "peak_rss_kib": 905108,
+      "rechecked": 2022,
+      "remaining": {
+        "ACCESS_BLOCK": 260,
+        "DATA_GAP": 1755,
+        "RULE_LIMIT": 5
+      },
+      "reopened": 0,
+      "seconds": 238.74971527600064,
+      "sheets": {
+        "Census": 93,
+        "前輪來源貢獻": 8,
+        "剩餘受阻": 2020,
+        "原件證據": 2,
+        "新增值": 2,
+        "本輪回查": 2022,
+        "歷輪來源比較": 14,
+        "版本異動": 2,
+        "總覽": 13,
+        "缺格處理方案": 14,
+        "逐格結果": 2022,
+        "逐案缺口": 93,
+        "逐欄缺口": 45
+      },
+      "states": {
+        "NEEDS_VERIFICATION": 1596,
+        "NOT_APPLICABLE": 161,
+        "NOT_REPORTED": 186,
+        "NO_MRE_IN_REVIEWED_SOURCES": 140,
+        "NO_SOURCE": 98,
+        "PRESENT": 2004
+      },
+      "types": {
+        "描述與識別": 2
+      }
+    },
+    "development_window": "Initial balance check failed because seven prior archive events were counted twice. Only the corrected run is eligible. Cold copies have separate empty caches and share underlying immutable input objects. The two independently rebuilt manifests were resumed after rejecting interleaved panels. After tightening the ambiguous heading guard the final pass reused independently rebuilt indexes and private copies of the same SHA-verified PDF layout cache. The layout cache contains no binding decisions for the corrected parser. Document, table and cell decisions were rerun from each store. Timing includes index build and resumption. Stages overlap.",
+    "duplicate_function_groups": 4,
+    "local_discovery": {
+      "failed": 0,
+      "seconds": 28.705,
+      "skipped": 134,
+      "total": 1419
+    },
+    "max_ast_branch_score": 49,
+    "primary_timing_note": "The final run field is the first final replay, already counted in cold-e. The two branches ran concurrently. Per-copy total_wall_seconds includes successful development passes and has overlap with parse.",
+    "private_references": 0,
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.01585297700148658
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 4.3790874400001485
+        },
+        {
+          "stage": "test_census_incremental.py",
+          "status": "PASS",
+          "wall_seconds": 10.469985275998624
+        },
+        {
+          "stage": "test_native_table_discovery.py",
+          "status": "PASS",
+          "wall_seconds": 0.41590253100002883
+        },
+        {
+          "stage": "test_census_display_recovery.py",
+          "status": "PASS",
+          "wall_seconds": 0.7162671079968277
+        },
+        {
+          "stage": "test_public_source_intake.py",
+          "status": "PASS",
+          "wall_seconds": 0.26469797100071446
+        },
+        {
+          "stage": "test_sources.py",
+          "status": "PASS",
+          "wall_seconds": 1.089391980000073
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 17.351212894998753
+    },
+    "receipt_mb": 0.55154,
+    "repeat": {
+      "candidate": "3cf950b38b91698c1a0d238a14102d3ddd555b623ac2b92f643ec9ca0596f6ed",
+      "checkpoints": {
+        "boundary": {
+          "reused": 11
+        },
+        "conflicts": {
+          "reused": 1
+        },
+        "coordinates": {
+          "reused": 324
+        },
+        "cover": {
+          "reused": 982
+        },
+        "decision": {
+          "reused": 2022
+        },
+        "deposit_type": {
+          "reused": 133
+        },
+        "development_stage": {
+          "reused": 88
+        },
+        "document_evidence": {
+          "reused": 1675
+        },
+        "historical": {
+          "reused": 451
+        },
+        "index": {
+          "reused": 1675
+        },
+        "issuer_website": {
+          "reused": 30
+        },
+        "latest_announcement": {
+          "reused": 39
+        },
+        "latest_study": {
+          "reused": 628
+        },
+        "listing": {
+          "reused": 41
+        },
+        "passages": {
+          "reused": 478
+        },
+        "plans": {
+          "reused": 488
+        },
+        "resource_window": {
+          "reused": 49
+        },
+        "section_context": {
+          "reused": 1246
+        },
+        "species": {
+          "reused": 613
+        },
+        "table": {
+          "reused": 827
+        },
+        "tenements": {
+          "reused": 39
+        }
+      },
+      "documents": 1675,
+      "empty_layers": 471,
+      "max_rss_kib": 774120,
+      "pages": 61370,
+      "rejected": 0,
+      "seconds": 28.78283241799727,
+      "targeting": {
+        "additions": 2,
+        "new_pdf": 11,
+        "new_primary": 1,
+        "reach": {
+          "captured": 12,
+          "named": 3,
+          "new_pdf": 11,
+          "new_primary": 1,
+          "same_page": 1,
+          "target_additions": 0
+        }
+      },
+      "unparsed": [],
+      "views": {
+        "hits": 1183,
+        "misses": 0,
+        "unavailable": 0
+      }
+    },
+    "research_python_loc": 358,
+    "retries": [
+      "An intermediate replay was superseded and interrupted when the repeated bottom-caption case was found. Final timings exclude abandoned pilots.",
+      "One second-copy start encountered a workspace lock during prior shutdown. Retried with fresh private caches after lock release. No workspaces were unlocked manually."
+    ],
+    "run": {
+      "candidate": "3cf950b38b91698c1a0d238a14102d3ddd555b623ac2b92f643ec9ca0596f6ed",
+      "checkpoints": {
+        "boundary": {
+          "executed": 11
+        },
+        "conflicts": {
+          "executed": 1
+        },
+        "coordinates": {
+          "executed": 324
+        },
+        "cover": {
+          "executed": 393,
+          "reused": 589
+        },
+        "decision": {
+          "executed": 2022
+        },
+        "deposit_type": {
+          "executed": 133
+        },
+        "development_stage": {
+          "executed": 88
+        },
+        "document_evidence": {
+          "executed": 1675
+        },
+        "historical": {
+          "executed": 451
+        },
+        "index": {
+          "reused": 1675
+        },
+        "issuer_website": {
+          "executed": 30
+        },
+        "latest_announcement": {
+          "executed": 39
+        },
+        "latest_study": {
+          "executed": 628
+        },
+        "listing": {
+          "executed": 41
+        },
+        "passages": {
+          "executed": 478
+        },
+        "plans": {
+          "executed": 488
+        },
+        "resource_window": {
+          "executed": 49
+        },
+        "section_context": {
+          "executed": 1246
+        },
+        "species": {
+          "executed": 613
+        },
+        "table": {
+          "executed": 827
+        },
+        "tenements": {
+          "executed": 39
+        }
+      },
+      "documents": 1675,
+      "empty_layers": 471,
+      "max_rss_kib": 905108,
+      "pages": 61370,
+      "rejected": 0,
+      "seconds": 238.99111681100112,
+      "targeting": {
+        "additions": 2,
+        "new_pdf": 11,
+        "new_primary": 1,
+        "reach": {
+          "captured": 12,
+          "named": 3,
+          "new_pdf": 11,
+          "new_primary": 1,
+          "same_page": 1,
+          "target_additions": 0
+        }
+      },
+      "unparsed": [],
+      "views": {
+        "hits": 2038,
+        "misses": 2409,
+        "unavailable": 0
+      }
+    },
+    "sheet_fingerprints": {
+      "Census": "0b23c3698e7facfa36b2ebb51b49cef71785ff5b80557e06de78a2c571fbfd0d",
+      "前輪來源貢獻": "6f9568df97a8cead480291e716438447b2c58fe399ada0ac2723cad14cd77803",
+      "剩餘受阻": "e836aa9f5fc4000169846121661b4d10e7322af8e77bcc6e166c0a5c9b1cb47d",
+      "原件證據": "ec576b3c26ed29af6f179d6909cfcab683c1c8ddace9d40cf33989fcb1c79e02",
+      "新增值": "897b287f075512310a9d4c619c0021aab1b148ee3645393c87b56b35903ba6c6",
+      "本輪回查": "d404343a4d76cdeb01b99532c793069c43af7b6d33885a046ae3a4712a3f4f56",
+      "歷輪來源比較": "d57c31118486a19d4a271defab8f5d073e741a021fe202ab2d8527f7011b834f",
+      "版本異動": "4fc2d36fc8cfb02c3d89ca646e7fdbb17eeeaed445158d50794c95bbf12839d6",
+      "總覽": "ced51b4c4ebc232ce3a900c91e6dfeb4ef6f1e186dac5a26a2ff392f4acdaa39",
+      "缺格處理方案": "ddb13b83605eec3ab2d72cb2c7fcbb65d579792d83000072e2afd08c2562e965",
+      "逐格結果": "54f8348cacaaaf3521ef252e8a4e5a5bdf7d62c8794525596d52cbff40be2ccd",
+      "逐案缺口": "cbb1a0f9981ce6c431a139f22718d4ba41dfc8d397fe0d4d9c77dd234a4d8463",
+      "逐欄缺口": "ab0ce72111c2d157cc0d1d0b8692027f1252d5b573145bf7bccb396ec24becf3"
+    },
+    "src_maintained": {
+      "edges": 1474,
+      "modules": 231
+    },
+    "src_python_loc": 31,
+    "tests_python_loc": 199,
+    "tools_python_loc": 0
+  },
+  "file_lifecycle": {
+    "added": {
+      "docs/research/census_evidence_r355.json.gz": "Public replay delta",
+      "docs/research/census_routing_r355.json.gz": "Page, gate and source audit",
+      "docs/research/round_summary_r355.json": "Round receipt"
+    },
+    "archived": [],
+    "merged": [],
+    "modified": {
+      "docs/development/CURRENT.md": "Measured results and constraints",
+      "research/census_recovery/README.md": "Cold replay instructions",
+      "research/census_recovery/archive_projection.py": "Use typed rows and reset transient reopening flags",
+      "research/census_recovery/evidence_links.py": "Typed restoration, continuation grid and scoped evidence links",
+      "research/census_recovery/reported_context.py": "Profile-only context with Temporal Gate",
+      "research/census_recovery/resume.py": "Track rule dependencies",
+      "research/census_recovery/study_reuse.py": "Separate study, engineering and descriptive roles",
+      "research/census_recovery/window_disclosures.py": "Preserve literal host rock description",
+      "src/au_ree_v3/census_display_recovery.py": "Accept parser output through the same admission checks",
+      "src/au_ree_v3/census_display_statement_context.py": "Guard against adjacent horizontal panels",
+      "src/au_ree_v3/native_table_discovery.py": "Isolate neighboring reserve captions",
+      "tests/test_census_incremental.py": "Public replay and negative controls",
+      "tests/test_native_table_discovery.py": "Positive and adjacent-heading controls",
+      "web/assets/census-standard.css": "Limit cell width and keep long original quotes accessible on narrow displays"
+    },
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "governance_stop": false,
+  "increment_by_field": {
+    "deposit_type": 1,
+    "development_stage": 1
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "net_comparable_keys": 0,
+  "net_complete_panels": 0,
+  "net_formal_science": 0,
+  "net_gain": 2,
+  "numeric_basis": "Added classified mass/grade, individual or grouped oxides and annual output display cells including labelled historical distributions. No formal credit.",
+  "numeric_history": [
+    25,
+    10,
+    5,
+    15,
+    8,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "parent_candidate_id": "348b0790270c50d347d192bdbee3d3e383185e1546184f15c4254893cd5409d0",
+  "phase_timing": {
+    "development": 2491.8846096992493,
+    "fetch": 413.809854,
+    "full": 1316.6476584130032,
+    "parse": 406.3888159529997,
+    "quick": 17.351212894998753,
+    "reporting": 2.6372664269983943
+  },
+  "physical_review": {
+    "additions": [
+      {
+        "column_id": "deposit_type",
+        "independent_read": "exact",
+        "page": 10,
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "sha256": "9f2479d452a5170b7b88bc84efa3806fb96d62572fa4a9c40f3315d2ef80471a",
+        "value": "〔地質原文〕host rocks comprising Digger Creek Granite (Medium to coarse-grained granite with muscovite pegmatite phases) and the Daniel Creek Formation comprising mica schist, phyllite and gneiss"
+      },
+      {
+        "column_id": "development_stage",
+        "independent_read": "exact",
+        "page": 77,
+        "project_id": "AU-7537d9555628040fab40",
+        "sha256": "c1d477e65f0ac200b7d64640853e77772814d3302cb50f81196697a52fe16eff",
+        "value": "〔研究進行中〕Definitive Feasibility Study"
+      }
+    ],
+    "adjacent_totals": [
+      {
+        "independent_read": "tokens_only",
+        "line": 11,
+        "page": 16,
+        "preserved": true,
+        "quote": "TOTAL 21.96 0.88 0.33 TOTAL 2.31 0.70 0.33 16,180",
+        "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+        "title": "Table 7 – Yangibana Project’s resources within 100% Hastings tenements (see note for cut-off grade), 30 June 2021. Table 12 – Simon’s Find Mineral Resource, 100% Hastings"
+      },
+      {
+        "independent_read": "exact",
+        "line": 57,
+        "page": 9,
+        "preserved": true,
+        "quote": "Total 120 0.77 919 0.36 433 5.7 6,858",
+        "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+        "title": "Table 1 – Aileron Project Inferred Mineral Resource Estimate (April 2026)1"
+      },
+      {
+        "independent_read": "exact",
+        "line": 71,
+        "page": 9,
+        "preserved": true,
+        "quote": "Total 26 1.7 430 0.56 146 8.4 2,173",
+        "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+        "title": "Table 1 – Aileron Project Inferred Mineral Resource Estimate (April 2026)1"
+      },
+      {
+        "independent_read": "exact",
+        "line": 5,
+        "page": 9,
+        "preserved": true,
+        "quote": "TOTAL 1,475,000 1.17 0.49",
+        "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+        "title": "Table 3 – Yangibana Project – Fraser’s JORC Mineral Resources October 2018"
+      },
+      {
+        "independent_read": "exact",
+        "line": 9,
+        "page": 12,
+        "preserved": true,
+        "quote": "TOTAL 3,427,000 1.79 0.46",
+        "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+        "title": "Table 8 – Yangibana Project – Yangibana North JORC Mineral Resources October 2018"
+      },
+      {
+        "independent_read": "exact",
+        "line": 11,
+        "page": 11,
+        "preserved": true,
+        "quote": "TOTAL 2.55 1.42 0.37 36,234",
+        "sha256": "fac1ad3e47308a2f68e73e2a41951c7069de7e56d40d876ed90ad657b2c99c20",
+        "title": "Table 9: Mineral Resources regional prospects, 100% Hastings, all Mineral Resources are Inferred Only"
+      },
+      {
+        "independent_read": "exact",
+        "line": 21,
+        "page": 11,
+        "preserved": true,
+        "quote": "TOTAL 3.24 1.41 0.36 45,467",
+        "sha256": "fac1ad3e47308a2f68e73e2a41951c7069de7e56d40d876ed90ad657b2c99c20",
+        "title": "Table 9: Mineral Resources regional prospects, 100% Hastings, all Mineral Resources are Inferred Only"
+      },
+      {
+        "before_hits": [],
+        "independent_read": "exact",
+        "line": 7,
+        "native_resource": [
+          "TOTAL 29.93 0.93 0.32 276,955"
+        ],
+        "page": 12,
+        "preserved": false,
+        "quote": "TOTAL 20.93 0.90 0.33 188,135",
+        "sha256": "36c3731b8a6d190eea6af93043169f1c200758cf4ec71e04d3f10ed58c3561ea",
+        "title": "Table 2: Total Yangibana Project JORC (2012) Mineral Resource October 2022"
+      },
+      {
+        "independent_read": "exact",
+        "line": 22,
+        "page": 62,
+        "preserved": true,
+        "quote": "ALL Indicated 300.00 47.6 50% 513.40 779.86 454.69 325.17 126.25 37.56 12.37",
+        "sha256": "1370b8cf41878b3bc2b0c453ef2e7f93ed7d2c8c6b0a06a80f30673cb14da6cc",
+        "title": "Table 1: Narraburra Mineral Resource Estimation figures"
+      },
+      {
+        "independent_read": "exact",
+        "line": 26,
+        "page": 62,
+        "preserved": true,
+        "quote": "ALL Inferred 300.00 47.4 50% 487.18 697.89 434.60 263.28 135.34 28.28 9.82",
+        "sha256": "1370b8cf41878b3bc2b0c453ef2e7f93ed7d2c8c6b0a06a80f30673cb14da6cc",
+        "title": "Table 1: Narraburra Mineral Resource Estimation figures"
+      },
+      {
+        "independent_read": "exact",
+        "line": 30,
+        "page": 62,
+        "preserved": true,
+        "quote": "ALL Ind + Inf 300.00 94.9 500.31 738.95 444.66 294.28 130.79 32.93 11.10",
+        "sha256": "1370b8cf41878b3bc2b0c453ef2e7f93ed7d2c8c6b0a06a80f30673cb14da6cc",
+        "title": "Table 1: Narraburra Mineral Resource Estimation figures"
+      },
+      {
+        "independent_read": "exact",
+        "line": 15,
+        "page": 33,
+        "preserved": true,
+        "quote": "TOTAL 4.96 0.96 19.52 0.88 3.63 0.90 28.12 0.90 0.32",
+        "sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+        "title": "Table 1.4 Mineral Resource Estimate (Project Deposits)"
+      },
+      {
+        "before_hits": [],
+        "independent_read": "exact",
+        "line": 26,
+        "native_resource": [
+          "TOTAL 29.93 0.93 0.32 276,955"
+        ],
+        "page": 14,
+        "preserved": false,
+        "quote": "TOTAL 20.92 0.90 0.33 188,135",
+        "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+        "title": "Table 2: Total Yangibana Project JORC Code (2012) Mineral Resource, October 2023."
+      },
+      {
+        "independent_read": "tokens_only",
+        "line": 11,
+        "page": 16,
+        "preserved": true,
+        "quote": "TOTAL 21.96 0.88 0.33 TOTAL 2.31 0.70 0.33 16,180",
+        "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+        "title": "Table 7 – Yangibana Project’s resources within 100% Hastings tenements (see note for cut-off grade), 30 June 2021. Table 12 – Simon’s Find Mineral Resource, 100% Hastings"
+      },
+      {
+        "independent_read": "exact",
+        "line": 22,
+        "page": 94,
+        "preserved": true,
+        "quote": "ALL Indicated 300.00 47.6 50% 513.40 779.86 454.69 325.17 126.25 37.56 12.37",
+        "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+        "title": "Table 1: Narraburra Mineral Resource Estimation figures"
+      },
+      {
+        "independent_read": "exact",
+        "line": 26,
+        "page": 94,
+        "preserved": true,
+        "quote": "ALL Inferred 300.00 47.4 50% 487.18 697.89 434.60 263.28 135.34 28.28 9.82",
+        "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+        "title": "Table 1: Narraburra Mineral Resource Estimation figures"
+      },
+      {
+        "independent_read": "exact",
+        "line": 30,
+        "page": 94,
+        "preserved": true,
+        "quote": "ALL Ind + Inf 300.00 94.9 500.31 738.95 444.66 294.28 130.79 32.93 11.10",
+        "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+        "title": "Table 1: Narraburra Mineral Resource Estimation figures"
+      }
+    ],
+    "changed_cells": 2,
+    "formal_unchanged": 91,
+    "old_and_new_cells_equal": 4183,
+    "page_counts": 1675,
+    "reopened": 0,
+    "seconds": 2.411339405000035
+  },
+  "prior_candidate_rows_excluded": [
+    {
+      "line": 19,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Measured 0.38 1.42 0.36 Indicated 1.79 0.58 0.30 10,437",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 7 – Yangibana Project’s resources within 100% Hastings tenements (see note for cut-off grade), 30 June 2021. Table 12 – Simon’s Find Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 20,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Indicated 2.65 1.35 0.35 Sub-total 1.79 0.58 0.30 10,437",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 7 – Yangibana Project’s resources within 100% Hastings tenements (see note for cut-off grade), 30 June 2021. Table 12 – Simon’s Find Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 21,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Inferred 2.43 1.34 0.36 Inferred 0.63 0.53 0.27 3,365",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 7 – Yangibana Project’s resources within 100% Hastings tenements (see note for cut-off grade), 30 June 2021. Table 12 – Simon’s Find Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 31,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Measured 0.38 1.42 0.36 5,317",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 32,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Measured 3.51 0.86 0.35 30,369 Indicated 2.49 1.40 0.36 34,785",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 33,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Indicated 3.78 0.83 0.32 31,172 Sub-total 2.87 1.40 0.36 40,101",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 34,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Sub-total 7.29 0.84 0.33 61,541 Inferred 0.37 1.45 0.37 5,366",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 35,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Inferred 1.17 0.63 0.26 7,446 TOTAL 3.24 1.41 0.36 45,467",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 42,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Measured 0.73 1.36 0.58 9,899",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 9 – Bald Hill re-estimated Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 43,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Indicated 1.01 0.77 0.34 7,797",
+      "sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 9 – Bald Hill re-estimated Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 24,
+      "page": 8,
+      "prior_exact": [],
+      "quote": "Measured 3,345,000 0.99 0.40",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 1 – Yangibana Project – Total JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 25,
+      "page": 8,
+      "prior_exact": [],
+      "quote": "Indicated 1,419,000 1.05 0.41",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 1 – Yangibana Project – Total JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 26,
+      "page": 8,
+      "prior_exact": [],
+      "quote": "Inferred 1,487,000 0.90 0.34",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 1 – Yangibana Project – Total JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 15,
+      "page": 9,
+      "prior_exact": [],
+      "quote": "Indicated 1,004,000 1.09 0.39",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 3 – Yangibana Project – Fraser’s JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 16,
+      "page": 9,
+      "prior_exact": [],
+      "quote": "Inferred 1,000,000 1.09 0.37",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 3 – Yangibana Project – Fraser’s JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 22,
+      "page": 9,
+      "prior_exact": [],
+      "quote": "Indicated 462,000 1.09 0.37",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 4 – Yangibana Project – Auer JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 23,
+      "page": 9,
+      "prior_exact": [],
+      "quote": "Inferred 220,000 0.92 0.29",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 4 – Yangibana Project – Auer JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 18,
+      "page": 12,
+      "prior_exact": [],
+      "quote": "Indicated 454,000 0.64 0.35",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project – Yangibana North JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 19,
+      "page": 12,
+      "prior_exact": [],
+      "quote": "Inferred 855,000 0.67 0.35",
+      "sha256": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project – Yangibana North JORC Mineral Resources October 2018"
+    },
+    {
+      "line": 36,
+      "page": 11,
+      "prior_exact": [],
+      "quote": "TOTAL 1.82 1.39 0.34 24,814",
+      "sha256": "fac1ad3e47308a2f68e73e2a41951c7069de7e56d40d876ed90ad657b2c99c20",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 9: Mineral Resources regional prospects, 100% Hastings, all Mineral Resources are Inferred Only"
+    },
+    {
+      "line": 7,
+      "page": 12,
+      "prior_exact": [],
+      "quote": "TOTAL 20.93 0.90 0.33 188,135",
+      "sha256": "36c3731b8a6d190eea6af93043169f1c200758cf4ec71e04d3f10ed58c3561ea",
+      "strategy": "RESOURCE_CAPTION_BELOW_GRID",
+      "title": "Table 2: Total Yangibana Project JORC (2012) Mineral Resource October 2022"
+    },
+    {
+      "line": 29,
+      "page": 28,
+      "prior_exact": [],
+      "quote": "Measured 3.78 1.12 0.44",
+      "sha256": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 49: Total Yangibana mineral resource by category at a 0.2% Nd2O3+Pr6O11 cut-off, June 30 2020."
+    },
+    {
+      "line": 31,
+      "page": 28,
+      "prior_exact": [],
+      "quote": "Indicated 8.65 1.03 0.38",
+      "sha256": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 49: Total Yangibana mineral resource by category at a 0.2% Nd2O3+Pr6O11 cut-off, June 30 2020."
+    },
+    {
+      "line": 33,
+      "page": 28,
+      "prior_exact": [],
+      "quote": "Inferred 5.04 1.12 0.34",
+      "sha256": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 49: Total Yangibana mineral resource by category at a 0.2% Nd2O3+Pr6O11 cut-off, June 30 2020."
+    },
+    {
+      "line": 35,
+      "page": 28,
+      "prior_exact": [],
+      "quote": "TOTAL 17.46 1.08 0.38",
+      "sha256": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 49: Total Yangibana mineral resource by category at a 0.2% Nd2O3+Pr6O11 cut-off, June 30 2020."
+    },
+    {
+      "line": 26,
+      "page": 14,
+      "prior_exact": [],
+      "quote": "TOTAL 20.92 0.90 0.33 188,135",
+      "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "strategy": "RESOURCE_CAPTION_BELOW_GRID",
+      "title": "Table 2: Total Yangibana Project JORC Code (2012) Mineral Resource, October 2023."
+    },
+    {
+      "line": 19,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Measured 0.38 1.42 0.36 Indicated 1.79 0.58 0.30 10,437",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 7 – Yangibana Project’s resources within 100% Hastings tenements (see note for cut-off grade), 30 June 2021. Table 12 – Simon’s Find Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 20,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Indicated 2.65 1.35 0.35 Sub-total 1.79 0.58 0.30 10,437",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 7 – Yangibana Project’s resources within 100% Hastings tenements (see note for cut-off grade), 30 June 2021. Table 12 – Simon’s Find Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 21,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Inferred 2.43 1.34 0.36 Inferred 0.63 0.53 0.27 3,365",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 7 – Yangibana Project’s resources within 100% Hastings tenements (see note for cut-off grade), 30 June 2021. Table 12 – Simon’s Find Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 31,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Measured 0.38 1.42 0.36 5,317",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 32,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Measured 3.51 0.86 0.35 30,369 Indicated 2.49 1.40 0.36 34,785",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 33,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Indicated 3.78 0.83 0.32 31,172 Sub-total 2.87 1.40 0.36 40,101",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 34,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Sub-total 7.29 0.84 0.33 61,541 Inferred 0.37 1.45 0.37 5,366",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 35,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Inferred 1.17 0.63 0.26 7,446 TOTAL 3.24 1.41 0.36 45,467",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 8 – Yangibana Project’s resources within joint venture tenements (see note for cut-off grade), 30 June 2021. Table 13 –Yangibana North re-estimated Mineral Resource, total"
+    },
+    {
+      "line": 42,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Measured 0.73 1.36 0.58 9,899",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 9 – Bald Hill re-estimated Mineral Resource, 100% Hastings"
+    },
+    {
+      "line": 43,
+      "page": 16,
+      "prior_exact": [],
+      "quote": "Indicated 1.01 0.77 0.34 7,797",
+      "sha256": "28175c27b3a7640608e54b08537723e40b1de6b5a1f71a1501ff2394432b1d07",
+      "strategy": "NUMBERED_RESOURCE_TABLE",
+      "title": "Table 9 – Bald Hill re-estimated Mineral Resource, 100% Hastings"
+    }
+  ],
+  "prior_formal_gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "priority": {
+    "comparison": {
+      "DIFFERENT_KEEP_REPORTED": 5,
+      "MATCH": 71,
+      "OTHER_STATEMENT_OR_BASIS": 8
+    },
+    "corroborated_calls": 5,
+    "derivations": 558,
+    "gate_after": {
+      "access restricted": 260,
+      "calculation validation": 7,
+      "existing description policy limit": 5,
+      "missing prerequisite": 383,
+      "no field cue": 170,
+      "page cue without bound value": 354,
+      "resource scope": 840,
+      "selected": 2,
+      "statement or value conflict": 1
+    },
+    "gate_before": {
+      "access restricted": 260,
+      "calculation validation": 7,
+      "existing description policy limit": 6,
+      "missing prerequisite": 383,
+      "no field cue": 68,
+      "no routed reading": 21,
+      "page cue without bound value": 436,
+      "resource scope": 840,
+      "statement or value conflict": 1
+    },
+    "mixed_rows": 12,
+    "new_named": 4,
+    "new_native_rows": 0,
+    "new_pages": 336,
+    "new_pdfs": 12,
+    "pages": 61370,
+    "passage_roles": {
+      "COMPLETION_MENTION": 757,
+      "IN_PROGRESS": 362,
+      "PLANNED": 1324,
+      "QUALIFIED": 824,
+      "RATE_ONLY": 2902,
+      "UNRESOLVED": 6190
+    },
+    "publication": {
+      "conflict": 1,
+      "public_by_only": 973,
+      "published": 701
+    },
+    "reader_counts": {
+      "continued": 0,
+      "grids": 32,
+      "positions": 8262,
+      "rate_sections": 9,
+      "rows": 1163,
+      "same_sentence": 12,
+      "sections": 45,
+      "statements": 191,
+      "study_rate_passages": 12359,
+      "typed": 4317
+    },
+    "reason_repetition": 0,
+    "repeated_groups": 47,
+    "restored": 802,
+    "retained_shadow": 2,
+    "source_results": {
+      "FETCHED": 77,
+      "PUBLIC_CAPTURED": 14,
+      "RESPONSE_TOO_LARGE": 1
+    },
+    "table_calls": 827
+  },
+  "progress_numeric_present": 0,
+  "reconstruction": {
+    "derivations": "53b262c827b9dcaeb41ecb3b1b3b3b238aa3fe064670639d2d30d7e47ce55d4b",
+    "documents": 1675,
+    "links": 47,
+    "reader": "b7cd6e605780e508576f4f2e1f968ec033ad57fff0f8a9eaacadfcf029b41ad9",
+    "repeated_tables": "603d769e9a0dfedbccce70cfa45fdbd68146d7bf1ef3d87000425aa8ad714900",
+    "schema": "census-document-evidence-v2"
+  },
+  "remaining": 2020,
+  "replay_scope": "Both copies first decoded the corpus from cold indexes. Final validation resumed from the independently sealed indexes with private copies of cached PDF text. Recomputed all document bindings, table calls and decisions. No fault-domain independence claimed.",
+  "round": "R355",
+  "rules": {
+    "context": "72e574ed5b0dbf277b8e7a1a44c1180a4a47299e334d64f3d345c76edc89f1ac",
+    "coordinates": "d2082b96449bbe59b6816628cf60239053606c0752b8843afd43e039b1e315e5",
+    "deposit_type": "a11b6d6571e8629863a3048e15127d04d6d4a4b3852b2955aebb534268615977",
+    "derive": "adfc9f85d727cbb1253046db14cb9d5e6f8d02186773dd07f2d47d61b3492716",
+    "development_stage": "f5a01980c1ad14b53687392c4e1be7e527bd17c62e69f78a9f9b48fcdc726c64",
+    "historic_location": "8dbd9051b3a1f221e0f817eb7912be3262120fe75072bb6876fe860aa563ea4a",
+    "historical": "f73f12eb2f415bf0e9b68b4fed0a38748d724b65769ce26e77c6583faf619866",
+    "issuer_website": "85a434972dd1b69fb20c36cbce903c71833dea741207edf5b56dfbd95719c973",
+    "latest_announcement": "85a434972dd1b69fb20c36cbce903c71833dea741207edf5b56dfbd95719c973",
+    "latest_study": "f5a01980c1ad14b53687392c4e1be7e527bd17c62e69f78a9f9b48fcdc726c64",
+    "listing": "85a434972dd1b69fb20c36cbce903c71833dea741207edf5b56dfbd95719c973",
+    "plans": "3766c9666798d424745d739dea50490e311a664bea4a44bd3832e4529fc8a32b",
+    "sections": "f83f865a2c1cefb2c3e11da48af2f93aa1cf4241cf9fd05955973755a51d2a41",
+    "selection": "233ba30b4e1df85fd4968e3c239a529226794564d97e3886f346dc0745a65ac5",
+    "species": "68da26db53baa6071026e9d255239ed4a804e5ddfd70f569ec4955cd32601393",
+    "table": "197eb81770422e34c82db2f18fd98a6153f6c549edada2ff63df88270f802a29",
+    "tenements": "85a434972dd1b69fb20c36cbce903c71833dea741207edf5b56dfbd95719c973",
+    "window": "0940825f01a058beaed3338904d6f8255c28561a4383738ccf9655cd3f252a08"
+  },
+  "schema": "round-summary-v1",
+  "source_refresh": {
+    "checkpoints": {
+      "editions.json": "d528a77cbdf58f32c64ac84e3d4a418edc2326bb4c33f4e5b28b082ee2503ed4",
+      "history.json": "04c2f0de794d931ed16d247b9980360728b431c7090fc8814408c2056772b8ce",
+      "index_windows.json": "4b9bed821836d4375e3f2cc8ec21e5af7469b7d6e4ca71e0b26839278f5f224e",
+      "large_public_routes.json": "283536413fa11c1c739d00d70c195d97e6ffe945149e5f257f3cf744200dbfa4",
+      "processed.json": "21a9f36cee0c506fba3fa5858a6b4232cf12011f182cd8f0a27b6c45794c5ea0",
+      "restrictions.json": "1b8d3284e5a74710fd27f0c682963928bb3041e914b09ab49ae04b52d90abe4f",
+      "routes.json": "6e15decbdd6ef19fcc40eba705b8d0b2dc13e7c457752ccb828eafb060daa1b3",
+      "targeted.json": "dd9f741c24687ac239e17008d161ac83bb6bceda28dfc9fe5376f879fd7be858"
+    },
+    "editions": "0593f2d67955749de3cfc72c984d6d2529ed0f40366811ef512d1c41548505ac",
+    "eligible_pdf": 1675,
+    "pages": 61370,
+    "planned": 88,
+    "planned_retrieved": 88,
+    "registered": 2067,
+    "response_attempts": 92,
+    "source_time": "2026-12-14 Asia/Taipei. Public requests followed by a separate 32 MiB retry for the one oversized annual report. Exported snapshots contain only metadata.",
+    "unique_routes": 91
+  },
+  "status": "CANDIDATE_DISPLAY_ONLY",
+  "stop_check": {
+    "all_cells_settled": false,
+    "final_audit_at_most_five_percent": false,
+    "last_audit_at_most_five_percent": true,
+    "last_two_rounds_zero_numeric": true
+  },
+  "terminal_states": {
+    "by_column": {
+      "coordinates": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 74,
+        "UNRESOLVED": 19
+      },
+      "deposit_type": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 80,
+        "UNRESOLVED": 13
+      },
+      "developer": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "development_stage": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 82,
+        "UNRESOLVED": 11
+      },
+      "el_ceo2": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 68
+      },
+      "el_dy2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 30,
+        "UNRESOLVED": 63
+      },
+      "el_er2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_eu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_gd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_ho2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_la2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_lu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_nd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "el_pr6o11": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "el_sm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_tb4o7": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 28,
+        "UNRESOLVED": 65
+      },
+      "el_tm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_y2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "el_yb2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "elements_reported": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "forecast_annual_output": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 40,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 28
+      },
+      "hree_dytb": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "inf_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "inf_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 35,
+        "UNRESOLVED": 58
+      },
+      "inf_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 35,
+        "UNRESOLVED": 58
+      },
+      "issuer_website": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 92,
+        "UNRESOLVED": 1
+      },
+      "latest_announcement": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 88,
+        "UNRESOLVED": 5
+      },
+      "latest_study": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "listing": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 88,
+        "UNRESOLVED": 5
+      },
+      "location": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "magnet_reo": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "mi_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 31,
+        "UNRESOLVED": 49
+      },
+      "mi_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 57
+      },
+      "mi_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 57
+      },
+      "mre_cutoff": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_date": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "mre_scope": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_status": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 51,
+        "UNRESOLVED": 42
+      },
+      "ndpr": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 30,
+        "UNRESOLVED": 63
+      },
+      "notes": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "planned_start": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 41,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 35
+      },
+      "product": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 41,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 28
+      },
+      "project_name": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "state": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "tenements": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 89,
+        "UNRESOLVED": 4
+      }
+    },
+    "counts": {
+      "NEEDS_RESEARCHER_DECISION": 0,
+      "NOT_APPLICABLE": 161,
+      "NOT_IN_SOURCES": 0,
+      "PRESENT": 2004,
+      "UNRESOLVED": 2020
+    },
+    "total": 4185
+  },
+  "timezone": "Asia/Taipei",
+  "title_review": {
+    "excluded_after_layout_guard": 14,
+    "held": 2,
+    "pilot_count": 51,
+    "retained": 37
+  },
+  "verified_unchanged": 91,
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
