@@ -8,3 +8,9 @@ docling-parse==7.29.1
 docling-core==2.110.0
 opencv-python-headless==5.1.0.95
 rapidocr-onnxruntime==1.4.4
+# Optional layout trial. Install torch and torchvision from the CPU wheel index.
+docling-ibm-models==3.13.3
+torch==2.8.0+cpu
+torchvision==0.23.0+cpu
+safetensors==0.8.0
+pydantic==2.13.4

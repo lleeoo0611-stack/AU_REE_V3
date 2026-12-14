@@ -1,0 +1,1 @@
+{"model": "docling-project/docling-models", "revision": "2199320848bb9a8a519d22e4b528185a4f9a6f64", "variant": "accurate", "files": {"tm_config.json": [7060, "984e122ceb8ccf84d84c9d2882f6f2302a44b4f1e577babd6289892c36f3cffd"], "tableformer_accurate.safetensors": [212758388, "2a7d6c924b3cd12fb99a09280ca9c33a89c5d60b93253617d2e088c1a40374d9"]}}

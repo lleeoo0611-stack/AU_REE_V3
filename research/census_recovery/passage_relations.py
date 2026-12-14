@@ -14,7 +14,7 @@ ROCK = (r"(?:deeply weathered |weathered |unweathered |alkaline |peralkaline )?"
 MODEL = (r"(?:ion[- ]adsorption[- ]type|clay[- ]hosted|ionic clay|palaeochannel[- ]hosted) "
          r"(?:rare earths?|REEs?)(?: in palaeochannels)?")
 DEPOSIT = re.compile(r"(?i)\b(?:contains|includes|hosts) (?:the )?([a-z][\w-]{2,}) deposit\b")
-MATERIAL = (r"(?:[a-z]+-rich )?(?:heavy mineral concentrate|mixed rare earth (?:oxide|carbonate|hydroxide)|"
+MATERIAL = (r"(?:[a-z]+-rich )?(?:heavy mineral concentrate|rare earth concentrate|mixed rare earth (?:oxide|carbonate|hydroxide)|"
             r"monazite concentrate|xenotime concentrate|NdPr oxide)")
 ACTION = re.compile(r"(?i)\b(?:may be amenable to|is planned to use|is proposed to use|will use|"
                     r"is designed to use) [^.]{0,105}?\b(?:circuit|process|flowsheet) to "
@@ -39,12 +39,62 @@ def deposit_chain(sentence, following):
             return rock[1], label
 
 
+# A process objective is conditional evidence even when the test itself is complete.
+FEED = re.compile(r"(?i)\b(?:determine|test|assess|evaluate) the amenability of (?:the )?$")
+GOAL = re.compile(r"(?i) (?:ores?|ironstones?|mineralisation|samples?|clays?) to produce "
+                  r"(?:a |an )?(?:commercially treatable |saleable )?("+MATERIAL+r")\.$")
+STUDIES = re.compile(r"(?i)\bmetallurgical (?:bench[- ]?top |bench[- ]?scale )?(?:studies|tests) "
+                     r"(?:undertaken|conducted) at (?:its |the )?$")
+PATH = re.compile(r"(?i)^These (?:encouraging )?(?:outcomes|results) (?:include|show) a potential "
+                  r"pathway (?:towards?|to) the production of (?:a |an )?(?:saleable )?("+MATERIAL+r")\b")
+
+
+def process_objective(sentence, following, anchor):
+    prefix, after = sentence[:anchor.start()], sentence[anchor.end():]
+    if FEED.search(prefix) and (goal := GOAL.match(after)):
+        return goal[1], sentence
+    if not STUDIES.search(prefix) or not re.match(
+        r"(?i)^(?: [a-z-]+){0,3} project(?: \(the project\))?(?:, located in [a-z -]+)?\.$", after
+    ) or re.search(r"(?i)\b(?:and|or|other)\b", after):
+        return
+    if not EXCLUDE.search(following) and (goal := PATH.match(following)):
+        return goal[1], sentence+" "+following
+
+
+def regional_setting(raw, alias, fields):
+    """An explicitly regional basement name in a project section, never a deposit class."""
+    if "deposit_type" not in fields:
+        return
+    text = " ".join(raw.split())
+    for hit in re.finditer(r"\bRegionally, the basement rocks in the area are referred to as the "
+                           r"[A-Z][a-z-]+(?: [A-Z][a-z-]+)? (?:Gneiss|Granite|Complex)\b", text):
+        after = text[hit.end():].split(". ", 1)
+        if len(after) != 2 or len(after[0]) > 260 or not after[1].startswith("The "):
+            continue
+        name = alias.match(after[1], 4)
+        if not name or not re.match(r"(?i) project is prospective for ", after[1][name.end():]):
+            continue
+        ending = re.match(r".{1,280}?\.(?= |$)", after[1])
+        if not ending:
+            continue
+        quote = hit[0]+after[0]+". "+ending[0]
+        heading = text[max(0, hit.start()-650):hit.start()]
+        titles = [m for m in alias.finditer(heading) if heading[m.end():].startswith(" PROJECT ")]
+        if not titles or " PROJECT " in heading[titles[-1].end()+9:]:
+            continue
+        if text.count(quote) == 1 and not EXCLUDE.search(quote) and re.search(r"\b(?:REE|rare earths?)\b", quote, re.I):
+            yield dict(field="deposit_type", role="REPORTED_GEOLOGY", term=hit[0],
+                       start=hit.start(), distance=len(quote), quote=quote, via=name[0])
+
+
 def relations(sentence, following, alias, fields):
     """Match only a governing subject, never a free association between two keywords."""
     m = alias.search(sentence)
     if not m or EXCLUDE.search(sentence) or len(sentence) > 460:
         return
     subject = sentence[m.end():]
+    if "product" in fields and (goal := process_objective(sentence, following, m)):
+        yield "product", "PROPOSED_PRODUCT", goal[0], goal[1], m[0]
     if "product" in fields and (hit := ACTION.search(subject)):
         if re.search(r"(?i)\b(?:mineralisation at|ore from|deposit at) $", sentence[:m.start()]) and not subject[:hit.start()].strip():
             yield "product", "PROPOSED_PRODUCT", hit[1], sentence, m[0]
@@ -138,7 +188,7 @@ def confirmed(pid, fields, edition, view):
     alias = names(pid)
     pages = view.pages(sha)
     hits = [(n,item) for n,page in enumerate(pages,1) if alias.search(" ".join(page.split()))
-            for reader in (locate, heading_links) for item in reader(page, alias, fields)]
+            for reader in (locate, heading_links, regional_setting) for item in reader(page, alias, fields)]
     if not hits:
         return
     import pymupdf
@@ -148,5 +198,5 @@ def confirmed(pid, fields, edition, view):
             proof = physical_span(pdf[n-1].get_text("blocks"), item["quote"])
             if proof and view.witness(sha,n,item["quote"]):
                 yield dict(item, sha256=sha, page=n,
-                           relation=dict(via=item["via"], blocks=proof, reader="native-block-relations-v1",
-                                         coordinate_system="PyMuPDF unrotated points", conditional="may be" in item["quote"]))
+                           relation=dict(via=item["via"], blocks=proof, reader="native-block-relations-v2",
+                                         coordinate_system="PyMuPDF unrotated points", conditional=item["role"] == "PROPOSED_PRODUCT"))

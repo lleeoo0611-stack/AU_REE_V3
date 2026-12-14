@@ -61,10 +61,7 @@ def session(model_root, pin):
     import onnxruntime as rt
 
     root = model_root / pin["model"].split("/")[-1]
-    for filename, (size, expected) in pin["files"].items():
-        path = root / filename
-        if path.stat().st_size != size or sha256(path.read_bytes()).hexdigest() != expected:
-            raise ValueError("model bundle digest mismatch")
+    verify_files(root, pin)
     weights, = [f for f in pin["files"] if f.endswith(".onnx")]
     settings = rt.SessionOptions()
     settings.intra_op_num_threads = settings.inter_op_num_threads = 1
@@ -284,3 +281,10 @@ def test_new_pages(prior, delta, store, board, index, models, pins):
         task["ranks"] = dict(bm25=ranks(scores)[i], minilm_passages=ranks(semantic)[i])
     route_by_field([*prior, *trials])
     return dict(trials=trials, pages=len(keys), seconds=time.monotonic()-start)
+
+
+def verify_files(root, pin):
+    for filename, (size, expected) in pin["files"].items():
+        path = root / filename
+        if path.is_symlink() or path.stat().st_size != size or sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError("model bundle digest mismatch")

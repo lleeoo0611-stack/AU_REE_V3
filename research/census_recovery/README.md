@@ -366,3 +366,21 @@ python -m research.census_recovery.layout_review --workspace "$R357_WORKSPACE" \
 - Docling Parse 按文字框檢查數字序列，另核新值整段引文。嚴格匹配只忽略空白，排版對照再統一引號與短破折號，原引文保持原樣。PP-OCRv4 用 RapidOCR 在空文字頁及固定原生頁上執行，按原件及頁碼保存辨識框、信心、摘要與雜湊。圖中文字與數字同行不證明估算範圍或欄義。
 
 分欄對照將共用專案或 SHA 的紀錄連成同一組，評分時整組移出。每一欄只在其他組比較 BM25 與 MiniLM 分段首位命中，平手沿用 BM25。另對新增條目在同一原件的完整頁集重排，已知原件、未知頁碼，排除所有新增條目後才決定讀法。這項探索在看到原有欄別差異後設計，不能代替新發行人的獨立留出驗收。結果保留在研究對照，實際回讀仍遍歷合格頁，排序不會淘汰候選或填值。
+
+## 由原件重播 Docling TableFormer 表格關係
+
+R359 使用 R358 的完整工作區。先按上節設定歷史環境，將儲存庫根目錄、`src` 與 `research/census_recovery` 加入 PYTHONPATH。在獨立環境安裝 `requirements-readers.txt`，其中兩個 CPU 輪檔由 PyTorch CPU 索引提供。從 `tableformer.json` 的模型與固定 revision 取得 `model_artifacts/tableformer/accurate/` 的兩個檔案，放入空目錄 `$WEIGHTS`。程式在載入前驗證大小與 SHA。請使用私有工作目錄，勿提交原始文件、圖像、權重、全文或金鑰。
+
+```bash
+export PYTHONPATH="$PWD:$PWD/src:$PWD/research/census_recovery:$PYTHONPATH"
+python -m research.census_recovery.table_alignment --workspace "$PARENT" \
+  --model "$WEIGHTS" --cache "$PRIVATE/packets" --bundle "$PRIVATE/layout.gz" --out "$PRIVATE/first.gz"
+SHA=$(sha256sum "$PRIVATE/layout.gz" | cut -d' ' -f1)
+python -m research.census_recovery.table_alignment --workspace "$PARENT" \
+  --bundle "$PRIVATE/layout.gz" --sha256 "$SHA" --out "$PRIVATE/replay.gz"
+cmp "$PRIVATE/first.gz" "$PRIVATE/replay.gz"
+```
+
+標準輸出列出私有封包 SHA 及去重頁數。跨機重播時先與原收據的 SHA 核對。離線重播只需前版 CAS、封包、PyMuPDF、Pydantic 2 和專案既有環境。PNG 從原始 PDF 按相同尺度重繪，逐字核對文字層及座標。封包包含模型預測的欄列及詞元位置，重播不再推論。原始試驗使用 CPU、單執行緒推論、每張表最多 180 步，遇到大表可能只還原部分列。無可用原生詞元時保留為缺件，既有 OCR 收據另列。
+
+`references` 產生對應頁面 PNG 的索引表。外部提案只能以 `response_model` 的結構指出原表儲存格，`check` 重建同列和欄義、單位及捨入區間。來源頁、前後頁、對照頁及其案別各自保留。表頭提及、鄰近註腳、相同數字和算術交集都無法授權採納。這個入口只寫影子研究收據，沒有網路或資料庫寫入。正常 Census 補值仍用 `resume.py --fill --reconstruct` 與既有選值契約。
