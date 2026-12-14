@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354", "r355"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354", "r355", "r356"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,6 +39,8 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r356":
+                    self.check_binding_review(prior, board, summary, proof)
                 if tag == "r355":
                     self.check_document_readers(prior, board, summary, proof)
                 if tag == "r354":
@@ -56,7 +58,38 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((2004, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((2005, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_binding_review(self, prior, board, summary, proof):
+        path = ROOT / "census_routing_r356.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        data = load(path)
+        self.assertEqual((prior["candidate_id"], board["candidate_id"]), (data["base"], data["candidate"]))
+        self.assertEqual(proof["ledger"], data["ledger"])
+        self.assertEqual(1675, len({x["sha256"] for x in data["documents"]}))
+        self.assertEqual(61370, sum(x["pages"] for x in data["documents"]))
+        before = {(p["project_id"], k): c for p in prior["projects"] for k, c in p["cells"].items()}
+        missing = {k for k, v in before.items() if v["status"] not in ("NOT_APPLICABLE", "PRESENT")}
+        cells = {(v["project_id"], v["column_id"]): v for v in data["cells"]}
+        self.assertEqual(len(data["cells"]), len(cells))
+        self.assertEqual(missing, set(cells))
+        self.assertEqual(2020, len(cells))
+        self.assertTrue(all(c["gate"] and c["decision"] for c in cells.values()))
+        self.assertEqual(data["metrics"]["routes"]["transfers"], 0)
+        changed = {(p["project_id"], k) for p in board["projects"] for k, c in p["cells"].items()
+                   if c != before[(p["project_id"], k)]}
+        add, = proof["additions"]
+        self.assertEqual(changed, {(add["project_id"], "product")})
+        self.assertEqual(changed, {k for k, c in cells.items() if c["added"]})
+        evidence = add["entry"]["evidence"]
+        self.assertEqual(evidence["sha256"], data["addition"]["sha256"])
+        self.assertEqual("PROPOSED_PRODUCT", evidence["metadata"]["role"])
+        self.assertFalse(evidence["metadata"]["mcda_eligible"])
+        cards = [c for p in board["projects"] for c in p.get("calculation_review", {}).values()]
+        self.assertEqual(6, len(cards))
+        conflict, = [c for c in cards if not c["overlaps"]]
+        self.assertEqual(("55.4", "56.500"), (conflict["reported"], conflict["calculated"]))
+        self.assertTrue(all(c["display_only"] and c["inputs"] for c in cards))
 
     def check_document_readers(self, prior, board, summary, proof):
         from au_ree_v3.census_display_statement_context import single_resource_panel
