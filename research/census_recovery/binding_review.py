@@ -134,6 +134,8 @@ def checkpoint_rows(jobs, reviewed, projects, view):
             parents = projects[pid]["cells"]["mre_scope"]["entries"]
             for n, row in enumerate(record["result"].get("review", ())):
                 page = row["page"]
+                if (anchor := row.get("context_anchor")) and not view.witness(h, anchor["page"], anchor["quote"]):
+                    raise ValueError("lost heading evidence")
                 if not view.witness(h, page, row["quote"]):
                     raise ValueError("review quote not reproducible", h, page)
                 yield dict(row, project=pid, sha256=h, lane=lane, ref=ref, id=identity(ref, n),
@@ -153,7 +155,7 @@ def field_rows(field, records):
         yield r
 
 
-def rerouted_readings(rows, scoped, view, jobs, rules, index, read_table):
+def rerouted_readings(rows, scoped, view, jobs, rules, index, read_table, batches):
     """Run the same native validator under the target registration. No recursive fanout."""
     seen = {(r["project"], r["keys"]["row"]) for r in rows if r["lane"] == "table"}
     needed = defaultdict(set)
@@ -167,10 +169,16 @@ def rerouted_readings(rows, scoped, view, jobs, rules, index, read_table):
     for (pid, h), locations in sorted(needed.items()):
         ed = scoped[pid][h]
         clock = ed["temporal_decision"]["decision_id"]
-        params = [pid, ed, rules["table"], view.evidence_refs[h], index[h]["aliases"]]
+        from resource_feedback import queue_options, routed_options
+        batch = batches.get(pid)
+        fields = {f for f in batch["fields"] if f.startswith(("mre_", "mi_", "inf_", "el_"))} if batch else set()
+        params = [pid, ed, rules["table"], rules["feedback"], view.evidence_refs[h],
+                  index[h]["aliases"], sorted(fields)]
         data, ref = jobs.run("caption_review", params, lambda: read_table(
-            pid, ed, view, set(), index[h], None)["review"])
-        for n, r in enumerate(data):
+            pid, ed, view, fields, index[h], None))
+        if fields:
+            queue_options(fields, batch["readings"], routed_options(data, locations, pid, h, clock, view), ref)
+        for n, r in enumerate(data["review"]):
             if r["keys"]["row"] in locations:
                 if not view.witness(h, r["page"], r["quote"]):
                     raise ValueError("redirected row absent")
@@ -195,11 +203,26 @@ def redirect(rows, scoped):
                               target_binding=actual["id"] if actual else None, transfer_allowed=False)
 
 
-def annotate(jobs, projects, reviewed, view, pack, scoped, rules, index, read_table):
-    """One private ledger and compact per-key counts, independent of the eligible options list."""
-    rows = list(checkpoint_rows(jobs, reviewed, projects, view))
-    rows.extend(list(rerouted_readings(rows, scoped, view, jobs, rules, index, read_table)))
+def prepare_routes(jobs, projects, batches, view, scoped, rules, index, read_table):
+    """Use a second native reading in the registered target before deciding any dependent field."""
+    inputs = {(pid, f): {"evidence": {"readings": batch["readings"][2][f]}}
+              for pid, batch in batches.items() for f in batch["fields"]}
+    rows = list(checkpoint_rows(jobs, inputs, projects, view))
+    view.caption_rows = list(rerouted_readings(rows, scoped, view, jobs, rules, index, read_table, batches))
+    from resource_feedback import corroborate_rows
+    rows.extend(view.caption_rows)
     redirect(rows, scoped)
+    view.restatements = corroborate_rows(rows, view.corroboration)
+
+
+def annotate(jobs, projects, reviewed, view, pack, scoped):
+    """Freeze the final evidence after dependency refresh. This step never creates options."""
+    rows = list(checkpoint_rows(jobs, reviewed, projects, view))
+    rows.extend(view.caption_rows)
+    redirect(rows, scoped)
+    for row in rows:
+        if witnesses := view.restatements.get(row["id"]):
+            row["corroboration"] = witnesses
     by_ref = defaultdict(list)
     with closing(sqlite3.connect(":memory:")) as db:
         sqlite_review(db, rows)
@@ -217,7 +240,8 @@ def annotate(jobs, projects, reviewed, view, pack, scoped, rules, index, read_ta
             relations=Counter(r["relation"] for r in hits if r.get("relation")),
             binding_ids=[r["id"] for r in hits],
         )
-    return dict(schema=SCHEMA, ledger=pack(jobs.store, rows), spans=spans, bindings=len(rows), candidate_only=True)
+    return dict(schema=SCHEMA, ledger=pack(jobs.store, rows), spans=spans, bindings=len(rows),
+                corroborated_rows=len(view.restatements), candidate_only=True)
 
 
 def compare_reported(value, previous, inputs):
@@ -275,3 +299,78 @@ def recover_panel_evidence(row, document, check):
         return
     check["panel_evidence"] = dict(roles=proof["roles"], transfer_allowed=False,
                                    missing="row scope within deposit or cutoff panels")
+
+
+def review_reason(row, scope, leads, history, signals, index, pid):
+    if row["group"] == "C":
+        missing = sum(not t["available"] for t in history.values())
+        return (
+            f"歷史同版原件仍缺 {missing}/{len(history)} 份。另版按新來源查核，不能替代舊 SHA。"
+            + row["reason"]
+        )
+    if row["group"] == "A":
+        same_page = sum(
+            bool(set(index[h]["roles"].get("statement", ())) & set(index[h]["aliases"].get(pid, ())))
+            for h in scope
+        )
+        return (
+            f"已連結 {len(scope)} 份文件，案名、資源、稀土及噸量同頁 {same_page} 份。"
+            f"另有 {len(leads - scope.keys())} 份僅為搜尋線索。未確認可用的同案稀土估算，未推定不適用。"
+        )
+    if row["column_id"].startswith("el_"):
+        roles = Counter(mark[1] for _, marks in signals for mark in marks if isinstance(mark, list))
+        if roles["UNIT"]:
+            return "全案合計有化學式及數字，但分項缺單位，不沿用 TREO 單位。"
+    return row["reason"]
+
+
+def missing_history(pid, scope, store, previous):
+    history = {}
+    for r in previous:
+        if pid in r["project_ids"]:
+            h = r["sha256"]
+            present = store.path(h).is_file()
+            if present:
+                store.read(h)
+            history[h] = dict(available=present, qualified=h in scope,
+                              previous_receipt=r["receipt_sha256"], alternative=r["reacquired_sha256"])
+    return history
+
+
+def oxide_context(lines, index, previous, page):
+    """Bind an exclusion heading to an oxide run. No inherited label can authorize a grade."""
+    import re
+
+    units = re.compile(r"\d[\d,.]*\s*(ppm\b|%)", re.I)
+
+    def signature(line):
+        if re.match(r"^\s*[A-Za-z]{1,2}\d?O\d{1,2}\s+\d", line):
+            return tuple(x.lower() for x in units.findall(line))
+        return ()
+
+    shape = signature(lines[index])
+    k, origin = index, lines
+    if shape:
+        while k and signature(lines[k-1]) == shape:
+            k -= 1
+        if not k and previous:
+            tail = previous.rstrip().splitlines()
+            j = len(tail)
+            while j and signature(tail[j-1]) == shape:
+                j -= 1
+            if len(tail) - j >= 2:
+                origin, k, page = tail, j, page - 1
+    for j in range(k - 1, max(-1, k - (10 if shape else 6)), -1):
+        label = origin[j].strip()
+        if not label:
+            continue
+        for role, pattern in (
+            ("threshold", r"\btop[- ]?cut(?:s|ting)?\b|\bcapping\b"),
+            ("price", r"\b(?:price[s]?|pricing|valuation)\b"),
+            ("sample or process", r"\b(?:MREC recover(?:y|ies)|product streams?|flotation test|bulk surface sample|calculated head grade)\b"),
+            ("product", r"\b(?:xenotime concentrate|composite product)\b"),
+        ):
+            if re.search(pattern, label, re.I):
+                return dict(role=role, page=page, line=j+1, quote=origin[j])
+        if re.search(r"(?i)^\s*(?:table|fig(?:ure)?|appendix)\b|\b(?:mineral resources?|ore reserves?)\b", label):
+            break

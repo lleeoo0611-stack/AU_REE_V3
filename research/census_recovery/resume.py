@@ -314,7 +314,7 @@ def policies(overrides):
         paths = shared + [policy / (topic + ".json"), *files]
         if k in {"table", "plans", "latest_study", "development_stage", "context"}:
             paths.append(root / "evidence_links.py")
-        if k in {"table", "derive"}:
+        if k in {"table", "derive", "species"}:
             paths.append(root / "binding_review.py")
         if k == "table":
             paths.append(code / "resource_statement_qualifiers.py")
@@ -382,6 +382,8 @@ def policies(overrides):
             root / "production_reuse.py",
         ),
         coordinates=stamp("coordinates", "location_v1", code / "census_field_binding.py"),
+        feedback=stamp("feedback", "resource_selection_v1", root / "resource_feedback.py",
+                       root / "binding_review.py", root.parents[1] / "config/researcher_rule_decisions.json"),
         table=stamp(
             "table",
             "resource_selection_v1",
