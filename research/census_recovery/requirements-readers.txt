@@ -1,0 +1,10 @@
+# Isolated CPU research environment, independent of the display/runtime installation.
+PyMuPDF==1.26.6
+Pillow==13.0.0
+numpy==2.3.5
+onnxruntime==1.21.1
+tokenizers==0.23.3
+docling-parse==7.29.1
+docling-core==2.110.0
+opencv-python-headless==5.1.0.95
+rapidocr-onnxruntime==1.4.4

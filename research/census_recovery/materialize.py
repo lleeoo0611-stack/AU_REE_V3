@@ -49,7 +49,10 @@ def extend_counts(doc):
 
 def inventory_details(doc, additions):
     """Display publisher totals once without manufacturing a JORC split."""
-    from research.census_recovery.resource_feedback import total_details
+    if __package__:
+        from .resource_feedback import total_details
+    else:  # Direct resume.py and materialize.py entry points
+        from resource_feedback import total_details
 
     projects = {p["project_id"]: p for p in doc["projects"]}
     for gain in additions:

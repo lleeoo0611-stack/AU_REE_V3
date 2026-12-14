@@ -1,0 +1,69 @@
+{
+  "minilm": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "files": {
+      "tokenizer.json": [
+        711661,
+        "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0"
+      ],
+      "model_quantized.onnx": [
+        22972370,
+        "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+      ],
+      "config.json": [
+        650,
+        "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7"
+      ]
+    }
+  },
+  "scibert": {
+    "model": "Xenova/scibert_scivocab_uncased",
+    "revision": "83643d036fdc8508c45c5825fb77c6e2b56e2e65",
+    "files": {
+      "tokenizer.json": [
+        716830,
+        "fcd3fffca5d8fcc0d5863406f5f491293c1e4658ed503f424a30324b70533c0d"
+      ],
+      "model_quantized.onnx": [
+        110519503,
+        "da6acbad7f62b0384381c0af163768da4497673e98458a4f1ef85d1546f9fa5e"
+      ],
+      "config.json": [
+        568,
+        "3092142d646121d6c3e2134d03b1e2834ad371b81502fe8e2a50ce55913a76ed"
+      ]
+    }
+  },
+  "layout": {
+    "model": "microsoft/layoutlmv3-base",
+    "revision": "cfbbbff0762e6aab37086fdd4739ad14fe7d5db4",
+    "files": {
+      "config.json": [
+        856,
+        "2b044b1aeff1cfc9fb2fb0bf5259debff2e4b771f89482deaa0119ee452c22f7"
+      ],
+      "vocab.json": [
+        898822,
+        "06b4d46c8e752d410213d9548eb27a54db70fda0319b6271fb8d59dead5e1cab"
+      ],
+      "merges.txt": [
+        456318,
+        "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+      ],
+      "preprocessor_config.json": [
+        275,
+        "35fa599126fa2221fefecbc5c5f9e6d095122435d00d5313cb8f4d81d8e80220"
+      ],
+      "model.onnx": [
+        501597822,
+        "e8d1f8e133bc7e727ec873b400fa31b226a488bccf392c1fc97ec5e0bdbba96a"
+      ]
+    }
+  },
+  "ppocr": {
+    "ch_ppocr_mobile_v2.0_cls_infer.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c",
+    "ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+    "ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9"
+  }
+}
