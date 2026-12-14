@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354", "r355", "r356"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354", "r355", "r356", "r357"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,6 +39,8 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r357":
+                    self.check_feedback(prior, board, summary, proof)
                 if tag == "r356":
                     self.check_binding_review(prior, board, summary, proof)
                 if tag == "r355":
@@ -58,7 +60,35 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((2005, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((2008, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_feedback(self, prior, board, summary, proof):
+        path = ROOT / "census_routing_r357.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        data = load(path)
+        self.assertEqual((prior["candidate_id"], board["candidate_id"], proof["ledger"]),
+                         (data["base"], data["candidate"], data["ledger"]))
+        before = {(p["project_id"], k): c for p in prior["projects"] for k, c in p["cells"].items()}
+        missing = {k for k, v in before.items() if v["status"] not in ("NOT_APPLICABLE", "PRESENT")}
+        cells = {(v["project_id"], v["column_id"]): v for v in data["cells"]}
+        self.assertEqual((2019, missing), (len(data["cells"]), set(cells)))
+        self.assertEqual(49, sum(bool(v["scope_search"]) for v in cells.values()))
+        self.assertEqual(61, len(data["quantities"]))
+        self.assertTrue(all(x["id"] and x["role"] for x in data["quantities"]))
+        self.assertEqual(13, sum(x["role"] == "local value and unit" for x in data["quantities"]))
+        changed = {(p["project_id"], k) for p in board["projects"] for k, c in p["cells"].items()
+                   if c != before[p["project_id"], k]}
+        self.assertEqual(changed, {k for k, v in cells.items() if v["added"]})
+        self.assertEqual({"mre_scope", "mre_status", "mre_date"}, {k for pid, k in changed})
+        self.assertEqual(3, len(changed))
+        scoped = next(p for p in board["projects"] if (p["project_id"], "mre_scope") in changed)
+        details = scoped["mre_details"]
+        self.assertEqual([("22.90", "Mt"), ("0.11", "%"), ("25", "kt")],
+                         [(v["value"], v["unit"]) for v in details])
+        for v in details:
+            self.assertIn("TOTAL_ONLY", v["badges"])
+            self.assertFalse(v["evidence"]["metadata"]["mcda_eligible"])
+            self.assertEqual(data["addition"]["sha256"], v["evidence"]["sha256"])
 
     def check_binding_review(self, prior, board, summary, proof):
         path = ROOT / "census_routing_r356.json.gz"

@@ -321,3 +321,20 @@ PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremen
 第一行以原件重建。第二行可單獨離線重建公開展示，核對歷代 91 筆正式條目、全部缺格及計算差異。固定重播比較清冊、逐格處置、JSON、CSV 及各試算表內容。不同執行的計時、記憶體、試算表封裝時間不參與科學比對。
 
 `current.json` 的 inputs 指向 CAS 清冊，`reconstruction.preselection.ledger` 是 gzip 原文與定位的內容 SHA。原始候選使用專案、原件、頁、欄、行、量測基準與時間證據，保留未通過項。臨時索引可丟棄。公開逐格收據只含統計及綁定指紋，原件與完整候選不隨版本庫發布。表題指向另一專案時僅重查目標案已登錄的同版原件。跨版識別鍵缺少限定條件時保持空白。重算差異僅在詳情顯示。
+
+### R357 目標案重讀與專案合計
+
+由 R356 的固定 CAS、history.json 和登錄清冊建立隔離工作目錄。將 baseline.json 的 parent_round 設為 356，冷重播使用空的 views、resume 和獨立輸出目錄。從儲存庫根目錄執行以下指令。
+
+```bash
+export PYTHONPATH="$PWD:$PWD/src:$PWD/research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+python -B research/census_recovery/resume.py --fill --workspace "$R357_WORKSPACE" --round 357 --reconstruct
+python -B -m unittest discover -s tests -p 'test_census_feedback.py'
+python -B -m unittest discover -s tests -p 'test_census_incremental.py'
+```
+
+讀取器先按目標案重查同版登錄、原文座標及時間證據，只把該案讀取器產生的有效選項交回既有選值程序。跨版佐證必須具備完整的估算識別資訊與重複表格，不能單獨補值。先選資源範圍，再更新受影響的讀取結果及衍生欄位。相同輸入重跑時重用檢查點。
+
+政府彙編僅接受已登錄的澳洲政府 HTTPS 原件，須有專案總表標題、JORC 聲明、三個對應單位、唯一同名列、合格時間證據及相交的含量區間。Resource date 保留原表角色。表列業主不更新開發商。現有 R-SCOPE-PROJECT-TOTAL 規則允許專案合計，未拆分類別的三個數字只顯示於估算詳情，不改正式研究輸入。
+
+公開的 `census_routing_r357.json.gz` 包含每格前後關卡、選項數與判定指紋。篩選 `cells` 中的 `column_id == "mre_scope"` 可查 49 案的 `scope_search` 和命中頁碼。`quantities` 保留前輪 61 次線索的原件、位置、數字及重新辨識的用途。讀取器和公開投影都使用同一份合計拆解函式，公開重播不需要下載原件。
