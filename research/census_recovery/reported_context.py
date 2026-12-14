@@ -174,6 +174,31 @@ def review_point(pid, history, view, cutoff):
                 note=addition["note"] if addition else "")
 
 
+def profile_context(pid, scope, view, fields, cutoff):
+    """An independently named investment card may support quoted context on that card only."""
+    from evidence_links import profile_heading
+    from study_reuse import linked_context
+    from inputs import registry
+
+    allowed = set(fields) & {"development_stage", "product"}
+    if not allowed:
+        return
+    for h, doc in sorted(getattr(view, "reconstruction", {}).items()):
+        if h in scope or doc["clock"]["conflict"]:
+            continue
+        cards = [x for x in doc["sections"] if x["project"] == pid and profile_heading(registry[pid], x)]
+        if not cards:
+            continue
+        for ed in sorted(view.editions[h], key=lambda e: e["receipt_sha256"]):
+            td = ed["temporal_decision"]
+            if td["source_sha256"] != h or td["status"] != "ELIGIBLE" or td["cutoff"] > cutoff:
+                continue
+            for fact in linked_context(pid, allowed, ed, view):
+                if any(fact["page"] == c["page"] and fact["quote"].startswith(c["quote"]) for c in cards):
+                    yield ed, fact, view.evidence_refs[h]
+            break
+
+
 def review(pid, fields, scope, index, view, cutoff, rules, jobs, history):
     policy = json.loads(POLICY.read_bytes())
     allowed = policy["roles"]
@@ -200,14 +225,25 @@ def review(pid, fields, scope, index, view, cutoff, rules, jobs, history):
                 raise ValueError("unexpected context role")
             readings[fact["field"]].append((fact, ref))
 
+    # Add the exact scoped proof only. It grants no rights to use the
+    # remainder of this portfolio document in any other reader.
+    editions = dict(scope)
+    for ed, fact, ref in profile_context(pid, scope, view, targets, cutoff):
+        if fact["role"] not in allowed[fact["field"]]:
+            raise ValueError("unexpected card role")
+        editions[fact["sha256"]] = ed
+        readings[fact["field"]].append((fact, ref))
+
     def priority(item):
         fact = item[0]
-        date = scope[fact["sha256"]]["temporal_decision"]["publication_date"]
+        date = editions[fact["sha256"]]["temporal_decision"]["publication_date"]
         return (not re.search(r"(?i)project is (?:a|an) ", fact["quote"]), fact["distance"], len(fact["quote"]), not date, fact["sha256"], fact["page"])
 
     for field, items in readings.items():
         fact, ref = min(items, key=priority)
-        value = passage_entry(pid, fact, scope[fact["sha256"]], view)
+        value = passage_entry(pid, fact, editions[fact["sha256"]], view)
+        if fact["sha256"] not in scope:
+            value["evidence"]["metadata"].update(profile_document=ref, scope_limit="NAMED_PROFILE_ONLY")
         result[field] = dict(
             ref=ref, status=fact["role"], entries=[value], candidate_count=len(items),
             note=LABEL[fact["role"]] + "。保留原文所指對象與限定語。僅供展示，不作正式分類、完工認定或計算輸入。",

@@ -25,6 +25,12 @@ def document(*pages):
 
 
 class AdjacentTableTests(unittest.TestCase):
+    def test_leading_heading_keeps_its_total_when_another_resource_table_follows(self):
+        first = "Table 2: Example Mineral Resource Estimate"
+        second = "Table 3: Example Mineral Resource Estimate for niobium"
+        rows = discover_page_rows(document((first, HEADER, *BODY, second, HEADER, *BODY)), page=1)
+        self.assertEqual([(row.caption_line, row.row_line) for row in rows], [(1, 4), (5, 8)])
+
     def test_following_resource_caption_cannot_capture_a_reserve_total(self):
         title = "Table 2: Example Mineral Resource Estimate"
         reserve = BODY[-1].replace("45", "20")

@@ -58,6 +58,8 @@ def frozen(tag="r344", store=prior_store):
     if len(keys) != report["remaining"] or keys != work.keys():
         raise ValueError("parent disposition mismatch")
     for d in work.values():
+        # Reopening is an event in the parent delta, not a permanent cell state.
+        d.pop("reopened", None)
         if "recheck" in d:
             d["prior_review"] = d.pop("recheck")
         d["reason"] = re.sub(r"^(?:沿用 R[0-9]+ · )+", "", d["reason"])

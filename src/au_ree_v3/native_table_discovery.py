@@ -350,5 +350,8 @@ def _discover_rows(local, document, page, include_classified):
             hits.setdefault(row.row_line, []).append(row)
         if numbered:
             for row in _trailing(local, page, caption_line, previous):
-                hits.setdefault(row.row_line, []).append(row)
+                # A titled, leading grid has already established ownership.
+                # A later table label cannot also claim its total.
+                if row.row_line not in hits:
+                    hits[row.row_line] = [row]
     return tuple(items[0] for _, items in sorted(hits.items()) if len(items) == 1)

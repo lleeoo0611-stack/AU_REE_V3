@@ -740,6 +740,17 @@ class EvidenceReconstructionTest(unittest.TestCase):
         self.assertFalse(read(text.replace("summary", "summary near other projects"), rows))
         self.assertFalse(read(text.replace("REE", "gold"), rows))
 
+    def test_portfolio_card_requires_project_state_and_company_together(self):
+        from types import SimpleNamespace
+        from research.census_recovery.evidence_links import profile_heading
+        project = SimpleNamespace(name="Example", state="維多利亞州", developer="Critical Assets Pty Ltd")
+        header = "Example VIC Critical Assets Ltd Private"
+        self.assertTrue(profile_heading(project, dict(quote=header)))
+        for wrong in ("Other VIC Critical Assets Ltd", "Example WA Critical Assets Ltd",
+                      "Example VIC Critical Exploration Ltd", "Example VIC Critical Assets Europe Ltd",
+                      "An issuer also mentioned " + header):
+            self.assertFalse(profile_heading(project, dict(quote=wrong)))
+
     def test_corroboration_only_attaches_unique_locators(self):
         from research.census_recovery.evidence_links import connect, corroboration
         row = dict(signature="same", page=2, line=4, named_on_page=["p"])

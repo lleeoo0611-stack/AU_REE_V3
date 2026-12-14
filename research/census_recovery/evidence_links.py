@@ -512,6 +512,20 @@ def named_section(text, pid, passages, alias):
         yield signal, excerpt, heading.start()
 
 
+def profile_heading(project, section):
+    """Only a named profile with the registered state and developer may be routed off the cover."""
+    from au_ree_v3.census_government_requery import STATE_PREFIXES, fold_location_name
+
+    heading = fold_location_name(section["quote"][:230])
+    state = STATE_PREFIXES.get(project.state)
+    company = fold_location_name(project.developer or "")
+    stem = re.sub(r" (?:pty )?(?:ltd|limited)$", "", company)
+    if not state or len(stem.split()) < 2 or not project.name:
+        return False
+    prefix = fold_location_name(project.name) + " " + state.lower() + " " + stem
+    return bool(re.match(re.escape(prefix) + r" (?:pty )?(?:ltd|limited)\b", heading))
+
+
 def study_sections(project, page, number, records, alias):
     """Keep the study, completion and any output statements distinct within the same source section."""
     text = folded(page)
