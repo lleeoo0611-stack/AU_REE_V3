@@ -266,15 +266,26 @@ def current_review(pid, scope, index, view, cutoff, jobs, revision):
         docs.append(dict(ed, integrity="EXACT_SHA", source_key=ed.get("source_key", h),
                          publication_date=ed.get("publication_date") or td.get("publication_date")))
     _, publications = edition_index(dict(editions=docs, cutoff=cutoff))
+    notices = {}
+    for h in sorted(scope):
+        clock = getattr(view, "reconstruction", {}).get(h, {}).get("clock")
+        if not clock or (pid, h) in publications or not clock["day"] or not clock["cover"]:
+            continue
+        if not all(view.witness(h, 1, clock["cover"][k]) for k in ("release", "quote")):
+            raise ValueError("publication cover lost")
+        notices[h] = clock["cover"]
+        publications[pid, h] = clock["day"]
     qualified = {e.get("display_temporal_key", e["receipt_sha256"]): window_clock(e, view.cas, cutoff)
                  for e in docs}
     profile = z.read(Path(__file__).resolve().parents[2] / "config/research_profiles/census_resource_scope_sections_v1.json")
     ids = [[e["sha256"], e["receipt_sha256"], e["temporal_decision"]["decision_id"]] for e in docs]
     window, ref = jobs.run(
-        "resource_window", [pid, cutoff, revision, ids],
+        "resource_window", [pid, cutoff, revision, ids, notices],
         lambda: audit_mre_window(docs, publications, view, pid, cutoff, registry=z.registry,
                                  scope_profile=profile, qualified=qualified),
     )
+    if notices:
+        window = dict(window, cover_notices=notices)
     # Search the full eligible index, including earlier editions and unassigned
     # references. An alias in an issuer's portfolio grants no selection rights.
     mentioned = {}
