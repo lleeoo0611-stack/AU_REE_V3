@@ -125,6 +125,8 @@ def passages(pid, fields, edition, view, cutoff):
                     found.append(dict(field=field, role=role, term=value, distance=distance,
                                       page=number, start=line.index(quote), quote=quote, sha256=sha))
     from study_reuse import linked_context
+    from passage_relations import confirmed
+    found.extend(confirmed(pid, fields, edition, view))
     found.extend(linked_context(pid, fields, edition, view))
     return found
 
@@ -140,6 +142,8 @@ def passage_entry(pid, fact, edition, view):
         display_only=True, mcda_eligible=False, formal=False, purpose="CENSUS_DISPLAY_ONLY",
         capture_sha256=edition["receipt_sha256"], classification="QUOTED_CONTEXT_ONLY",
     )
+    if "relation" in fact:
+        meta["relation"] = fact["relation"]
     clock = getattr(view, "reconstruction", {}).get(h, {}).get("clock", {})
     if not td["publication_date"] and clock.get("day"):
         meta["publication_evidence"] = clock
@@ -148,8 +152,11 @@ def passage_entry(pid, fact, edition, view):
         published_at=td["publication_date"] or clock.get("day") or "",
         locator=f"PDF page {page}, folded characters {fact['start']}:{fact['start'] + len(quote)}",
     )
-    return entry("〔" + LABEL[role] + "〕" + fact["term"], "SOURCE_EVIDENCE", proof,
-                 scope=pid, raw_value=fact["term"], basis=LABEL[role], statement_date=proof["published_at"])
+    label = LABEL[role]
+    if role == "PROPOSED_PRODUCT" and fact.get("relation", {}).get("conditional"):
+        label = "假設流程產物，非投產"
+    return entry("〔" + label + "〕" + fact["term"], "SOURCE_EVIDENCE", proof,
+                 scope=pid, raw_value=fact["term"], basis=label, statement_date=proof["published_at"])
 
 
 def read_history(jobs, cutoff):
@@ -240,7 +247,10 @@ def review(pid, fields, scope, index, view, cutoff, rules, jobs, history):
         return (not re.search(r"(?i)project is (?:a|an) ", fact["quote"]), fact["distance"], len(fact["quote"]), not date, fact["sha256"], fact["page"])
 
     for field, items in readings.items():
-        fact, ref = min(items, key=priority)
+        direct = [item for item in items if "relation" not in item[0]]
+        if not direct and len({(v["role"], v["term"].casefold()) for v, _ in items}) > 1:
+            continue
+        fact, ref = min(direct or items, key=priority)
         value = passage_entry(pid, fact, editions[fact["sha256"]], view)
         if fact["sha256"] not in scope:
             value["evidence"]["metadata"].update(profile_document=ref, scope_limit="NAMED_PROFILE_ONLY")

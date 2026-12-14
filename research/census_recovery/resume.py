@@ -319,7 +319,7 @@ def policies(overrides):
         if k == "table":
             paths.append(code / "resource_statement_qualifiers.py")
         if k == "context":
-            paths.append(root / "study_reuse.py")
+            paths.extend([root / "study_reuse.py", root / "passage_relations.py"])
         for path in tuple(paths):
             if path.parent == policy:
                 for record in json.loads(path.read_bytes()).get("effective_inputs", []):
@@ -338,9 +338,11 @@ def policies(overrides):
         def logic(fn):
             return ast.dump(ast.parse(inspect.getsource(fn)))
 
-        return fingerprint(
-            [overrides.get(k), logic(reader) if reader else None, [digest(p.read_bytes()) for p in paths]]
-        )
+        inputs = [overrides.get(k), logic(reader) if reader else None, [digest(p.read_bytes()) for p in paths]]
+        if k == "context":
+            from importlib.metadata import version
+            inputs.append(version("pymupdf"))
+        return fingerprint(inputs)
 
     result = {
         k: stamp(
