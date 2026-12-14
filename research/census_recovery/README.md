@@ -269,3 +269,17 @@ PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremen
 五筆原報與試算差異均為 kt。Cannie 的 Inferred 為 176.000 與 172.8，Aileron 為 433 與 432，Mons 為 3.890 與 3.88974，Charley Creek 的 Inferred 為 121.100000 與 120.929738，M&I 為 114.050000 與 114.123700。原報與計算輸入各保留自身精度，差異原因未經獨立證實，未自動歸為捨入。
 
 候選展示新增 Harts Range、Burracoppin 的地質原文，Viper、Voyager、Coondina 的探勘模型。此輪沒有新增正式科學數值，未觸動選值、MCDA 或發布指標。F0–F4 未重跑，F5 仍受獨立故障域驗證限制。
+
+### 定向查閱與原件詳情
+
+沿用已掛載的 R353 凍結工作區設定、歷史清冊、前版輸入及來源 CAS。工作目錄必須另建，使用原有環境變數與受控網路。下列入口一次完成分組、取件、原件驗證、查閱、衍生檢查與匯出。
+
+```sh
+python -B research/census_recovery/resume.py --fill --workspace "$NEW" --round 354 --targeted
+```
+
+只在新取件工作區使用線上模式。公開索引與 GEMIS 經 public_intake，發行人補件使用既有 Scrapling HTTP 傳輸。請保留依賴鎖。相同 URL 依工作區路由去重，查詢種子和來源標題均不構成數值證據。發行人伺服器上傳日期不作公告日。目錄命中不表示已下載報告。僅取與登錄礦權完整相符的政府原始附件。立案時依舊有路由實測命中率、平均大小和上游需求排序。更大的批次請先確認磁碟餘量。阻擋、逾時、檔案過大及未派送的項目分別保留。新網路取件會產生新的收據。
+
+重播相同取件批次時，從封存複本還原 CAS、baseline.json、history.json、intake（含 targeted.json）、imports、publishers 及 supplements。保留兩份各自空白的 views 與 resume，移除命令的 `--targeted`，改用 `--reconstruct`，全程不必連網。R354 的線上取件分階段凍結後使用同一入口匯入。報告中的 SHA 和請求狀態以封存批次為準。只做公開展示差異重建可從 R344 以 materialize.py 逐版套用 census_evidence，另見 tests/test_census_incremental.py。
+
+地質原文及探勘模型沿用 census-reported-context-v1，勘查模型不等於證實礦床。舊版未見 MRE 的查閱紀錄會留在審查頁。當前查閱結果要求具名可讀頁。客觀的缺頁、空文字層、未取得資料不轉成不適用。詳情表保留產品的質量分率與 TREO 內占比，以及同一頁的逐字引文。百分比以各自的印刷區間檢查加總，不回填原礦欄。
