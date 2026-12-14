@@ -338,3 +338,31 @@ python -B -m unittest discover -s tests -p 'test_census_incremental.py'
 政府彙編僅接受已登錄的澳洲政府 HTTPS 原件，須有專案總表標題、JORC 聲明、三個對應單位、唯一同名列、合格時間證據及相交的含量區間。Resource date 保留原表角色。表列業主不更新開發商。現有 R-SCOPE-PROJECT-TOTAL 規則允許專案合計，未拆分類別的三個數字只顯示於估算詳情，不改正式研究輸入。
 
 公開的 `census_routing_r357.json.gz` 包含每格前後關卡、選項數與判定指紋。篩選 `cells` 中的 `column_id == "mre_scope"` 可查 49 案的 `scope_search` 和命中頁碼。`quantities` 保留前輪 61 次線索的原件、位置、數字及重新辨識的用途。讀取器和公開投影都使用同一份合計拆解函式，公開重播不需要下載原件。
+
+### R358 段落關聯及離線讀取器對照
+
+研究截日與原件固定。使用 R357 的 CAS、history.json 及同一組研究設定，另起空工作目錄，baseline.json 的 parent_round 為 357。沿用歷史資料環境的 D、R、W、T、U、V 目錄，不要把這些變數改成新輸出路徑。顯示層的段落驗證需要 resource-tables 的 PyMuPDF 1.26.6。模型只供離線對照，不參與選值。
+
+```bash
+export PYTHONPATH="$PWD:$PWD/src:$PWD/research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+python -B research/census_recovery/resume.py --fill --workspace "$R358_WORKSPACE" --round 358 --reconstruct
+python -B -m unittest discover -s tests -p 'test_passage_relations.py'
+python -B -m unittest discover -s tests -p 'test_census_incremental.py'
+```
+
+對既有讀取器未填的描述欄，先核對登錄、時間及同頁明確主詞。限定同一段或垂直相接的兩段，且須有同版 Poppler 引文、PyMuPDF 原文座標及取得收據。僅接受原文明示的礦床連結、專案岩性、探勘模型及規劃流程產物。否定、鄰案或不同連結給出相異答案時不補。候選不產生正式值、估算分類或 MCDA 輸入。
+
+重做模型比較請在獨立 Python 3.12 環境安裝專案及 `research/census_recovery/requirements-readers.txt`。從 Hugging Face 以 `reader_models.json` 指定的 model 及 revision 放入 `$MODELS/<模型末段>/<檔名>`。兩個 Xenova 權重來自該版的 onnx/model_quantized.onnx，其他檔案在對應版本根目錄。程式在載入前驗證每檔的位元組數及 SHA-256，並核對 RapidOCR 內附的三個 ONNX 權重。原件、權重和辨識文字留在研究工作區。使用新空輸出路徑，可分開執行三種檢查。
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+python -m research.census_recovery.layout_review --workspace "$R357_WORKSPACE" \
+  --out "$READER_REVIEW" --models "$MODELS" --physical \
+  --delta docs/research/census_evidence_r358.json.gz
+```
+
+- 只用前版已有的第一筆頁碼及案名、欄位查詢，從同一份原件按雜湊挑選最多五個其他頁面。頁碼命中代表找回已知引文頁，其他頁也可能有證據。BM25 讀全頁，MiniLM 和 SciBERT 各讀前 128 token。另以每段 64 字詞、重疊 16 字詞的 MiniLM 最高分與相同候選的 BM25 比較。融合使用常數 60 的倒數排名和，同分取平均名次。
+- LayoutLMv3 以原頁圖、文字和框座標建立欄位原型，參考頁排除相同案號與相同 SHA，每題只配一張其他頁。與同一雙頁條件的 BM25 比。未微調，未做發行人家族留出。
+- Docling Parse 按文字框檢查數字序列，另核新值整段引文。嚴格匹配只忽略空白，排版對照再統一引號與短破折號，原引文保持原樣。PP-OCRv4 用 RapidOCR 在空文字頁及固定原生頁上執行，按原件及頁碼保存辨識框、信心、摘要與雜湊。圖中文字與數字同行不證明估算範圍或欄義。
+
+分欄對照將共用專案或 SHA 的紀錄連成同一組，評分時整組移出。每一欄只在其他組比較 BM25 與 MiniLM 分段首位命中，平手沿用 BM25。另對新增條目在同一原件的完整頁集重排，已知原件、未知頁碼，排除所有新增條目後才決定讀法。這項探索在看到原有欄別差異後設計，不能代替新發行人的獨立留出驗收。結果保留在研究對照，實際回讀仍遍歷合格頁，排序不會淘汰候選或填值。

@@ -1,0 +1,2842 @@
+{
+  "artifacts": {
+    "census_evidence_r358.json.gz": "ee310b604bf727aa65fff7f68b8e5c82feccfbe2e5f6fd4adcbc5fb195a99106",
+    "census_routing_r358.json.gz": "07456a0d349eb86da837ca2e1edfc64f8d61c1b66767187d4d7d8ebf855123b5"
+  },
+  "audit": {
+    "completed": 4,
+    "miss_rate": 0,
+    "missed": 0,
+    "missed_cells": [],
+    "sample_size": 4,
+    "scope": "All four additions independently verified against SHA-bound native text, physical blocks and Docling Parse with typography folding. Two quotes exact after whitespace alone. Six additional independent interval checks. No population recall claim.",
+    "seed": 20261214,
+    "status": "PASS"
+  },
+  "base_commit": "6ae23757bc2bda91f66109cf07743a4402c34f48",
+  "beneficiaries": {
+    "AU-2cfeb25aefee0c4f95fb": 1,
+    "AU-75fe0f1a81005bd19586": 1,
+    "AU-794821a2df9b7a244f96": 1,
+    "AU-a9b72e86940271be45a3": 1
+  },
+  "branch": "feat/census-layout-relations",
+  "candidate_id": "47b9d33142bb9427c64a822a4b70b4756958b70412dfc3b89d4843622c100bc3",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "code_commit": "9bfe14a3e09f6b184dd1c6f9d5d1f11b14da51f4",
+  "completion": {
+    "cold_replay": {
+      "achieved": true,
+      "reason": "Delta, candidate, CSV, ledger, input and workbook sheet contents compared.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": true,
+      "reason": "Two geological descriptions, one exploration model, one hypothetical product. No withdrawals.",
+      "status": "PASS"
+    },
+    "fixed_inventory": {
+      "achieved": true,
+      "reason": "All original PDFs hashed, 61370 pages indexed.",
+      "status": "PASS"
+    },
+    "numeric_gain": {
+      "achieved": false,
+      "reason": "No new eligible classified mass, grade, oxide or forecast cell.",
+      "status": "FAIL"
+    },
+    "only_missing_sources": {
+      "achieved": false,
+      "reason": "Unresolved scope, policy, prerequisites and conflicts.",
+      "status": "FAIL"
+    },
+    "routing": {
+      "achieved": true,
+      "reason": "All open display keys revisited. No value transfer between projects.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 2012
+  },
+  "coverage_before": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 2008
+  },
+  "coverage_counting": "93×45 display candidate only. website_present counts the data projection. No website, SQLite, release or MCDA write. Historical coverage other than website_present, worklist_1180, gaps_67, listing_status and prior_formal_gates are inherited from R342 and were not re-evaluated.",
+  "cutoff": "2026-12-14",
+  "decision_note": "Inherited formal, MCDA and historical 1180 counts. No approval rule change, no formal writes. CI snapshot before push. Subsequent job receipts in delivery archive.",
+  "decision_queue": [],
+  "decisions": {},
+  "display_states": {
+    "NEEDS_VERIFICATION": 1588,
+    "NOT_APPLICABLE": 161,
+    "NOT_REPORTED": 186,
+    "NO_MRE_IN_REVIEWED_SOURCES": 140,
+    "NO_SOURCE": 98,
+    "PRESENT": 2012
+  },
+  "display_states_before": {
+    "NEEDS_VERIFICATION": 1592,
+    "NOT_APPLICABLE": 161,
+    "NOT_REPORTED": 186,
+    "NO_MRE_IN_REVIEWED_SOURCES": 140,
+    "NO_SOURCE": 98,
+    "PRESENT": 2008
+  },
+  "disposition_counts": {
+    "ACCESS_BLOCK": 260,
+    "DATA_GAP": 1748,
+    "RULE_LIMIT": 4
+  },
+  "dispositions": 2016,
+  "engineering": {
+    "architecture_audit_commit": "9d4bae88b85589bec52fce7c205531c60f9ecb55",
+    "before": {
+      "cycles": 0,
+      "duplicate_function_groups": 4,
+      "edges": 1474,
+      "max_ast_branch_score": 49,
+      "modules": 231,
+      "private_references": 0
+    },
+    "browser": {
+      "candidate": "47b9d33142bb9427c64a822a4b70b4756958b70412dfc3b89d4843622c100bc3",
+      "cases": [
+        {
+          "additions": [
+            [
+              "AU-2cfeb25aefee0c4f95fb",
+              "deposit_type"
+            ],
+            [
+              "AU-75fe0f1a81005bd19586",
+              "product"
+            ],
+            [
+              "AU-794821a2df9b7a244f96",
+              "deposit_type"
+            ],
+            [
+              "AU-a9b72e86940271be45a3",
+              "deposit_type"
+            ]
+          ],
+          "browser": "156.0.8078.79",
+          "comparisons": 6,
+          "errors": [],
+          "panel_rows": 15,
+          "projects": 93,
+          "width": 1366
+        },
+        {
+          "additions": [
+            [
+              "AU-2cfeb25aefee0c4f95fb",
+              "deposit_type"
+            ],
+            [
+              "AU-75fe0f1a81005bd19586",
+              "product"
+            ],
+            [
+              "AU-794821a2df9b7a244f96",
+              "deposit_type"
+            ],
+            [
+              "AU-a9b72e86940271be45a3",
+              "deposit_type"
+            ]
+          ],
+          "browser": "156.0.8078.79",
+          "comparisons": 6,
+          "errors": [],
+          "panel_rows": 15,
+          "projects": 93,
+          "width": 390
+        }
+      ],
+      "seconds": 24.937662410000485,
+      "status": "PASS"
+    },
+    "browser_previous": {
+      "candidate": "15fa7dce6b3a4053e29687bb46f1d0e853bad8cb91b831bfcc5175f765e5628d",
+      "cases": [
+        {
+          "additions": [
+            [
+              "AU-574465211976ec57b1ef",
+              "mre_date"
+            ],
+            [
+              "AU-574465211976ec57b1ef",
+              "mre_scope"
+            ],
+            [
+              "AU-574465211976ec57b1ef",
+              "mre_status"
+            ]
+          ],
+          "browser": "156.0.8078.79",
+          "comparisons": 6,
+          "errors": [],
+          "panel_rows": 15,
+          "projects": 93,
+          "width": 1366
+        },
+        {
+          "additions": [
+            [
+              "AU-574465211976ec57b1ef",
+              "mre_date"
+            ],
+            [
+              "AU-574465211976ec57b1ef",
+              "mre_scope"
+            ],
+            [
+              "AU-574465211976ec57b1ef",
+              "mre_status"
+            ]
+          ],
+          "browser": "156.0.8078.79",
+          "comparisons": 6,
+          "errors": [],
+          "panel_rows": 15,
+          "projects": 93,
+          "width": 390
+        }
+      ],
+      "seconds": 8.69159175799723,
+      "status": "PASS"
+    },
+    "cold": {
+      "b": {
+        "index": {
+          "peak": 545592,
+          "revision": "64316c101fd39563d61eecf956e1cbee29af61e6aaaf1722dbabde1ab2535442",
+          "stats": {
+            "index": {
+              "executed": 1675
+            }
+          },
+          "views": {
+            "hits": 0,
+            "misses": 1675,
+            "unavailable": 0
+          },
+          "wall": 356.7691820990003
+        },
+        "run": {
+          "candidate": "47b9d33142bb9427c64a822a4b70b4756958b70412dfc3b89d4843622c100bc3",
+          "checkpoints": {
+            "boundary": {
+              "executed": 11
+            },
+            "caption_review": {
+              "executed": 9
+            },
+            "conflicts": {
+              "executed": 1
+            },
+            "coordinates": {
+              "executed": 300
+            },
+            "cover": {
+              "executed": 393,
+              "reused": 589
+            },
+            "decision": {
+              "executed": 2016
+            },
+            "deposit_type": {
+              "executed": 96
+            },
+            "development_stage": {
+              "executed": 44
+            },
+            "document_evidence": {
+              "executed": 1675
+            },
+            "historical": {
+              "executed": 451
+            },
+            "index": {
+              "reused": 1675
+            },
+            "issuer_website": {
+              "executed": 1
+            },
+            "latest_announcement": {
+              "executed": 11
+            },
+            "latest_study": {
+              "executed": 627
+            },
+            "listing": {
+              "executed": 12
+            },
+            "passages": {
+              "executed": 437
+            },
+            "plans": {
+              "executed": 501
+            },
+            "project_statement": {
+              "executed": 100
+            },
+            "resource_window": {
+              "executed": 48
+            },
+            "section_context": {
+              "executed": 1247
+            },
+            "species": {
+              "executed": 614
+            },
+            "table": {
+              "executed": 826
+            },
+            "tenements": {
+              "executed": 11
+            }
+          },
+          "documents": 1675,
+          "empty_layers": 471,
+          "max_rss_kib": 1152596,
+          "pages": 61370,
+          "rejected": 0,
+          "seconds": 462.99034103600206,
+          "unparsed": [],
+          "views": {
+            "hits": 1723,
+            "misses": 2727,
+            "unavailable": 0
+          }
+        },
+        "total_wall_seconds": 819.7595231350024
+      },
+      "c": {
+        "index": {
+          "peak": 546544,
+          "revision": "64316c101fd39563d61eecf956e1cbee29af61e6aaaf1722dbabde1ab2535442",
+          "stats": {
+            "index": {
+              "executed": 1675
+            }
+          },
+          "views": {
+            "hits": 0,
+            "misses": 1675,
+            "unavailable": 0
+          },
+          "wall": 664.0401528149996
+        },
+        "run": {
+          "candidate": "47b9d33142bb9427c64a822a4b70b4756958b70412dfc3b89d4843622c100bc3",
+          "checkpoints": {
+            "boundary": {
+              "executed": 11
+            },
+            "caption_review": {
+              "executed": 9
+            },
+            "conflicts": {
+              "executed": 1
+            },
+            "coordinates": {
+              "executed": 300
+            },
+            "cover": {
+              "executed": 393,
+              "reused": 589
+            },
+            "decision": {
+              "executed": 2016
+            },
+            "deposit_type": {
+              "executed": 96
+            },
+            "development_stage": {
+              "executed": 44
+            },
+            "document_evidence": {
+              "executed": 1675
+            },
+            "historical": {
+              "executed": 451
+            },
+            "index": {
+              "reused": 1675
+            },
+            "issuer_website": {
+              "executed": 1
+            },
+            "latest_announcement": {
+              "executed": 11
+            },
+            "latest_study": {
+              "executed": 627
+            },
+            "listing": {
+              "executed": 12
+            },
+            "passages": {
+              "executed": 437
+            },
+            "plans": {
+              "executed": 501
+            },
+            "project_statement": {
+              "executed": 100
+            },
+            "resource_window": {
+              "executed": 48
+            },
+            "section_context": {
+              "executed": 1247
+            },
+            "species": {
+              "executed": 614
+            },
+            "table": {
+              "executed": 826
+            },
+            "tenements": {
+              "executed": 11
+            }
+          },
+          "documents": 1675,
+          "empty_layers": 471,
+          "max_rss_kib": 1211420,
+          "pages": 61370,
+          "rejected": 0,
+          "seconds": 302.60885998400045,
+          "unparsed": [],
+          "views": {
+            "hits": 1723,
+            "misses": 2727,
+            "unavailable": 0
+          }
+        },
+        "total_wall_seconds": 966.649012799
+      }
+    },
+    "cycles": 0,
+    "delivery": {
+      "added": 4,
+      "candidate": "47b9d33142bb9427c64a822a4b70b4756958b70412dfc3b89d4843622c100bc3",
+      "counts": {
+        "A": {
+          "added": 0,
+          "reviews": 1267
+        },
+        "B": {
+          "added": 0,
+          "reviews": 87
+        },
+        "C": {
+          "added": 0,
+          "reviews": 98
+        },
+        "D": {
+          "added": 0,
+          "reviews": 2
+        },
+        "E": {
+          "added": 0,
+          "reviews": 347
+        },
+        "F": {
+          "added": 3,
+          "reviews": 107
+        },
+        "G": {
+          "added": 1,
+          "reviews": 90
+        },
+        "H": {
+          "added": 0,
+          "reviews": 18
+        }
+      },
+      "files": {
+        "census_candidate_r358.json.gz": "b243a87de9956d1668ef86b5a1d8db7a5bbacd99aeec2dfaec77035f85efb289",
+        "census_evidence_r358.json.gz": "ee310b604bf727aa65fff7f68b8e5c82feccfbe2e5f6fd4adcbc5fb195a99106",
+        "census_fill_r358.csv": "733bf8789db43fcf32b4cf6752bbb8f228e943055ffa2b226d012f47317dfbeb",
+        "census_fill_r358.xlsx": "75886e92321f666d06d00d1645a4808be9de0c700f93ab70d6d0c93bd37fec9d"
+      },
+      "formal": 91,
+      "inputs": "cdd9e05a2f71112b3f6542142bd8dbe155edd232e5e78ae18f50ed8f7933d8fe",
+      "keys": 2016,
+      "ledger": "1b76d77b9daaf3954382484305dc147c1f715158636c9a98a71197f800ed0192",
+      "peak_rss_kib": 870452,
+      "rechecked": 2016,
+      "remaining": {
+        "ACCESS_BLOCK": 260,
+        "DATA_GAP": 1748,
+        "RULE_LIMIT": 4
+      },
+      "reopened": 0,
+      "seconds": 79.9639916979977,
+      "sheets": {
+        "Census": 93,
+        "前輪來源貢獻": 1,
+        "剩餘受阻": 2012,
+        "原件證據": 4,
+        "新增值": 4,
+        "本輪回查": 2016,
+        "歷輪來源比較": 17,
+        "版本異動": 4,
+        "總覽": 13,
+        "缺格處理方案": 14,
+        "逐格結果": 2016,
+        "逐案缺口": 93,
+        "逐欄缺口": 45
+      },
+      "states": {
+        "NEEDS_VERIFICATION": 1588,
+        "NOT_APPLICABLE": 161,
+        "NOT_REPORTED": 186,
+        "NO_MRE_IN_REVIEWED_SOURCES": 140,
+        "NO_SOURCE": 98,
+        "PRESENT": 2012
+      },
+      "types": {
+        "工程預測": 1,
+        "描述與識別": 3
+      }
+    },
+    "development_window": "Separate empty layout and checkpoint caches, shared read-only source and content-addressed objects. Sums of index and fill seconds exclude waiting. Cached resume after run A. XLSX ZIP timestamps excluded. No independent fault domain.",
+    "diagnostic_run": "A resumed after correcting historical mount variables and a direct-entry import. Two other cold indexes on B and C. Concurrent duplicate resume stopped at the file lock without writing. Model workers ran concurrently.",
+    "duplicate_function_groups": 4,
+    "local_discovery": {
+      "failed": 0,
+      "seconds": 31.993,
+      "skipped": 134,
+      "total": 1446
+    },
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.01604594300079043
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 4.716927723999106
+        },
+        {
+          "stage": "test_passage_relations.py",
+          "status": "PASS",
+          "wall_seconds": 1.619087988998217
+        },
+        {
+          "stage": "test_census_feedback.py",
+          "status": "PASS",
+          "wall_seconds": 1.3366754759990727
+        },
+        {
+          "stage": "test_census_binding_review.py",
+          "status": "PASS",
+          "wall_seconds": 0.7160869489998731
+        },
+        {
+          "stage": "test_census_incremental.py",
+          "status": "PASS",
+          "wall_seconds": 10.968946868000785
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 19.37379884099937
+    },
+    "receipt_mb": 0.563329,
+    "repeat": {
+      "candidate": "47b9d33142bb9427c64a822a4b70b4756958b70412dfc3b89d4843622c100bc3",
+      "checkpoints": {
+        "boundary": {
+          "reused": 11
+        },
+        "caption_review": {
+          "reused": 9
+        },
+        "conflicts": {
+          "reused": 1
+        },
+        "coordinates": {
+          "reused": 300
+        },
+        "cover": {
+          "reused": 982
+        },
+        "decision": {
+          "reused": 2016
+        },
+        "deposit_type": {
+          "reused": 96
+        },
+        "development_stage": {
+          "reused": 44
+        },
+        "document_evidence": {
+          "reused": 1675
+        },
+        "historical": {
+          "reused": 451
+        },
+        "index": {
+          "reused": 1675
+        },
+        "issuer_website": {
+          "reused": 1
+        },
+        "latest_announcement": {
+          "reused": 11
+        },
+        "latest_study": {
+          "reused": 627
+        },
+        "listing": {
+          "reused": 12
+        },
+        "passages": {
+          "reused": 437
+        },
+        "plans": {
+          "reused": 501
+        },
+        "project_statement": {
+          "reused": 100
+        },
+        "resource_window": {
+          "reused": 48
+        },
+        "section_context": {
+          "reused": 1247
+        },
+        "species": {
+          "reused": 614
+        },
+        "table": {
+          "reused": 826
+        },
+        "tenements": {
+          "reused": 11
+        }
+      },
+      "documents": 1675,
+      "empty_layers": 471,
+      "max_rss_kib": 875164,
+      "pages": 61370,
+      "rejected": 0,
+      "seconds": 66.61045461100002,
+      "unparsed": [],
+      "views": {
+        "hits": 1208,
+        "misses": 0,
+        "unavailable": 0
+      }
+    },
+    "research_python_loc": 721,
+    "run": {
+      "candidate": "47b9d33142bb9427c64a822a4b70b4756958b70412dfc3b89d4843622c100bc3",
+      "checkpoints": {
+        "boundary": {
+          "reused": 11
+        },
+        "caption_review": {
+          "reused": 9
+        },
+        "conflicts": {
+          "executed": 1
+        },
+        "coordinates": {
+          "reused": 300
+        },
+        "cover": {
+          "reused": 982
+        },
+        "decision": {
+          "executed": 361,
+          "reused": 1655
+        },
+        "deposit_type": {
+          "reused": 96
+        },
+        "development_stage": {
+          "reused": 44
+        },
+        "document_evidence": {
+          "reused": 1675
+        },
+        "historical": {
+          "reused": 451
+        },
+        "index": {
+          "reused": 1675
+        },
+        "issuer_website": {
+          "reused": 1
+        },
+        "latest_announcement": {
+          "reused": 11
+        },
+        "latest_study": {
+          "reused": 627
+        },
+        "listing": {
+          "reused": 12
+        },
+        "passages": {
+          "reused": 437
+        },
+        "plans": {
+          "reused": 501
+        },
+        "project_statement": {
+          "reused": 100
+        },
+        "resource_window": {
+          "reused": 48
+        },
+        "section_context": {
+          "executed": 1247
+        },
+        "species": {
+          "reused": 614
+        },
+        "table": {
+          "reused": 826
+        },
+        "tenements": {
+          "reused": 11
+        }
+      },
+      "documents": 1675,
+      "empty_layers": 471,
+      "max_rss_kib": 870452,
+      "pages": 61370,
+      "rejected": 0,
+      "seconds": 80.79180151499895,
+      "unparsed": [],
+      "views": {
+        "hits": 1212,
+        "misses": 0,
+        "unavailable": 0
+      }
+    },
+    "sheet_fingerprints": {
+      "files": {
+        "a": {
+          "census_candidate_r358.json.gz": "b243a87de9956d1668ef86b5a1d8db7a5bbacd99aeec2dfaec77035f85efb289",
+          "census_evidence_r358.json.gz": "ee310b604bf727aa65fff7f68b8e5c82feccfbe2e5f6fd4adcbc5fb195a99106",
+          "census_fill_r358.csv": "733bf8789db43fcf32b4cf6752bbb8f228e943055ffa2b226d012f47317dfbeb"
+        },
+        "b": {
+          "census_candidate_r358.json.gz": "b243a87de9956d1668ef86b5a1d8db7a5bbacd99aeec2dfaec77035f85efb289",
+          "census_evidence_r358.json.gz": "ee310b604bf727aa65fff7f68b8e5c82feccfbe2e5f6fd4adcbc5fb195a99106",
+          "census_fill_r358.csv": "733bf8789db43fcf32b4cf6752bbb8f228e943055ffa2b226d012f47317dfbeb"
+        },
+        "c": {
+          "census_candidate_r358.json.gz": "b243a87de9956d1668ef86b5a1d8db7a5bbacd99aeec2dfaec77035f85efb289",
+          "census_evidence_r358.json.gz": "ee310b604bf727aa65fff7f68b8e5c82feccfbe2e5f6fd4adcbc5fb195a99106",
+          "census_fill_r358.csv": "733bf8789db43fcf32b4cf6752bbb8f228e943055ffa2b226d012f47317dfbeb"
+        }
+      },
+      "sheets": {
+        "a": {
+          "Census": "84c7961467fd84cc69843f141b27415a9fd9a4b1dd09f5a24fbd9440fb3ea63d",
+          "前輪來源貢獻": "c577d6128aca591ee136c3bdfaf4ee6ecf1a13d1bd57530ea850821954a700ae",
+          "剩餘受阻": "6e7e4ad744956118cb85c139d95585f57f4bee85f96792d73153232f849f27dd",
+          "原件證據": "a14e807f4f4323d52b98744ed8e8a9ae2e0446364d8503476ecb973ac238fae9",
+          "新增值": "16fd8c58d201678d8864fcd3f18f8b7a3ced5e04a571d0c51c8813c0346ad4a5",
+          "本輪回查": "eb268856d23ef7dd7ccf0b05f38a719dd8f397b1fe2c6bac638e0ff732033154",
+          "歷輪來源比較": "4444fd6b03cdb2fc85b6936ca169ed0725095209d887da4ad043f9bd2ba2cd44",
+          "版本異動": "7317ea6743b322ddd1dd950f2ab85504794696e428f1eabc060b5d0817e644b3",
+          "總覽": "a93bfe3a678b39d4551f9323d7b03695b23ee4064fe4a6caa53bf964ff6af217",
+          "缺格處理方案": "7f2f2a46e2094fa0dd0f65ddc85d63a2ca5e1dc2a71b9589c029986b14451a3b",
+          "逐格結果": "e5d9b8f8d5e3934ca62660cd33aac057842da96c471376e2abc4b2c9290bafff",
+          "逐案缺口": "ff1abb28889e52bb846de6ed1a8c0f4157bf8bf2ad22b947e6b31160950df1e0",
+          "逐欄缺口": "85c748216585c66b9761c46e92fd1f29ffe44dc57b0ed5ee3d3722c8560e841d"
+        },
+        "b": {
+          "Census": "84c7961467fd84cc69843f141b27415a9fd9a4b1dd09f5a24fbd9440fb3ea63d",
+          "前輪來源貢獻": "c577d6128aca591ee136c3bdfaf4ee6ecf1a13d1bd57530ea850821954a700ae",
+          "剩餘受阻": "6e7e4ad744956118cb85c139d95585f57f4bee85f96792d73153232f849f27dd",
+          "原件證據": "a14e807f4f4323d52b98744ed8e8a9ae2e0446364d8503476ecb973ac238fae9",
+          "新增值": "16fd8c58d201678d8864fcd3f18f8b7a3ced5e04a571d0c51c8813c0346ad4a5",
+          "本輪回查": "eb268856d23ef7dd7ccf0b05f38a719dd8f397b1fe2c6bac638e0ff732033154",
+          "歷輪來源比較": "4444fd6b03cdb2fc85b6936ca169ed0725095209d887da4ad043f9bd2ba2cd44",
+          "版本異動": "7317ea6743b322ddd1dd950f2ab85504794696e428f1eabc060b5d0817e644b3",
+          "總覽": "a93bfe3a678b39d4551f9323d7b03695b23ee4064fe4a6caa53bf964ff6af217",
+          "缺格處理方案": "7f2f2a46e2094fa0dd0f65ddc85d63a2ca5e1dc2a71b9589c029986b14451a3b",
+          "逐格結果": "e5d9b8f8d5e3934ca62660cd33aac057842da96c471376e2abc4b2c9290bafff",
+          "逐案缺口": "ff1abb28889e52bb846de6ed1a8c0f4157bf8bf2ad22b947e6b31160950df1e0",
+          "逐欄缺口": "85c748216585c66b9761c46e92fd1f29ffe44dc57b0ed5ee3d3722c8560e841d"
+        },
+        "c": {
+          "Census": "84c7961467fd84cc69843f141b27415a9fd9a4b1dd09f5a24fbd9440fb3ea63d",
+          "前輪來源貢獻": "c577d6128aca591ee136c3bdfaf4ee6ecf1a13d1bd57530ea850821954a700ae",
+          "剩餘受阻": "6e7e4ad744956118cb85c139d95585f57f4bee85f96792d73153232f849f27dd",
+          "原件證據": "a14e807f4f4323d52b98744ed8e8a9ae2e0446364d8503476ecb973ac238fae9",
+          "新增值": "16fd8c58d201678d8864fcd3f18f8b7a3ced5e04a571d0c51c8813c0346ad4a5",
+          "本輪回查": "eb268856d23ef7dd7ccf0b05f38a719dd8f397b1fe2c6bac638e0ff732033154",
+          "歷輪來源比較": "4444fd6b03cdb2fc85b6936ca169ed0725095209d887da4ad043f9bd2ba2cd44",
+          "版本異動": "7317ea6743b322ddd1dd950f2ab85504794696e428f1eabc060b5d0817e644b3",
+          "總覽": "a93bfe3a678b39d4551f9323d7b03695b23ee4064fe4a6caa53bf964ff6af217",
+          "缺格處理方案": "7f2f2a46e2094fa0dd0f65ddc85d63a2ca5e1dc2a71b9589c029986b14451a3b",
+          "逐格結果": "e5d9b8f8d5e3934ca62660cd33aac057842da96c471376e2abc4b2c9290bafff",
+          "逐案缺口": "ff1abb28889e52bb846de6ed1a8c0f4157bf8bf2ad22b947e6b31160950df1e0",
+          "逐欄缺口": "85c748216585c66b9761c46e92fd1f29ffe44dc57b0ed5ee3d3722c8560e841d"
+        }
+      }
+    },
+    "src_maintained": {
+      "edges": 1474,
+      "modules": 231
+    },
+    "src_python_loc": 0,
+    "tests_python_loc": 213,
+    "tools_python_loc": 0
+  },
+  "file_lifecycle": {
+    "added": {
+      "docs/research/census_evidence_r358.json.gz": "Display delta and calculation pairs",
+      "docs/research/census_routing_r358.json.gz": "Per-cell decisions, fixed source hashes, anchor and scan receipts",
+      "docs/research/round_summary_r358.json": "Round results",
+      "research/census_recovery/document_ranking.py": "Offline retrieval comparisons",
+      "research/census_recovery/layout_review.py": "Independent document tests, box and scan checks",
+      "research/census_recovery/passage_relations.py": "Named, contiguous PDF block relationships",
+      "research/census_recovery/reader_models.json": "Pinned offline weights",
+      "research/census_recovery/requirements-readers.txt": "CPU trial dependencies",
+      "tests/test_passage_relations.py": "Positive, negative, leakage and receipt checks"
+    },
+    "archived": [],
+    "merged": [],
+    "modified": {
+      "docs/development/CURRENT.md": "Results",
+      "research/census_recovery/README.md": "Replay steps",
+      "research/census_recovery/materialize.py": "Direct and package execution",
+      "research/census_recovery/reported_context.py": "Check extra context in existing display pathway only",
+      "research/census_recovery/resume.py": "Invalidate passage cache on reader or version change",
+      "tests/test_census_incremental.py": "Public delta chain"
+    },
+    "removed": []
+  },
+  "fixed_corpus": {
+    "classified_numeric_gain": 0,
+    "context_only_added": 4,
+    "description_target_gain": 4,
+    "direct_input_candidates": {
+      "0": 2016
+    },
+    "resource_target_gain": 0,
+    "total_only_details": 0,
+    "unresolved_scope_projects": 48,
+    "withdrawn": 0
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "governance_stop": false,
+  "incidence": {
+    "by_project": {
+      "AU-0098e17a63e7c05c213f": {
+        "alias": 77,
+        "same_page": 54
+      },
+      "AU-02d486d425ca0792bdc5": {
+        "alias": 24,
+        "same_page": 9
+      },
+      "AU-0832169526bb5ec07626": {
+        "alias": 3,
+        "same_page": 2
+      },
+      "AU-1103c5aa8bb63077ac61": {
+        "alias": 3,
+        "same_page": 0
+      },
+      "AU-12cc237ae66c7a6508ca": {
+        "alias": 10,
+        "same_page": 10
+      },
+      "AU-1345edd8165c10930e94": {
+        "alias": 63,
+        "same_page": 44
+      },
+      "AU-14f7cb8ca1fcd58f536c": {
+        "alias": 19,
+        "same_page": 7
+      },
+      "AU-176852ef1348ac10d154": {
+        "alias": 26,
+        "same_page": 19
+      },
+      "AU-1c907e00c797bf8b3ce1": {
+        "alias": 45,
+        "same_page": 31
+      },
+      "AU-203b4d90e5c23a323610": {
+        "alias": 6,
+        "same_page": 5
+      },
+      "AU-216d0983f6892f9b58f9": {
+        "alias": 15,
+        "same_page": 15
+      },
+      "AU-2262a37ca19531f08da3": {
+        "alias": 75,
+        "same_page": 62
+      },
+      "AU-2a3a86a4d971e9f9838d": {
+        "alias": 36,
+        "same_page": 30
+      },
+      "AU-2ab3e8eb7b5784e64f9b": {
+        "alias": 52,
+        "same_page": 17
+      },
+      "AU-2af694147ae21c393820": {
+        "alias": 6,
+        "same_page": 1
+      },
+      "AU-2cfeb25aefee0c4f95fb": {
+        "alias": 69,
+        "same_page": 47
+      },
+      "AU-2fc429d0556dfa0b95c4": {
+        "alias": 58,
+        "same_page": 37
+      },
+      "AU-329908ab8d4c1d1d3e03": {
+        "alias": 32,
+        "same_page": 16
+      },
+      "AU-3651cf8448b9227adcf5": {
+        "alias": 41,
+        "same_page": 31
+      },
+      "AU-3a0020b6daf659f62138": {
+        "alias": 31,
+        "same_page": 19
+      },
+      "AU-3eaa906d8230334ef698": {
+        "alias": 12,
+        "same_page": 5
+      },
+      "AU-3eb7131e4daea18a60a0": {
+        "alias": 18,
+        "same_page": 13
+      },
+      "AU-410159af7b79ea498ec2": {
+        "alias": 36,
+        "same_page": 29
+      },
+      "AU-41ee0148c804293cfc39": {
+        "alias": 3,
+        "same_page": 1
+      },
+      "AU-4286ab9c245effb445ff": {
+        "alias": 12,
+        "same_page": 7
+      },
+      "AU-430f216ca620b69af5f9": {
+        "alias": 2,
+        "same_page": 1
+      },
+      "AU-447261eed0e81eae88bf": {
+        "alias": 10,
+        "same_page": 9
+      },
+      "AU-47d12ebe6b66df8e5936": {
+        "alias": 8,
+        "same_page": 3
+      },
+      "AU-49b538453133bd968e8d": {
+        "alias": 55,
+        "same_page": 49
+      },
+      "AU-4ec1fb08563b42352d29": {
+        "alias": 92,
+        "same_page": 84
+      },
+      "AU-524c37fc04cf47bf8dca": {
+        "alias": 95,
+        "same_page": 86
+      },
+      "AU-557f0c9ad81bf84bbb6d": {
+        "alias": 4,
+        "same_page": 2
+      },
+      "AU-574465211976ec57b1ef": {
+        "alias": 91,
+        "same_page": 68
+      },
+      "AU-5ea2535a2de9a1a3327e": {
+        "alias": 20,
+        "same_page": 5
+      },
+      "AU-630885ed0d74d8641d6c": {
+        "alias": 2,
+        "same_page": 2
+      },
+      "AU-645024d708baf5b52bc2": {
+        "alias": 15,
+        "same_page": 11
+      },
+      "AU-68da41afe874c3bd66d4": {
+        "alias": 18,
+        "same_page": 17
+      },
+      "AU-6a5615e0ed95d955c2dd": {
+        "alias": 0,
+        "same_page": 0
+      },
+      "AU-6d807eb7caec9db0f35e": {
+        "alias": 130,
+        "same_page": 104
+      },
+      "AU-6f0ecda27d291720036d": {
+        "alias": 12,
+        "same_page": 4
+      },
+      "AU-70cc41e3a7106f983f73": {
+        "alias": 4,
+        "same_page": 0
+      },
+      "AU-70fc8a7de18ad8209c32": {
+        "alias": 2,
+        "same_page": 0
+      },
+      "AU-7135b2eb1d3f193da9a6": {
+        "alias": 14,
+        "same_page": 9
+      },
+      "AU-7157ac0201b7d1e93ff7": {
+        "alias": 13,
+        "same_page": 2
+      },
+      "AU-73549b8a9b1c6faf55eb": {
+        "alias": 35,
+        "same_page": 33
+      },
+      "AU-7537d9555628040fab40": {
+        "alias": 38,
+        "same_page": 25
+      },
+      "AU-75fe0f1a81005bd19586": {
+        "alias": 8,
+        "same_page": 5
+      },
+      "AU-785536db5ff12c25350d": {
+        "alias": 37,
+        "same_page": 26
+      },
+      "AU-794821a2df9b7a244f96": {
+        "alias": 20,
+        "same_page": 9
+      },
+      "AU-7c198d219aa1db3e291f": {
+        "alias": 111,
+        "same_page": 63
+      },
+      "AU-81b21bdd06796fa2217d": {
+        "alias": 14,
+        "same_page": 2
+      },
+      "AU-88dfe58aac214c33e576": {
+        "alias": 12,
+        "same_page": 5
+      },
+      "AU-8c5887498873bf838e09": {
+        "alias": 7,
+        "same_page": 3
+      },
+      "AU-8f3fe174a998d20ee4cf": {
+        "alias": 83,
+        "same_page": 76
+      },
+      "AU-908fd6f4461622e89548": {
+        "alias": 101,
+        "same_page": 93
+      },
+      "AU-97137ef07af49e3607b2": {
+        "alias": 3,
+        "same_page": 0
+      },
+      "AU-9b667066e6eb66753005": {
+        "alias": 14,
+        "same_page": 14
+      },
+      "AU-9bd8e5ed8408cd84d876": {
+        "alias": 90,
+        "same_page": 77
+      },
+      "AU-9d967ecaac6e02fc76a5": {
+        "alias": 6,
+        "same_page": 2
+      },
+      "AU-a8258e4989c7bd95b7af": {
+        "alias": 127,
+        "same_page": 33
+      },
+      "AU-a9b72e86940271be45a3": {
+        "alias": 3,
+        "same_page": 0
+      },
+      "AU-ad64122c217f0dbfabc8": {
+        "alias": 26,
+        "same_page": 23
+      },
+      "AU-af44c2bd1173b453953f": {
+        "alias": 64,
+        "same_page": 19
+      },
+      "AU-b2dadf9c8046c3c68a02": {
+        "alias": 15,
+        "same_page": 11
+      },
+      "AU-b31d00e2272ffa6ccbd3": {
+        "alias": 5,
+        "same_page": 0
+      },
+      "AU-b3ae34ac85d16018bd4b": {
+        "alias": 2,
+        "same_page": 1
+      },
+      "AU-b50a5b57669586191c33": {
+        "alias": 2,
+        "same_page": 2
+      },
+      "AU-bb565f5348679a46d4a0": {
+        "alias": 52,
+        "same_page": 42
+      },
+      "AU-c4391f8d2a6690076436": {
+        "alias": 6,
+        "same_page": 4
+      },
+      "AU-c5e94422a89a23f82408": {
+        "alias": 24,
+        "same_page": 4
+      },
+      "AU-cae6c11543b0da5f840d": {
+        "alias": 42,
+        "same_page": 24
+      },
+      "AU-cc4e217a90b7123dce0a": {
+        "alias": 72,
+        "same_page": 33
+      },
+      "AU-cefbde90dc34312547d3": {
+        "alias": 9,
+        "same_page": 3
+      },
+      "AU-d0827cf51def7e0014fc": {
+        "alias": 37,
+        "same_page": 26
+      },
+      "AU-d0ce731e1d8198ffaf58": {
+        "alias": 73,
+        "same_page": 52
+      },
+      "AU-d1394abdef4c8d971c78": {
+        "alias": 22,
+        "same_page": 3
+      },
+      "AU-d1aeb21e18e60fe8e32e": {
+        "alias": 6,
+        "same_page": 5
+      },
+      "AU-d1e3e2803f3c4287f6db": {
+        "alias": 7,
+        "same_page": 1
+      },
+      "AU-d28382dfa82f1664065e": {
+        "alias": 62,
+        "same_page": 42
+      },
+      "AU-d2cd77f89298d6dae330": {
+        "alias": 21,
+        "same_page": 13
+      },
+      "AU-d99cf357d160df73387c": {
+        "alias": 67,
+        "same_page": 37
+      },
+      "AU-d9fb1b1e3e2ec9fa0851": {
+        "alias": 17,
+        "same_page": 9
+      },
+      "AU-dac3c8e40326b8244cdb": {
+        "alias": 0,
+        "same_page": 0
+      },
+      "AU-e50ba6a268ea89226495": {
+        "alias": 7,
+        "same_page": 1
+      },
+      "AU-e6d859a831ed5954b440": {
+        "alias": 23,
+        "same_page": 20
+      },
+      "AU-ee34781b030807146e64": {
+        "alias": 14,
+        "same_page": 4
+      },
+      "AU-ee5ca893d12883df35f1": {
+        "alias": 72,
+        "same_page": 48
+      },
+      "AU-efff91a06cf344122d88": {
+        "alias": 106,
+        "same_page": 68
+      },
+      "AU-f46f6d53e7196650495d": {
+        "alias": 102,
+        "same_page": 93
+      },
+      "AU-f81823bd8ba271840345": {
+        "alias": 2,
+        "same_page": 1
+      },
+      "AU-fb4e914f86102baa414a": {
+        "alias": 0,
+        "same_page": 0
+      },
+      "AU-fe65cb1bd28eacb7a67f": {
+        "alias": 22,
+        "same_page": 17
+      },
+      "AU-ff758cad5beb276d327d": {
+        "alias": 121,
+        "same_page": 102
+      }
+    },
+    "registered_aliases": {
+      "projects": 90,
+      "sha": 1360
+    },
+    "same_page_study_or_resource": {
+      "projects": 84,
+      "sha": 1058
+    }
+  },
+  "increment_by_field": {
+    "deposit_type": 3,
+    "product": 1
+  },
+  "limits": [
+    "Same SHA and project components excluded during field selection, no issuer-family or future data holdout. Exploratory routing designed after initial ranking comparisons. Known positives in constrained pools only.",
+    "No use of ranks to admit or drop a value. Model-driven admissions zero. Text and coordinates supply contextual display only. Rules developed against this corpus.",
+    "PP-OCRv4 through RapidOCR. Docling Parse word boxes, not a trained table recognizer. Frozen SciBERT, MiniLM, LayoutLMv3 features only. No full fine-tuning, generative fill or external source refresh."
+  ],
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "metrics": {
+    "gates": {
+      "access restricted": 260,
+      "calculation validation": 7,
+      "existing description policy limit": 4,
+      "missing prerequisite": 381,
+      "no field cue": 185,
+      "page cue without bound value": 355,
+      "resource scope": 819,
+      "statement or value conflict": 1
+    },
+    "lanes": {
+      "plans": 826,
+      "species": 21730,
+      "table": 843
+    },
+    "local_quantity": {
+      "no selection": 172,
+      "other edition": 13
+    },
+    "qualified_estimate": 0,
+    "routes": {
+      "cross_project": 157,
+      "registered": 50,
+      "target_rows": 50,
+      "transfers": 0,
+      "unique_bound_targets": 45
+    },
+    "scope_feedback": {
+      "added": 0,
+      "by_gate": {
+        "access restricted": 9,
+        "no field cue": 16,
+        "page cue without bound value": 23
+      },
+      "cue_projects": 24,
+      "original_projects": 48,
+      "qualified": 0
+    },
+    "sha_checked": 1675,
+    "species_numbers": {
+      "formula or sum": 1,
+      "local value and unit": 185,
+      "price": 4,
+      "product": 14,
+      "sample or process": 123,
+      "threshold": 81
+    },
+    "species_roles": {
+      "formula or sum": 7937,
+      "local value and unit": 185,
+      "price": 34,
+      "product": 20,
+      "sample or process": 1362,
+      "species label": 10573,
+      "threshold": 1619
+    },
+    "table": {
+      "FIELD_BINDING_UNBOUND": 22,
+      "JORC_CLASSIFICATION_UNBOUND": 29,
+      "PROJECT_SCOPE_UNBOUND": 712,
+      "RESOURCE_SCOPE_CONFLICT": 12,
+      "RESOURCE_STATEMENT_UNBOUND": 11,
+      "row qualified": 57
+    },
+    "table_scope_projects": 39,
+    "tokens": 5308,
+    "unique_positions": 4848
+  },
+  "net_comparable_keys": 0,
+  "net_complete_panels": 0,
+  "net_formal_science": 0,
+  "net_gain": 4,
+  "next": [
+    "Prioritize project-specific JORC tables with a named scope, class and effective date for 39 accessible projects. Nine blocked projects need a recoverable edition.",
+    "Obtain oxide distributions for the same material and estimate. Recheck field routing on new issuers before operational use."
+  ],
+  "numeric_basis": "Added classified mass/grade, individual or grouped oxides and annual output display cells including labelled historical distributions. No formal credit.",
+  "numeric_history": [
+    25,
+    10,
+    5,
+    15,
+    8,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "objective": "Compare frozen lexical, semantic, layout and OCR readers on the same known pages. Recover display-only statements with explicit local subjects and independent parser confirmation, preserving all formal values.",
+  "parent_candidate_id": "15fa7dce6b3a4053e29687bb46f1d0e853bad8cb91b831bfcc5175f765e5628d",
+  "phase_timing": {
+    "development": 1971.4319310188293,
+    "fetch": 0,
+    "full": 998.6420127990001,
+    "parse": 664.0401528149996,
+    "quick": 19.37379884099937,
+    "reporting": 23.62146459699943
+  },
+  "physical_review": {
+    "addition": [
+      {
+        "field": "deposit_type",
+        "page": 390,
+        "project_id": "AU-2cfeb25aefee0c4f95fb",
+        "quote_sha256": "8f037fa41f45e08bd18f9bf25ba972f16ae66ec84df666cb019a56f674f7acbc",
+        "reader": "PyMuPDF 1.26.6",
+        "role": "REPORTED_GEOLOGY",
+        "sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee"
+      },
+      {
+        "field": "product",
+        "page": 4,
+        "project_id": "AU-75fe0f1a81005bd19586",
+        "quote_sha256": "88eddf468571c017f86da7def1ed3cb8d67acb65a5db21854554675be791bb34",
+        "reader": "PyMuPDF 1.26.6",
+        "role": "PROPOSED_PRODUCT",
+        "sha256": "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481"
+      },
+      {
+        "field": "deposit_type",
+        "page": 12,
+        "project_id": "AU-794821a2df9b7a244f96",
+        "quote_sha256": "e3c3d12d9ba46f25f35e185176b2af59aedae8a79caa860ce14363fcc0745e85",
+        "reader": "PyMuPDF 1.26.6",
+        "role": "EXPLORATION_MODEL",
+        "sha256": "732346466ad546932a049500e05615887a4e52f832011ac5c31de42121e15023"
+      },
+      {
+        "field": "deposit_type",
+        "page": 8,
+        "project_id": "AU-a9b72e86940271be45a3",
+        "quote_sha256": "330ca6f557d6e2f54a60441f1f957fde160a3e739e70521707b94110dd68c667",
+        "reader": "PyMuPDF 1.26.6",
+        "role": "REPORTED_GEOLOGY",
+        "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+      }
+    ],
+    "confirmation": [
+      {
+        "field": "deposit_type",
+        "matches": 1,
+        "page": 390,
+        "page_text_sha256": "19c3572b6975e925986bc81df3ab2ef832ff1f55aa17687484b746feda7b9ee9",
+        "project": "AU-2cfeb25aefee0c4f95fb",
+        "quote_sha256": "8f037fa41f45e08bd18f9bf25ba972f16ae66ec84df666cb019a56f674f7acbc",
+        "sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+        "strict_matches": 0
+      },
+      {
+        "field": "product",
+        "matches": 1,
+        "page": 4,
+        "page_text_sha256": "b719769f92462148311542e751000e33cbe686ae68d46ea192f9681cb16dcfc8",
+        "project": "AU-75fe0f1a81005bd19586",
+        "quote_sha256": "88eddf468571c017f86da7def1ed3cb8d67acb65a5db21854554675be791bb34",
+        "sha256": "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481",
+        "strict_matches": 1
+      },
+      {
+        "field": "deposit_type",
+        "matches": 1,
+        "page": 12,
+        "page_text_sha256": "13252304593a99a327400f1543853fdbd5e9f0fe9934743ab871c51e2792891c",
+        "project": "AU-794821a2df9b7a244f96",
+        "quote_sha256": "e3c3d12d9ba46f25f35e185176b2af59aedae8a79caa860ce14363fcc0745e85",
+        "sha256": "732346466ad546932a049500e05615887a4e52f832011ac5c31de42121e15023",
+        "strict_matches": 0
+      },
+      {
+        "field": "deposit_type",
+        "matches": 1,
+        "page": 8,
+        "page_text_sha256": "ec269453f8add6008b237586f4a6f1819dd12cc69017abeb97733d220733d560",
+        "project": "AU-a9b72e86940271be45a3",
+        "quote_sha256": "330ca6f557d6e2f54a60441f1f957fde160a3e739e70521707b94110dd68c667",
+        "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+        "strict_matches": 1
+      }
+    ],
+    "nonoverlap": [
+      {
+        "calculated": "56.500",
+        "calculated_interval": [
+          "55.68750",
+          "57.31750"
+        ],
+        "column_id": "mi_treo_kt",
+        "display_only": true,
+        "formula": "ore_mt × grade_pct × 10",
+        "formula_sha256": "5bf51d6b1d77e617eb664fb6dfed4da694dfa0977d6a758a405de347f73cdbb8",
+        "inputs": {
+          "mi_ore_mt": "7ed14029257e467ece7b85669600085f72a48b0cf99bc7a36e9508fb6f3ebde0",
+          "mi_treo_grade": "35d852b164fd2f96fdfdc4101da1e2616b4c6cac789e4140a8d24c8a51b2a56b"
+        },
+        "overlaps": false,
+        "project_id": "AU-9bd8e5ed8408cd84d876",
+        "reported": "55.4",
+        "reported_interval": [
+          "55.3995",
+          "55.4005"
+        ],
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "81f27299da02fbba3ba82660d49437021544e8bad8b182685173dbdf68347fa0",
+        "unit": "kt"
+      }
+    ],
+    "seconds": 23.422380488998897,
+    "treo_pairs": 6
+  },
+  "prior_formal_gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "progress_numeric_present": 0,
+  "reader_scores": {
+    "by_field": {
+      "deposit_type": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.668542,
+          "n": 80,
+          "top1": 37,
+          "top3": 69
+        },
+        "field_routed": {
+          "gained_first": 21,
+          "lost_first": 9,
+          "mrr": 0.769792,
+          "n": 80,
+          "top1": 49,
+          "top3": 73
+        },
+        "minilm": {
+          "gained_first": 19,
+          "lost_first": 17,
+          "mrr": 0.687083,
+          "n": 80,
+          "top1": 39,
+          "top3": 73
+        },
+        "minilm+bm25": {
+          "gained_first": 11,
+          "lost_first": 11,
+          "mrr": 0.700298,
+          "n": 80,
+          "top1": 37,
+          "top3": 69
+        },
+        "minilm_passages": {
+          "gained_first": 21,
+          "lost_first": 9,
+          "mrr": 0.769792,
+          "n": 80,
+          "top1": 49,
+          "top3": 73
+        },
+        "minilm_passages+bm25": {
+          "gained_first": 10,
+          "lost_first": 5,
+          "mrr": 0.746875,
+          "n": 80,
+          "top1": 42,
+          "top3": 74
+        },
+        "scibert": {
+          "gained_first": 14,
+          "lost_first": 21,
+          "mrr": 0.602708,
+          "n": 80,
+          "top1": 30,
+          "top3": 66
+        },
+        "scibert+bm25": {
+          "gained_first": 8,
+          "lost_first": 13,
+          "mrr": 0.651488,
+          "n": 80,
+          "top1": 32,
+          "top3": 68
+        }
+      },
+      "development_stage": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.676875,
+          "n": 80,
+          "top1": 38,
+          "top3": 71
+        },
+        "field_routed": {
+          "gained_first": 16,
+          "lost_first": 7,
+          "mrr": 0.746458,
+          "n": 80,
+          "top1": 47,
+          "top3": 71
+        },
+        "minilm": {
+          "gained_first": 11,
+          "lost_first": 13,
+          "mrr": 0.642083,
+          "n": 80,
+          "top1": 36,
+          "top3": 61
+        },
+        "minilm+bm25": {
+          "gained_first": 6,
+          "lost_first": 8,
+          "mrr": 0.667183,
+          "n": 80,
+          "top1": 36,
+          "top3": 67
+        },
+        "minilm_passages": {
+          "gained_first": 16,
+          "lost_first": 7,
+          "mrr": 0.746458,
+          "n": 80,
+          "top1": 47,
+          "top3": 71
+        },
+        "minilm_passages+bm25": {
+          "gained_first": 7,
+          "lost_first": 3,
+          "mrr": 0.730337,
+          "n": 80,
+          "top1": 42,
+          "top3": 69
+        },
+        "scibert": {
+          "gained_first": 14,
+          "lost_first": 22,
+          "mrr": 0.615208,
+          "n": 80,
+          "top1": 30,
+          "top3": 68
+        },
+        "scibert+bm25": {
+          "gained_first": 9,
+          "lost_first": 13,
+          "mrr": 0.676101,
+          "n": 80,
+          "top1": 34,
+          "top3": 68
+        }
+      },
+      "forecast_annual_output": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.851333,
+          "n": 25,
+          "top1": 19,
+          "top3": 23
+        },
+        "field_routed": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.851333,
+          "n": 25,
+          "top1": 19,
+          "top3": 23
+        },
+        "minilm": {
+          "gained_first": 0,
+          "lost_first": 7,
+          "mrr": 0.679333,
+          "n": 25,
+          "top1": 12,
+          "top3": 21
+        },
+        "minilm+bm25": {
+          "gained_first": 0,
+          "lost_first": 3,
+          "mrr": 0.790606,
+          "n": 25,
+          "top1": 16,
+          "top3": 23
+        },
+        "minilm_passages": {
+          "gained_first": 0,
+          "lost_first": 7,
+          "mrr": 0.692667,
+          "n": 25,
+          "top1": 12,
+          "top3": 22
+        },
+        "minilm_passages+bm25": {
+          "gained_first": 0,
+          "lost_first": 2,
+          "mrr": 0.803778,
+          "n": 25,
+          "top1": 17,
+          "top3": 22
+        },
+        "scibert": {
+          "gained_first": 2,
+          "lost_first": 9,
+          "mrr": 0.681333,
+          "n": 25,
+          "top1": 12,
+          "top3": 21
+        },
+        "scibert+bm25": {
+          "gained_first": 2,
+          "lost_first": 5,
+          "mrr": 0.795873,
+          "n": 25,
+          "top1": 16,
+          "top3": 22
+        }
+      },
+      "inf_ore_mt": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.968992,
+          "n": 43,
+          "top1": 41,
+          "top3": 42
+        },
+        "field_routed": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.968992,
+          "n": 43,
+          "top1": 41,
+          "top3": 42
+        },
+        "minilm": {
+          "gained_first": 1,
+          "lost_first": 9,
+          "mrr": 0.847674,
+          "n": 43,
+          "top1": 33,
+          "top3": 40
+        },
+        "minilm+bm25": {
+          "gained_first": 0,
+          "lost_first": 5,
+          "mrr": 0.927907,
+          "n": 43,
+          "top1": 36,
+          "top3": 42
+        },
+        "minilm_passages": {
+          "gained_first": 0,
+          "lost_first": 9,
+          "mrr": 0.84186,
+          "n": 43,
+          "top1": 32,
+          "top3": 41
+        },
+        "minilm_passages+bm25": {
+          "gained_first": 0,
+          "lost_first": 6,
+          "mrr": 0.914729,
+          "n": 43,
+          "top1": 35,
+          "top3": 42
+        },
+        "scibert": {
+          "gained_first": 0,
+          "lost_first": 25,
+          "mrr": 0.606589,
+          "n": 43,
+          "top1": 16,
+          "top3": 35
+        },
+        "scibert+bm25": {
+          "gained_first": 0,
+          "lost_first": 11,
+          "mrr": 0.856589,
+          "n": 43,
+          "top1": 30,
+          "top3": 41
+        }
+      },
+      "latest_study": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.824306,
+          "n": 24,
+          "top1": 17,
+          "top3": 22
+        },
+        "field_routed": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.824306,
+          "n": 24,
+          "top1": 17,
+          "top3": 22
+        },
+        "minilm": {
+          "gained_first": 4,
+          "lost_first": 7,
+          "mrr": 0.734028,
+          "n": 24,
+          "top1": 14,
+          "top3": 20
+        },
+        "minilm+bm25": {
+          "gained_first": 1,
+          "lost_first": 5,
+          "mrr": 0.772321,
+          "n": 24,
+          "top1": 13,
+          "top3": 22
+        },
+        "minilm_passages": {
+          "gained_first": 5,
+          "lost_first": 6,
+          "mrr": 0.8125,
+          "n": 24,
+          "top1": 16,
+          "top3": 22
+        },
+        "minilm_passages+bm25": {
+          "gained_first": 1,
+          "lost_first": 5,
+          "mrr": 0.798611,
+          "n": 24,
+          "top1": 13,
+          "top3": 24
+        },
+        "scibert": {
+          "gained_first": 1,
+          "lost_first": 12,
+          "mrr": 0.499306,
+          "n": 24,
+          "top1": 6,
+          "top3": 17
+        },
+        "scibert+bm25": {
+          "gained_first": 0,
+          "lost_first": 10,
+          "mrr": 0.625,
+          "n": 24,
+          "top1": 7,
+          "top3": 22
+        }
+      },
+      "mi_treo_grade": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.977273,
+          "n": 22,
+          "top1": 21,
+          "top3": 22
+        },
+        "field_routed": {
+          "gained_first": 0,
+          "lost_first": 1,
+          "mrr": 0.954545,
+          "n": 22,
+          "top1": 20,
+          "top3": 22
+        },
+        "minilm": {
+          "gained_first": 1,
+          "lost_first": 3,
+          "mrr": 0.910606,
+          "n": 22,
+          "top1": 19,
+          "top3": 21
+        },
+        "minilm+bm25": {
+          "gained_first": 0,
+          "lost_first": 3,
+          "mrr": 0.931818,
+          "n": 22,
+          "top1": 18,
+          "top3": 22
+        },
+        "minilm_passages": {
+          "gained_first": 1,
+          "lost_first": 1,
+          "mrr": 0.977273,
+          "n": 22,
+          "top1": 21,
+          "top3": 22
+        },
+        "minilm_passages+bm25": {
+          "gained_first": 0,
+          "lost_first": 1,
+          "mrr": 0.969697,
+          "n": 22,
+          "top1": 20,
+          "top3": 22
+        },
+        "scibert": {
+          "gained_first": 0,
+          "lost_first": 13,
+          "mrr": 0.593939,
+          "n": 22,
+          "top1": 8,
+          "top3": 19
+        },
+        "scibert+bm25": {
+          "gained_first": 0,
+          "lost_first": 5,
+          "mrr": 0.875,
+          "n": 22,
+          "top1": 16,
+          "top3": 21
+        }
+      },
+      "mre_scope": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.907407,
+          "n": 45,
+          "top1": 37,
+          "top3": 45
+        },
+        "field_routed": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.907407,
+          "n": 45,
+          "top1": 37,
+          "top3": 45
+        },
+        "minilm": {
+          "gained_first": 4,
+          "lost_first": 11,
+          "mrr": 0.793333,
+          "n": 45,
+          "top1": 30,
+          "top3": 39
+        },
+        "minilm+bm25": {
+          "gained_first": 3,
+          "lost_first": 8,
+          "mrr": 0.863704,
+          "n": 45,
+          "top1": 32,
+          "top3": 44
+        },
+        "minilm_passages": {
+          "gained_first": 4,
+          "lost_first": 10,
+          "mrr": 0.811852,
+          "n": 45,
+          "top1": 31,
+          "top3": 42
+        },
+        "minilm_passages+bm25": {
+          "gained_first": 3,
+          "lost_first": 7,
+          "mrr": 0.873333,
+          "n": 45,
+          "top1": 33,
+          "top3": 45
+        },
+        "scibert": {
+          "gained_first": 2,
+          "lost_first": 20,
+          "mrr": 0.621852,
+          "n": 45,
+          "top1": 19,
+          "top3": 34
+        },
+        "scibert+bm25": {
+          "gained_first": 2,
+          "lost_first": 11,
+          "mrr": 0.818519,
+          "n": 45,
+          "top1": 28,
+          "top3": 45
+        }
+      },
+      "product": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.744667,
+          "n": 25,
+          "top1": 15,
+          "top3": 21
+        },
+        "field_routed": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.744667,
+          "n": 25,
+          "top1": 15,
+          "top3": 21
+        },
+        "minilm": {
+          "gained_first": 5,
+          "lost_first": 7,
+          "mrr": 0.686,
+          "n": 25,
+          "top1": 13,
+          "top3": 20
+        },
+        "minilm+bm25": {
+          "gained_first": 1,
+          "lost_first": 4,
+          "mrr": 0.715524,
+          "n": 25,
+          "top1": 12,
+          "top3": 20
+        },
+        "minilm_passages": {
+          "gained_first": 1,
+          "lost_first": 8,
+          "mrr": 0.552667,
+          "n": 25,
+          "top1": 8,
+          "top3": 17
+        },
+        "minilm_passages+bm25": {
+          "gained_first": 0,
+          "lost_first": 5,
+          "mrr": 0.642762,
+          "n": 25,
+          "top1": 10,
+          "top3": 20
+        },
+        "scibert": {
+          "gained_first": 6,
+          "lost_first": 11,
+          "mrr": 0.594,
+          "n": 25,
+          "top1": 10,
+          "top3": 18
+        },
+        "scibert+bm25": {
+          "gained_first": 3,
+          "lost_first": 7,
+          "mrr": 0.688,
+          "n": 25,
+          "top1": 11,
+          "top3": 22
+        }
+      }
+    },
+    "by_field_pair": {
+      "deposit_type": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.90625,
+          "n": 80,
+          "top1": 65,
+          "top3": 80
+        },
+        "layout": {
+          "gained_first": 8,
+          "lost_first": 16,
+          "mrr": 0.85625,
+          "n": 80,
+          "top1": 57,
+          "top3": 80
+        }
+      },
+      "development_stage": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.9125,
+          "n": 80,
+          "top1": 66,
+          "top3": 80
+        },
+        "layout": {
+          "gained_first": 10,
+          "lost_first": 9,
+          "mrr": 0.91875,
+          "n": 80,
+          "top1": 67,
+          "top3": 80
+        }
+      },
+      "forecast_annual_output": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.94,
+          "n": 25,
+          "top1": 22,
+          "top3": 25
+        },
+        "layout": {
+          "gained_first": 2,
+          "lost_first": 7,
+          "mrr": 0.84,
+          "n": 25,
+          "top1": 17,
+          "top3": 25
+        }
+      },
+      "inf_ore_mt": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.988372,
+          "n": 43,
+          "top1": 42,
+          "top3": 43
+        },
+        "layout": {
+          "gained_first": 0,
+          "lost_first": 14,
+          "mrr": 0.825581,
+          "n": 43,
+          "top1": 28,
+          "top3": 43
+        }
+      },
+      "latest_study": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.9375,
+          "n": 24,
+          "top1": 21,
+          "top3": 24
+        },
+        "layout": {
+          "gained_first": 2,
+          "lost_first": 6,
+          "mrr": 0.854167,
+          "n": 24,
+          "top1": 17,
+          "top3": 24
+        }
+      },
+      "mi_treo_grade": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 1.0,
+          "n": 22,
+          "top1": 22,
+          "top3": 22
+        },
+        "layout": {
+          "gained_first": 0,
+          "lost_first": 8,
+          "mrr": 0.818182,
+          "n": 22,
+          "top1": 14,
+          "top3": 22
+        }
+      },
+      "mre_scope": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.988889,
+          "n": 45,
+          "top1": 44,
+          "top3": 45
+        },
+        "layout": {
+          "gained_first": 1,
+          "lost_first": 13,
+          "mrr": 0.855556,
+          "n": 45,
+          "top1": 32,
+          "top3": 45
+        }
+      },
+      "product": {
+        "bm25": {
+          "gained_first": 0,
+          "lost_first": 0,
+          "mrr": 0.88,
+          "n": 25,
+          "top1": 19,
+          "top3": 25
+        },
+        "layout": {
+          "gained_first": 3,
+          "lost_first": 4,
+          "mrr": 0.86,
+          "n": 25,
+          "top1": 18,
+          "top3": 25
+        }
+      }
+    },
+    "candidate_pages": 991,
+    "groups": 84,
+    "groups_exploratory": true,
+    "new_pages": {
+      "pages": 730,
+      "seconds": 147.99440378500003,
+      "trials": [
+        {
+          "field": "deposit_type",
+          "page": 390,
+          "pages": 599,
+          "project": "AU-2cfeb25aefee0c4f95fb",
+          "query": "Dubbo Project geology deposit type mineralisation host rocks exploration model",
+          "ranks": {
+            "bm25": 9.0,
+            "field_routed": 1.0,
+            "minilm_passages": 1.0
+          },
+          "reader": {
+            "holdout": "project:AU-2cfeb25aefee0c4f95fb",
+            "method": "minilm_passages",
+            "references": 80
+          },
+          "sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+          "unseen": true
+        },
+        {
+          "field": "product",
+          "page": 4,
+          "pages": 16,
+          "project": "AU-75fe0f1a81005bd19586",
+          "query": "Durack REE–Ti–Zr Exploration Project product processing flowsheet produce concentrate carbonate",
+          "ranks": {
+            "bm25": 1.0,
+            "field_routed": 1.0,
+            "minilm_passages": 1.0
+          },
+          "reader": {
+            "holdout": "project:AU-75fe0f1a81005bd19586",
+            "method": "bm25",
+            "references": 25
+          },
+          "sha256": "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481",
+          "unseen": true
+        },
+        {
+          "field": "deposit_type",
+          "page": 12,
+          "pages": 49,
+          "project": "AU-794821a2df9b7a244f96",
+          "query": "Perenjori Uranium–REE Exploration Project geology deposit type mineralisation host rocks exploration model",
+          "ranks": {
+            "bm25": 1.0,
+            "field_routed": 2.0,
+            "minilm_passages": 2.0
+          },
+          "reader": {
+            "holdout": "project:AU-794821a2df9b7a244f96",
+            "method": "minilm_passages",
+            "references": 80
+          },
+          "sha256": "732346466ad546932a049500e05615887a4e52f832011ac5c31de42121e15023",
+          "unseen": true
+        },
+        {
+          "field": "deposit_type",
+          "page": 8,
+          "pages": 66,
+          "project": "AU-a9b72e86940271be45a3",
+          "query": "Diemals Li–REE Project geology deposit type mineralisation host rocks exploration model",
+          "ranks": {
+            "bm25": 3.0,
+            "field_routed": 12.0,
+            "minilm_passages": 12.0
+          },
+          "reader": {
+            "holdout": "project:AU-1103c5aa8bb63077ac61",
+            "method": "minilm_passages",
+            "references": 79
+          },
+          "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+          "unseen": true
+        }
+      ]
+    },
+    "paired_groups": {
+      "declined": 10,
+      "descriptive_only": true,
+      "groups": 84,
+      "improved": 27,
+      "percentile95": [
+        1.84,
+        10.274
+      ],
+      "replay": "Python Random(20261214), 20000 choices with replacement of all holdout groups in sorted group order, ratio of summed frozen top1 net hits to summed queries, sorted positions 500 and 19499 zero-based. No retraining or publisher isolation.",
+      "same": 47,
+      "top1_delta_points": 5.814
+    },
+    "pairs": {
+      "bm25": {
+        "gained_first": 0,
+        "lost_first": 0,
+        "mrr": 0.9375,
+        "n": 344,
+        "top1": 301,
+        "top3": 344
+      },
+      "layout": {
+        "gained_first": 26,
+        "lost_first": 77,
+        "mrr": 0.863372,
+        "n": 344,
+        "top1": 250,
+        "top3": 344
+      }
+    },
+    "passages": 7619,
+    "pdf": 154,
+    "physical": {
+      "aligned": 685,
+      "documents": 79,
+      "on_ocr_control": 118,
+      "pages": 121,
+      "rows": 712,
+      "seconds": 38.43222834599874,
+      "subject": {
+        "named, estimate not bound": 222,
+        "not named": 334,
+        "other project": 156
+      },
+      "unique_aligned": 638,
+      "unique_rows": 665
+    },
+    "positive_pages": 237,
+    "projects": 88,
+    "retrieval": {
+      "bm25": {
+        "gained_first": 0,
+        "lost_first": 0,
+        "mrr": 0.788711,
+        "n": 344,
+        "top1": 225,
+        "top3": 315
+      },
+      "field_routed": {
+        "gained_first": 37,
+        "lost_first": 17,
+        "mrr": 0.826986,
+        "n": 344,
+        "top1": 245,
+        "top3": 319
+      },
+      "minilm": {
+        "gained_first": 45,
+        "lost_first": 74,
+        "mrr": 0.727519,
+        "n": 344,
+        "top1": 196,
+        "top3": 295
+      },
+      "minilm+bm25": {
+        "gained_first": 22,
+        "lost_first": 47,
+        "mrr": 0.769925,
+        "n": 344,
+        "top1": 200,
+        "top3": 309
+      },
+      "minilm_passages": {
+        "gained_first": 48,
+        "lost_first": 57,
+        "mrr": 0.77374,
+        "n": 344,
+        "top1": 216,
+        "top3": 310
+      },
+      "minilm_passages+bm25": {
+        "gained_first": 21,
+        "lost_first": 34,
+        "mrr": 0.794982,
+        "n": 344,
+        "top1": 212,
+        "top3": 318
+      },
+      "scibert": {
+        "gained_first": 39,
+        "lost_first": 133,
+        "mrr": 0.605911,
+        "n": 344,
+        "top1": 131,
+        "top3": 278
+      },
+      "scibert+bm25": {
+        "gained_first": 24,
+        "lost_first": 75,
+        "mrr": 0.730293,
+        "n": 344,
+        "top1": 174,
+        "top3": 309
+      }
+    },
+    "scans": {
+      "compact_cues": 1,
+      "compact_named": 0,
+      "compact_prospective": 1,
+      "confirmed_rows": 108,
+      "control_rows": 127,
+      "controls": 24,
+      "cues": 0,
+      "digit_pages": 403,
+      "direct_predicates": 0,
+      "empty": 471,
+      "empty_documents": 75,
+      "first_worker_wall_approx": 982.8,
+      "jobs_seconds": [
+        877.9,
+        904.26
+      ],
+      "named": 44,
+      "named_cue": 0,
+      "named_same_row": 0,
+      "note": "Three disjoint SHA/page ranges, 165 pages each, review all pages and original OCR output digests. Wall times overlap, not additive. Worker zero approximate from panel job log creation to the first 165 pages, less layout time. Original sequential worker stopped at that partition. Three completed partitions checked by SHA and reread.",
+      "physical_wall_approx": 1411.5,
+      "read_any": 431,
+      "same_row": 0,
+      "total": 495
+    },
+    "wall": {
+      "layout": 376.8633197150011,
+      "minilm": 19.15087536200008,
+      "pages": 16.464132433000486,
+      "passages": 267.27026017000026,
+      "scibert": 105.09763292999924
+    }
+  },
+  "reconstruction": {
+    "derivations": "65fe10a1c0e8135fd7dcfd5c7c1c0f65a8eedd8fb5b88f30986b077e52fd2796",
+    "documents": 1675,
+    "links": 47,
+    "preselection": {
+      "bindings": 23399,
+      "candidate_only": true,
+      "corroborated_rows": 0,
+      "ledger": "5223128e09d7accdc7462d208f1cfb317ea7e3033939d27f57b1b4f5f7819477",
+      "schema": "census-binding-review-v1",
+      "spans": 6969
+    },
+    "reader": "35b2fdd6d2b90422cce9ff71af9955b2163f2e8034f27c3b6e60948f07a9ff17",
+    "repeated_tables": "603d769e9a0dfedbccce70cfa45fdbd68146d7bf1ef3d87000425aa8ad714900",
+    "schema": "census-document-evidence-v2"
+  },
+  "remaining": 2012,
+  "round": "R358",
+  "rules": {
+    "context": "408520f1fa8135e8709bd3b7e4d35fbd89fb18413d56334e5a0c7cd29418f53e",
+    "coordinates": "d2082b96449bbe59b6816628cf60239053606c0752b8843afd43e039b1e315e5",
+    "deposit_type": "e161129ff97dec653643e493b88b71dde30c6d26f454cb4039ffc374103b9a62",
+    "derive": "312138741b5aefc9bfbff59206171e6d6d87c00c6350e1db57444e188ef687af",
+    "development_stage": "207d173f665801c041a749339df665d87d8c62dc1a7824b138322cd4a4b000c5",
+    "feedback": "4d908be4043eea8346cbc9ffb1d37a7c7a9b560b669022887d279cbeee59e9de",
+    "historic_location": "2e32476e2a950df57331682c6476510678fb0850f1c288a087750cb99c5de650",
+    "historical": "f73f12eb2f415bf0e9b68b4fed0a38748d724b65769ce26e77c6583faf619866",
+    "issuer_website": "5861a5c50727c43081e9bba644dd3b6988808d69516aafff77c8d5164b3e3436",
+    "latest_announcement": "5861a5c50727c43081e9bba644dd3b6988808d69516aafff77c8d5164b3e3436",
+    "latest_study": "207d173f665801c041a749339df665d87d8c62dc1a7824b138322cd4a4b000c5",
+    "listing": "5861a5c50727c43081e9bba644dd3b6988808d69516aafff77c8d5164b3e3436",
+    "plans": "f6d619b94b678957785286dca5acb0b8e8c1b60bf118ef1376f9b79604a30efe",
+    "sections": "eedf5cf4316c428e1fb54183a8b76db8a28e763fdb07e4dc25d1576ed7f6dbd9",
+    "selection": "04c135ae554681a14e09dcc292533cc4e1655c9e31eda4b04f8bc52360ef09fb",
+    "species": "e9716ab1ea472798760f1bf6c9313afc4d6d28d800bed9bee207ba7be7dca822",
+    "table": "26dceafdef6c13582447967e8b18526c23350a85684745b261cea9766afd0918",
+    "tenements": "5861a5c50727c43081e9bba644dd3b6988808d69516aafff77c8d5164b3e3436",
+    "window": "0940825f01a058beaed3338904d6f8255c28561a4383738ccf9655cd3f252a08"
+  },
+  "schema": "round-summary-v1",
+  "source_refresh": {
+    "added": 0,
+    "empty_text_layers": 471,
+    "inventory": "R357 fixed",
+    "pages": 61370,
+    "pdf_verified": 1675,
+    "requests": 0,
+    "source_manifest": "0593f2d67955749de3cfc72c984d6d2529ed0f40366811ef512d1c41548505ac"
+  },
+  "status": "CANDIDATE_DISPLAY_ONLY",
+  "stop_check": {
+    "all_cells_settled": false,
+    "final_audit_at_most_five_percent": false,
+    "last_audit_at_most_five_percent": true,
+    "last_two_rounds_zero_numeric": true
+  },
+  "terminal_states": {
+    "by_column": {
+      "coordinates": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 74,
+        "UNRESOLVED": 19
+      },
+      "deposit_type": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 83,
+        "UNRESOLVED": 10
+      },
+      "developer": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "development_stage": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 82,
+        "UNRESOLVED": 11
+      },
+      "el_ceo2": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 68
+      },
+      "el_dy2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 30,
+        "UNRESOLVED": 63
+      },
+      "el_er2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_eu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_gd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_ho2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_la2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_lu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_nd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "el_pr6o11": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "el_sm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_tb4o7": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 28,
+        "UNRESOLVED": 65
+      },
+      "el_tm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_y2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "el_yb2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "elements_reported": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "forecast_annual_output": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 40,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 28
+      },
+      "hree_dytb": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "inf_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "inf_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 35,
+        "UNRESOLVED": 58
+      },
+      "inf_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 35,
+        "UNRESOLVED": 58
+      },
+      "issuer_website": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 92,
+        "UNRESOLVED": 1
+      },
+      "latest_announcement": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 88,
+        "UNRESOLVED": 5
+      },
+      "latest_study": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "listing": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 88,
+        "UNRESOLVED": 5
+      },
+      "location": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "magnet_reo": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "mi_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 31,
+        "UNRESOLVED": 49
+      },
+      "mi_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 57
+      },
+      "mi_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 57
+      },
+      "mre_cutoff": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_date": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_scope": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 45,
+        "UNRESOLVED": 48
+      },
+      "mre_status": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 52,
+        "UNRESOLVED": 41
+      },
+      "ndpr": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 30,
+        "UNRESOLVED": 63
+      },
+      "notes": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "planned_start": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 41,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 35
+      },
+      "product": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 41,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 26
+      },
+      "project_name": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "state": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "tenements": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 89,
+        "UNRESOLVED": 4
+      }
+    },
+    "counts": {
+      "NEEDS_RESEARCHER_DECISION": 0,
+      "NOT_APPLICABLE": 161,
+      "NOT_IN_SOURCES": 0,
+      "PRESENT": 2012,
+      "UNRESOLVED": 2012
+    },
+    "total": 4185
+  },
+  "timezone": "Asia/Taipei",
+  "verified_unchanged": 91,
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
