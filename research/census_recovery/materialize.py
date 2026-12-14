@@ -47,7 +47,26 @@ def extend_counts(doc):
     return changes
 
 
+def inventory_details(doc, additions):
+    """Display publisher totals once without manufacturing a JORC split."""
+    from research.census_recovery.resource_feedback import total_details
+
+    projects = {p["project_id"]: p for p in doc["projects"]}
+    for gain in additions:
+        item = gain["entry"]
+        if gain["column_id"] != "mre_scope" or item["evidence"].get("metadata", {}).get("role") != "R-SCOPE-PROJECT-TOTAL":
+            continue
+        project = projects[gain["project_id"]]
+        if project["cells"]["mre_scope"]["entries"] != [item]:
+            raise ValueError("unbound inventory total")
+        values = list(total_details(item))
+        if not any("TOTAL_ONLY" in v["badges"] for v in project["mre_details"]):
+            doc["total_only_projects"] += 1
+        project["mre_details"].extend(values)
+
+
 def bind_study(doc, delta, inputs, reviewed):
+    inventory_details(doc, delta["additions"])
     if inputs.get("reconstruction"):
         delta["count_extensions"] = extend_counts(doc)
     windows = {i: review["window"] for (i, _), r in reviewed.items()
@@ -124,6 +143,7 @@ def rebuild(parent, proof):
         if by_id[i]["cells"][f]["status"] in {"PRESENT", "NOT_APPLICABLE"}:
             raise ValueError("not an empty predecessor", i, f)
         by_id[i]["cells"][f] = cell([row["entry"], *row.get("extra_entries", [])])
+    inventory_details(doc, proof["additions"])
     if "count_extensions" in proof and extend_counts(doc) != proof["count_extensions"]:
         raise ValueError("unreproducible direct disclosure count")
     if "calculation_review" in proof:

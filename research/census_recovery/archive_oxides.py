@@ -678,8 +678,9 @@ if __name__ == "__main__":
             review_panels(work)
 
 
-def local_oxide_roles(raw, page, fields):
+def local_oxide_roles(raw, page, fields, previous=""):
     """Classify only the printed occurrence. An adjacent quantity is still a lead, never a grade."""
+    from binding_review import oxide_context
     from oxide_recovery import species, digits, formulas, product, test
     from au_ree_v3.resource_table_binding import candidate_numeric_spans
 
@@ -694,7 +695,10 @@ def local_oxide_roles(raw, page, fields):
             value = adjacent_quantity(text, m)
             nearby = " ".join(lines[max(0, n-5):n])
             role = occurrence_role(text, m, value, formulas, product, test, nearby)
-            yield dict(page=page, line=n, fields=["el_" + m[0].lower()], quote=line,
+            context = oxide_context(lines, n-1, previous, page) if value and role == "local value and unit" else None
+            if context:
+                role = context["role"]
+            yield dict(context_anchor=context, page=page, line=n, fields=["el_" + m[0].lower()], quote=line,
                        role=role, offset=[m.start(), m.end()], quantity=value,
                        numeric_positions=[x.to_dict() for x in spans],
                        issue="FIELD_BINDING_UNBOUND" if value else "COLUMN_ROLE")

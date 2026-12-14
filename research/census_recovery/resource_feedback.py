@@ -1,0 +1,227 @@
+"""Project-scoped evidence prepared before selection. Only verified reader output becomes an option."""
+
+from datetime import date, datetime
+from decimal import Decimal
+import re
+from urllib.parse import urlsplit
+
+from au_ree_v3.census_display_evidence import source_anchor
+from au_ree_v3.census_display_exports import as_json, digest
+from au_ree_v3.census_display_standard import entry
+from au_ree_v3.contracts.temporal import TemporalDecision
+from au_ree_v3.derivation_math import contained_mass
+from au_ree_v3.normalization import reported_interval
+from au_ree_v3.researcher_resource_rules import publication_bound
+
+# Printed project rankings contain totals, never a breakdown into M&I and Inferred.
+_ROW = re.compile(
+    r"^\s*(?P<project>\S.*?)[ \t]{2,}(?P<stage>[A-Za-z][A-Za-z -]*?)\s{2,}"
+    r"(?P<owner>\S.*?)\s{2,}(?P<ore>\d+(?:[ ,]\d{3})*(?:\.\d+)?)\s{2,}"
+    r"(?P<grade>\d+(?:\.\d+)?)\s{2,}(?P<mass>\d+(?:[ ,]\d{3})*(?:\.\d+)?)"
+    r"\s{2,}(?P<day>\d{2}/\d{2}/\d{4})\s*$"
+)
+_TOTAL = (("ore", "Mt", "礦石量"), ("grade", "%", "TREO 品位"), ("mass", "kt", "TREO 含量"))
+
+
+def panel(lines):
+    """Require column order, all three units, source type and resource-date heading."""
+    for j, line in enumerate(lines):
+        if not re.fullmatch(r"(?i)\s*Project\s+Status\s+Owner\s*", line) or not 0 < j < len(lines)-1:
+            continue
+        if " ".join(lines[j-1].split()) != "Resources Av. grade Contained Resource":
+            continue
+        if " ".join(lines[j+1].split()) != "(Mt) (% TREO) TREO (kt) date":
+            continue
+        heading = " ".join(" ".join(lines[max(0, j-7):j-1]).split())
+        if not re.search(r"(?i)\bMineral Resource Estimates reported in accordance with JORC", heading):
+            continue
+        if not re.search(r"(?i)\bprojects\b.*\bcontained\b.*\bTREO\b", heading):
+            continue
+        yield j + 2, heading
+
+
+def project_rows(text, name):
+    lines = text.splitlines()
+    for start, heading in panel(lines):
+        for n, line in enumerate(lines[start:], start + 1):
+            if not line.strip() or re.match(r"(?i)\s*(?:table |notes?\b|resource estimates have)", line):
+                break
+            match = _ROW.fullmatch(line)
+            if match and match["project"].casefold() == name.casefold():
+                yield n, line.strip(), heading, " ".join(" ".join(lines[start-3:start]).split()), match.groupdict()
+
+
+def checked_total(row, latest):
+    try:
+        day = datetime.strptime(row["day"], "%d/%m/%Y").date()
+        if day > date.fromisoformat(latest):
+            return
+        ore, grade, mass = (reported_interval(row[k].replace(" ", "").replace(",", "")) for k, _, _ in _TOTAL)
+        if min(ore[1], grade[1], mass[1]) <= 0 or grade[0] > 100:
+            return
+        _, limits = contained_mass(ore, grade, 10)
+        if Decimal(limits[0]) > mass[2] or Decimal(limits[1]) < mass[1]:
+            return
+        return day.isoformat(), limits
+    except ValueError:
+        return
+
+
+def inventory_statement(project, ed, survey, pages, cutoff):
+    """A government publisher's registered project total is display evidence only."""
+    pid, sha = project.project_id, ed["sha256"]
+    url = urlsplit(ed["final_url"])
+    if pid not in ed["project_ids"] or url.scheme != "https" or not (url.hostname or "").endswith(".gov.au"):
+        return {}
+    temporal = TemporalDecision(**ed["temporal_decision"])
+    clock = publication_bound(temporal, cutoff)
+    if not clock or temporal.source_sha256 != sha or temporal.cutoff > cutoff:
+        return {}
+    matches = [(pg, *hit) for pg in pages for hit in project_rows(survey.pages(sha)[pg-1], project.name)]
+    if len(matches) != 1:
+        return {}
+    pg, n, quote, heading, headers, row = matches[0]
+    checked = checked_total(row, clock["publication_sort_day"])
+    if not checked or not all(survey.witness(sha, pg, part) for part in (quote, heading, headers)):
+        return {}
+    day, limits = checked
+    sid = digest(as_json([sha, pg, n, quote, pid]))
+    scope = row["project"] + " · " + day + " · 政府彙編專案合計"
+    proof = source_anchor(ed, page=pg, quote=quote, locator=f"PDF page {pg}, line {n}",
+                          published_at=clock["published_at"] or "", **{k:v for k,v in clock.items() if k != "published_at"},
+                          subject_project=pid, capture_sha256=ed["receipt_sha256"], role="R-SCOPE-PROJECT-TOTAL",
+                          header=heading, columns=headers, printed_owner=row["owner"], date_label="Resource date",
+                          raw_totals={k:row[k] for k, _, _ in _TOTAL}, calculation="ore_mt × grade_pct × 10",
+                          calculated_kt_interval=limits, display_only=True, formal=False, mcda_eligible=False)
+    fields = dict(statement_id=sid, scope=scope, statement_date=day, category="TOTAL",
+                  basis="政府彙編原報總量，未分列資源類別。原表業主 " + row["owner"] + "，不據此更新開發商。")
+    return {k:entry(v, "AS_REPORTED_RESOURCE", proof, **fields, raw_value=raw)
+            for k, v, raw in (("mre_scope", scope, row["project"]), ("mre_date", day, row["day"]),
+                              ("mre_status", "有 MRE（政府彙編合計）", heading))}
+
+
+def total_details(anchor):
+    """Materialise the printed numeric totals in details only. No operands for class formulas."""
+    proof = anchor["evidence"]
+    meta = proof["metadata"]
+    for k, unit, label in _TOTAL:
+        raw = meta["raw_totals"][k]
+        yield entry(raw.replace(" ", "").replace(",", ""), "AS_REPORTED_RESOURCE", proof,
+                    raw_value=raw, unit=unit, raw_unit=unit, basis=label + " · 政府彙編，限專案合計",
+                    scope=anchor["scope"], statement_date=anchor["statement_date"],
+                    statement_id=anchor["statement_id"], category="TOTAL", badges=["TOTAL_ONLY"])
+
+
+def queue_options(fields, inputs, additions, receipt):
+    """Schedule newly witnessed candidates only for missing keys. Preserve conflicts for direct()."""
+    options, _, refs = inputs
+    for field in sorted(fields.intersection(additions)):
+        seen = {digest(as_json(x)) for x in options[field]}
+        for item in additions[field]:
+            fingerprint = digest(as_json(item))
+            if fingerprint not in seen:
+                options[field].append(item)
+                seen.add(fingerprint)
+                if receipt and receipt not in refs[field]:
+                    refs[field].append(receipt)
+
+
+def statement_feedback(project, scope, index, view, jobs, rules, cutoff, fields, inputs):
+    """Account for every registered statement cue, separating document, page and bound readings."""
+    pid = project.project_id
+    result = dict(documents=0, same_page=0, pages=0, candidates=0, cases=[])
+    if "mre_scope" not in fields:
+        return result
+    for h, ed in sorted(scope.items()):
+        pages = index[h]["roles"].get("statement", [])
+        if not pages:
+            continue
+        local = sorted(set(index[h]["aliases"].get(pid, ())).intersection(pages))
+        result["documents"] += 1
+        result["same_page"] += bool(local)
+        result["pages"] += len(local)
+        if not local:
+            continue
+        data, stamp = jobs.run("project_statement", [pid, ed, local, rules["feedback"], cutoff],
+                               lambda: inventory_statement(project, ed, view, local, cutoff))
+        result["cases"].append(dict(sha256=h, pages=local, receipt=stamp, qualified=bool(data)))
+        if data:
+            result["candidates"] += 1
+            queue_options(fields, inputs, {k:[v] for k, v in data.items()}, stamp)
+    return result
+
+
+def linked_options(values, selected):
+    """Never detach an inventory status or resource date from its selected scope."""
+    return [v for v in values if v["evidence"].get("metadata", {}).get("role") != "R-SCOPE-PROJECT-TOTAL"
+            or any(s.get("statement_id") == v["statement_id"] and v["statement_id"] and
+                   s["evidence"]["sha256"] == v["evidence"]["sha256"] for s in selected)]
+
+
+def routed_options(data, locations, pid, sha, clock, view):
+    """Only entries emitted by the target's native reader for the exact re-read row."""
+    eligible = [r for r in data["review"] if r["keys"]["row"] in locations
+                and r["subjects"] == [pid] and not r["issue"] and r.get("statement_id")]
+    result = {}
+    for f, items in data["options"].items():
+        for item in items:
+            a = item["evidence"]
+            if a["sha256"] != sha or a["metadata"].get("temporal_decision_id") != clock:
+                continue
+            if not any(belongs(item, f, r) for r in eligible):
+                continue
+            if not view.witness(sha, a["page"], a["quote"]):
+                raise ValueError("missing target original")
+            result.setdefault(f, []).append(item)
+    return result
+
+
+def belongs(item, field, row):
+    if field.startswith("mre_"):
+        return (item["scope"] == row["scope"] and item["evidence"]["page"] == row["page"]
+                and field in ("mre_scope", "mre_status") and item["evidence"]["quote"] == row["scope"])
+    return item["statement_id"] == row["statement_id"] and any(
+        t["role"] == field and t["locator"] == item["evidence"]["locator"] for t in row["tokens"])
+
+
+def refresh_options(field, changed, readings, cells, plan_fields, reread):
+    """Refresh only field readers that consume a newly selected prerequisite."""
+    options, signals, refs = readings
+    if changed and (field in plan_fields or field.startswith("el_")):
+        o, s, r = reread()
+        if field in plan_fields:
+            options[field] = o[field]
+        else:
+            queue_options({field}, readings, o, None)
+        signals[field] = s[field]
+        refs[field] = sorted(set(refs[field] + r[field]))
+    if field != "mre_scope" and field.startswith("mre_"):
+        options[field] = linked_options(options[field], cells["mre_scope"]["entries"])
+
+
+def corroborate_rows(rows, signatures):
+    """Require both the full semantic partition and the same printed table in another edition."""
+    from collections import defaultdict
+
+    lookup = defaultdict(list)
+    for r in rows:
+        if r["lane"] == "table" and not r.get("issue") and r["keys"]["estimate"] and r["keys"]["partition"]:
+            lookup[r["project"], r["sha256"], r["page"], r["caption"], r["keys"]["partition"]].append(r)
+    result = {}
+    for (pid, h, pg, caption, partition), candidates in lookup.items():
+        if len(candidates) != 1:
+            continue
+        row, = candidates
+        for link in signatures.get((pid, h), ()):
+            other, n, line = link["other"]
+            if other == h or (link["page"], link["caption"]) != (pg, caption):
+                continue
+            targets = lookup.get((pid, other, n, line, partition), [])
+            if len(targets) != 1 or values(row) != values(targets[0]) or not values(row):
+                continue
+            result.setdefault(row["id"], []).append(dict(signature=link["signature"], witness=targets[0]["id"]))
+    return result
+
+
+def values(row):
+    return [(t["role"], t["value"], t["unit"], t["chemical_basis"]) for t in row["tokens"] if t.get("role")]

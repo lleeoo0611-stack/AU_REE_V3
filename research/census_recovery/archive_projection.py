@@ -434,7 +434,7 @@ def read_species(pid, edition, survey, fields, index):
             facts[f].append(entry(value, "AS_REPORTED_RESOURCE", a, **extra))
     for n, species, role in index["roles"].get("oxide", []):
         raw = survey.pages(h)[n - 1]
-        review.extend(local_oxide_roles(raw, n, fields))
+        review.extend(local_oxide_roles(raw, n, fields, survey.pages(h)[n-2] if n > 1 else ""))
         panel = unlabelled(raw.splitlines(), n, z.registry[pid]) if "Grand Total" in raw else None
         for s in species:
             f = "el_" + s.lower()
@@ -765,6 +765,8 @@ def decide(pid, f, values, cells, scope, survey, conflict, report=None):
         detail["candidates"] += len(chosen)
     if not chosen:
         return dict(audit=detail, addition=None)
+    if chosen[0]["evidence"].get("metadata", {}).get("role") == "R-SCOPE-PROJECT-TOTAL":
+        note = "政府彙編列示專案合計與資源日期。保留表列業主，不推定開發商、JORC 分類或全礦組成。"
     addition = dict(project_id=pid, column_id=f, method=method, entry=chosen[0],
                     extra_entries=chosen[1:], note=note)
     return dict(audit=detail, addition=addition)
@@ -813,35 +815,114 @@ def linked_distributions(editions, index, view, jobs, rules):
     return mixes
 
 
-def review_reason(row, scope, leads, history, signals, index, pid):
-    if row["group"] == "C":
-        missing = sum(not t["available"] for t in history.values())
-        return (
-            f"歷史同版原件仍缺 {missing}/{len(history)} 份。另版按新來源查核，不能替代舊 SHA。"
-            + row["reason"]
+def prepare_readings(parent, work, scoped, index, rules, jobs, view, cache):
+    """Resolve the entire project routing graph before committing any cell choice."""
+    from reported_context import read_history, review
+    from resource_feedback import statement_feedback
+    from binding_review import prepare_routes
+
+    history_pack = read_history(jobs, parent["cutoff"])
+    batches = {}
+    for pid in sorted({i for i, f in work}):
+        cols = {f for i, f in work if i == pid}
+        scope = scoped[pid]
+        window = current_review(pid, scope, index, view, parent["cutoff"], jobs, rules["window"]) if "mre_scope" in cols else None
+        context = review(pid, cols, scope, index, view, parent["cutoff"], rules, jobs, history_pack)
+        if hasattr(view, "details"):
+            from window_disclosures import read_context, open_review, dated_scope
+            window = dated_scope(pid, window, index)
+            open_review(pid, z.pr[pid], window, work, cols)
+            view.details[pid] = read_context(z.pr[pid], index, scope, view, jobs, rules["sections"], window, cols, context)
+        readings = read_project(pid, cols, scope, index, rules, jobs, view, cache)
+        report = statement_feedback(z.registry[pid], scope, index, view, jobs, rules, parent["cutoff"], cols, readings)
+        batches[pid] = dict(fields=cols, window=window, context=context, readings=readings, report=report)
+    if hasattr(view, "reconstruction"):
+        prepare_routes(jobs, z.pr, batches, view, scoped, rules, index, read_table)
+    return batches
+
+
+def choose_fields(pid, batch, scope, index, rules, jobs, view, cache, work, gains, reviewed,
+                  supplemental, conflicts, history, leads, footprint):
+    from descriptive_run import NEED
+    from binding_review import review_reason
+    from resource_feedback import refresh_options
+
+    cols, context, window = batch["fields"], batch["context"], batch["window"]
+    cells = z.pr[pid]["cells"]
+    options, signals, refs = batch["readings"]
+    for field in dependencies(cols, cells):
+        key = pid, field
+        row = work[key]
+        changed = any((pid, k) in gains for k in prerequisite(field, cells))
+        refresh_options(field, changed, batch["readings"], cells, FIELDS,
+                        lambda: read_project(pid, {field}, scope, index, rules, jobs, view, cache))
+        operands = {k: cells[k]["entries"] for k in prerequisite(field, cells)}
+        relevant = {k: rules[k] for k in group_fields([field])}
+        relevant["selection"] = rules["selection"]
+        if field.startswith(("mre_", "inf_", "mi_", "el_")):
+            relevant["feedback"] = rules["feedback"]
+        if field in TARGETS or field == "elements_reported":
+            relevant["derive"] = rules["derive"]
+        if key in supplemental and not options[field] and cells["mre_scope"]["entries"]:
+            relevant["historical"] = rules["historical"]
+            for item, ref in supplemental[key]:
+                options[field].append(item)
+                refs[field].append(ref)
+        sources = sorted({v["evidence"]["sha256"] for vs in operands.values() for v in vs})
+        stamps = [scope[h]["temporal_decision"]["decision_id"] if h in scope else None for h in sources]
+        inputs = [
+            pid,
+            field,
+            z.board["cutoff"],
+            relevant,
+            digest(as_json(options[field])),
+            digest(as_json(operands)),
+            stamps,
+            conflicts.get(key),
+            digest(as_json(context[field])) if field in context else None,
+        ]
+        data, stamp = jobs.run(
+            "decision",
+            inputs,
+            lambda: decide(pid, field, options[field], cells, scope, view, conflicts.get(key), context.get(field)),
         )
-    if row["group"] == "A":
-        same_page = sum(
-            bool(set(index[h]["roles"].get("statement", ())) & set(index[h]["aliases"].get(pid, ())))
-            for h in scope
+        ev = dict(
+            input_candidates=len(options[field]), decision=stamp,
+            project_sources=footprint,
+            readings=refs[field],
+            signals=signals[field],
+            prerequisites=list(operands),
+            rules=relevant,
+            **data["audit"],
         )
-        return (
-            f"已連結 {len(scope)} 份文件，案名、資源、稀土及噸量同頁 {same_page} 份。"
-            f"另有 {len(leads - scope.keys())} 份僅為搜尋線索。未確認可用的同案稀土估算，未推定不適用。"
+        if field == "mre_scope" and window:
+            ev["resource_review"] = window
+            ev["scope_search"] = batch["report"]
+        ev["candidate_count"] = ev.pop("candidates")
+        reason = review_reason(row, scope, leads, history, signals[field], index, pid)
+        if gain := data["addition"]:
+            gains[key] = gain
+            cells[field] = cell([gain["entry"], *gain["extra_entries"]])
+            reason = gain["note"]
+            ev["selected"] = gain["entry"]["evidence"]
+        elif ev.get("calculation", {}).get("rejected"):
+            reason = " ".join(dict.fromkeys(ev["calculation"]["rejected"])) + " " + reason
+        elif options[field]:
+            reason = "有原文候選，但未通過同版範圍、唯一選值或證據核對。" + reason
+        elif missing := ev.get("calculation", {}).get("missing"):
+            reason = "缺同版輸入 " + "、".join(missing) + "。" + reason
+        elif field in NEED and not reason:
+            reason = NEED[field]
+        ev["trace"] = binding_trace(row, ev, operands, scope, history, conflicts.get(key))
+        reviewed[key] = dict(
+            project_id=pid, column_id=field, lane=row["group"], reason=distinct_reason(reason), evidence=ev
         )
-    if row["column_id"].startswith("el_"):
-        roles = Counter(mark[1] for _, marks in signals for mark in marks if isinstance(mark, list))
-        if roles["UNIT"]:
-            return "全案合計有化學式及數字，但分項缺單位，不沿用 TREO 單位。"
-    return row["reason"]
 
 
 def process_board(parent, work, editions, index, rules, jobs, view, cache):
     from oxide_exclusions import conflicting_entries
-    from descriptive_run import NEED
+    from binding_review import missing_history
 
-    from reported_context import read_history, review
-    history_pack = read_history(jobs, parent["cutoff"])
     supplemental = linked_distributions(editions, index, view, jobs, rules)
     scoped, leads = route_editions(editions, index, view, z.pr, jobs)
     conflict_sources = sorted(
@@ -864,109 +945,19 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
             for r in z.ev["sources"]["oxide/conflicts"]
         }
     gains, reviewed = {}, {}
-    old = {r["sha256"]: r for r in z.read(z.W / "restore/lost_audit.json")}
-    for pid in sorted({i for i, f in work}):
-        cols = {f for i, f in work if i == pid}
-        cells = z.pr[pid]["cells"]
+    previous = z.read(z.W / "restore/lost_audit.json")
+    batches = prepare_readings(parent, work, scoped, index, rules, jobs, view, cache)
+    for pid, batch in batches.items():
         scope = scoped[pid]
-        window = current_review(pid, scope, index, view, parent["cutoff"], jobs, rules["window"]) if "mre_scope" in cols else None
-        context = review(pid, cols, scope, index, view, parent["cutoff"], rules, jobs, history_pack)
-        if hasattr(view, "details"):
-            from window_disclosures import read_context, open_review, dated_scope
-            window = dated_scope(pid, window, index)
-            open_review(pid, z.pr[pid], window, work, cols)
-            view.details[pid] = read_context(z.pr[pid], index, scope, view, jobs, rules["sections"], window, cols, context)
-        options, signals, refs = read_project(pid, cols, scope, index, rules, jobs, view, cache)
-        history = {}
-        for h, r in old.items():
-            if pid in r["project_ids"]:
-                present = jobs.store.path(h).is_file()
-                if present:
-                    jobs.store.read(h)
-                history[h] = dict(
-                    available=present,
-                    qualified=h in scope,
-                    previous_receipt=r["receipt_sha256"],
-                    alternative=r["reacquired_sha256"],
-                )
-        footprint = jobs.store.put(
-            as_json(
-                dict(
-                    registered=sorted(scope), historical=history, unbound=sorted(leads[pid] - scope.keys())
-                )
-            )
-        )
-        for field in dependencies(cols, cells):
-            # Some readers need the newly admitted scope or study, not just its final value.
-            if (field in FIELDS or field.startswith("el_")) and any(
-                (pid, k) in gains for k in prerequisite(field, cells)
-            ):
-                o, s, r = read_project(pid, {field}, scope, index, rules, jobs, view, cache)
-                options[field], signals[field], refs[field] = o[field], s[field], r[field]
-            key = pid, field
-            row = work[key]
-            operands = {k: cells[k]["entries"] for k in prerequisite(field, cells)}
-            relevant = {k: rules[k] for k in group_fields([field])}
-            relevant["selection"] = rules["selection"]
-            if field in TARGETS or field == "elements_reported":
-                relevant["derive"] = rules["derive"]
-            if key in supplemental and not options[field] and cells["mre_scope"]["entries"]:
-                relevant["historical"] = rules["historical"]
-                for item, ref in supplemental[key]:
-                    options[field].append(item)
-                    refs[field].append(ref)
-            sources = sorted({v["evidence"]["sha256"] for vs in operands.values() for v in vs})
-            stamps = [scope[h]["temporal_decision"]["decision_id"] if h in scope else None for h in sources]
-            inputs = [
-                pid,
-                field,
-                parent["cutoff"],
-                relevant,
-                digest(as_json(options[field])),
-                digest(as_json(operands)),
-                stamps,
-                conflicts.get(key),
-                digest(as_json(context[field])) if field in context else None,
-            ]
-            data, stamp = jobs.run(
-                "decision",
-                inputs,
-                lambda: decide(pid, field, options[field], cells, scope, view, conflicts.get(key), context.get(field)),
-            )
-            ev = dict(
-                decision=stamp,
-                project_sources=footprint,
-                readings=refs[field],
-                signals=signals[field],
-                prerequisites=list(operands),
-                rules=relevant,
-                **data["audit"],
-            )
-            if field == "mre_scope" and window:
-                ev["resource_review"] = window
-            ev["candidate_count"] = ev.pop("candidates")
-            reason = review_reason(row, scope, leads[pid], history, signals[field], index, pid)
-            if gain := data["addition"]:
-                gains[key] = gain
-                cells[field] = cell([gain["entry"], *gain["extra_entries"]])
-                reason = gain["note"]
-                ev["selected"] = gain["entry"]["evidence"]
-            elif ev.get("calculation", {}).get("rejected"):
-                reason = " ".join(dict.fromkeys(ev["calculation"]["rejected"])) + " " + reason
-            elif options[field]:
-                reason = "有原文候選，但未通過同版範圍、唯一選值或證據核對。" + reason
-            elif missing := ev.get("calculation", {}).get("missing"):
-                reason = "缺同版輸入 " + "、".join(missing) + "。" + reason
-            elif field in NEED and not reason:
-                reason = NEED[field]
-            ev["trace"] = binding_trace(row, ev, operands, scope, history, conflicts.get(key))
-            reviewed[key] = dict(
-                project_id=pid, column_id=field, lane=row["group"], reason=distinct_reason(reason), evidence=ev
-            )
+        history = missing_history(pid, scope, jobs.store, previous)
+        footprint = jobs.store.put(as_json(dict(registered=sorted(scope), historical=history,
+                                              unbound=sorted(leads[pid] - scope.keys()))))
+        choose_fields(pid, batch, scope, index, rules, jobs, view, cache, work, gains, reviewed,
+                      supplemental, conflicts, history, leads[pid], footprint)
     if hasattr(view, "reconstruction"):
         from evidence_links import audit_derivations, pack
         from binding_review import annotate
-        view.preselection = annotate(jobs, z.pr, reviewed, view, pack, scoped, rules, index, read_table)
+        view.preselection = annotate(jobs, z.pr, reviewed, view, pack, scoped)
         view.derivations = audit_derivations(z.pr, scoped, view, conflicts, jobs)
     return gains, reviewed
 
