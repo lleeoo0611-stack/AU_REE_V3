@@ -676,3 +676,54 @@ if __name__ == "__main__":
             run()
         else:
             review_panels(work)
+
+
+def local_oxide_roles(raw, page, fields):
+    """Classify only the printed occurrence. An adjacent quantity is still a lead, never a grade."""
+    from oxide_recovery import species, digits, formulas, product, test
+    from au_ree_v3.resource_table_binding import candidate_numeric_spans
+
+    lines = raw.splitlines()
+    for n, line in enumerate(lines, 1):
+        text = line.translate(digits)
+        matches = [m for m in species.finditer(text) if "el_" + m[0].lower() in fields]
+        if not matches:
+            continue
+        spans = candidate_numeric_spans(text, page, n)
+        for m in matches:
+            value = adjacent_quantity(text, m)
+            nearby = " ".join(lines[max(0, n-5):n])
+            role = occurrence_role(text, m, value, formulas, product, test, nearby)
+            yield dict(page=page, line=n, fields=["el_" + m[0].lower()], quote=line,
+                       role=role, offset=[m.start(), m.end()], quantity=value,
+                       numeric_positions=[x.to_dict() for x in spans],
+                       issue="FIELD_BINDING_UNBOUND" if value else "COLUMN_ROLE")
+
+
+def adjacent_quantity(text, m):
+    """Retain the direction and extent of a literal pair, rejecting combined analytes."""
+    head, tail = text[:m.start()], text[m.end():]
+    if re.search(r"[+−–-]\s*$", head) or re.match(r"\s*[+−–-]", tail):
+        return
+    num = r"(?P<raw>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?P<unit>ppm|%)(?!\w)"
+    before = re.search(r"(?<![\w.,+−-])" + num + r"\s*$", head, re.I)
+    after = re.match(r"\s*[:=]?\s*" + num, tail, re.I)
+    if bool(before) == bool(after):
+        return
+    reading = before or after
+    pos = reading.start("raw") + (0 if before else m.end())
+    return dict(**reading.groupdict(), start=pos, end=pos + len(reading["raw"]))
+
+
+def occurrence_role(text, match, value, formulas, product, test, nearby):
+    if re.search(r"(?i)\b(?:FOB|USD|price|valuation)\b|\$", text):
+        return "price"
+    if re.search(r"(?i)cut[ -]?off|top[ -]?cut|capping", nearby) or re.search(r"[<>≥≤]\s*\d", text):
+        return "threshold"
+    if product.search(text):
+        return "product"
+    if test.search(text) or re.search(r"(?i)rock chip|surface samples?|recovery of|highest.grade stream|intersections?", nearby):
+        return "sample or process"
+    if formulas.search(text) or re.search(r"\+\s*$", text[:match.start()]) or re.match(r"(?i)\s*(?:\+|and \w+\d.*together)", text[match.end():]):
+        return "formula or sum"
+    return "local value and unit" if value else "species label"

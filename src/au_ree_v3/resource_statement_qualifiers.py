@@ -2,7 +2,7 @@
 
 from calendar import monthrange
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 import re
@@ -694,3 +694,59 @@ def qualifier_display_context(report: dict) -> dict[str, str]:
     if conflicts:
         context["qualifier_conflicts"] = ", ".join(conflicts)
     return context
+
+
+_FIELDS = {"ore_mt": "ore_mt", "grade": "treo_grade", "contained_treo_kt": "treo_kt"}
+_UNITS = {"ore_mt": {"mt", "kt", "t"}, "grade": {"ppm", "%"}, "contained_treo_kt": {"kt", "t"}}
+_SPLIT_MASS = {"million": "Mt", "thousand": "kt"}
+DISPLAY_MASS = {"ore_mt": "Mt", "contained_treo_kt": "kt"}
+DISPLAY_OXIDES = frozenset("la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3".split())
+
+
+def _split_mass_scale(item):
+    """Keep a printed scale split over adjacent native header tiers."""
+    tiers = item.header_tiers
+    if item.variable != "ore_mt" or item.unit != "t" or len(tiers) != 2:
+        return item
+    above, below = tiers
+    prefix = above.text.casefold().split()[-1]
+    if below.text.casefold().split()[-1] == "tonnes" and prefix in _SPLIT_MASS and above.line < below.line:
+        return replace(item, unit=_SPLIT_MASS[prefix])
+    return item
+
+
+def measurement_role(item, tag, material):
+    """One decision for both extraction and audit. Do not guess the basis or scale of an unlabelled token."""
+    variable, unit = item.variable, (item.unit or "").casefold()
+    if not item.header or not variable:
+        return None, "COLUMN_ROLE"
+    if not item.raw_rounding_interval:
+        return None, "QUANTITY_INVALID"
+    if variable in _FIELDS:
+        if not tag:
+            return None, "JORC_CLASSIFICATION_UNBOUND"
+        if variable == "grade" and item.chemical_basis != "TREO":
+            return None, "CHEMICAL_BASIS_MISMATCH"
+        scale = item.unit == DISPLAY_MASS.get(variable, item.unit) or item.unit_label is not None
+        if variable == "ore_mt" and unit == "t":
+            scale = item.unit_label is not None and re.search(r"^\(t\)$|\(t\)\s*$", item.unit_label.text)
+        if unit not in _UNITS[variable] or not scale:
+            return None, "UNIT_UNBOUND"
+        return f"{tag}_{_FIELDS[variable]}", None
+    species = variable.removesuffix("_ppm")
+    if species not in DISPLAY_OXIDES or (item.chemical_basis or "").casefold() != species:
+        return None, "CHEMICAL_BASIS_UNBOUND"
+    if unit not in {"ppm", "%"}:
+        return None, "UNIT_UNBOUND"
+    if not material and unit != "ppm":
+        return None, "MATERIAL_BASIS_UNBOUND"
+    return f"el_{species}", None
+
+
+def measurement_items(row, tag, material, checks):
+    for original in row.cells:
+        item = _split_mass_scale(original)
+        field, issue = measurement_role(item, tag, material)
+        checks.append(dict(field=field, unit=item.unit, issue=issue))
+        if field:
+            yield field, item

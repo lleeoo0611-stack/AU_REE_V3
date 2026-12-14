@@ -1,7 +1,6 @@
 """Project source-bound display facts from the current, exact Census input cohort."""
 
 from collections import defaultdict
-from dataclasses import replace
 from hashlib import sha256
 from urllib.parse import urlsplit
 import json
@@ -24,6 +23,7 @@ from .issuer_status import discover_named_project_witnesses, index_scope_aliases
 from .issuer_publication import PUBLICATION_SCHEMA, verify_publisher_edition
 from .native_table_discovery import is_measured_indicated_label
 from .normalization import exact_unit_exponent, reported_interval
+from .resource_statement_qualifiers import DISPLAY_MASS, DISPLAY_OXIDES, measurement_items
 from .resource_statement_qualifiers import bind_statement_qualifiers, qualify_table_class, reported_cutoff_values, resource_area_caption_cutoff, whole_project_resource_basis
 from .resource_statement_text import (
     explicitly_unapplied_cutoff, is_mineral_resource_statement, original_resource_quote, registered_resource_scope,
@@ -62,10 +62,6 @@ _CLASSES = (
     (re.compile(r"(?:(?:ALL|Total) )?Inferred", re.I), "INFERRED_ONLY", "inf"),
     (re.compile(r"(?:(?:Grand|Combined|Global) )?Totals?", re.I), "TOTAL", None),
 )
-_OXIDES = frozenset("la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3".split())
-_FIELDS = {"ore_mt": "ore_mt", "grade": "treo_grade", "contained_treo_kt": "treo_kt"}
-_UNITS = {"ore_mt": {"mt", "kt", "t"}, "grade": {"ppm", "%"}, "contained_treo_kt": {"kt", "t"}}
-_DISPLAY_MASS = {"ore_mt": "Mt", "contained_treo_kt": "kt"}
 _PRINTED_NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _PRINTED_CELL = re.compile(_PRINTED_NUMBER)
 _INFERRED_PAIR = re.compile(
@@ -80,7 +76,6 @@ _GLOBAL_RESOURCE = re.compile(
 _BARE_RESOURCE = re.compile(r"(?:updated\s+\w+\s+20\d\d\s+)?mineral resources?(?: estimate| statement)?", re.I)
 _TABLE_BOUNDARY = re.compile(r"^\s*(?:(?:table|figure)\s+\d|(?:notes?|competent person)\b)", re.I)
 _RESOURCE_HEADER = re.compile(r"\b(?:classification|resource category)\b.*\b(?:tonnage|tonnes)\b", re.I)
-_SPLIT_MASS = {"million": "Mt", "thousand": "kt"}
 _AREA_PAIR = re.compile(r"(\d+)\s*(?:&|and|[-–])\s*(\d+) resource scope", re.I)
 _AREA_LABEL = re.compile(r"(\d+)\s*(?:&|and|[-–])\s*(\d+)", re.I)
 _NUMBERED_SCOPE = re.compile(r"(?P<label>\w+)s (?P<one>\d+) and (?P<two>\d+) resource scope", re.I)
@@ -515,40 +510,9 @@ def continued_oxide_cells(document, row, scope):
         index, values = rows[primary]
         for label, unit, value in zip(header[1:], units[1:], values):
             role = candidate_header_role(label.text, unit.text)
-            if role and role[0].removesuffix("_ppm") in _OXIDES:
+            if role and role[0].removesuffix("_ppm") in DISPLAY_OXIDES:
                 yield role, value, label, unit, lines[index - 1].strip(), text
         return
-
-
-def _split_mass_scale(item):
-    """Keep a printed scale split over adjacent native header tiers."""
-    tiers = item.header_tiers
-    if item.variable != "ore_mt" or item.unit != "t" or len(tiers) != 2:
-        return item
-    above, below = tiers
-    prefix = above.text.casefold().split()[-1]
-    if below.text.casefold().split()[-1] == "tonnes" and prefix in _SPLIT_MASS and above.line < below.line:
-        return replace(item, unit=_SPLIT_MASS[prefix])
-    return item
-
-
-def _measurement_items(row, tag, material):
-    for item in row.cells:
-        item = _split_mass_scale(item)
-        variable, unit = item.variable, (item.unit or "").casefold()
-        if not item.header or not item.raw_rounding_interval or not variable:
-            continue
-        if variable in _FIELDS and tag and unit in _UNITS[variable]:
-            compatible_grade = variable != "grade" or item.chemical_basis == "TREO"
-            bound_scale = item.unit == _DISPLAY_MASS.get(variable, item.unit) or item.unit_label is not None
-            if variable == "ore_mt" and unit == "t":
-                bound_scale = item.unit_label is not None and re.search(r"^\(t\)$|\(t\)\s*$", item.unit_label.text)
-            if compatible_grade and bound_scale:
-                yield f"{tag}_{_FIELDS[variable]}", item
-        species = variable.removesuffix("_ppm")
-        if (species in _OXIDES and unit in {"ppm", "%"} and item.chemical_basis
-                and item.chemical_basis.casefold() == species and (material or unit == "ppm")):
-            yield f"el_{species}", item
 
 
 def display_measurement(item):
@@ -557,7 +521,7 @@ def display_measurement(item):
 
 
 def display_reported_measurement(variable, source_unit, token):
-    target = _DISPLAY_MASS.get(variable, source_unit)
+    target = DISPLAY_MASS.get(variable, source_unit)
     if target == source_unit:
         return token, target, None
     exponent = exact_unit_exponent(source_unit, target)
@@ -784,21 +748,27 @@ def record_rule_measurement(record, field, item, value, proof, fields):
         }
 
 
-def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None, discovered_rows=None):
+def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None, discovered_rows=None, row_checks=None):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     yield from archived_rns_indicated_facts(edition, temporal)
     digest = edition["sha256"]
     document = survey.document(digest)
     yield from heavy_mineral_context(project, edition, temporal, document)
     for row in survey.native_rows(digest, include_classified=True) if discovered_rows is None else discovered_rows:
+        check = dict(page=row.physical_page, line=row.row_line, caption=row.caption_line, issue=None, tokens=[])
+        if row_checks is not None:
+            row_checks.append(check)
         caption = row.cells[0].caption
         scope, area_scope = scoped_resource_layout(document, row, caption, project)
         if not scope:
+            check["issue"] = "PROJECT_SCOPE_UNBOUND"
             continue
+        check["scope"] = scope.text
         line = document.locate(row.physical_page, line=row.row_line).text
         classification = ("INFERRED_ONLY", "inf") if area_scope else classified_native_row(line, row.physical_page, row.row_line)
         panel = resource_subpanel(document, row, project, caption)
         if panel and row.row_line <= panel[0]:
+            check["issue"] = "RESOURCE_SCOPE_CONFLICT"
             continue
         headers = ()
         if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" and re.match(r"\s*ALL\s+(?:Indicated|Inferred)\b", line, re.I):
@@ -806,7 +776,9 @@ def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=
         try:
             (category, tag), class_metadata = qualify_table_class(document, row, caption, classification)
             if not category:
+                check["issue"] = "JORC_CLASSIFICATION_UNBOUND"
                 continue
+            check["category"] = category
             class_metadata.update(whole_project_resource_basis(document, caption))
             binding = bind_statement_qualifiers(
                 document, caption, physical_page=row.physical_page, row_line=row.row_line,
@@ -814,24 +786,32 @@ def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=
                 include_table_witnesses=rebinding_rows is not None,
             )
             qualifiers = binding["roles"]
-        except (DocumentError, ValueError):
+        except (DocumentError, ValueError) as exc:
+            check["detail"] = str(exc)
+            check["issue"] = "RESOURCE_STATEMENT_UNBOUND"
             continue
+        check["roles"] = qualifiers
         if qualifiers["CUTOFF"]["status"] == "CONFLICT" or qualifiers["MATERIAL_BASIS"]["status"] == "CONFLICT":
+            check["issue"] = "CUTOFF_CONFLICT" if qualifiers["CUTOFF"]["status"] == "CONFLICT" else "MATERIAL_BASIS_MISMATCH"
             continue
         cutoff = _context(qualifiers, "CUTOFF")
         area_caption = " ".join(part.text for part in caption) if area_scope else ""
         area_cutoff = resource_area_caption_cutoff(area_caption)
         if cutoff and area_cutoff and cutoff != area_cutoff:
+            check["issue"] = "CUTOFF_CONFLICT"
             continue
         cutoff = cutoff or area_cutoff
         scope_is_local = scope.locator not in "; ".join(part.to_dict()["locator"] for part in caption)
         if cutoff is None and scope_is_local and len(options := reported_cutoff_values(scope.text)) == 1:
             cutoff, = options
         material = _context(qualifiers, "MATERIAL_BASIS")
-        measurement = tuple(_measurement_items(row, tag, material))
+        check.update(cutoff=cutoff, material=material)
+        measurement = tuple(measurement_items(row, tag, material, check["tokens"]))
         if not measurement:
+            check["issue"] = "FIELD_BINDING_UNBOUND"
             continue
         statement = sha256(canonical_json([digest, row.physical_page, row.caption_line, row.row_line]).encode()).hexdigest()
+        check["statement_id"] = statement
         estimate = _context(qualifiers, "ESTIMATE_EFFECTIVE_DATE") or {}
         context = {"category": category, "scope": scope.text, "statement_date": estimate.get("date", "")}
         scope_proof = source_anchor(edition, page=scope.page, quote=scope.text, locator=scope.locator,

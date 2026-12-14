@@ -314,6 +314,10 @@ def policies(overrides):
         paths = shared + [policy / (topic + ".json"), *files]
         if k in {"table", "plans", "latest_study", "development_stage", "context"}:
             paths.append(root / "evidence_links.py")
+        if k in {"table", "derive"}:
+            paths.append(root / "binding_review.py")
+        if k == "table":
+            paths.append(code / "resource_statement_qualifiers.py")
         if k == "context":
             paths.append(root / "study_reuse.py")
         for path in tuple(paths):
@@ -403,7 +407,8 @@ def policies(overrides):
     )
     if set(overrides) - result.keys():
         raise ValueError("unknown rule family", set(overrides) - result.keys())
-    result["selection"] = fingerprint([ast.dump(ast.parse(inspect.getsource(f))) for f in (direct, decide)])
+    result["selection"] = fingerprint([digest((root / "binding_review.py").read_bytes()),
+                                       *[ast.dump(ast.parse(inspect.getsource(f))) for f in (direct, decide)]])
     return result
 
 
@@ -560,6 +565,9 @@ def fill(args):
             if target_pin.exists():
                 from disclosure_targets import activate
                 activate(target_pin, parent, view, jobs.store, rules)
+            elif reconstruction and "disclosure_details" in proof:
+                from disclosure_targets import enable_sections
+                enable_sections(view, rules)
             gains, reviewed = process_board(target, work, editions, index, rules, jobs, view, cache)
             captures = {
                 p.name: jobs.store.put(p.read_bytes()) for p in sorted((root / "intake").glob("*.json"))
@@ -580,7 +588,7 @@ def fill(args):
                 captures=captures,
             )
             if reconstruction:
-                inputs["reconstruction"] = dict(reconstruction, derivations=view.derivations)
+                inputs["reconstruction"] = dict(reconstruction, derivations=view.derivations, preselection=view.preselection)
             if hasattr(view, "details"):
                 inputs["disclosure_details"] = jobs.store.put(as_json(view.details))
             delivery = finalize(

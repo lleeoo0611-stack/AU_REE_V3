@@ -321,6 +321,21 @@ function disclosureDetails(panel, rows) {
   }
 }
 
+function calculationReview(panel, check) {
+  if (!check?.display_only) return;
+  const box = element("section", null, panel);
+  box.dataset.section = "calculation-review";
+  element("h4", "原報與重算核對 · 保留原報", box);
+  element("p", `原報 ${check.reported} ${check.unit}　重算 ${check.calculated} ${check.unit}`, box);
+  element("p", `原報區間 ${check.reported_interval.join(" – ")}　重算區間 ${check.calculated_interval.join(" – ")} ${check.unit}`, box);
+  element("p", check.overlaps ? "兩個區間相交，點值差異可由原報精度解釋。" : "區間未相交，差異待查。", box);
+  element("p", "重算僅供核對，不作正式選值或排名輸入。", box);
+  element("code", check.formula, box);
+  element("p", "公式 SHA-256 " + check.formula_sha256, box);
+  element("p", "聲明 " + check.statement_id, box);
+  for (const [field, id] of Object.entries(check.inputs)) element("p", field + " · " + id, box);
+}
+
 function showEvidence(project, column) {
   get("drawer-title").textContent = `${project.name} · ${column.label_zh}`;
   const panel = get("drawer-content");
@@ -389,6 +404,7 @@ function showEvidence(project, column) {
     }
   }
   cell.entries.forEach(item => evidenceItem(panel, item));
+  calculationReview(panel, project.calculation_review?.[column.id]);
   if (cell.ocr_candidate) {
     const item = cell.ocr_candidate;
     const proof = item.evidence;

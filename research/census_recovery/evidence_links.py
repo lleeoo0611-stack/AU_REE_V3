@@ -323,13 +323,18 @@ def reconcile_derivations(projects, scoped, view, conflicts, targets, calculate,
             printed = cells[field]["entries"]
             result.append(dict(project_id=pid, column_id=field, inputs=inputs, audit=audit,
                                comparisons=[compare_value(v, printed) for v in values],
-                               projected=[v["value"] for v in printed], computed=[v["value"] for v in values],
+                               projected=[v["value"] for v in printed], computed=[v["evidence"].get("metadata", {}).get("calculated_kt", v["value"]) for v in values],
                                proof_sha256=digest(as_json(values))))
     return result
 
 def compare_value(value, previous):
     from decimal import Decimal
 
+    # A direct quote may replace the arithmetic in the public entry. Always
+    # compare the actual computed point, never the quote against itself.
+    computed = value["evidence"].get("metadata", {}).get("calculated_kt")
+    if computed is not None and value.get("unit") == "kt":
+        value = dict(value, value=computed)
     meta = {k: value.get(k, "") for k in ("statement_id", "unit", "category", "scope")}
     same = [v for v in previous if all(v.get(k, "") == x for k, x in meta.items())]
     result = "OTHER_STATEMENT_OR_BASIS" if previous else "EMPTY"

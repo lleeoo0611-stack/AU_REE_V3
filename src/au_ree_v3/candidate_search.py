@@ -298,3 +298,33 @@ def search_candidates(index: Path, purpose: str, out: Path, *, query: str | None
     out.mkdir(parents=True, exist_ok=True)
     _write(out / "candidate_search.json", receipt)
     return receipt
+
+
+def index_review_spans(connection, records, decoder):
+    """Build a disposable, candidate-only index from already decoded and witnessed PDF spans.
+
+    Several project reviews may refer to one physical span. The project relation is a
+    search route only. Keep the decision on the individual binding, never on the span.
+    """
+    grouped = defaultdict(dict)
+    projects = defaultdict(set)
+    for h, pid, span in records:
+        if not SHA.fullmatch(h) or not pid or not span.original_text.strip() or not span.page or span.page < 1:
+            raise ValueError("incomplete PDF review span")
+        grouped[h][span.span_id(h, decoder)] = span
+        projects[h].add(pid)
+    connection.execute("PRAGMA foreign_keys=ON")
+    connection.executescript(DDL)
+    with connection:
+        connection.execute("INSERT INTO metadata VALUES ('candidate_only','true')")
+        for h, spans in sorted(grouped.items()):
+            connection.execute("INSERT INTO sources VALUES (?, 'pdf', 'INDEXED', NULL, ?, ?)",
+                               (h, decoder, len(spans)))
+            connection.executemany("INSERT INTO source_projects VALUES (?, ?)", ((h, i) for i in sorted(projects[h])))
+            connection.executemany(
+                "INSERT INTO spans(span_id, source_sha256, locator, page, line_start, line_end, original_text) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                ((k, h, s.locator, s.page, s.line_start, s.line_end, s.original_text) for k, s in sorted(spans.items())),
+            )
+        connection.execute("INSERT INTO spans_fts(spans_fts) VALUES('rebuild')")
+        connection.execute("INSERT INTO spans_fts(spans_fts,rank) VALUES('integrity-check',1)")

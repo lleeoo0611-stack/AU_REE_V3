@@ -474,3 +474,22 @@ def run():
 
 if __name__ == "__main__":
     run()
+
+
+def plan_review(pid, raw, hits, fields):
+    """Independently retain the project, product, rate and schedule evidence for each panel."""
+    from forecast_scan import ANNUAL, MATERIAL, TIME
+    from descriptive_evidence import names
+    from reported_context import STUDY, PLAN
+    alias = names(pid)
+    for field in sorted(set(fields).intersection(hits)):
+        for hit in hits[field]:
+            page, line = hit["page"], hit["line"]
+            text = raw[page - 1].splitlines()[line - 1]
+            if not text.strip():
+                continue
+            yield dict(fields=[field], page=page, line=line, quote=text, role=field,
+                       issue="FIELD_BINDING_UNBOUND", qualified=bool(hit.get("qualifier")),
+                       named=bool(alias.search(text)), materials=MATERIAL.findall(text),
+                       periods=TIME.findall(text), annual=ANNUAL.findall(text),
+                       studies=STUDY.findall(text), proposed=bool(PLAN.search(text)))
