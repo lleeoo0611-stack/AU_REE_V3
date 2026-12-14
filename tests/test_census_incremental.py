@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -39,6 +39,8 @@ class CensusIncrementalTest(unittest.TestCase):
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
                     self.check_targets(prior, board, summary)
+                if tag == "r353":
+                    self.check_reconstruction(prior, board, summary, proof)
                 if tag == "r352":
                     self.check_capture(prior, board, summary, proof)
                 if tag == "r351":
@@ -50,7 +52,52 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((1996, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((2001, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_reconstruction(self, prior, board, summary, proof):
+        from copy import deepcopy
+
+        path = ROOT / "census_reconstruction_r353.json.gz"
+        self.assertEqual(digest(path.read_bytes()), summary["artifacts"][path.name])
+        a = load(path)
+        self.assertEqual((a["base"], a["candidate"]), (prior["candidate_id"], board["candidate_id"]))
+        self.assertEqual((a["inputs"], a["ledger"]), (proof["inputs"], proof["ledger"]))
+        self.assertEqual(1633, len({r["sha256"] for r in a["documents"]}))
+        self.assertEqual(60016, sum(r["pages"] for r in a["documents"]))
+        self.assertEqual(8268, sum(sum(r["positions"].values()) for r in a["documents"]))
+        for r in a["documents"]:
+            if r["release"] == "COVER":
+                self.assertEqual(r["day"], r["cover"]["day"])
+                self.assertLessEqual(r["day"], min(board["cutoff"], r["public_by"]))
+                self.assertTrue(r["alternate"]["date"] and (r["alternate"]["release"] or r["alternate"]["label"]))
+            if r["release"] in ("CONFLICT", "UNRESOLVED", "LEAD_ONLY"):
+                self.assertIsNone(r["day"])
+        self.assertTrue(all(not row["transfer_allowed"] for row in a["links"]))
+        for link in a["links"]:
+            self.assertGreater(len({x["sha256"] for x in link["witnesses"]}), 1)
+            self.assertEqual({link["signature"]}, {x["signature"] for x in link["witnesses"]})
+        def flatten(d):
+            return {(p["project_id"], k): v for p in d["projects"] for k, v in p["cells"].items()}
+        old, new = flatten(prior), flatten(board)
+        self.assertEqual({k for k, c in old.items() if c["status"] not in {"PRESENT", "NOT_APPLICABLE"}},
+                         {(r["project_id"], r["column_id"]) for r in a["cells"]})
+        self.assertEqual({k for k in old if old[k] != new[k]},
+                         {(r["project_id"], r["column_id"]) for r in a["changes"]})
+        self.assertEqual(7, len(a["changes"]))
+        self.assertEqual(558, len({(r["project_id"], r["column_id"]) for r in a["calculations"]}))
+        self.assertEqual(5, len(proof["additions"]))
+        self.assertTrue(all(r["alternate"] for r in a["additions"]))
+        for r in proof["additions"]:
+            meta = r["entry"]["evidence"]["metadata"]
+            self.assertTrue(meta["display_only"] and not meta["formal"] and not meta["mcda_eligible"])
+        self.assertEqual(["3/15", "5/15"], sorted(t["count"] for t in proof["count_extensions"]))
+        for t in a["counts"]:
+            self.assertEqual(t["count"], str(len(t["columns"])) + "/15")
+            self.assertTrue(all(x["alternate"] for x in t["columns"].values()))
+        modified = deepcopy(proof)
+        modified["count_extensions"][0]["count"] = "15/15"
+        with self.assertRaisesRegex(ValueError, "disclosure count"):
+            rebuild(prior, modified)
 
     def check_capture(self, prior, board, summary, proof):
         from zoneinfo import ZoneInfo
@@ -439,3 +486,69 @@ class PublisherEvidenceTests(unittest.TestCase):
                 self.assertNotEqual(new[url]["sha256"], entry["sha256"])
                 self.assertEqual(entry, json.loads(store.read(history[url][0])))
                 self.assertEqual(digest(store.read(entry["sha256"])), entry["sha256"])
+
+
+class EvidenceReconstructionTest(unittest.TestCase):
+    def test_notice_needs_an_unambiguous_release(self):
+        from research.census_recovery.evidence_links import printed_notice
+
+        self.assertEqual(printed_notice("ASX Announcement\n2 March 2026")["day"], "2026-03-02")
+        for source in ("Quarter ended 2 March 2026", "See ASX release 2 March 2026",
+                       "1 March 2026\nASX release\n2 March 2026", "ASX announcement 31 February 2026",
+                       "ASX announcement 20 March 2025 or 2 March 2026"):
+            with self.subTest(source=source):
+                self.assertIsNone(printed_notice(source))
+
+    def test_unit_continuation_only_for_same_adjacent_table_and_order(self):
+        from research.census_recovery.evidence_links import grids
+
+        first = "Table 3 Mineral Resource\n            Tonnage      TREO\n              Mt          ppm"
+        second = "Table 3 continued\n            Tonnage      TREO\nInferred      12          510"
+        row, = grids([first, second])
+        self.assertEqual(1, row["inherited"]["page"])
+        self.assertEqual(["Mt", "ppm"], [u[0] for u in row["units"]])
+        wrong = second.replace("Tonnage      TREO", "TREO         Tonnage")
+        for pages in ([first, "", second], [first, wrong], [first, second.replace("3", "4")],
+                      [first, second.replace("continued", "reserves")], [first, second.replace("Inferred", "              kt           %\nInferred")],
+                      [first + "\n" + first, second]):
+            self.assertFalse(any(g["inherited"] for g in grids(pages)))
+
+    def test_identical_tables_are_not_transfers(self):
+        from research.census_recovery.evidence_links import connect
+
+        a = dict(signature="same", named_on_page=["a"])
+        b = dict(signature="same", named_on_page=["b"])
+        self.assertEqual([], list(connect(dict(x=dict(statements=[a, a])))))
+        self.assertEqual([], list(connect(dict(x=dict(statements=[a]), y=dict(statements=[dict(b, signature="new")])))))
+        hit, = connect(dict(x=dict(statements=[a]), y=dict(statements=[b])))
+        self.assertEqual([], hit["common_names"])
+        self.assertFalse(hit["transfer_allowed"])
+
+    def test_calculation_comparison_preserves_basis_and_direct_value(self):
+        from research.census_recovery.evidence_links import compare_value
+
+        a = dict(statement_id="s", unit="kt", value="3.0", evidence=dict(sha256="x"))
+        self.assertEqual("MATCH", compare_value(a, [dict(a, value="3")])["result"])
+        self.assertEqual("DIFFERENT_KEEP_REPORTED", compare_value(a, [dict(a, value="3.1")])["result"])
+        for k, new in (("unit", "ppm"), ("statement_id", "t"), ("scope", "adjacent")):
+            self.assertEqual("OTHER_STATEMENT_OR_BASIS", compare_value(a, [{**a, k: new}])["result"])
+
+    def test_calculated_cerium_is_not_direct_disclosure(self):
+        from research.census_recovery.materialize import direct_oxides
+
+        direct = dict(origin="AS_REPORTED_RESOURCE", evidence={}, badges=[])
+        rows = [direct, dict(direct, origin="DISPLAY_DERIVATION"), dict(direct, badges=["CALCULATED"]),
+                dict(direct, material="INDICATIVE_MIX"),
+                dict(direct, evidence={"metadata": {"disclosure_count_eligible": False}})]
+        self.assertEqual({"el_ceo2": [direct]}, direct_oxides({"el_ceo2": rows, "ndpr": rows}))
+
+    def test_exploration_model_stays_qualified(self):
+        from research.census_recovery.reported_context import context
+        import re
+
+        alias = re.compile("Lakeside")
+        caption = "Conceptual model – Clay Hosted REE at Lakeside Project"
+        self.assertEqual("EXPLORATION_MODEL", context("deposit_type", caption, alias)[0])
+        self.assertIsNone(context("deposit_type", caption + " was rejected", alias))
+        self.assertIsNone(context("deposit_type", "No clay mineralisation at Lakeside Project", alias))
+        self.assertIsNone(context("development_stage", "Lakeside Project has completed a DFS", alias))

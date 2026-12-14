@@ -25,7 +25,6 @@ OUT = U / "output"
 STORE = z.ContentStore(U / "cas")
 LANES = ("resources", "oxides", "traits", "plans", "locations", "titles", "wa", "scope")
 
-
 def frozen(tag="r344", store=prior_store):
     report = z.read(PARENT / f"round_summary_{tag}.json")
     for path, h in report["artifacts"].items():
@@ -64,7 +63,6 @@ def frozen(tag="r344", store=prior_store):
         d["reason"] = re.sub(r"^(?:沿用 R[0-9]+ · )+", "", d["reason"])
     return parent, work, proof
 
-
 def merge(work, root=U, lanes=LANES):
     gains, reviewed, counts = {}, {}, {}
     for lane in lanes:
@@ -88,7 +86,6 @@ def merge(work, root=U, lanes=LANES):
         counts[lane] = dict(reviews=len(rows), added=len(additions))
         gains.update(additions)
     return gains, reviewed, counts
-
 
 def archive_index():
     documents = verified_documents()
@@ -116,7 +113,6 @@ def archive_index():
         raise ValueError("missing archive member")
     return pins
 
-
 def archive_inputs(root=U, store=STORE):
     paths = [p for p in root.glob("*/*.json") if p.parent.name not in {"output", "pages"}]
     if root == U:
@@ -129,7 +125,6 @@ def archive_inputs(root=U, store=STORE):
             continue
         pins[str(path.relative_to(root))] = store.put(path.read_bytes())
     return store.put(as_json(pins))
-
 
 def review_pages(work, reviewed, cache):
     pages = empty_layer_checks(work, z.survey, cache)
@@ -631,7 +626,8 @@ def calculated(pid, field, cells, scope, survey, conflict):
 
     items = {f: cells[f]["entries"] for f in prerequisite(field, cells)}
     if field == "elements_reported":
-        counts = []
+        from materialize import direct_oxides
+        items, counts = direct_oxides(items), []
         for value, proof, extra in oxide_disclosure_counts(items):
             components = [
                 v for vs in items.values() for v in vs if v["statement_id"] == extra["statement_id"]
@@ -970,6 +966,9 @@ def process_board(parent, work, editions, index, rules, jobs, view, cache):
             reviewed[key] = dict(
                 project_id=pid, column_id=field, lane=row["group"], reason=reason, evidence=ev
             )
+    if hasattr(view, "reconstruction"):
+        from evidence_links import audit_derivations
+        view.derivations = audit_derivations(z.pr, scoped, view, conflicts, jobs)
     return gains, reviewed
 
 

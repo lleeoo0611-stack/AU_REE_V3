@@ -238,3 +238,34 @@ python -B research/census_recovery/resume.py --fill --round 352 --workspace "$NE
 ```
 
 首次核驗完成後，`time-pin.json` 鎖定母候選與批次。相同目錄可省略 `--advance` 續跑。變更批次須使用新目錄，封存階段禁止同時連網更新。若要核對公開增量，執行 `PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremental.py`。此檢查由 R344 重建，驗證兩個時間收據指紋及 91 筆正式值。原件 SHA、逐頁核對與擷取重算仍須私有 CAS。
+
+### R353 全量證據重建
+
+以 R352 凍結的 2,013 筆合格版本登錄、1,633 份 SHA 為母體。沿用上文的環境設定，在同一檔案系統由已驗證的私有 R352 工作區準備新的重播目錄。原件和 CAS 物件全程保持不可變。需要獨立儲存時以實體副本取代硬連結。
+
+```bash
+set -eu
+: "${R352:?point to the frozen R352 workspace}"
+NEW="$(mktemp -d /workspace/rebuild.XXXXXXXX)"
+cp -al "$R352"/{cas,history.json,intake,publishers,imports} "$NEW/"
+printf '{"parent_round":352}\n' > "$NEW/baseline.json"
+python -B research/census_recovery/resume.py --fill --round 353 --workspace "$NEW" --reconstruct
+PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremental.py
+```
+
+中斷時以同一指令及相同目錄續跑。首次完成文件重建後，同一目錄保留重建模式。每個物件依 SHA、取得與時間判定指紋、截日、讀取器版本與索引版本重用。冷重播另建新目錄，不複製 `resume/` 或 `views/`。完整 PDF 重建需要私有工作區。公開測試可從 R344 及歷代增量還原候選並逐格檢查。
+
+**查證路徑**　每份文件的重建結果寫入 CAS。由 `current.json → inputs → checkpoints.document_evidence → result` 讀出 gzip 物件 SHA，對應公開清冊的 `record_sha256`。原表定位見 `rows[].cells` 的數字、表頭及單位，延續表的表號、頁次、欄序見 `grids`，研究與產量原文見 `studies`。`inputs.reconstruction` 另指向重刊表與衍生對帳。原件、完整文字與所有檢索句僅存私有 CAS。
+
+| 核對項目 | 結果與使用界線 |
+| --- | --- |
+| 公告日 | 已登錄且無衝突 240，新增有明示公告標頭且可定位日期 446。另有 354 份日期線索、592 份缺日期、1 份日期衝突。日期僅供展示查閱。既有時間決議、截日與估算日不變。 |
+| 表格 | 158 份文件、1,160 列、8,268 個數字位置，其中 4,328 個綁定表頭和單位。僅有 1 個原生讀值引用其他頁的單位，頁 3 引用頁 1，未以此傳遞單位。相鄰、明示續表且同欄序的額外單位繼承為 0。 |
+| 跨文件 | 198 個候選表中，47 份文件出現 49 組重複表格。索引以相同標題、逐列文字、欄義及單位識別重刊。同頁案名不能證明同一估算。既有科學驗證器繼續控制轉用。 |
+| 研究與工程 | 477 段同時提及研究與年產線索。12 段具有單一研究、數量、年率及材料詞，僅 3 段在段內唯一點名專案，落在已填的 Wimmera 和 Yangibana。未把詞彙共現當作產品關係或研究完成證據。 |
+| 衍生 | 93 案 × 6 欄共 558 次核對，77 格有 84 筆重算結果。69 筆可同範圍同值核對，10 筆屬其他聲明或基準，5 筆與原報量不同。原報量全保留。North Stanmore 另列 5/15，Yangibana 另列 3/15。衍生 CeO₂ 不計入直報數。 |
+| 逐格 | 4,185 格核對中 4,178 格未變，5 格新增，2 格補列其他聲明。2,023 格仍待處理。呈現類別與阻礙類別分開統計。 |
+
+五筆原報與試算差異均為 kt。Cannie 的 Inferred 為 176.000 與 172.8，Aileron 為 433 與 432，Mons 為 3.890 與 3.88974，Charley Creek 的 Inferred 為 121.100000 與 120.929738，M&I 為 114.050000 與 114.123700。原報與計算輸入各保留自身精度，差異原因未經獨立證實，未自動歸為捨入。
+
+候選展示新增 Harts Range、Burracoppin 的地質原文，Viper、Voyager、Coondina 的探勘模型。此輪沒有新增正式科學數值，未觸動選值、MCDA 或發布指標。F0–F4 未重跑，F5 仍受獨立故障域驗證限制。

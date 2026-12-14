@@ -15,15 +15,17 @@ GEOLOGY = re.compile(
     r"palaeochannel\w*|alluvial|xenotime|saprolit\w*|alkaline (?:complex|intrusion)|"
     r"strandlines?|phosphate vein\w*|unconformity[- ]related|(?:sandstone|granite|vein)[- ]hosted|"
     r"hypersaline groundwaters?|intrusive complex|(?:weathered|granitic|kaolinitic) regolith|"
+    r"(?:meta[- ]igneous|gneissic) complex|(?:\w+-){2,}gneisses|monzogranite|clay mineralisation|"
+    r"kaolin(?=.{0,65}\b(?:dehydrat\w*|altered|halloysite)\b)|"
     r"felsic intrusion[- ]related|colluvial|breccia[- ]hosted|placer deposits?|(?:REE|rare earths?)[- ](?:clay|brine)s?)\b", re.I
 )
 UNCERTAIN = re.compile(
     r"\b(?:targets?|aims?|potential\w*|prospect\w*|explor\w*|model\w*|"
     r"possible|possibly|interpreted|appears?|suggest\w*|hypothes\w*|likely|"
-    r"to be drill|co-funding|may|might|could|expected|inferred to|conceptual|believed|indicative)\b", re.I
+    r"yet to be tested|to be drill|co-funding|may|might|could|expected|inferred to|conceptual|believed|indicative)\b", re.I
 )
 UNRELATED = re.compile(
-    r"\b(?:not|no|without|never|lack\w*|other projects?|compared|analog\w*|"
+    r"\b(?:not|no|without|never|rejected|superseded|lack\w*|other projects?|compared|analog\w*|"
     r"identical|resemble[s]?|comparable|contrary|dissimilar|global|gold resources?|different|excluded|contrasts?|distinct|unrelated|from typical|home to|due (?:east|west|north|south)|differentiates?|surrounding|company|between|suite of|competitive district|relief|joint venture|similar|unlike|nearby|adjacent|neighbou?r\w*|regional comparison|"
     r"downstream|aquifer|benchmark\w*|peer\w*|worldwide|globally|"
     r"appendix|contents|references|see also|competitor\w*|cancel\w*|abandon\w*)\b|"
@@ -48,6 +50,12 @@ CLAUSE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(])|\s*[•▪●]\s*|\s*\|\s*|\s+For 
 def context(field, text, alias):
     """Return the literal linked phrase, never a normalized scientific observation."""
     anchor = alias.search(text)
+    if field == "deposit_type" and anchor and len(text) <= 480 and not re.search(
+        r"(?i)\b(?:not|no|never|rejected|abandoned|cancelled|superseded)\b", text
+    ):
+        model = re.match(r"(?i)^conceptual model\s*[–:-]\s*(clay hosted REE|ionic clay|carbonatite) at ", text)
+        if model and anchor.start() == model.end() and re.match(r"(?i) Project\b", text[anchor.end():]):
+            return "EXPLORATION_MODEL", model[1], 0
     if not anchor or UNRELATED.search(text) or len(text) > 480:
         return
     if field == "development_stage":
@@ -63,6 +71,10 @@ def context(field, text, alias):
         role = "PROPOSED_PRODUCT"
     elif field == "deposit_type":
         signal = GEOLOGY.search(text)
+        if signal and signal[0].lower() == "monzogranite" and not re.search(
+            r"(?i)host(?:ing)?\b.{0,50}\bREE\b", text
+        ):
+            return
         if not signal or not SETTING.search(text) or re.search(r"(?i)limited is|principally host", text):
             return
         if re.search(r"(?i)\b(?:gold|copper|iron) ore\b", text) and not re.search(
@@ -103,6 +115,7 @@ def passages(pid, fields, edition, view, cutoff):
         if not match.search(line):
             continue
         for quote in CLAUSE.split(line):
+            quote = re.split(r"_{6,}", quote, 1)[0].strip()
             if not match.search(quote) or line.count(quote) != 1:
                 continue
             for field in sorted(fields):
@@ -125,9 +138,12 @@ def passage_entry(pid, fact, edition, view):
         display_only=True, mcda_eligible=False, formal=False, purpose="CENSUS_DISPLAY_ONLY",
         capture_sha256=edition["receipt_sha256"], classification="QUOTED_CONTEXT_ONLY",
     )
+    clock = getattr(view, "reconstruction", {}).get(h, {}).get("clock", {})
+    if not td["publication_date"] and clock.get("day"):
+        meta["publication_evidence"] = clock
     proof = dict(
         sha256=h, url=edition["final_url"], page=page, quote=quote, metadata=meta,
-        published_at=td["publication_date"] or "",
+        published_at=td["publication_date"] or clock.get("day") or "",
         locator=f"PDF page {page}, folded characters {fact['start']}:{fact['start'] + len(quote)}",
     )
     return entry("〔" + LABEL[role] + "〕" + fact["term"], "SOURCE_EVIDENCE", proof,

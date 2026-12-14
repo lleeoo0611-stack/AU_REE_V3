@@ -172,7 +172,8 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
             "剩餘受阻": len(work) - len(gains),
             "新增值": len(gains),
             "原件證據": len(gains),
-            "版本異動": len(gains),
+            "版本異動": len(gains) + len({r["project_id"] for r in z.read(
+                out / f"census_evidence_{tag}.json.gz").get("count_extensions", [])}),
         }
         if any(sizes[k] != n for k, n in expected.items()):
             raise ValueError("workbook ledger", sizes, expected)

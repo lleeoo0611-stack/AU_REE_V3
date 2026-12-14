@@ -1,4 +1,10 @@
 # AU_REE_V3 現行研究入口
+## R353 全量證據重建
+
+截日維持 2026-12-14，Asia/Taipei。展示候選 `0482a0089f6d0f494c40493e3654872e89a26ce36aadebf5204508dfd6dc1db7` 有值 2,001／4,185。新增 5 格地質及探勘原文，另 2 格補列分版計數。91 筆正式值與研究發布指標保持不變。
+
+[逐格與原件索引](../research/census_reconstruction_r353.json.gz) · [重播與判定限制](../../research/census_recovery/README.md#r353-全量證據重建) · [驗證收據](../research/round_summary_r353.json)
+
 ## R352 展示候選
 
 研究截日更新至 **2026-12-14（Asia/Taipei）**，候選 `8fe77f968bd7168c1f37d7c440ca5e0a7d1e8c27db4fd60cafd020c8b8e338ef`。R351 留存批次的 151 份 PDF 全數接入，淨增 150 個 SHA 和 3,424 頁。現有 1,633 份不同 PDF，60,016 頁。6 筆新讀值都對應已有內容的欄位，僅供複核。全表維持 1,996／4,185 格有值、161 格不適用、2,028 格未解。91 筆正式值未變，SQLite、MCDA、網站及正式發布指標未更新。F5 仍受阻。

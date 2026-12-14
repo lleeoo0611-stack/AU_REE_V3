@@ -391,6 +391,7 @@ def policies(overrides):
             "derived_quantities_v2",
             code / "census_recalculation.py",
             root / "oxide_reuse.py",
+            root / "materialize.py",
             root / "oxide_exclusions.py",
         ),
     )
@@ -540,6 +541,11 @@ def fill(args):
                 h: jobs.run("index", [h, revision], lambda: document_index(h, view))[0]
                 for h in sorted(view.editions)
             }
+            reconstruction = None
+            if args.reconstruct or (root / "reconstruction.json").exists():
+                from evidence_links import reconstruct
+                reconstruction = reconstruct(view, index, target["cutoff"], jobs, revision)
+                z.save(root / "reconstruction.json", dict(schema=reconstruction["schema"]))
             revisions = review_updates(args.round, parent, editions, index, rules, jobs, view, cache)
             gains, reviewed = process_board(target, work, editions, index, rules, jobs, view, cache)
             captures = {
@@ -560,6 +566,8 @@ def fill(args):
                 rejected=rejected,
                 captures=captures,
             )
+            if reconstruction:
+                inputs["reconstruction"] = dict(reconstruction, derivations=view.derivations)
             delivery = finalize(
                 root, args.round, parent, work, proof, gains, reviewed, jobs, inputs, started
             )
@@ -618,6 +626,7 @@ def cli():
     parser.add_argument("--fill", action="store_true", required=True)
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--round", type=int, required=True)
+    parser.add_argument("--reconstruct", action="store_true", help="Rebind full document evidence in this workspace")
     parser.add_argument("--rules", type=Path)
     parser.add_argument("--advance", help="SHA-256 of a closed PDF capture list in this workspace CAS")
     parser.add_argument("--editions", type=Path, action="append", default=[])

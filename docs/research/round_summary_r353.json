@@ -1,0 +1,1204 @@
+{
+  "artifacts": {
+    "census_evidence_r353.json.gz": "cf14ae37594b3088898dc2571cb62bcbc33cb2a86edbeb99b35c6afb215ee2af",
+    "census_reconstruction_r353.json.gz": "c7046109a891b9e58ae3df05ca054b42130603cf56446d840e6e2455c254f06e"
+  },
+  "audit": {
+    "completed": 13,
+    "miss_rate": 0.0,
+    "missed": 0,
+    "missed_cells": [],
+    "sample_size": 13,
+    "scope": "Separate PyMuPDF original-page confirmation for new display quotes and direct oxide inputs of count extensions. No recall claim.",
+    "seed": 20261214,
+    "status": "PASS"
+  },
+  "base_commit": "ea85c7b287ff6d5d35e1bc50a58bc030366847a1",
+  "beneficiaries": {
+    "AU-203b4d90e5c23a323610": 1,
+    "AU-4286ab9c245effb445ff": 1,
+    "AU-5ea2535a2de9a1a3327e": 1,
+    "AU-68da41afe874c3bd66d4": 1,
+    "AU-8c5887498873bf838e09": 1
+  },
+  "branch": "feat/census-evidence-rebuild",
+  "candidate_id": "0482a0089f6d0f494c40493e3654872e89a26ce36aadebf5204508dfd6dc1db7",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "code_commit": "cc6e7c30cc9853d991559f5ce7fb897ab49e0afd",
+  "completion": {
+    "cold_replay": {
+      "achieved": true,
+      "reason": "Two sets of 1,633 parser misses and all decisions recomputed. Immutable CAS bytes on one failure domain. No offsite backup.",
+      "status": "PASS"
+    },
+    "coverage_gain": {
+      "achieved": true,
+      "reason": "Five previously empty display contexts. No scientific or engineering forecasts adopted.",
+      "status": "PASS"
+    },
+    "fixed_inventory": {
+      "achieved": true,
+      "reason": "All original hashes and physical page counts checked. Unproven dates unresolved.",
+      "status": "PASS"
+    },
+    "targets": {
+      "achieved": true,
+      "reason": "2,028 decisions, 558 derived checks, 93 × 45 cell diff and seven reviewed display changes.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 2001
+  },
+  "coverage_before": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 1996
+  },
+  "coverage_counting": "93×45 display candidate only. website_present counts the data projection. No website, SQLite, release or MCDA write. Historical coverage other than website_present, worklist_1180, gaps_67, listing_status and prior_formal_gates are inherited from R342 and were not re-evaluated.",
+  "cutoff": "2026-12-14",
+  "decision_note": "Inherited fixed reports and formal metrics. No new decision. No SQLite, MCDA or site write.",
+  "decision_queue": [],
+  "decisions": {},
+  "display_states": {
+    "NEEDS_VERIFICATION": 473,
+    "NOT_APPLICABLE": 161,
+    "NOT_REPORTED": 189,
+    "NO_MRE_IN_REVIEWED_SOURCES": 1263,
+    "NO_SOURCE": 98,
+    "PRESENT": 2001
+  },
+  "display_states_before": {
+    "NEEDS_VERIFICATION": 478,
+    "NOT_APPLICABLE": 161,
+    "NOT_REPORTED": 189,
+    "NO_MRE_IN_REVIEWED_SOURCES": 1263,
+    "NO_SOURCE": 98,
+    "PRESENT": 1996
+  },
+  "disposition_counts": {
+    "ACCESS_BLOCK": 260,
+    "DATA_GAP": 1754,
+    "RULE_LIMIT": 9
+  },
+  "dispositions": 2028,
+  "engineering": {
+    "architecture_audit_commit": "393720696a3a2124350c86a8138eec339da18280",
+    "cold": {
+      "cold-a": {
+        "candidate": "0482a0089f6d0f494c40493e3654872e89a26ce36aadebf5204508dfd6dc1db7",
+        "checkpoints": {
+          "boundary": {
+            "executed": 11
+          },
+          "conflicts": {
+            "executed": 1
+          },
+          "coordinates": {
+            "executed": 291
+          },
+          "cover": {
+            "executed": 387,
+            "reused": 557
+          },
+          "decision": {
+            "executed": 2028
+          },
+          "deposit_type": {
+            "executed": 172
+          },
+          "development_stage": {
+            "executed": 59
+          },
+          "document_evidence": {
+            "executed": 1633
+          },
+          "historical": {
+            "executed": 448
+          },
+          "index": {
+            "reused": 1633
+          },
+          "issuer_website": {
+            "executed": 1
+          },
+          "latest_announcement": {
+            "executed": 10
+          },
+          "latest_study": {
+            "executed": 590
+          },
+          "listing": {
+            "executed": 11
+          },
+          "passages": {
+            "executed": 506
+          },
+          "plans": {
+            "executed": 473
+          },
+          "resource_window": {
+            "executed": 49
+          },
+          "species": {
+            "executed": 465
+          },
+          "table": {
+            "executed": 749
+          },
+          "tenements": {
+            "executed": 11
+          }
+        },
+        "documents": 1633,
+        "empty_layers": 460,
+        "files": {
+          "census_candidate_r353.json.gz": "1784973f3426b1e3ceeefd15d4686a76695173ffc1383dbb8913c855478aeb29",
+          "census_evidence_r353.json.gz": "cf14ae37594b3088898dc2571cb62bcbc33cb2a86edbeb99b35c6afb215ee2af",
+          "census_fill_r353.csv": "d61fef9916ab4755c1bc7aef3b37d3a5d880c4d5045eee7c440c9ead3a813e4c",
+          "census_fill_r353.xlsx": "990dd4f5d41fe7d5d7ae851054254d545324ceb6037c29030ab0c22902e6d11d"
+        },
+        "from_empty": {
+          "peak": 539472,
+          "revision": "64316c101fd39563d61eecf956e1cbee29af61e6aaaf1722dbabde1ab2535442",
+          "stats": {
+            "index": {
+              "executed": 1633
+            }
+          },
+          "views": {
+            "hits": 0,
+            "misses": 1633,
+            "unavailable": 0
+          },
+          "wall": 378.67051561600056
+        },
+        "inputs": "be888fda781c91bf5226e16d2ff6f7e99420f1d731829e4d022763dbc3aedd3f",
+        "ledger": "0436eac43aa286a1de5ffb6a0db27955c162c995d45d03b4e9c9f2a937099d9e",
+        "max_rss_kib": 998512,
+        "pages": 60016,
+        "rejected": 0,
+        "seconds": 251.49585730200033,
+        "total_wall_seconds": 630.1663729180009,
+        "unparsed": [],
+        "views": {
+          "hits": 1674,
+          "misses": 25211,
+          "unavailable": 0
+        }
+      },
+      "cold-b": {
+        "candidate": "0482a0089f6d0f494c40493e3654872e89a26ce36aadebf5204508dfd6dc1db7",
+        "checkpoints": {
+          "boundary": {
+            "executed": 11
+          },
+          "conflicts": {
+            "executed": 1
+          },
+          "coordinates": {
+            "executed": 291
+          },
+          "cover": {
+            "executed": 387,
+            "reused": 557
+          },
+          "decision": {
+            "executed": 2028
+          },
+          "deposit_type": {
+            "executed": 172
+          },
+          "development_stage": {
+            "executed": 59
+          },
+          "document_evidence": {
+            "executed": 1633
+          },
+          "historical": {
+            "executed": 448
+          },
+          "index": {
+            "reused": 1633
+          },
+          "issuer_website": {
+            "executed": 1
+          },
+          "latest_announcement": {
+            "executed": 10
+          },
+          "latest_study": {
+            "executed": 590
+          },
+          "listing": {
+            "executed": 11
+          },
+          "passages": {
+            "executed": 506
+          },
+          "plans": {
+            "executed": 473
+          },
+          "resource_window": {
+            "executed": 49
+          },
+          "species": {
+            "executed": 465
+          },
+          "table": {
+            "executed": 749
+          },
+          "tenements": {
+            "executed": 11
+          }
+        },
+        "documents": 1633,
+        "empty_layers": 460,
+        "files": {
+          "census_candidate_r353.json.gz": "1784973f3426b1e3ceeefd15d4686a76695173ffc1383dbb8913c855478aeb29",
+          "census_evidence_r353.json.gz": "cf14ae37594b3088898dc2571cb62bcbc33cb2a86edbeb99b35c6afb215ee2af",
+          "census_fill_r353.csv": "d61fef9916ab4755c1bc7aef3b37d3a5d880c4d5045eee7c440c9ead3a813e4c",
+          "census_fill_r353.xlsx": "990dd4f5d41fe7d5d7ae851054254d545324ceb6037c29030ab0c22902e6d11d"
+        },
+        "from_empty": {
+          "peak": 534844,
+          "revision": "64316c101fd39563d61eecf956e1cbee29af61e6aaaf1722dbabde1ab2535442",
+          "stats": {
+            "index": {
+              "executed": 1633
+            }
+          },
+          "views": {
+            "hits": 0,
+            "misses": 1633,
+            "unavailable": 0
+          },
+          "wall": 378.93269657700057
+        },
+        "inputs": "be888fda781c91bf5226e16d2ff6f7e99420f1d731829e4d022763dbc3aedd3f",
+        "ledger": "0436eac43aa286a1de5ffb6a0db27955c162c995d45d03b4e9c9f2a937099d9e",
+        "max_rss_kib": 1025400,
+        "pages": 60016,
+        "rejected": 0,
+        "seconds": 251.1047639059998,
+        "total_wall_seconds": 630.0374604830004,
+        "unparsed": [],
+        "views": {
+          "hits": 1674,
+          "misses": 25211,
+          "unavailable": 0
+        }
+      }
+    },
+    "cycles": 0,
+    "delivery": {
+      "added": 5,
+      "candidate": "0482a0089f6d0f494c40493e3654872e89a26ce36aadebf5204508dfd6dc1db7",
+      "counts": {
+        "A": {
+          "added": 0,
+          "reviews": 1263
+        },
+        "B": {
+          "added": 0,
+          "reviews": 87
+        },
+        "C": {
+          "added": 0,
+          "reviews": 98
+        },
+        "D": {
+          "added": 0,
+          "reviews": 2
+        },
+        "E": {
+          "added": 0,
+          "reviews": 347
+        },
+        "F": {
+          "added": 5,
+          "reviews": 122
+        },
+        "G": {
+          "added": 0,
+          "reviews": 91
+        },
+        "H": {
+          "added": 0,
+          "reviews": 18
+        }
+      },
+      "files": {
+        "census_candidate_r353.json.gz": "1784973f3426b1e3ceeefd15d4686a76695173ffc1383dbb8913c855478aeb29",
+        "census_evidence_r353.json.gz": "cf14ae37594b3088898dc2571cb62bcbc33cb2a86edbeb99b35c6afb215ee2af",
+        "census_fill_r353.csv": "d61fef9916ab4755c1bc7aef3b37d3a5d880c4d5045eee7c440c9ead3a813e4c",
+        "census_fill_r353.xlsx": "990dd4f5d41fe7d5d7ae851054254d545324ceb6037c29030ab0c22902e6d11d"
+      },
+      "formal": 91,
+      "inputs": "be888fda781c91bf5226e16d2ff6f7e99420f1d731829e4d022763dbc3aedd3f",
+      "keys": 2028,
+      "ledger": "0436eac43aa286a1de5ffb6a0db27955c162c995d45d03b4e9c9f2a937099d9e",
+      "peak_rss_kib": 848812,
+      "rechecked": 2028,
+      "remaining": {
+        "ACCESS_BLOCK": 260,
+        "DATA_GAP": 1754,
+        "RULE_LIMIT": 9
+      },
+      "seconds": 128.8027156950002,
+      "sheets": {
+        "Census": 93,
+        "前輪來源貢獻": 0,
+        "剩餘受阻": 2023,
+        "原件證據": 5,
+        "新增值": 5,
+        "本輪回查": 2028,
+        "歷輪來源比較": 12,
+        "版本異動": 7,
+        "總覽": 13,
+        "缺格處理方案": 14,
+        "逐格結果": 2028,
+        "逐案缺口": 93,
+        "逐欄缺口": 45
+      },
+      "states": {
+        "NEEDS_VERIFICATION": 473,
+        "NOT_APPLICABLE": 161,
+        "NOT_REPORTED": 189,
+        "NO_MRE_IN_REVIEWED_SOURCES": 1263,
+        "NO_SOURCE": 98,
+        "PRESENT": 2001
+      },
+      "types": {
+        "描述與識別": 5
+      }
+    },
+    "development_window": "Preliminary checks caught a missing legacy material field and a version-delta mismatch. Initial cold runs stopped before acceptance. Final cold clocks sum independent indexing and projection per copy, excluding idle wait. Shared underlying storage.",
+    "duplicate_function_groups": 4,
+    "local_discovery": {
+      "failed": 0,
+      "seconds": 27.725,
+      "skipped": 134,
+      "total": 1399
+    },
+    "max_ast_branch_score": 49,
+    "negative_controls_rejected": {},
+    "private_references": 0,
+    "public_check_note": "Local discovery skips include unavailable exact-source fixtures, historical SQLite assets and optional dependencies. CI recorded per commit on GitHub after this receipt.",
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.032844557000316854
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 4.262516234999566
+        },
+        {
+          "stage": "test_census_incremental.py",
+          "status": "PASS",
+          "wall_seconds": 9.000990163000097
+        },
+        {
+          "stage": "test_census_display_recovery.py",
+          "status": "PASS",
+          "wall_seconds": 0.9779333209999095
+        },
+        {
+          "stage": "test_public_source_intake.py",
+          "status": "PASS",
+          "wall_seconds": 0.3709902950004107
+        },
+        {
+          "stage": "test_sources.py",
+          "status": "PASS",
+          "wall_seconds": 0.7792543539999315
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 15.424697741000273
+    },
+    "receipt_mb": 0.452048,
+    "repeat": {
+      "candidate": "0482a0089f6d0f494c40493e3654872e89a26ce36aadebf5204508dfd6dc1db7",
+      "checkpoints": {
+        "boundary": {
+          "reused": 11
+        },
+        "conflicts": {
+          "reused": 1
+        },
+        "coordinates": {
+          "reused": 291
+        },
+        "cover": {
+          "reused": 944
+        },
+        "decision": {
+          "reused": 2028
+        },
+        "deposit_type": {
+          "reused": 172
+        },
+        "development_stage": {
+          "reused": 59
+        },
+        "document_evidence": {
+          "reused": 1633
+        },
+        "historical": {
+          "reused": 448
+        },
+        "index": {
+          "reused": 1633
+        },
+        "issuer_website": {
+          "reused": 1
+        },
+        "latest_announcement": {
+          "reused": 10
+        },
+        "latest_study": {
+          "reused": 590
+        },
+        "listing": {
+          "reused": 11
+        },
+        "passages": {
+          "reused": 506
+        },
+        "plans": {
+          "reused": 473
+        },
+        "resource_window": {
+          "reused": 49
+        },
+        "species": {
+          "reused": 465
+        },
+        "table": {
+          "reused": 749
+        },
+        "tenements": {
+          "reused": 11
+        }
+      },
+      "documents": 1633,
+      "empty_layers": 460,
+      "max_rss_kib": 492876,
+      "pages": 60016,
+      "rejected": 0,
+      "seconds": 14.630669752000358,
+      "unparsed": [],
+      "views": {
+        "hits": 257,
+        "misses": 0,
+        "unavailable": 0
+      }
+    },
+    "research_python_loc": 404,
+    "run": {
+      "candidate": "0482a0089f6d0f494c40493e3654872e89a26ce36aadebf5204508dfd6dc1db7",
+      "checkpoints": {
+        "boundary": {
+          "executed": 11
+        },
+        "conflicts": {
+          "executed": 1
+        },
+        "coordinates": {
+          "reused": 291
+        },
+        "cover": {
+          "reused": 944
+        },
+        "decision": {
+          "executed": 377,
+          "reused": 1651
+        },
+        "deposit_type": {
+          "reused": 172
+        },
+        "development_stage": {
+          "reused": 59
+        },
+        "document_evidence": {
+          "executed": 1633
+        },
+        "historical": {
+          "reused": 448
+        },
+        "index": {
+          "reused": 1633
+        },
+        "issuer_website": {
+          "reused": 1
+        },
+        "latest_announcement": {
+          "reused": 10
+        },
+        "latest_study": {
+          "reused": 590
+        },
+        "listing": {
+          "reused": 11
+        },
+        "passages": {
+          "executed": 506
+        },
+        "plans": {
+          "reused": 473
+        },
+        "resource_window": {
+          "executed": 49
+        },
+        "species": {
+          "reused": 465
+        },
+        "table": {
+          "reused": 749
+        },
+        "tenements": {
+          "reused": 11
+        }
+      },
+      "documents": 1633,
+      "empty_layers": 460,
+      "max_rss_kib": 848812,
+      "pages": 60016,
+      "rejected": 0,
+      "seconds": 129.41543276000084,
+      "unparsed": [],
+      "views": {
+        "hits": 1633,
+        "misses": 0,
+        "unavailable": 0
+      }
+    },
+    "sheet_fingerprints": {
+      "Census": "9b797214c753c410f1cce2c2497db53c01877378e2501c53e6457049858fdc9b",
+      "前輪來源貢獻": "5410141550293f23562c6e6cb868d1e70def5a1dc53a84c8fd612c9ee5e81e8f",
+      "剩餘受阻": "334cbcd2e51f9551a4c6020ed8c745bed18d50e0aa21c823d0e10cd07a4b2a0a",
+      "原件證據": "6282c1521f9e2b7624f419110c9b91d208a2a069631b2ed2e37151f790bfd1e2",
+      "新增值": "9ddbeca645338fabc17806fc68feb5a25d486848393e535cb6ca7557f9efa2dd",
+      "本輪回查": "a06995209c0e695ed2034c69a312d31c6014bfa5f17086b43ff4eaf37ff6e095",
+      "歷輪來源比較": "fba871727b0468a8baa992224f6b2e717f9116aa07ec78c434fde6d07e7777b1",
+      "版本異動": "67fb361d3d6f1e991f6cddb732503ab46f66b0a8fa4773c29d1bed90b692ad92",
+      "總覽": "df2973f43e1b5680a114950306133c315e6a29d9588154595f490418972f71e2",
+      "缺格處理方案": "cc720c292837a7982a845d5685fe837579d833dd9d12de07c898c08e901c4691",
+      "逐格結果": "91919730c6c6e3eeac4192b3d63a29540f006f1ed4af92144373d86bea02c0bf",
+      "逐案缺口": "e5f105867d78bf93da4ec82afb4844299675b6a24e9e0249a3da3c9d212153d8",
+      "逐欄缺口": "f736b0fc56ffcb2ac837d29439c6faed2e15c02c6bd0099d490d8082d343a5f9"
+    },
+    "src_equal_to_base": true,
+    "src_maintained": {
+      "edges": 1474,
+      "modules": 231
+    },
+    "src_python_loc": 0,
+    "tests_python_loc": 113,
+    "timing_scope": "Elapsed successful workspace projection after incremental edits. Cold runs started together. Reused source CAS on one failure domain, independent empty parse caches and decisions. XLSX reconciled by rows. Architecture scope src only, unchanged. Research and test lines reported separately.",
+    "tools_python_loc": 0
+  },
+  "file_lifecycle": {
+    "added": {
+      "docs/research/census_evidence_r353.json.gz": "Candidate additions and windows",
+      "docs/research/census_reconstruction_r353.json.gz": "Document, statement, study and cell audit",
+      "docs/research/round_summary_r353.json": "Research receipt",
+      "research/census_recovery/evidence_links.py": "Capture evidence and compare source-specific derived results"
+    },
+    "archived": [],
+    "merged": [],
+    "modified": {
+      "docs/development/CURRENT.md": "R353 scope",
+      "research/census_recovery/README.md": "Procedure and evidence limits",
+      "research/census_recovery/archive_projection.py": "Review all formula dependencies",
+      "research/census_recovery/archive_scope.py": "Use dated cover evidence for resource windows",
+      "research/census_recovery/deliver.py": "Separate added statement counts in XLSX reconciliation",
+      "research/census_recovery/materialize.py": "Reproduce directly disclosed, statement-specific counts",
+      "research/census_recovery/oxide_reuse.py": "Forward incomplete material metadata to existing validation",
+      "research/census_recovery/reported_context.py": "Separate host types, models and rejected contexts",
+      "research/census_recovery/resume.py": "Persistent reconstruction and reader fingerprints",
+      "tests/test_census_incremental.py": "Public replay, scientific negative controls, lineage and audit checks"
+    },
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "governance_stop": false,
+  "increment_by_field": {
+    "deposit_type": 5
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "net_comparable_keys": 0,
+  "net_complete_panels": 0,
+  "net_formal_science": 0,
+  "net_gain": 5,
+  "numeric_basis": "Added classified mass/grade, individual or grouped oxides and annual output display cells including labelled historical distributions. No formal credit.",
+  "numeric_history": [
+    25,
+    10,
+    5,
+    15,
+    8,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+  ],
+  "parent_candidate_id": "8fe77f968bd7168c1f37d7c440ca5e0a7d1e8c27db4fd60cafd020c8b8e338ef",
+  "phase_timing": {
+    "development": 1081.7063128948212,
+    "fetch": 0.0,
+    "full": 630.1663729180009,
+    "parse": 129.41543276000084,
+    "quick": 15.424697741000273,
+    "reporting": 13.197567275999972
+  },
+  "physical_review": {
+    "changed_cells": 7,
+    "formal_unchanged": 91,
+    "new_statement_counts": 2,
+    "old_and_new_cells_equal": 4178,
+    "page_counts": 1633,
+    "seconds": 13.145060165999894
+  },
+  "prior_formal_gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "priority": {
+    "bindings": {
+      "AMBIGUOUS_OR_CONFLICTING_COLUMN_ALIGNMENT": 26,
+      "CHEMICALLY_MODIFIED_TREO_IS_NOT_STANDARD_TREO": 124,
+      "CUTOFF_THRESHOLD_IS_NOT_A_RESOURCE_GRADE": 116,
+      "HEADER_OR_UNIT_UNBOUND": 1692,
+      "NON_WHOLE_ORE_COLUMN_BASIS": 43,
+      "ORIGINAL_HEADER_UNIT_AND_ROW_BOUND": 4328,
+      "OTHER_ANALYTE_OR_PHYSICAL_QUANTITY": 584,
+      "REPORTED_AGGREGATE_OR_ENRICHMENT_REQUIRES_OWN_CHEMICAL_CONTEXT": 1055,
+      "REPORTED_RATIO_IS_NOT_A_WHOLE_ORE_GRADE": 300
+    },
+    "computed_cells": 77,
+    "cover_matches": 446,
+    "cross_page": {
+      "positions": 1
+    },
+    "dates": {
+      "CONFLICT": 1,
+      "COVER": 446,
+      "LEAD_ONLY": 354,
+      "REGISTERED": 240,
+      "UNRESOLVED": 592
+    },
+    "derivations": {
+      "DIFFERENT_KEEP_REPORTED": 5,
+      "MATCH": 69,
+      "OTHER_STATEMENT_OR_BASIS": 10
+    },
+    "positions_by_role": {
+      "ce2o3_ppm": 2,
+      "ceo2_ppm": 111,
+      "contained_treo_kt": 597,
+      "dy2o3_ppm": 101,
+      "er2o3_ppm": 59,
+      "eu2o3_ppm": 75,
+      "gd2o3_ppm": 94,
+      "grade": 1049,
+      "ho2o3_ppm": 33,
+      "la2o3_ppm": 110,
+      "lu2o3_ppm": 34,
+      "nd2o3_ppm": 186,
+      "ore_mt": 1062,
+      "pr6o11_ppm": 195,
+      "sc2o3_ppm": 71,
+      "sm2o3_ppm": 89,
+      "tb4o7_ppm": 161,
+      "tm2o3_ppm": 57,
+      "y2o3_ppm": 170,
+      "yb2o3_ppm": 72
+    },
+    "statistics": {
+      "grids": 32,
+      "joint_terms": 12,
+      "linked_documents": 47,
+      "matched_scoped_terms": 3,
+      "named_links": 49,
+      "positions": 8268,
+      "quoted_study_and_annual_signal": 477,
+      "repeated_links": 49,
+      "rows": 1160,
+      "statements": 198,
+      "studies": 12279,
+      "window_assignments": 279,
+      "with_rows": 158
+    },
+    "windows": {
+      "incomplete": 10,
+      "negative": 12,
+      "signal": 27
+    }
+  },
+  "progress_numeric_present": 0,
+  "reconstruction": {
+    "derivations": "8d50b003a693cd47d95dd590d79e05a49c9d5b9a81d7ccb7d679bb0c0d897f42",
+    "documents": 1633,
+    "links": 49,
+    "reader": "522d642e5c94f9bb8c7e33441f9a388cc1d4d8bdb372bbc6083358ddea8b7730",
+    "repeated_tables": "0ebe6ab5bc67b121475f9971688176e47b909204bc5f83c548f0bae1b391bbf2",
+    "schema": "census-document-evidence-v1"
+  },
+  "remaining": 2023,
+  "round": "R353",
+  "rules": {
+    "context": "0903437c7d09a0a2aa6fcbbb28e8477b56528e901fdb15c0a0950c9757aa6f07",
+    "coordinates": "d2082b96449bbe59b6816628cf60239053606c0752b8843afd43e039b1e315e5",
+    "deposit_type": "c855f7a192d64e98addb334ee9ffa80d0d7dea12ac88e03440008280321488ea",
+    "derive": "21788005bf9ef21d966fdd80596fc85a4ba86926ab7688016a78a225ee63817b",
+    "development_stage": "41e512aea4d01dd49abf3bf5f8579c2691b22e7fddf3d9ad01f8a1da45a2090e",
+    "historic_location": "c3e680288b0699a4e2541ff4f7dd64d43228f686c1319c868f05f65321136303",
+    "historical": "f73f12eb2f415bf0e9b68b4fed0a38748d724b65769ce26e77c6583faf619866",
+    "issuer_website": "4cce65648368a7bafa9465c527a54ca7047ae2f07e364dc81fdf9bbbc0c8a425",
+    "latest_announcement": "4cce65648368a7bafa9465c527a54ca7047ae2f07e364dc81fdf9bbbc0c8a425",
+    "latest_study": "41e512aea4d01dd49abf3bf5f8579c2691b22e7fddf3d9ad01f8a1da45a2090e",
+    "listing": "4cce65648368a7bafa9465c527a54ca7047ae2f07e364dc81fdf9bbbc0c8a425",
+    "plans": "a9b745bba0c6aa9bdf8b58c98a56703174d820b0fa08c219a02facc0ef3b8a64",
+    "selection": "233ba30b4e1df85fd4968e3c239a529226794564d97e3886f346dc0745a65ac5",
+    "species": "68da26db53baa6071026e9d255239ed4a804e5ddfd70f569ec4955cd32601393",
+    "table": "814fefd0089156459dd5ed0409b75ae6b06ba7e4a19c3b8c21280018e0bc7520",
+    "tenements": "4cce65648368a7bafa9465c527a54ca7047ae2f07e364dc81fdf9bbbc0c8a425",
+    "window": "c3b1632b38894e3de32699d6e974b18d246f7bd2eef4b6806e901cccd087a152"
+  },
+  "schema": "round-summary-v1",
+  "source_refresh": {
+    "editions": "ef0bb40d5a85058475f77206109ab04393aa1bf51dd1bf46d411fc48269583f5",
+    "eligible_pdf": 1633,
+    "pages": 60016,
+    "registered": 2013,
+    "source_time": "Fixed R352 sources. No live network. Cover evidence supplements signed publication dates for display review only."
+  },
+  "status": "CANDIDATE_DISPLAY_ONLY",
+  "stop_check": {
+    "all_cells_settled": false,
+    "final_audit_at_most_five_percent": false,
+    "last_audit_at_most_five_percent": true,
+    "last_two_rounds_zero_numeric": true
+  },
+  "terminal_states": {
+    "by_column": {
+      "coordinates": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 74,
+        "UNRESOLVED": 19
+      },
+      "deposit_type": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 71,
+        "UNRESOLVED": 22
+      },
+      "developer": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "development_stage": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 81,
+        "UNRESOLVED": 12
+      },
+      "el_ceo2": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 68
+      },
+      "el_dy2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 30,
+        "UNRESOLVED": 63
+      },
+      "el_er2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_eu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_gd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_ho2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_la2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_lu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_nd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "el_pr6o11": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "el_sm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_tb4o7": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 28,
+        "UNRESOLVED": 65
+      },
+      "el_tm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_y2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "el_yb2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "elements_reported": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "forecast_annual_output": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 40,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 28
+      },
+      "hree_dytb": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "inf_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "inf_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 35,
+        "UNRESOLVED": 58
+      },
+      "inf_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 35,
+        "UNRESOLVED": 58
+      },
+      "issuer_website": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 92,
+        "UNRESOLVED": 1
+      },
+      "latest_announcement": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 88,
+        "UNRESOLVED": 5
+      },
+      "latest_study": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "listing": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 88,
+        "UNRESOLVED": 5
+      },
+      "location": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "magnet_reo": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "mi_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 31,
+        "UNRESOLVED": 49
+      },
+      "mi_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 57
+      },
+      "mi_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 57
+      },
+      "mre_cutoff": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_date": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "mre_scope": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_status": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 58,
+        "UNRESOLVED": 35
+      },
+      "ndpr": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 30,
+        "UNRESOLVED": 63
+      },
+      "notes": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "planned_start": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 41,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 35
+      },
+      "product": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 41,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 28
+      },
+      "project_name": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "state": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "tenements": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 89,
+        "UNRESOLVED": 4
+      }
+    },
+    "counts": {
+      "NEEDS_RESEARCHER_DECISION": 0,
+      "NOT_APPLICABLE": 161,
+      "NOT_IN_SOURCES": 0,
+      "PRESENT": 2001,
+      "UNRESOLVED": 2023
+    },
+    "total": 4185
+  },
+  "timezone": "Asia/Taipei",
+  "verified_unchanged": 91,
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

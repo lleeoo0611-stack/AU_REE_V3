@@ -11,7 +11,45 @@ from au_ree_v3.census_display import standard_coverage
 from au_ree_v3.census_display_exports import digest, as_json
 
 
+def direct_oxides(entries):
+    return {field: [v for v in items if v["origin"] in {"AS_REPORTED_RESOURCE", "AS_REPORTED_MINERAL_COMPOSITION"}
+                    and "CALCULATED" not in v["badges"] and v.get("material") != "INDICATIVE_MIX"
+                    and v["evidence"].get("metadata", {}).get("disclosure_count_eligible", True)]
+            for field, items in entries.items() if field.startswith("el_")}
+
+
+def extend_counts(doc):
+    """Keep existing statement counts. Add only newly demonstrated statements with direct disclosures."""
+    from au_ree_v3.census_display_standard import entry
+    from au_ree_v3.census_display_statement_context import oxide_disclosure_counts
+    from au_ree_v3.observations import digest as fingerprint
+
+    changes = []
+    for pr in doc["projects"]:
+        cells = pr["cells"]
+        old = cells["elements_reported"]["entries"]
+        if not old or any("VERIFIED" in v["badges"] for v in old):
+            continue
+        items = direct_oxides({k: c["entries"] for k, c in cells.items()})
+        more = []
+        for value, proof, extra in oxide_disclosure_counts(items):
+            sid = extra["statement_id"]
+            if any(v["statement_id"] == sid for v in old):
+                continue
+            sources = [v for vs in items.values() for v in vs if v["statement_id"] == sid]
+            proof["metadata"].update(rule="oxide_disclosure_counts", input_ids=sorted(map(fingerprint, sources)),
+                                     formula="distinct published oxide fields / 15", precision="INTEGER_COUNT")
+            more.append(entry(value, "REVIEWED_ORIGINALS", proof, **extra))
+            changes.append(dict(project_id=pr["project_id"], statement_id=sid, count=value,
+                                input_ids=proof["metadata"]["input_ids"]))
+        if more:
+            cells["elements_reported"] = cell([*old, *more])
+    return changes
+
+
 def bind_study(doc, delta, inputs, reviewed):
+    if inputs.get("reconstruction"):
+        delta["count_extensions"] = extend_counts(doc)
     windows = {i: review["window"] for (i, _), r in reviewed.items()
                if (review := r["evidence"].get("resource_review"))}
     if windows:
@@ -63,6 +101,8 @@ def rebuild(parent, proof):
         if by_id[i]["cells"][f]["status"] in {"PRESENT", "NOT_APPLICABLE"}:
             raise ValueError("not an empty predecessor", i, f)
         by_id[i]["cells"][f] = cell([row["entry"], *row.get("extra_entries", [])])
+    if "count_extensions" in proof and extend_counts(doc) != proof["count_extensions"]:
+        raise ValueError("unreproducible direct disclosure count")
     doc["coverage"] = standard_coverage(doc["projects"], doc["columns"])
     doc["parent_candidate_id"] = doc.pop("candidate_id")
     bound = proof.copy()
