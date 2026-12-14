@@ -199,6 +199,11 @@ def run_benchmark(board, sizes, store, models, pins, out):
     out.write_text(json.dumps(result))
 
 
+def segments(raw):
+    tokens = raw.split()
+    return [" ".join(tokens[i:i+64]) for i in range(0, max(1, len(tokens)-16), 48)]
+
+
 def compare_context(result, store, root, pins):
     """Audit truncation bias with overlapping passages. The ranker does not add display facts."""
     import time
@@ -209,10 +214,7 @@ def compare_context(result, store, root, pins):
     for c in result["pairs"]:
         choices = [text[c["sha256"], n] for n in c["pages"]]
         c["ranks"]["bm25"] = ranks(lexical(c["query"], choices))[c["pages"].index(c["page"])]
-    chunks = {}
-    for k, raw in text.items():
-        tokens = raw.split()
-        chunks[k] = [" ".join(tokens[i:i+64]) for i in range(0, max(1, len(tokens)-16), 48)]
+    chunks = {k: segments(raw) for k, raw in text.items()}
     words = sorted({s for passages in chunks.values() for s in passages} | {v["query"] for v in cases})
     bank = dict(zip(words, embed(words, root, pins["minilm"]), strict=True))
     for c in cases:
@@ -223,6 +225,62 @@ def compare_context(result, store, root, pins):
         dense = [max(float(query @ bank[phrase]) for phrase in chunks[k]) for k in pages]
         c["ranks"]["minilm_passages"] = ranks(dense)[i]
         c["ranks"]["minilm_passages+bm25"] = ranks(fusion(sparse, dense))[i]
+    route_by_field(cases)
     result["passages"] = sum(map(len, chunks.values()))
     result["wall"]["passages"] = time.monotonic()-start
     return result
+
+
+def route_by_field(cases):
+    """Exploratory field selection with connected project/document groups held out.
+
+    Reviewers can prioritize a page. Neither the ranking nor the winning method is evidence.
+    No target rank participates in choosing its own method.
+    """
+    groups = {}
+    for row in cases:
+        project, source = "project:"+row["project"], "sha256:"+row["sha256"]
+        merged = groups.get(project, {project}) | groups.get(source, {source})
+        for member in merged:
+            groups[member] = merged
+    for item in cases:
+        held = groups["project:"+item["project"]]
+        reference = [r for r in cases if not r.get("unseen") and r["field"] == item["field"]
+                     and "project:"+r["project"] not in held]
+        def hits(method):
+            return sum(r["ranks"][method] == 1 for r in reference)
+        method = "minilm_passages" if hits("minilm_passages") > hits("bm25") else "bm25"
+        item["reader"] = dict(method=method, holdout=min(held), references=len(reference))
+        item["ranks"]["field_routed"] = item["ranks"][method]
+
+
+def test_new_pages(prior, delta, store, board, index, models, pins):
+    """Known source, unknown page. Rank every page, excluding all new additions from fitting."""
+    import time
+    start = time.monotonic()
+    projects = {p["project_id"]: p["name"].split(" — ")[0] for p in board["projects"]}
+    trials = []
+    for item in delta["additions"]:
+        k, field, e = item["project_id"], item["column_id"], item["entry"]["evidence"]
+        if field not in QUERIES:
+            raise ValueError("unregistered retrieval task")
+        h = e["sha256"]
+        trials.append(dict(project=k, field=field, sha256=h, pages=list(range(1, index[h]["pages"]+1)),
+                           query=projects[k]+" "+QUERIES[field], unseen=True))
+    keys = {(v["sha256"], n) for v in trials for n in v["pages"]}
+    texts = {k: " ".join(pg.get_text(sort=True).split()) for k, pg in pages_for(store, keys)}
+    passages = {k: segments(raw) for k, raw in texts.items()}
+    words = sorted({s for group in passages.values() for s in group} | {v["query"] for v in trials})
+    if not trials:
+        return {"trials": []}
+    vectors = dict(zip(words, embed(words, models, pins["minilm"]), strict=True))
+    for task, change in zip(trials, delta["additions"], strict=True):
+        query = task["query"]
+        choices = [(task["sha256"], n) for n in task["pages"]]
+        scores = lexical(query, [texts[k] for k in choices])
+        semantic = [max(float(vectors[query] @ vectors[s]) for s in passages[k]) for k in choices]
+        task["page"] = change["entry"]["evidence"]["page"]
+        i = task["pages"].index(task["page"])
+        task["ranks"] = dict(bm25=ranks(scores)[i], minilm_passages=ranks(semantic)[i])
+    route_by_field([*prior, *trials])
+    return dict(trials=trials, pages=len(keys), seconds=time.monotonic()-start)

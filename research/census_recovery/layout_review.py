@@ -244,6 +244,10 @@ def main():
         delta = json.loads(gzip.decompress(args.delta.read_bytes()))
         if delta["parent_candidate_id"] != json.loads((args.workspace/"current.json").read_bytes())["candidate"]:
             raise ValueError("unexpected delta parent")
+        if args.models:
+            from research.census_recovery.document_ranking import test_new_pages
+            trial = test_new_pages(result["cases"], delta, store, board, index, args.models, pins)
+            (args.out/"new_pages.json").write_text(json.dumps(trial))
         review = list(corroborate(store, delta))
         (args.out/"confirm.json").write_text(json.dumps(review))
         if any(row["matches"] != 1 for row in review):
