@@ -27,7 +27,7 @@ class CensusIncrementalTest(unittest.TestCase):
         board = load(ROOT / "census_candidate_r344.json.gz")
         original = Counter(verified(board))
         self.assertEqual(91, len({key for key, _ in original}))
-        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354", "r355", "r356", "r357", "r358"):
+        for tag in ("r345", "r346", "r347", "r348", "r349", "r350", "r351", "r352", "r353", "r354", "r355", "r356", "r357", "r358", "r359"):
             with self.subTest(tag=tag):
                 path = ROOT / f"census_evidence_{tag}.json.gz"
                 summary = json.loads((ROOT / f"round_summary_{tag}.json").read_bytes())
@@ -35,6 +35,8 @@ class CensusIncrementalTest(unittest.TestCase):
                 proof = load(path)
                 prior = board
                 board = rebuild(board, proof)
+                if tag == "r359":
+                    self.check_alignment(summary, proof)
                 if tag == "r348":
                     self.check_maintenance(prior, board, proof)
                 if tag == "r349":
@@ -60,7 +62,37 @@ class CensusIncrementalTest(unittest.TestCase):
                 self.assertEqual(93, len(board["projects"]))
                 self.assertTrue(all(len(p["cells"]) == 45 for p in board["projects"]))
         cells = Counter(c["status"] for p in board["projects"] for c in p["cells"].values())
-        self.assertEqual((2012, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+        self.assertEqual((2015, 161), (cells["PRESENT"], cells["NOT_APPLICABLE"]))
+
+    def check_alignment(self, summary, proof):
+        path = ROOT / "census_routing_r359.json.gz"
+        self.assertEqual(summary["artifacts"][path.name], digest(path.read_bytes()))
+        data = load(path)
+        self.assertEqual(summary["candidate_id"],data["candidate"])
+        self.assertEqual(summary["parent_candidate_id"],data["trial"]["baseline"])
+        self.assertEqual(2012,len({(v["project_id"],v["column_id"]) for v in data["cells"]}))
+        self.assertEqual(2009,sum(not v["added"] for v in data["cells"]))
+        pages = data["trial"]["pages"]
+        self.assertEqual(420,len({(r["source"],r["page"]) for r in pages}))
+        self.assertEqual(712,sum(len(r["routes"].get("control",[])) for r in pages))
+        self.assertFalse(any(r["projection_allowed"] for r in pages))
+        stats = summary["reader_scores"]
+        self.assertEqual(stats["controls"]["tableformer"],sum(len(r["control_aligned"]) for r in pages))
+        self.assertEqual(0,stats["model_writes"])
+        self.assertEqual(3,len(proof["additions"]))
+        witnesses = {(r["project"],r["field"]):r for r in data["trial"]["confirmation"]}
+        for item in proof["additions"]:
+            e = item["entry"]["evidence"]
+            seen = witnesses[item["project_id"],item["column_id"]]
+            self.assertEqual((1,e["sha256"],e["page"],digest(e["quote"].encode())),
+                             (seen["strict_matches"],seen["sha256"],seen["page"],seen["quote_sha256"]))
+            meta = e["metadata"]
+            self.assertTrue(meta["display_only"] and not meta["formal"] and not meta["mcda_eligible"])
+            self.assertIn(meta["term"],e["quote"])
+            if item["column_id"]=="product":
+                self.assertTrue(meta["relation"]["conditional"])
+            else:
+                self.assertTrue(meta["term"].startswith("Regionally,"))
 
     def check_feedback(self, prior, board, summary, proof):
         path = ROOT / "census_routing_r357.json.gz"
