@@ -1064,7 +1064,7 @@
       "status": "PASS",
       "wall_seconds": 17.351212894998753
     },
-    "receipt_mb": 0.55154,
+    "receipt_mb": 0.551941,
     "repeat": {
       "candidate": "3cf950b38b91698c1a0d238a14102d3ddd555b623ac2b92f643ec9ca0596f6ed",
       "checkpoints": {
@@ -1257,6 +1257,11 @@
         "unavailable": 0
       }
     },
+    "scope_count_followup": {
+      "command": "PYTHONPATH=.:src python -B -m unittest discover -s tests -p test_census_incremental.py",
+      "passed": 32,
+      "seconds": 7.603
+    },
     "sheet_fingerprints": {
       "Census": "0b23c3698e7facfa36b2ebb51b49cef71785ff5b80557e06de78a2c571fbfd0d",
       "前輪來源貢獻": "6f9568df97a8cead480291e716438447b2c58fe399ada0ac2723cad14cd77803",
@@ -1277,7 +1282,7 @@
       "modules": 231
     },
     "src_python_loc": 31,
-    "tests_python_loc": 199,
+    "tests_python_loc": 205,
     "tools_python_loc": 0
   },
   "file_lifecycle": {
@@ -1969,6 +1974,13 @@
   },
   "remaining": 2020,
   "replay_scope": "Both copies first decoded the corpus from cold indexes. Final validation resumed from the independently sealed indexes with private copies of cached PDF text. Recomputed all document bindings, table calls and decisions. No fault-domain independence claimed.",
+  "resource_gap_counts": {
+    "access_blocked_cells_in_other_projects": 258,
+    "other_projects": 9,
+    "projects_blocked_first_by_scope": 40,
+    "projects_without_selected_mre": 49,
+    "scope_cells": 840
+  },
   "round": "R355",
   "rules": {
     "context": "72e574ed5b0dbf277b8e7a1a44c1180a4a47299e334d64f3d345c76edc89f1ac",

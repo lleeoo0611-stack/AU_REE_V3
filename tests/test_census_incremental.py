@@ -80,6 +80,12 @@ class CensusIncrementalTest(unittest.TestCase):
         captured = {r["sha256"] for r in data["requests"] if r["status"] == "PUBLIC_CAPTURED"}
         projects = data["targets"]["projects"]
         self.assertEqual(67, len(projects))
+        window = {i for i, project in projects.items() if project["window"]}
+        scoped = Counter(pid for (pid, field), record in cells.items() if record["gate"] == "resource scope")
+        self.assertTrue(set(scoped) <= window)
+        self.assertEqual((49, 40, {21}), (len(window), len(scoped), set(scoped.values())))
+        self.assertEqual(258, sum(pid in window - scoped.keys() and row["gate"] == "access restricted"
+                                  for (pid, field), row in cells.items()))
         self.assertEqual(14, len(captured))
         fresh = {d["sha256"] for d in data["documents"] if "registered" in d}
         self.assertEqual(fresh, {h for p in projects.values() for h in p["new_pdf"]})
