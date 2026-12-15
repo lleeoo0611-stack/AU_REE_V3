@@ -2,6 +2,7 @@
 from importlib.util import find_spec
 import json
 import os
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -11,7 +12,6 @@ from unittest.mock import patch
 from au_ree_v3.census_display_exports import as_json, digest
 from au_ree_v3.sources import ContentStore
 from research.census_recovery import page_review as reader
-from research.census_recovery.table_alignment import proposals
 from test_table_alignment import fixture
 
 
@@ -28,10 +28,12 @@ class PageReviewTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.store = ContentStore(Path(tmp.name))
         self.packet = fixture() | dict(png=digest(b"png"))
+        for i, w in enumerate(self.packet["words"]):
+            w["bbox"] = dict(t=i//4, b=i//4+1)
         self.ref = digest(as_json(self.packet))
         self.body = reader.request_body(self.packet, b"png")
-        self.proposal = dict(packet=self.ref, pointers=list(proposals(self.packet)),
-                             spans=[dict(role="treo_grade", start=6, end=6)])
+        self.proposal = dict(packet=self.ref, pointers=["r0"],
+                             spans=[dict(role="treo_grade", ref="N6")])
 
     def test_no_grid_uses_native_words_only(self):
         packet = self.packet | dict(tables=[])
@@ -46,7 +48,7 @@ class PageReviewTests(unittest.TestCase):
     def test_offline_by_default_and_pinned_replay(self):
         args = SimpleNamespace(send=None, replay=None, workspace=None, cache=self.store.root, packet=None,
                                bundle=Path(__file__), sha256="x")
-        row = dict(source="a"*64, page=4, packet=self.ref)
+        row = dict(source="a"*64, page=4, packet=self.ref, routes=dict(cue=["A"]))
         fake = [(row, self.packet, b"png", {}, {})]
         with patch.object(reader.alignment, "read_bundle", return_value=({}, {})), \
                 patch.object(reader.alignment, "verified_pages", return_value=fake) as pages, \
@@ -71,13 +73,48 @@ class PageReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reader.review_capture(self.packet, self.body, self.store, args.replay)
 
+    def test_caption_does_not_transfer_to_another_project(self):
+        aliases = {"A":re.compile("Alpha"), "B":re.compile("Beta")}
+        self.packet["words"][0]["text"] = "Table 1 Beta Mineral Resource"
+        self.packet["words"][4]["text"] = "Alpha"
+        context = reader.subjects(self.packet, aliases, {"cue":["A"]})
+        self.assertEqual(["A", "B"], context["page_mentions"])
+        self.assertEqual(["B"], context["caption_mentions"])
+        self.assertEqual(["B"], context["other_subjects"])
+
+    def test_only_local_code_chooses_boundaries(self):
+        request = json.loads(self.body)
+        refs = json.loads(request["input"][0]["content"][0]["text"])
+        self.assertEqual(refs["lines"][1][0], "L4")
+        self.assertIn("[N6] 1,200", refs["lines"][1][1])
+        self.assertEqual(list(refs["eligible_rows"]), ["r0"])
+        spans = [dict(role="header", ref="L0"), *self.proposal["spans"]]
+        result = reader.decode(self.packet, response(self.proposal | dict(spans=spans)))
+        self.assertEqual([(0,3), (6,6)], [(x["start"], x["end"]) for x in result["locators"]])
+
+    def test_empty_rows_closed_and_numeric_hints_cannot_override_a_header(self):
+        def limits(packet):
+            req = json.loads(reader.request_body(packet, b"png"))
+            return req["text"]["format"]["schema"]["properties"]["pointers"]
+
+        self.assertEqual(0, limits(self.packet | dict(tables=[]))["maxItems"])
+        self.assertEqual(["r0"], limits(self.packet)["items"]["enum"])
+        # A valid native number in the tonnes column cannot become a grade.
+        for role in ("treo_grade", "contained_treo"):
+            forged = self.proposal | dict(spans=[dict(role=role, ref="N5")])
+            with self.assertRaises(ValueError):
+                reader.decode(self.packet, response(forged))
+        self.packet["words"][1]["text"] = "Cut-off (ppm)"
+        with self.assertRaises(ValueError):
+            reader.check_column(self.packet, 5, "ore_tonnage")
+
     def test_untrusted_output(self):
         span, = self.proposal["spans"]
-        pointer, = self.proposal["pointers"]
-        invalid = [dict(packet="1"*64), dict(pointers=[pointer | dict(grade=5)]),
+        invalid = [dict(packet="1"*64), dict(pointers=["r7"]), dict(pointers=["r0","r0"]),
+                   dict(pointers=[dict(table=0, tonnes=344, grade=1308, category=0, contained=None)]),
                    dict(spans=[span, span]), dict(value=999), dict(spans=[span | dict(start=True)])]
-        for changes in (dict(end=999), dict(start=-1), dict(end=4), dict(start=5),
-                        dict(start=4,end=4), dict(quote="forgery"), dict(role="official")):
+        for changes in (dict(ref="N999"), dict(ref=344), dict(ref="N4"), dict(ref="L4"),
+                        dict(ref="N06"), dict(quote="forgery"), dict(role="official")):
             invalid.append(dict(spans=[span | changes]))
         for change in invalid:
             with self.assertRaises(ValueError):
