@@ -47,7 +47,7 @@ def body(task, model, *, auxiliary=False):
                         store=False, max_output_tokens=1800, **args))
 
 
-def response(task, model, raw, *, auxiliary=False):
+def completed_output(model, raw):
     doc = json.loads(raw)
     if doc["status"] != "completed" or doc.get("error") or not re.fullmatch(
             re.escape(model)+r"(?:-\d{4}-\d{2}-\d{2})?", doc["model"]):
@@ -58,7 +58,12 @@ def response(task, model, raw, *, auxiliary=False):
         raise ValueError("expected a completed text response")
     if not part["text"].lstrip().startswith("{"):
         raise ValueError("expected a column object")
-    pairs = json.loads(part["text"],object_pairs_hook=list)
+    return doc,part["text"]
+
+
+def response(task, model, raw, *, auxiliary=False):
+    doc,content = completed_output(model,raw)
+    pairs = json.loads(content,object_pairs_hook=list)
     if not isinstance(pairs,list) or len(pairs)!=len(task) or dict(pairs).keys()!=task.keys():
         raise ValueError("unbound column IDs")
     if any(value not in (AUX_ROLES if auxiliary else ROLES) for key,value in pairs):

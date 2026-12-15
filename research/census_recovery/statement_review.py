@@ -354,7 +354,7 @@ def receipt_inventory(survey):
     return dict(count=len(sources), sha256=digest(as_json(sorted(sources))))
 
 
-def extend(report, workspace, *, cache_root=None):
+def extend(report, workspace, *, cache_root=None, joint=False):
     from descriptive_evidence import PROJECTS, names
     from archive_inventory import edition
     from research.census_recovery.announcement_registry import AnnouncementRegistry
@@ -367,9 +367,15 @@ def extend(report, workspace, *, cache_root=None):
     receipts = receipt_inventory(survey)
     survey.announcements = AnnouncementRegistry(survey,PROJECTS,{pid:names(pid) for pid in PROJECTS},
                                                  board["cutoff"],edition)
-    with closing(sqlite3.connect(":memory:")) as db:
-        report["registrations"] = compare_registrations(report,survey,board,db)
-        report["registrations"]["proof_inventory"] = receipts
+    if "registrations" not in report:
+        with closing(sqlite3.connect(":memory:")) as db:
+            report["registrations"] = compare_registrations(report,survey,board,db)
+            report["registrations"]["proof_inventory"] = receipts
+    elif not joint or report["registrations"]["proof_inventory"]!=receipts:
+        raise ValueError("different registration proof inventory")
+    if joint:
+        from research.census_recovery.panel_review import inventory
+        report["joint"] = inventory(report,board,survey,survey.announcements)
     return report
 
 
@@ -379,8 +385,8 @@ def collect(args):
         if digest(raw)!=args.sha256:
             raise ValueError("reading archive digest differs")
         result = json.loads(gzip.decompress(raw))
-        if "registrations" in result:
-            raise ValueError("expected the original reading set")
+        if "joint" in result or ("registrations" in result and not args.joint):
+            raise ValueError("expected original readings or a pre-joint registration archive")
         return result, None
     if not args.baseline:
         raise ValueError("layout bundle requires its baseline")
@@ -415,6 +421,8 @@ def main():
     parser.add_argument("--baseline",type=Path)
     parser.add_argument("--responses",type=Path)
     parser.add_argument("--register",action="store_true",help="Add scoped registrations to a fresh layout review")
+    parser.add_argument("--joint",action="store_true",help="Prioritize Census gaps and review whole table contexts")
+    parser.add_argument("--reuse-nano",action="append",default=[],help="Reuse verified joint receipt from the private CAS")
     nano = parser.add_mutually_exclusive_group()
     nano.add_argument("--nano-receipt")
     nano.add_argument("--approve-nano",help="Opt in to one billable request with this exact digest")
@@ -427,19 +435,28 @@ def main():
         parser.error("output already exists")
     from research.census_recovery.column_review import advise
     from au_ree_v3.sources import ContentStore
-    if (args.nano_receipt or args.approve_nano) and not args.responses:
+    if args.reuse_nano and not args.joint:
+        parser.error("cached panel reuse requires --joint")
+    if (args.nano_receipt or args.approve_nano or args.reuse_nano) and not args.responses:
         parser.error("private response CAS required")
     result, counts = collect(args)
     # The original layout-only CLI remains an exact input to historical score receipts.
     stats = dict(documents=len(result["documents"]),cache=counts,
                  rows=len(result["evidence"]),options=len(result["options"]))
-    if args.readings or args.register or args.nano_receipt or args.approve_nano:
-        extend(result,args.workspace,cache_root=args.cache_root)
+    if args.joint or args.readings or args.register or args.nano_receipt or args.approve_nano:
+        extend(result,args.workspace,cache_root=args.cache_root,joint=args.joint)
         cache = ContentStore(args.responses) if args.responses else None
-        result["columns"] = advise(result["layouts"],cache,approval=args.approve_nano,receipt=args.nano_receipt)
-        annotate_columns(result)
+        if args.joint:
+            from research.census_recovery.panel_review import assess
+            review = result["joint"]
+            assess(review,cache,approval=args.approve_nano,receipt=args.nano_receipt,reuse=args.reuse_nano)
+            stats.update(contexts=review["unique_contexts"],reused=review["reused"],pending=review["pending"])
+        else:
+            review = advise(result["layouts"],cache,approval=args.approve_nano,receipt=args.nano_receipt)
+            result["columns"] = review
+            annotate_columns(result)
         stats.update(registered=result["registrations"]["indexed"],
-                     nano_request=result["columns"].get("request"),options=len(result["registrations"]["options"]))
+                     nano_request=review.get("request"),options=len(result["registrations"]["options"]))
     raw = gzip.compress(as_json(result),mtime=0)
     with args.out.open("xb") as f:
         f.write(raw)
