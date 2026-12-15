@@ -3,6 +3,7 @@ import hashlib
 import json
 
 from . import research_features, indicators, knowledge, material_flow, research_decision, spatial
+from . import document_intake, fact_semantics, flow_expansion, research_coverage, research_graph
 from .contracts import ContractViolation
 from .research_graph import encode, insert
 
@@ -50,18 +51,31 @@ def migrate(store, board, formal, sources, links, observations, manifest):
                 "relations": relations, **integrity(db)}
 
 
-def rebuild(store, *, cas=None, release_id=None):
+def rebuild(store, *, cas=None, release_id=None, reference=None, reference_sha256=None):
     db = store.connection
     with store.transaction():
         material_flow.register_formulas(db)
         result = {}
         if cas is not None:
             result["flows"] = material_flow.verify_flows(db, cas)
+            result["enrichment"] = fact_semantics.enrich(db, cas)
+            result["linked"] = document_intake.ingest_linked(db,cas)
         options = {"store": store, "release_id": release_id} if release_id else {}
         result["decision"] = research_decision.rebuild_decisions(db, **options)
         knowledge.index_facts(db)
+        fact_semantics.refresh(db)
+        result["expansion"] = flow_expansion.expand(db, cas=cas)
+        knowledge.index_facts(db)
+        result["semantics"] = fact_semantics.refresh(db)
         result["gis"] = spatial.rebuild_spatial(db)
-        result["features"] = research_features.rebuild_features(db)
+        result["evidence_review"] = research_graph.evidence_audit(db, cas=cas)
+        if result["decision"]["inventory"] or release_id:
+            result["decision_audit"] = research_decision.decision_audit(db, cas=cas)
         result["indicators"] = indicators.refresh(db)
+        if reference:
+            research_coverage.freeze(db, reference, fingerprint, reference_sha256)
+        result["features"] = research_features.rebuild_features(db)
+        evaluation = research_coverage.report(db)
+        result["measurement"] = {k:evaluation[k] for k in ("rule","as_of","metrics","indicators","tasks")}
         result["edges"] = dict(db.execute("SELECT status,count(*) FROM graph_edge GROUP BY status"))
         return {**result, **integrity(db)}

@@ -81,7 +81,7 @@ def _examples(database, board, store, counts):
                        family=sha256(" ".join(docs[h][0].lower().split())[:500].encode()).hexdigest())
 
 
-def grouped_folds(records, issuers):
+def grouped_folds(records, issuers, *, components=False):
     """Co-locate shared documents, cover families and all issuer aliases transitively."""
     parents={}
     def root(x):
@@ -92,6 +92,8 @@ def grouped_folds(records, issuers):
         group=root("sha:"+r["sha"])
         for key in ["cover:"+r["family"],"project:"+r["pid"],*issuers[r["pid"]]]:
             parents[root(key)]=group
+    if components:
+        return {r["sha"]:root("sha:"+r["sha"]) for r in records}
     sizes=Counter(root("sha:"+r["sha"]) for r in records)
     loads=[0]*min(5,len(sizes))
     mapping={}

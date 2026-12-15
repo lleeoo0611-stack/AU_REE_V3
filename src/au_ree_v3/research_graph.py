@@ -206,3 +206,131 @@ def fact(db, project_id, quantity, value, **fields):
             edge(db, ident, "REPORTED_IN", sha, **link)
             edge(db, ident, "SUPPORTED_BY", sha, **link)
     return ident
+
+
+def supported_edition(db, left_sha, right_sha, project_id, statement_id):
+    """Affirm direct, purpose-approved two-sided proof. Callers still match scientific scope.
+
+    Links in the archived retrieval experiment never authorize input substitution,
+    including its validated restatement. A chain of citations is not transitive.
+    """
+    if not all((left_sha, right_sha, project_id, statement_id)) or left_sha == right_sha:
+        return False
+    row = db.execute("""
+        SELECT 1 FROM graph_edge g
+        WHERE g.relation='RESTATES' AND g.eligible AND g.status='verified'
+          AND g.metadata->>'$.project_id'=:project
+          AND g.metadata->>'$.statement_id'=:statement
+          AND g.metadata->>'$.purpose'='scientific derivation'
+          AND ((g.subject_id=:one AND g.object_id=:two)
+            OR (g.object_id=:one AND g.subject_id=:two))
+          AND NOT EXISTS(SELECT 1 FROM graph_edge c WHERE c.status='conflict'
+            AND c.subject_id IN (:one,:two) AND c.object_id IN (:one,:two))
+          AND (SELECT count(DISTINCT a.sha256)
+               FROM edge_evidence e JOIN evidence_anchor a ON a.id=e.anchor_id
+               JOIN document_version d ON d.sha256=a.sha256
+               WHERE e.edge_id=g.id AND d.integrity='EXACT_SHA'
+               AND a.sha256 IN (:one,:two) AND a.page IS NOT NULL
+               AND length(trim(a.locator))>0 AND length(trim(a.quote))>0)=2
+          AND NOT EXISTS(SELECT 1 FROM graph_edge u WHERE u.eligible
+             AND u.relation='SUPERSEDES' AND u.object_id IN (:one,:two,:statement))
+          AND EXISTS(SELECT 1 FROM observation_evidence
+               WHERE statement_id=:statement AND project_id=:project AND subject_id=project_id
+                 AND sha256 IN (:one,:two) AND status IN ('formal','verified')
+                 AND length(scope)>0 AND length(category)>0 AND length(cutoff)>0
+                 AND length(material)>0 AND length(basis)>0 AND length(effective_date)>0
+               GROUP BY scope,category,cutoff,material,basis,effective_date
+               HAVING count(DISTINCT sha256)=2)
+        LIMIT 1""", {"one": left_sha, "two": right_sha, "project": project_id, "statement": statement_id})
+    return row.fetchone() is not None
+
+
+def _recheck_missing(db, cas):
+    from .sources import ContentStore
+
+    from pathlib import Path
+    store = ContentStore(Path(cas))
+    for digest, in list(db.execute("SELECT sha256 FROM document_version WHERE integrity='unconfirmed'")):
+        if store.path(digest).is_file():
+            store.read(digest)
+            # This changes availability only. The historical capture clock is immutable.
+            db.execute("UPDATE document_version SET integrity='EXACT_SHA', cas_path=? WHERE sha256=?",
+                       ("cas/objects/" + digest, digest))
+
+
+def _edition_pairs(db):
+    """Inspect all multi-document contexts, including those without a linking edge."""
+    from itertools import combinations
+    pairs = []
+    for pid, statement, shas in db.execute("""
+        SELECT project_id,statement_id,group_concat(DISTINCT sha256)
+        FROM observation_evidence WHERE statement_id IS NOT NULL AND subject_id=project_id
+        GROUP BY project_id,statement_id HAVING count(DISTINCT sha256)>1 ORDER BY 1,2"""):
+        for left, right in combinations(sorted(shas.split(",")), 2):
+            allowed = supported_edition(db, left, right, pid, statement)
+            pairs.append(dict(project=pid, statement=statement, documents=[left, right],
+                              proof=allowed,
+                              reason="check input scope" if allowed else "no approved statement substitution"))
+    return pairs
+
+
+def _edge_review(db):
+    """Index the strength of each claim separately from the use granted by the original rule."""
+    db.execute("""
+        INSERT INTO edge_validation(edge_id,purpose,rule,version,status,reason)
+        SELECT e.id,'evidence review','relation role','1',
+          CASE WHEN e.status='conflict' THEN 'conflict'
+               WHEN e.relation IN ('REFERENCES','RESTATES','SUPERSEDES') THEN 'edition'
+               WHEN e.relation IN ('DERIVED_FROM','TRANSFORMS_TO','INPUT_TO','OUTPUT_OF') THEN 'derivation'
+               WHEN e.relation IN ('HAS_ESTIMATE','HAS_STATEMENT') THEN 'estimate'
+               WHEN e.relation IN ('REPORTED_IN','SUPPORTED_BY') THEN 'source'
+               WHEN e.relation IN ('OWNS','OPERATES','HAS_DEPOSIT','HAS_MINERAL') THEN 'entity'
+               ELSE 'structure' END,
+          CASE WHEN r.relation='incompatible classification' THEN 'different resource classes'
+               WHEN e.status='conflict' THEN coalesce(v.reason,'conflicting assertion')
+               WHEN r.relation IS NOT NULL THEN 'retrieval only / '||r.relation
+               WHEN e.relation='REFERENCES' THEN 'citation only'
+               WHEN d.integrity='unconfirmed' THEN 'exact version unavailable'
+               WHEN a.sha256 IS NULL THEN 'no document anchor'
+               WHEN e.status='candidate' THEN 'candidate evidence'
+               WHEN e.eligible=0 THEN 'validated for original purpose only'
+               ELSE 'restricted to qualified purpose' END
+        FROM graph_edge e
+        LEFT JOIN edition_relation r ON r.edge_id=e.id
+        LEFT JOIN evidence_anchor a ON a.id=e.anchor_id
+        LEFT JOIN document_version d ON d.sha256=a.sha256
+        LEFT JOIN (SELECT f.anchor_id,min(v.reason) reason FROM fact f JOIN fact_validation v ON f.id=v.fact_id
+                   WHERE f.status='conflict' GROUP BY f.anchor_id) v ON v.anchor_id=e.anchor_id
+        WHERE true ON CONFLICT(edge_id,purpose,rule,version) DO UPDATE SET
+        status=excluded.status,reason=excluded.reason WHERE reason IS NOT excluded.reason OR status!=excluded.status""")
+    return dict(db.execute("""SELECT status,count(*) FROM edge_validation
+        WHERE purpose='evidence review' AND rule='relation role' AND version='1' GROUP BY 1 ORDER BY 1"""))
+
+
+def evidence_audit(db, *, cas=None):
+    """Inventory purpose, project, lineage and location in the current Store transaction."""
+    from collections import Counter
+    from .spatial import review_sites, replay_point_layers
+
+    if not db.in_transaction:
+        raise RuntimeError("research writes require a Store transaction")
+    if cas is not None:
+        _recheck_missing(db, cas)
+    roles = _edge_review(db)
+    conflicts = [dict(project=pid, statement=statement, quantity=q, cutoff=cutoff,
+                      evidence=sorted(ids.split(",")), values=sorted(values.split("|")), unit=unit)
+                 for pid, statement, q, cutoff, ids, values, unit in db.execute("""
+        SELECT project_id,statement_id,quantity,cutoff,group_concat(id),group_concat(value,'|'),unit
+        FROM fact WHERE status='conflict'
+        GROUP BY project_id,statement_id,quantity,cutoff,scope,material,basis,category,unit ORDER BY 1,2,3,4,7,5""")]
+    estimates = db.execute("SELECT count(DISTINCT estimate_id),count(DISTINCT project_id) FROM project_estimate").fetchone()
+    editions = dict(db.execute("SELECT relation,count(*) FROM edition_relation GROUP BY 1"))
+    sites = review_sites(db)
+    if cas is not None:
+        reread = replay_point_layers(db, cas)
+        sites["offline_replay"] = dict(sorted(Counter(r["result"] for r in reread.values()).items()))
+        sites["replay_digest"] = key(reread)
+    return dict(edges=sum(roles.values()), roles=roles, editions=editions,
+                conflicts=conflicts, aliases=db.execute("SELECT count(*) FROM node_alias").fetchone()[0],
+                contexts=estimates[0], projects=estimates[1], pairs=_edition_pairs(db),
+                sites=sites)

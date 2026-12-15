@@ -10,7 +10,7 @@ import re
 
 from .derivation_math import decimal_text
 from .normalization import (
-    ATOMIC_WEIGHTS_VERSION, KNOWN_OXIDE_SPECIES, MAGNET_OXIDES as MAGNET,
+    ATOMIC_WEIGHTS_VERSION, UNIT_POLICY, KNOWN_OXIDE_SPECIES, MAGNET_OXIDES as MAGNET,
     exact_unit_exponent, reported_interval, stoichiometric_interval,
 )
 
@@ -60,6 +60,16 @@ for _name, (_source, _target) in PAIRS.items():
                         f"{_target}_equivalent", "kt")
 
 
+GROUPS = {"ndpr": MAGNET[:2], "dytb": MAGNET[2:], "magnet": MAGNET}
+for _prefix in GROUPS:
+    _output = "magnet_reo" if _prefix == "magnet" else _prefix
+    CATALOGUE[_prefix + "_from_grade"] = ("ore_mass " + _prefix + "_grade",
+        "ore mass [kt] × named oxide group fraction in ore", _output, "kt")
+    CATALOGUE[_prefix + "_from_share"] = ("contained_treo " + _prefix + "_share",
+        "TREO mass [kt] × named oxide group share of TREO", _output, "kt")
+CATALOGUE["oxide_from_share"] = ("contained_treo oxide_share", "TREO mass [kt] × oxide/TREO", "oxide_mass", "kt")
+
+
 def definition(formula, version):
     if version != "1" or formula not in CATALOGUE:
         raise ValueError("unknown formula or revision")
@@ -96,22 +106,89 @@ class Amount:
         return [decimal_text(v) for v in (self.point, self.low, self.high)]
 
 
-def lookup(db, fid):
+def lookup(db, fid, *, resolve=False):
     cursor = db.execute("""SELECT f.*,a.sha256,a.quote,a.locator,a.page,a.metadata AS evidence,r.low,r.high FROM fact f
                         LEFT JOIN evidence_anchor a ON a.id=f.anchor_id
                         LEFT JOIN flow_result r ON r.fact_id=f.id WHERE f.id=?""", (fid,))
     item = cursor.fetchone()
     if not item:
         raise ValueError("unknown input observation")
-    return dict(zip((c[0] for c in cursor.description), item))
+    row = dict(zip((c[0] for c in cursor.description), item))
+    # A reported "magnet_reo" may be ppm, a mass or a ratio. It cannot
+    # satisfy a mass input until the unit and denominator have been resolved.
+    semantics = db.execute("""SELECT kind, low, high, factor, complete, approximate
+                              FROM fact_semantic WHERE fact_id=?""", (fid,)).fetchone()
+    if semantics:
+        kind, low, high, factor, complete, approx = semantics
+        row["kind"] = kind
+        row["resolved"] = complete
+        row["approximate"] = approx
+        if row["status"] != "experimental" and factor and low and high and row["precision"]:
+            # The archive may store native tonnes' precision alongside Mt.
+            # Propagate endpoints on the original input scale without rounding.
+            with localcontext() as ctx:
+                ctx.prec = 70
+                row["precision"] = json.dumps([str(Decimal(x)/Decimal(factor)) for x in (low, high)])
+        if resolve and kind in ("ndpr_grade", "magnet_grade", "dytb_grade", "oxide_grade") and row["status"] == "candidate":
+            _bind_row(db, row)
+    return row
+
+
+def _bind_row(db, row):
+    """Bridge named and internal scopes only through a verified raw selection."""
+    sql = """SELECT g.object_id, a.metadata FROM fact f
+      JOIN graph_edge g ON g.subject_id=f.id AND g.status='verified' AND g.relation='DERIVED_FROM'
+      JOIN evidence_anchor a ON f.anchor_id=a.id
+      WHERE f.status='formal' AND f.origin='FORMAL_SELECTION' AND f.project_id=:project_id
+        AND f.statement_id=:statement_id AND f.scope=:scope AND f.category=:category AND f.material=:material
+        AND a.sha256=:sha256 AND a.page=:page AND f.quantity IN ('ore_mt','mi_ore_mt','inf_ore_mt')"""
+    bindings = db.execute(sql, row).fetchall()
+    if len(bindings) != 1:
+        return
+    ref, spec = bindings[0]
+    source = lookup(db, ref)
+    if source["status"] != "verified" or not matches("ore_mass", source):
+        return
+    if any(row[k] != source[k] for k in ("sha256", "page", "project_id", "statement_id", "category", "material")):
+        return
+    if not row["quote"] or row["quote"].split() != source["quote"].split():
+        return
+    if row_identity(row, {}) != row_identity(source, {}):
+        return
+    if row["effective_date"] and row["effective_date"] != source["effective_date"]:
+        return
+    if row["cutoff"] and row["cutoff"] != source["cutoff"]:
+        prior = json.loads(spec)
+        if not row["cutoff"].startswith("{"):
+            return
+        actual = json.loads(row["cutoff"])
+        if (not prior.get("cutoff_grade") or not actual.get("amount")
+                or actual.get("unit") != prior.get("cutoff_unit")
+                or actual.get("analyte") != prior.get("cutoff_analyte")
+                or actual.get("operator")
+                or reported_interval(actual["amount"])[0] != reported_interval(prior["cutoff_grade"])[0]):
+            return
+    row["scope_binding"] = ref
+    for k in ("scope", "effective_date", "cutoff"):
+        row[k] = source[k]
 
 
 def matches(role, row):
     q = row["quantity"]
+    classified = row.get("kind")
+    if classified and (q.startswith("el_") or q in ("ndpr", "magnet_reo", "hree_dytb", "mreo_ppm")):
+        q = classified
     species = row["species"]
     if role in {*MAGNET, *OXIDES}:
         form = "oxide_mass" if role in MAGNET else "element_mass"
         return species == role and q in (role, form, f"{role}_equivalent")
+    if role.split("_")[0] in GROUPS:
+        prefix = role.split("_")[0]
+        group = (species or row["basis"] or "").replace(" ", "")
+        exact = set(group.split("+")) == set(GROUPS[prefix])
+        return role == q and (exact or (prefix == "magnet" and group == "PrNdDyTb_REO"))
+    if role == "oxide_share":
+        return q == role and species in KNOWN_OXIDE_SPECIES
     if role == "ore_mass":
         return q in ("ore_mass", "ore_mt", "ore_tonnage", "inf_ore_mt", "mi_ore_mt")
     if role == "oxide_grade":
@@ -137,6 +214,30 @@ def missing_inputs(db, formula, ids=(), *, version="1"):
     return roles
 
 
+def _witnessed(row, witness, meta):
+    """Accept only exact, witnessed Decimal conversions, not magnitude guesses."""
+    number = re.escape(row["value"].replace(",", ""))
+    conversion = meta.get("unit_conversion") or {}
+    if conversion.get("method") == UNIT_POLICY:
+        exponent = exact_unit_exponent(conversion["from"], row["unit"])
+        if conversion.get("to") != row["unit"] or conversion.get("power_of_ten") != exponent:
+            return False
+        native = reported_interval(row["value"])[0].scaleb(-exponent)
+        return any(reported_interval(x)[0] == native for x in re.findall(r"(?<![.\d])\d+(?:\.\d+)?(?![.\d])", witness))
+    if re.search(r"(?<![.\d])" + number + r"(?![.\d])", witness):
+        return True
+    check = meta.get("value_check") or {}
+    if check.get("status") == "PASS" and matches("ore_mass", row):
+        for raw in check.get("operands", []):
+            if raw.get("raw_unit") in ("t", "kt", "Mt"):
+                x = raw["raw_value"].replace(",", "")
+                exponent = exact_unit_exponent(raw["raw_unit"], row["unit"])
+                if (re.search(r"(?<![.\d])" + re.escape(x) + r"(?![.\d])", witness)
+                        and reported_interval(x)[0].scaleb(exponent) == reported_interval(row["value"])[0]):
+                    return True
+    return False
+
+
 def evidence_ok(row):
     layers = [json.loads(row[k] or "{}") for k in ("metadata", "evidence")]
     for details in layers:
@@ -150,8 +251,7 @@ def evidence_ok(row):
         raise ValueError("unbound observation")
     elif row["status"] == "candidate":
         witness = row["quote"].replace(",", "")
-        number = re.escape(row["value"].replace(",", ""))
-        if not re.search(r"(?<![.\d])" + number + r"(?![.\d])", witness):
+        if not _witnessed(row, witness, meta):
             raise ValueError("candidate number not witnessed in source")
     return meta
 
@@ -161,6 +261,16 @@ def source_versions(rows, evidence):
     for meta in evidence:
         sources.update(meta.get("upstream_sources", []))
     return sorted(sources)
+
+
+def row_identity(r, evidence):
+    """A physical table row can be quoted as separate cells."""
+    if r["status"] == "experimental":
+        return evidence.get("native_row")
+    line = re.search(r"\bline (\d+)\b", r["locator"] or "")
+    if line and r["page"]:
+        return [r["sha256"], r["page"], line[1]]
+    return [r["sha256"], r["page"], " ".join((r["quote"] or "").split())]
 
 
 def context(rows, formula):
@@ -175,8 +285,17 @@ def context(rows, formula):
     if not rows[0]["cutoff"] or not rows[0]["effective_date"]:
         if len(source_versions(rows, evidence)) > 1:
             raise ValueError("cross-document calculation requires cutoff and date")
-        if len({(r["page"], r["quote"]) for r in rows}) > 1:
+        identities = [row_identity(r, m) for r, m in zip(rows, evidence)]
+        same_quote = rows[0]["quote"] and len({(r["page"], r["quote"]) for r in rows}) == 1
+        if not same_quote and (not identities[0] or any(x != identities[0] for x in identities)):
             raise ValueError("different rows require explicit cutoff and date")
+    if formula.endswith("_from_share"):
+        prefix = formula.split("_")[0]
+        components = GROUPS.get(prefix, (rows[1]["species"],))
+        if not set(components) <= set(evidence[0].get("members", [])):
+            raise ValueError("TREO speciation not established")
+        if rows[1]["material"] not in ("REPORTED_TREO", "TREO") or rows[1]["unit"] not in ("% of TREO", "%"):
+            raise ValueError("share not bound to TREO")
     if formula in ("balance", "recoverable_reo", "annual_supply"):
         for field in ("process_id", "feed_id", "endpoint", "period", "mass_basis"):
             if not evidence[0].get(field) or any(x.get(field) != evidence[0][field] for x in evidence):
@@ -194,12 +313,16 @@ def context(rows, formula):
     return evidence
 
 
-def amount(row, target):
-    unit = row["unit"]
+def _scale(unit, target):
     if target == "kt/yr":
-        unit = {"tpa": "t", "t/yr": "t", "ktpa": "kt", "kt/yr": "kt", "Mt/yr": "Mt"}.get(unit)
+        unit = {"tpa": "t", "t/yr": "t", "ktpa": "kt", "kt/yr": "kt", "Mt/yr": "Mt",
+                "Mtpa": "Mt", "kg/yr": "kg", "tonnes per annum": "t", "tonnes per year": "t"}.get(unit)
         target = "kt"
-    factor = Decimal(10) ** exact_unit_exponent(unit, target)
+    return Decimal(10) ** exact_unit_exponent(unit, target)
+
+
+def amount(row, target):
+    factor = _scale(row["unit"], target)
     if row["low"] is not None:
         return Amount(*(Decimal(row[k]) for k in ("value", "low", "high"))).scaled(factor)
     printed = Amount(*reported_interval(row["value"]))
@@ -248,6 +371,15 @@ def products(formula, inputs):
 
 def evaluate(formula, rows):
     a = rows[0]
+    if formula.endswith(("_from_grade", "_from_share")):
+        prefix = formula.split("_")[0]
+        if formula.endswith("_from_grade") and (a["material"] != "WHOLE_ORE" or rows[1]["material"] != a["material"]):
+            raise ValueError("grade not relative to whole ore")
+        species = "+".join(GROUPS[prefix]) if prefix in GROUPS else rows[1]["species"]
+        component = rows[1]
+        if formula.endswith("_from_share"):
+            component = dict(component, unit="%")
+        return amount(a, "kt") * fraction(component), species
     if formula in PAIRS:
         source, target = PAIRS[formula]
         return amount(a, "kt") * Amount(*stoichiometric_interval(source, target)), target
@@ -279,20 +411,56 @@ def evaluate(formula, rows):
     return products(formula, rows)
 
 
-def calculate(db, formula, ids, *, version="1"):
-    from .research_graph import fact, insert, key, edge
-    ids = tuple(ids)
+def _denominator_proof(db, row):
+    """Inherit only a witnessed chemical definition, never a decision score."""
+    proof = db.execute("SELECT definition FROM flow_chemistry WHERE grade_id=?", (row["id"],)).fetchone()
+    return json.loads(proof[0]) if proof else {}
+
+
+def preflight(db, formula, ids, *, version="1"):
+    """Validate roles, context, chemistry, units and intervals before any write."""
     spec = definition(formula, version)
     missing = missing_inputs(db, formula, ids, version=version)
     if missing:
         return {"missing": missing, "formula_id": formula}
-    rows = [lookup(db, fid) for fid in ids]
+    rows = [lookup(db, fid, resolve=True) for fid in ids]
     if not all(matches(role, r) for role, r in zip(spec["requirements"], rows, strict=True)):
         raise ValueError("inputs must follow the registered role order")
+    if formula == "magnet_share" or formula.endswith("_from_share"):
+        denominator = rows[-1] if formula == "magnet_share" else rows[0]
+        proof = _denominator_proof(db, denominator)
+        if proof:
+            meta = json.loads(denominator["metadata"])
+            meta.setdefault("members", proof["chemical_species"])
+            denominator["metadata"] = json.dumps(meta)
     evidence = context(rows, formula)
     with localcontext() as arithmetic:
         arithmetic.prec = 70
         result, species = evaluate(formula, rows)
+    return dict(spec=spec, rows=rows, evidence=evidence, result=result, species=species)
+
+
+def conversion(role, unit, formula):
+    """Expose the actual coefficient applied before arithmetic."""
+    if role.endswith(("_grade", "_share")) or role in {"recovery", "mineral_fraction"}:
+        if formula == "reo_per_tonne":
+            return {"unit": "kg/t", "factor": str(_scale(unit, "kg/t"))}
+        source = "%" if role.endswith("_share") and unit == "% of TREO" else unit
+        return {"unit": "mass fraction", "factor": str(_scale(source, "%") / 100)}
+    target = "kt/yr" if role == "annual_feed" else "kt"
+    if formula == "hm_mass":
+        target = "Mt"
+    return {"unit": target, "factor": str(_scale(unit, target))}
+
+
+def calculate(db, formula, ids, *, version="1"):
+    from .research_graph import fact, insert, key, edge
+    ids = tuple(ids)
+    check = preflight(db, formula, ids, version=version)
+    if "missing" in check:
+        return check
+    spec, rows, evidence = check["spec"], check["rows"], check["evidence"]
+    result, species = check["result"], check["species"]
     value, low, high = result.serial()
     primary = rows[0]
     ident = key("flow", formula, version, ids)
@@ -300,6 +468,22 @@ def calculate(db, formula, ids, *, version="1"):
     metadata = dict(formula=formula, version=version, input_units=[r["unit"] for r in rows],
                     upstream_sources=source_versions(rows, evidence), target_material=target,
                     materials=[r["material"] for r in rows], uncertainty="printed intervals", members=species.split("+"))
+    if formula not in ("hm_mass", "carrier_mass"):
+        metadata["unit_policy"] = UNIT_POLICY
+        metadata["conversions"] = [conversion(role, r["unit"], formula)
+                                   for role, r in zip(spec["requirements"], rows, strict=True)]
+        if formula in PAIRS:
+            metadata["stoichiometry"] = [str(x) for x in stoichiometric_interval(*PAIRS[formula])]
+        metadata["scope_bindings"] = {r["id"]: r["scope_binding"] for r in rows if r.get("scope_binding")}
+        metadata["approximate"] = any(r.get("approximate") or m.get("approximate") for r, m in zip(rows, evidence))
+        native = [row_identity(r, m) for r, m in zip(rows, evidence)]
+        if native[0] and all(x == native[0] for x in native):
+            metadata["native_row"] = native[0]
+        if formula == "contained_treo":
+            proof = _denominator_proof(db, rows[1])
+            if proof:
+                metadata["definition"] = proof
+            metadata["members"] = evidence[1].get("members") or proof.get("chemical_species", [])
     for k in ("process_id", "feed_id", "endpoint", "period", "mass_basis"):
         if evidence[0].get(k):
             metadata[k] = evidence[0][k]
@@ -325,6 +509,6 @@ def verify_flows(db, cas):
     return verify_assemblages(db, cas, calculate, lookup, missing_inputs)
 
 
-def masked_replay(db):
+def masked_replay(db, cas=None):
     from .transformation_controls import replay
-    return replay(db)
+    return replay(db, cas)

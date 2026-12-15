@@ -2,7 +2,7 @@
 
 ## 使用邊界
 
-由同一個 `Store` 管理一個研究檔案。CAS 保存不可變的原件與取得收據，路徑以 CAS 根目錄為基準。SQLite 4 版結構保存版本、錨點、事件、觀測、准入、血緣及研究結果。既有正式契約仍由 Store 驗證。研究者決定與固定公式規則是版本化設定。網站、特徵及報表均可重建。請在儲存庫根目錄執行下列命令。
+由同一個 `Store` 管理一個研究檔案。CAS 保存不可變的原件與取得收據，路徑以 CAS 根目錄為基準。SQLite 5 版結構保存版本、錨點、事件、觀測、准入、血緣及研究結果。既有正式契約仍由 Store 驗證。研究者決定與固定公式規則是版本化設定。網站、特徵及報表均可重建。請在儲存庫根目錄執行下列命令。
 
 正式發布仍需原有授權和全部發布條件。此處產生的 SQLite 與網站供私人研究，可能含授權受限資訊。請勿提交資料庫、原件、密鑰、私人快照或將其複製到 Pages。
 
@@ -26,6 +26,29 @@ python -B -m au_ree_v3 research check --database "$DB"
 
 清冊 SHA-256 為 `e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f`。遷移會核對每份 PDF 和取得收據、重新擷取正式原件、驗證 153 條關係、還原原始候選內容後逐位比對。建立結構和批次匯入各有交易。任一資料衝突即回滾該批次，修正輸入後可原樣重跑。舊資料庫須先使用 SQLite 備份 API 保存原始版本。Store 在開啟時自動升版，拒絕異質檔案、未支援版本和同名異構資料表。
 
+## 固定比較與 4 → 5 升級
+
+保留關閉且完成 WAL checkpoint 的舊版資料庫，`REF` 指向這份唯讀副本。工作資料庫用 SQLite backup 複製，或完成上面的一次性匯入。兩者的歷史特徵版本數可不同。不要將原版當作工作檔。交易失敗會回滾，若須整體還原，請重新從唯讀備份建立新的工作檔。參照指紋不符、缺筆或變更原有事實會中止建置。以真實 R365 檔案執行時加入以下參數。
+
+```bash
+reference=(--reference "$REF" --reference-sha256 6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145)
+python -m au_ree_v3 research build --database "$WORK/research.sqlite" --cas "$ROOT/cas" "${reference[@]}"
+python -m au_ree_v3 research coverage --database "$WORK/research.sqlite" --cohort fixed --model R1 S1
+python -m au_ree_v3 research coverage --database "$WORK/research.sqlite" --dimension comparability --label R1
+```
+
+`fixed`、`additional`、`all` 分別取固定、新增或全部專案。未釘選時，固定母體為空且比率為 null。歷史觀測由 ID 與全列雜湊核對。歷史指標先按當前量別重驗，`previous` 只計歷史路由與物理意義相符的成員。`numerator` 包含相容量別的候選和實驗結果，`complete` 另要求必要語境，正式資格另查決策矩陣。分子以專案及指標去重。語義與來源按事實 ID 計。推導按現有可執行的估算脈絡與公式計，缺件明細查 `flow_applicability.missing`。舊執行數只計在當前配對下已有全部結果的組合。截日以 `as_of` 保存，執行時間在收據，避免實時時鐘改寫重播指紋。
+
+```sql
+SELECT project_id, indicator, state, required, available, evidence, downstream
+FROM goal_status WHERE previous_task IS NOT NULL ORDER BY priority, project_id;
+SELECT kind, unit, complete, reason, count(*) FROM fact_semantic GROUP BY 1,2,3,4;
+SELECT formula_id, reason, sum(eligible) FROM flow_applicability GROUP BY 1,2;
+SELECT project_id, code, state, reason FROM decision_matrix WHERE state <> 'COMPARABLE';
+```
+
+指標重算只取當前輸入的有效推導。每個實驗值由 `flow_input` 反查原始事實，保留精度區間及來源版本。僅限雙方均有來源定位、估算相同且核准特定用途的重述關係才可跨文件代入。名稱或引用關聯皆不授予合併資格。
+
 ## 日常操作
 
 ```bash
@@ -46,7 +69,7 @@ python -B -m au_ree_v3 research site --database "$DB" --out "$WORK/private-previ
 
 僅在原件具有版本證據時提供 `--published-at` 和 `--acquired-at`。可限制物理頁 `--pages 2 3` 或加 `--ocr-model` 指向固定的 traineddata。CSV 使用 `--dataset csv`，可包含尚無研究指標的任意標頭及括號單位。政府 WFS 使用 `--dataset VIC_MINSITE` 或 `NSW_METINDEX` 並提供 `--identity`。新讀取器以 `document_intake.Reading` 表達值與定位，依 SHA 核驗後在同一交易寫入。僅路由命中時保留文件主體，不計入專案指標、空間位置或訓練。
 
-建置會按目前內容重建查詢用的指標、分群、特徵與矩陣。指定 `--cas` 另驗算六案礦砂原報，日常重建可省略。無 `--release-id` 時，有已遷移快照的資料庫重現凍結研究，空庫不產生排名。新研究請明確傳入 `--release-id` 及已在同一 Store 按原有科學規則核准的 ResearchRelease。候選、衝突、模型、實驗計算均沒有選值資格。凍結數字重現也不授予新版本資格。
+建置會按目前內容重建查詢用的指標、分群、特徵與矩陣。指定 `--cas` 會重讀同版表頭、原報分類列、六案礦砂與成分、複查來源 SHA。日常重建可使用庫內既有證據。無 `--release-id` 時，有已遷移快照的資料庫重現凍結研究，空庫不產生排名。新研究請明確傳入 `--release-id` 及已在同一 Store 按原有科學規則核准的 ResearchRelease。候選、衝突、模型、實驗計算均沒有選值資格。凍結數字重現也不授予新版本資格。
 
 ## 查詢與維護
 
@@ -68,8 +91,8 @@ python -B -m au_ree_v3 research site --database "$DB" --out "$WORK/private-previ
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-python -B tools/verify_sqlite_study.py "${inputs[@]}" --out "$WORK/a" --train
-python -B tools/verify_sqlite_study.py "${inputs[@]}" --out "$WORK/b" --train --repeat
+python -B tools/verify_sqlite_study.py "${inputs[@]}" "${reference[@]}" --out "$WORK/a" --train
+python -B tools/verify_sqlite_study.py "${inputs[@]}" "${reference[@]}" --out "$WORK/b" --train --repeat
 python -B - "$WORK" <<'PY'
 from pathlib import Path
 import sys, json

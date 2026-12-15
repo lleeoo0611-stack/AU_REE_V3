@@ -24,7 +24,7 @@
   <main>
     <div class="heading">
       <div><div id="kicker"></div><h1 id="title"></h1></div>
-      <div class="actions"><button id="csv">匯出篩選 CSV</button><button id="excel">全部觀測 Excel</button></div>
+      <div class="actions"><button id="csv">匯出篩選 CSV</button><button id="excel">全部研究 Excel</button></div>
     </div>
     <section id="metrics" aria-label="資料庫摘要"></section>
     <section class="panel" aria-label="研究查詢">
@@ -33,8 +33,17 @@
         <label><span>分群</span><select id="dimension"></select></label>
         <label><span>群組</span><select id="group"></select></label>
         <label><span>資料資格</span><select id="status"></select></label>
-        <label><span>單位</span><select id="units"><option value="raw">原報單位</option><option value="base">換算 t、ppm</option></select></label>
+        <label><span>單位</span><select id="units"><option value="raw">原報單位</option><option value="base">換算 t、ppm</option><option value="standard">量別標準單位</option></select></label>
         <button id="reset">清除</button>
+      </div>
+      <div id="audit-tools" hidden>
+        <label>查閱內容 <select id="audit-mode">
+          <option value="coverage">全庫覆蓋率</option><option value="goals">指標覆蓋率</option>
+          <option value="cases">逐案需求與增減</option><option value="tasks">研究任務分布</option>
+          <option value="eligibility">模型參與資格</option><option value="review">衝突與證據</option>
+          <option value="predictions">模型建議</option>
+        </select></label>
+        <span id="audit-hint"></span>
       </div>
       <div id="visual"></div>
       <div class="bar"><div><strong id="result" aria-live="polite"></strong><p id="notice"></p></div>

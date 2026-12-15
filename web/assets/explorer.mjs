@@ -58,6 +58,8 @@ const neighbours = id => byEdge.get(id) || [];
 
 // Exact powers of ten only. Never reinterpret a chemical species or a denominator.
 function reading(f) {
+  if ($("#units").value === "standard" && f.standard_value!=null)
+    return [(f.qualifier?f.qualifier+" ":f.approximate?"≈ ":"")+f.standard_value, f.standard_unit];
   const shift = new Map([["kt",[3,"t"]],["Mt",[6,"t"]],["%",[4,"ppm"]]]);
   const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(f.value);
   if ($("#units").value !== "base" || !match || !shift.has(f.unit)) return [f.value, f.unit];
@@ -122,6 +124,12 @@ function showProject(id) {
   for (const edge of neighbours(id)) if (edge.subject_id===id && edge.relation==="HAS_ESTIMATE") history.add(edge.object_id);
   box.append(el("h3","估算與聲明 · "+history.size));
   for (const s of history) box.append(button(name(s),()=>showNode(s)));
+  const tasks = db.coverage?.projects.filter(t=>t.project_id===id)||[];
+  if (tasks.length) box.append(el("h3","研究指標與必要缺件"));
+  for (const t of tasks) box.append(button(join([t.indicator,t.state,t.reason]),()=>explainGoal(t)));
+  const matrix = db.matrix.filter(m=>m.project_id===id);
+  if (matrix.length) box.append(el("h3","模型參與資格"));
+  for (const m of matrix) box.append(el("p",join([m.code,m.state,m.reason])));
   listFacts(box,"全部觀測 · "+all.length,all);
   addEdges(box,id);
 }
@@ -129,7 +137,10 @@ function showFact(f) {
   const formula = db.formulas.filter(r=>r.fact_id===f.id);
   const op = formula[0];
   const box = details(f.quantity,{"專案":button(name(f.project_id),()=>showProject(f.project_id)),
-    "資料資格":pill(f.status),"原始值":f.value,"原始單位":f.unit,"標準化":join([f.normalized_value,f.normalized_unit]),"來源類別":f.origin,"SHA-256":f.sha256,
+    "資料資格":pill(f.status),"原始值":f.value,"原始單位":f.unit,"原始正規化":join([f.normalized_value,f.normalized_unit]),
+    "物理量":f.kind,"標準化":join([f.qualifier||(f.approximate?"≈":""),f.standard_value,f.standard_unit]),
+    "分子":f.numerator,"分母":f.denominator,"情境":f.scenario,"語義判定":f.semantic_reason,"判定版本":f.rule,
+    "換算係數":f.factor,"標準量區間":join([f.low,f.high]),"來源類別":f.origin,"SHA-256":f.sha256,
     "原件頁碼":f.page,"表格或位置":f.locator,"公告日":f.published_at,"生效日":f.effective_date,
     "估算或聲明":f.statement_id,"範圍":f.scope,"資源分類":f.category,"截止品位":f.cutoff,
     "材料":f.material,"基準":f.basis,"化學物種":f.species,"原報精度":f.precision,"不確定性":f.uncertainty,
@@ -161,7 +172,8 @@ function record(pid, cells, open, status, extra="") {
 function observation(f) {
   const [value,unit] = reading(f);
   return record(f.project_id,{"專案":name(f.project_id),"觀測":f.quantity,"讀值":value,"單位":unit,
-    "資料資格":labels[f.status],"資源分類":f.category,"材料":f.material,"基準":f.basis,
+    "資料資格":labels[f.status],"物理量":f.kind,"分母":f.denominator,
+    "語義判定":f.semantic_reason,"情境":f.scenario,"資源分類":f.category,"材料":f.material,"基準":f.basis,
     "生效日":f.effective_date,"聲明":f.statement_id,"範圍":f.scope,"來源 SHA":f.sha256,"頁碼":f.page},
     ()=>showFact(f),f.status,f.id);
 }
@@ -196,13 +208,108 @@ function flowRow(c) {
     listFacts(box,"材料及輸入",projectFacts(c.project_id).filter(f=>f.statement_id===c.statement_id));
   });
 }
+const percent = x=>x==null?"無法計算":(x*100).toFixed(2)+"%";
+const qualifications = item=>join((item.status||[]).map(s=>labels[s]||s));
+const availableIn = (pid, dimension, label)=>(byGroup.get(pid)||[]).some(g=>
+    g.dimension===dimension && (!label||label===g.label));
+function explainGoal(row) {
+  const cards = [...new Set([...row.facts,...row.evidence])].map(id=>byId.get(id)).filter(Boolean);
+  const box = details(name(row.project_id)+" · "+row.indicator,{
+    "專案":button(name(row.project_id),()=>showProject(row.project_id)),
+    "狀態":row.state,"判斷原因":row.reason,"必要量別":join(row.required),"可用輸入":join(row.available),
+    "缺少":join(row.required.filter(role=>!row.available.includes(role))),"公式":row.formula,
+    "下游":join(row.downstream),"基準同口徑命中":row.previous?"是":"否","量別符合":row.present?"是":"否",
+    "語義完整":row.complete?"是":"否","觀測資格":qualifications(row),
+    "沿用既有觀測":row.existing_inputs?"是":"否","尚待處理":row.pending?"是":"否"});
+  listFacts(box,"觀測與血緣",cards);
+  if (!cards.length) box.append(el("small","這個指標尚無可列出的來源觀測。"));
+}
+function goalRow(row) {
+  const missing = row.required.filter(role=>!row.available.includes(role));
+  return record(row.project_id,{"專案":name(row.project_id),"研究指標":row.indicator,"狀態":row.state,
+    "量別符合":Number(row.present),"語義完整":Number(!!row.complete),"觀測資格":qualifications(row),
+    "原因":row.reason,"待補量別":join(missing),"基準同口徑":Number(row.previous),"沿用既有觀測":Number(!!row.existing_inputs),
+    "已取得":join(row.available),"下游指標":join(row.downstream),"計算":row.formula,"觀測編號":join(row.facts)},
+    ()=>explainGoal(row));
+}
+function auditRows() {
+  const mode = $("#audit-mode").value;
+  if (mode==="cases") return db.coverage.projects.map(goalRow);
+  if (mode==="predictions") return db.predictions.map(p=>record(p.project_id,{"專案":name(p.project_id),
+    "僅供複核":p.label,"模型版本":p.version,"觀測編號":p.fact_id,"模型編號":p.model_id,"特徵組":p.set_id},
+    ()=>showFact(byId.get(p.fact_id)),"model"));
+  if (mode==="tasks") return Object.entries(db.coverage.tasks).map(([key,count])=>
+    record(null,{"任務狀態":key,"數量":count},()=>{
+      const box = details(key,{"任務數":count});
+      for (const row of db.coverage.projects.filter(r=>r.prior_task && r.state===key))
+        box.append(button(name(row.project_id)+" · "+row.indicator,()=>explainGoal(row)));
+    }));
+  if (mode==="eligibility") return db.matrix.map(r=>record(r.project_id,{
+    "專案":name(r.project_id),"準則":r.code,"可比較性":r.state,"排除原因":r.reason,"值":r.value,
+    "單位":r.unit,"效用":r.utility,"版本":r.version},()=>{
+    const box = details(name(r.project_id)+" · "+r.code,{"判定":r.state,"原因":r.reason,"版本":r.version});
+    const inputs = db.inputs.filter(i=>i.project_id===r.project_id && i.code===r.code);
+    listFacts(box,"正式依據",inputs.map(i=>byId.get(i.fact_id)).filter(Boolean));
+    box.append(button("全部觀測",()=>showProject(r.project_id)));
+  }));
+  const isGoal = mode==="goals";
+  const dim = $("#dimension").value, label = $("#group").value;
+  const subset = isGoal && dim && label;
+  const selected = subset?db.coverage.groups.filter(r=>r.dimension===dim && r.label===label):
+    isGoal?db.coverage.indicators:db.coverage.metrics;
+  return selected.map(r=>{
+    const cells = {"指標":r.code,"覆蓋率":percent(r.rate),"分子":r.numerator,"分母":r.denominator,
+      ...(isGoal?{"語義完整":r.complete,"分群":subset?dim:"全體","群組":subset?label:"全體"}:{}),
+      "未知":r.unknown,"不適用":r.not_applicable,"淨增":r.net,"新增":r.added,"撤回":r.withdrawn,"修正":r.corrected,
+      "基準同口徑":r.previous,"既有重用":r.reused,"新觀測支援":r.new_evidence,"規則":r.rule,"定義":r.definition,"證據要求":r.evidence};
+    return record(null,cells,()=>{
+      const box = details(r.code,cells);
+      for (const [reason,count] of Object.entries(r.exclusions||{}))
+        box.append(el("p",reason+" · "+count));
+      if (isGoal) {
+        box.append(el("h3","逐案證據與待補量別"));
+        for (const item of db.coverage.projects.filter(a=>a.indicator===r.code &&
+            (!subset || availableIn(a.project_id,dim,label))))
+          box.append(button(join([name(item.project_id),qualifications(item),item.state,item.reason]),()=>explainGoal(item)));
+      } else if (["semantics","traceability"].includes(r.code)) {
+        const members = new Set(r.members);
+        const facts = db.facts.filter(f=>members.has(f.id));
+        listFacts(box,"符合條件的觀測",facts);
+      } else if (r.code==="derivation") {
+        for (const item of db.coverage.paths)
+          listFacts(box,name(item.project_id)+" · "+item.formula,item.outputs.map(id=>byId.get(id)).filter(Boolean));
+      } else {
+        box.append(el("h3","專案資格與原始觀測"));
+        for (const p of db.projects.filter(p=>db.coverage.population.includes(p.id)))
+          box.append(button((r.members.includes(p.id)?"符合 · ":"未計入 · ")+p.name,()=>showProject(p.id)));
+      }
+    });
+  });
+}
+function configureAudit() {
+  const active = state.tab==="quality" && db.coverage;
+  const mode = $("#audit-mode").value;
+  const global = active && ["coverage","tasks"].includes(mode);
+  $("#audit-tools").hidden = !active;
+  $("#dimension").disabled = !!global || !db.groups.length;
+  $("#group").disabled = !!global || !$("#dimension").value;
+  $("#status").disabled = !!(active ? mode!=="review" : ["mcda","flows"].includes(state.tab));
+  $("#audit-hint").textContent = global?"依研究母體計算。點選項目查核分母及逐案證據。":
+    mode==="predictions"?"模型預測僅供複核，不參與選值或排名。":
+    mode==="goals"?"分子含量別符合的候選與試算，正式資格另以模型准入為準。選定分群與群組後顯示該群分母。":
+    "依分群、專案或缺失原因篩選。基準值經相同物理量規則重算。";
+}
 function rows() {
+  if (state.tab==="quality" && db.coverage && $("#audit-mode").value!=="review") return auditRows();
   switch (state.tab) {
     case "projects": return projectRows();
     case "resources": return db.facts.filter(f=>/treo|ore_mt|tonnage|mre_|resource|estimate|reserve|cutoff|grade/i.test(f.quantity)).map(observation);
     case "minerals": return db.facts.filter(f=>f.species || /^el_|mineral|oxide|ndpr|dytb|magnet|hree|composition/i.test(f.quantity)).map(observation);
     case "evidence": return db.facts.map(observation);
-    case "flows": return db.checks.map(flowRow);
+    case "flows": return db.checks.map(flowRow).concat(db.facts.filter(f=>db.formulas.some(op=>op.fact_id===f.id))
+      .map(f=>record(f.project_id,{"專案":name(f.project_id),"公式":db.formulas.find(op=>op.fact_id===f.id).formula_id,
+        "已取得":labels[f.status],"缺少":null,"試算結果":join([f.quantity,f.value,f.unit]),"衝突":null,"聲明":f.statement_id},
+        ()=>showFact(f),f.status)));
     case "graph": return db.edges.map(edgeRow);
     case "gis": return db.points.map(pointRow);
     case "mcda": return db.ranks.map(r=>record(r.project_id,{"專案":name(r.project_id),"比較群組":r.panel,
@@ -338,7 +445,8 @@ function apply(reset=false) {
   if (reset) columns(Object.keys(all[0]?.cells||{}));
   state.page = 0;
   state.matched = all.filter(r=>{
-    if (dim && !(byGroup.get(r.pid)||[]).some(g=>g.dimension===dim && (!match||match===g.label))) return false;
+    const summary = state.tab==="quality" && db.coverage && $("#audit-mode").value==="goals";
+    if (!summary && !$("#dimension").disabled && dim && !availableIn(r.pid,dim,match)) return false;
     if (state.tab!=="projects" && !statusOK(r)) return false;
     return !term || [r.pid,r.extra,...Object.values(r.cells)].join(" ").toLowerCase().includes(term);
   });
@@ -358,7 +466,7 @@ function selectTab(tab) {
     if (btn.dataset.tab===tab) btn.setAttribute("aria-current","page");
     else btn.removeAttribute("aria-current");
   }
-  $("#status").disabled = ["mcda","flows"].includes(tab);
+  configureAudit();
   $("#units").disabled = !["resources","minerals","evidence"].includes(tab);
   $("#status").value = "";
   $("#search").value = "";
@@ -406,6 +514,7 @@ function controls() {
     apply();
   };
   for (const selector of ["#group","#status","#units"]) $(selector).onchange = ()=>apply();
+  $("#audit-mode").onchange = ()=>selectTab("quality");
   $("#search").oninput = ()=>apply();
   $("#reset").onclick = ()=>{
     $("#dimension").value = "";

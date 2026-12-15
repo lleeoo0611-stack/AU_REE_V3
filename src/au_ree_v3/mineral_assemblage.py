@@ -140,3 +140,75 @@ def verify_assemblages(db, cas, calculate, lookup, missing_inputs):
                 continue
             results.append(dict(project=name, **check(db, ore, file.read_bytes(), calculate, missing_inputs)))
     return results
+
+
+def composition_rows(previous, page, resource_scope):
+    """Join an explicit forward reference to a normalized oxide distribution.
+
+    This is a distribution within oxides, not an assay of oxide mass in HM.
+    It has no resource classification even when the adjacent page has one.
+    """
+    from .normalization import KNOWN_OXIDE_SPECIES
+    scope = re.fullmatch(r"Table \d+: (.+?) Mineral Resource Estimate\.?", resource_scope, re.I)
+    header = re.match(r"\s*(Table (\d+): Ratio of rare earth oxide elements contained in the "
+                      r"monazite and xenotime\.)\s+Rare earth oxide\s+Oxide %", page, re.I)
+    if not header or not scope:
+        return []
+    prior = " ".join(previous.split())
+    name = re.escape(scope[1])
+    ref = re.search(rf"For {name} the ratio of monazite to xenotime is .{{1,96}}?based on .+?composite "
+                    rf"samples\. The ratio of rare earth elements contained in the rare earth bearing "
+                    rf"minerals monazite and xenotime is presented in Table {header[2]} below\.", prior, re.I)
+    if not ref:
+        return []
+    data = re.search(r"(?m)^\s*Total\s+100%\s*$", page[header.end():])
+    if not data:
+        return []
+    body = page[header.end():header.end()+data.start()]
+    pairs = []
+    pattern = r"([A-Za-z]+)\s+(?:\((\w+)\)\s+(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s+\((\w+)\))"
+    for hit in re.finditer(pattern, body):
+        species, value = hit[2] or hit[5], hit[3] or hit[4]
+        if species not in KNOWN_OXIDE_SPECIES:
+            return []
+        line = page.count("\n", 0, header.end()+hit.start()) + 1
+        pairs.append((species, value, line, hit[0], header[1], ref[0]))
+    if not pairs or len(set(x[0] for x in pairs)) != len(pairs):
+        return []
+    if re.sub(pattern, "", body).replace("For personal use only", "").strip():
+        return []
+    bounds = [reported_interval(x[1]) for x in pairs]
+    if sum(x[1] for x in bounds) <= 100 <= sum(x[2] for x in bounds):
+        return pairs
+    return []
+
+
+def relative_assemblages(db, cas):
+    """Resolve scoped, same-version carrier distributions with an explicit total."""
+    sql = """SELECT c.project_id,c.statement_id,f.scope,a.sha256 FROM flow_check c
+             JOIN fact f ON f.id=c.available->>'$.ore_mass'
+             JOIN evidence_anchor a ON a.id=c.anchor_id WHERE c.conflicts='[]'
+               AND EXISTS(SELECT 1 FROM document_provenance p WHERE p.sha256=a.sha256
+                 AND p.project_id=c.project_id AND p.temporal_status='ELIGIBLE')
+             ORDER BY c.project_id,c.statement_id"""
+    saved = []
+    for pid, statement, scope, sha in db.execute(sql):
+        if not re.fullmatch(r"Table \d+: (.+?) Mineral Resource Estimate\.?", scope, re.I):
+            continue
+        path = Path(cas) / "objects" / sha
+        if not path.is_file():
+            continue
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError("composition CAS digest mismatch")
+        pages = pdf_pages(raw, None)
+        for index in range(1, len(pages)):
+            for species, value, line, quote, title, ref in composition_rows(pages[index-1], pages[index], scope):
+                proof = dict(header=title, reference_page=index, reference=ref, total="100%",
+                             unit="%", derivation_eligible=False, rule="relative-assemblage-v1")
+                evidence = anchor(db, sha, index+1, f"{title} line {line}", quote, proof)
+                saved.append(fact(db, pid, "oxide_composition", value, numeric_value=value, unit="%",
+                    species=species, basis=species, material="OXIDE_DISTRIBUTION_IN_MONAZITE_XENOTIME",
+                    statement_id=statement, scope=scope, category="MINERAL_COMPOSITE",
+                    origin="relative mineral assemblage", anchor_id=evidence))
+    return saved

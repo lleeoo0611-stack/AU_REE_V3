@@ -18,7 +18,15 @@ function sample() {
   const edge = {subject_id:"A",object_id:"s",relation:"HAS_ESTIMATE",status:"candidate",eligible:false,version:"1"};
   const r = {project_id:"A",panel:"R1+S1",scenario:"base",method:"saw",score:.6,rank:1};
   const schema = "research-browser-v1", mode = "local-review-only";
-  const data = buf({schema,mode,projects,nodes:[...projects,{id:"s",name:"First estimate"}],documents:1,
+  const metric = {code:"formal",definition:"scientific records",rule:"test",numerator:1,
+    denominator:2,rate:.5,members:["A"],net:1,unknown:1,exclusions:{"no verified observations":1}};
+  const coverage = {metrics:[metric],indicators:[{...metric,code:"ore_mass"}],tasks:{"missing input":1},
+    groups:[{...metric,dimension:"test",label:"example",denominator:1,rate:1,code:"ore_mass"}],
+    population:["A","B"], projects:projects.map(p=>({project_id:p.id,indicator:"ore_mass",
+      state:p.id==="A"?"completed":"missing input",facts:p.id==="A"?["fact"]:[],reason:"test",
+      evidence:[],previous:false,present:p.id==="A",prior_task:p.id==="B"?"prev":null,
+      required:["ore_mass"],available:[],downstream:["contained_treo"],formula:"direct"}))};
+  const data = buf({schema,mode,coverage,predictions:[{project_id:"A",label:"test",fact_id:"fact"}],projects,nodes:[...projects,{id:"s",name:"First estimate"}],documents:1,
     facts:[f,{...f,id:"f2",quantity:"el_test",status:"candidate",value:"<script>bad()</script>"}],
     checksByFact:[],checks:[{available:"{}",outputs:"[]",conflicts:"[]",project_id:"A",statement_id:"s",formula_id:"X",missing:'["grade"]'}],
     groups:[{project_id:"A",dimension:"test",label:"example"}],edges:[edge],ranks:[r],
@@ -124,13 +132,55 @@ async function run(width,height) {
     if (section==="graph") assert.ok(dialog.includes("規則"));
     await close();
   }
+  if (data.coverage) {
+    const select = async key=>{
+      await loc("#audit-mode").selectOption(key);
+      await mayScroll();
+    };
+    const first = data.coverage.metrics[0];
+    const csvReport = (await download("#csv")).toString();
+    assert.ok(csvReport.includes(first.code) && csvReport.includes('"'+first.denominator+'"'));
+    await select("goals");
+    assert.equal(await loc("tbody tr").count(),Math.min(24,data.coverage.indicators.length));
+    assert.ok((await inspect()).includes("逐案證據"));
+    await close();
+    const member = data.coverage.groups.find(x=>x.denominator>0);
+    if (member) {
+      await loc("#dimension").selectOption(member.dimension);
+      await loc("#group").selectOption(member.label);
+      const scope = data.groups.filter(g=>g.dimension===member.dimension && g.label===member.label);
+      assert.equal(member.denominator,new Set(scope.map(g=>g.project_id)).size);
+      assert.equal(Number(await loc("tbody td").nth(3).innerText()),member.denominator);
+      assert.ok((await text("tbody")).includes(member.label));
+      await loc("#reset").click();
+    }
+    await select("cases");
+    await loc("#search").fill(data.projects[0].id);
+    assert.ok((await inspect()).includes("必要量別"));
+    await close();
+    if (Object.keys(data.coverage.tasks).length) {
+      await select("tasks");
+      assert.ok((await inspect()).includes("任務數"));
+      await close();
+    }
+    await select("eligibility");
+    assert.ok((await inspect()).includes("判定"));
+    await close();
+    if (data.predictions.length) {
+      await select("predictions");
+      assert.ok((await inspect()).includes("SHA-256"));
+      await close();
+    }
+    await select("review");
+    assert.ok(await loc("tbody tr").count());
+  }
   assert.deepEqual(errors,[]);
   tamper = true;
   await page.reload();
   await page.getByText(/無法核驗研究快照/).waitFor();
   assert.ok(await loc("#workspace").isHidden());
   await page.close();
-  report.viewports.push({width,height,tabs:9,project_count:data.projects.length,point_count:data.points.length,rank_count:data.ranks.length,
+  report.viewports.push({width,height,tabs:9,coverage:data.coverage?.metrics.length||0,goal_rows:data.coverage?.projects.length||0,project_count:data.projects.length,point_count:data.points.length,rank_count:data.ranks.length,
     candidate_anchor_page:target.page,interactions:"PASS",csv:"PASS",excel:"PASS",tamper:"rejected"});
 }
 try {

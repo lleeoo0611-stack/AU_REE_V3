@@ -137,3 +137,8 @@ circle:hover,circle:focus{stroke:#17363d;stroke-width:3}
  dl{grid-template-columns:82px 1fr}
  .figure svg{width:100%}
 }
+#audit-tools{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:13px 18px;background:#f5f9f8;border-bottom:1px solid var(--line)}
+#audit-tools label{font-weight:600}
+#audit-tools select{margin-left:5px;color:var(--accent)}
+#audit-hint{flex:1 1 200px;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+#detail h3+button{margin-top:6px}

@@ -1,5 +1,7 @@
 """Observation-driven goals and versioned work, independent of presentation dimensions."""
 from collections import defaultdict
+import json
+import re
 
 from .material_flow import CATALOGUE
 from .research_graph import encode, insert, key
@@ -57,19 +59,13 @@ GOALS = {
     "economics": ("Economic measures by currency, period and scenario", ()),
 }
 
-# Import vocabulary only. No grade or mass is inferred from a display position.
-ALIASES = {
-    "ore_mt": "ore_mass", "ore_tonnage": "ore_mass", "mi_ore_mt": "ore_mass", "inf_ore_mt": "ore_mass",
-    "mi_treo_grade": "treo_grade", "inf_treo_grade": "treo_grade", "treo_grade_pct": "treo_grade",
-    "mi_treo_kt": "contained_treo", "inf_treo_kt": "contained_treo", "contained_treo_kt": "contained_treo",
-    "forecast_annual_output": "annual_supply", "process_recovery_pct": "recovery",
-    "npv": "economics", "capex": "economics", "opex": "economics", "irr": "economics",
-}
-DIMENSIONS = {"geological_setting": "geology", "deposit_type": "geology", "mineral": "carrier",
-              "mineral_carrier": "carrier", "development_stage": "maturity", "process": "process",
-              "process_stage": "process"}
-ROUTES = {goal: [CATALOGUE[f][0].split() for f in choices] or [[goal]]
-          for goal, (_, choices) in GOALS.items()}
+DIMENSIONS = {"geological_setting": "geology", "deposit_type": "deposit type", "mineral": "carrier",
+              "mineral_carrier": "carrier", "mineral_mention": "carrier", "development_stage": "maturity",
+              "process": "process", "process_mention": "process", "process_stage": "process",
+              "mining_method": "process", "mre_status": "estimate maturity", "product": "product",
+              "occurrence": "occurrence", "mineral_host": "occurrence"}
+ROUTES = {goal: [name for name, (_, _, output, _) in CATALOGUE.items() if output==goal]
+          for goal in GOALS}
 
 
 def _dependents(role):
@@ -77,61 +73,131 @@ def _dependents(role):
     frontier = [role]
     while frontier:
         item = frontier.pop()
-        for name, routes in ROUTES.items():
-            if name != role and name not in found and any(item in route for route in routes):
-                found.add(name)
-                frontier.append(name)
-    return sorted(found)
+        for requirements, _, output, _ in CATALOGUE.values():
+            if output != role and output not in found and item in requirements.split():
+                found.add(output)
+                frontier.append(output)
+    return sorted(found & GOALS.keys())
+
+
+def _deposit_groups(db):
+    # Descriptive only. In particular, clay-hosted does not imply a tested exchangeable fraction.
+    tokens = {
+        "carbonatite": r"carbonatite|碳酸岩",
+        "mineral sands": r"重礦物砂|礦砂|砂礦|heavy.mineral.sand|mineral sands?",
+        "clay": r"黏土|clay|^iac$",
+        "alluvium": r"alluv|沖積",
+        "regolith": r"風化殼|regolith|laterit",
+    }
+    for pid, fid, label in db.execute("""SELECT project_id,id,value FROM attributed_fact
+             WHERE quantity='deposit_type' AND status NOT IN ('conflict','model') ORDER BY id"""):
+        if re.search("exploration model|探勘模型|限展示",label,re.I):
+            continue
+        for name, pattern in tokens.items():
+            if re.search(pattern,label,re.I):
+                db.execute("INSERT OR IGNORE INTO project_group VALUES(?,?,?,?)",(pid,"geology",name,fid))
+        if re.fullmatch(r"iac|離子吸附黏土型稀土礦床|ion.adsorption clay",label,re.I):
+            db.execute("INSERT OR IGNORE INTO project_group VALUES(?,?,?,?)",
+                       (pid,"occurrence","reported ion adsorption",fid))
 
 
 def _groups(db):
     db.execute("DELETE FROM project_group")
+    _deposit_groups(db)
     for dimension, expr in (("material", "material"), ("classification", "category"), ("availability", "status")):
-        db.execute(f"""INSERT INTO project_group SELECT project_id,?,{expr},MIN(id) FROM fact
-            WHERE length(trim({expr}))>0 GROUP BY project_id,{expr}""", (dimension,))
+        db.execute(f"""INSERT INTO project_group SELECT project_id,?,{expr},MIN(id) FROM attributed_fact
+            WHERE length(trim({expr}))>0 AND status NOT IN ('model','conflict') GROUP BY project_id,{expr}""",
+                   (dimension,))
     for q, dimension in DIMENSIONS.items():
         db.execute("""INSERT OR IGNORE INTO project_group SELECT project_id,?,value,min(id)
             FROM attributed_fact WHERE quantity=? AND status NOT IN ('model','conflict') GROUP BY project_id,value""",
                    (dimension, q))
+    db.execute("""INSERT OR IGNORE INTO project_group SELECT project_id,'carrier',species,min(id)
+           FROM attributed_fact WHERE quantity='mineral_fraction' AND length(species)>0
+           AND status NOT IN ('model','conflict') GROUP BY project_id,species""")
+    db.execute("""INSERT INTO project_group SELECT f.project_id,'evidence',d.integrity,min(f.id)
+           FROM attributed_fact f JOIN evidence_anchor a ON f.anchor_id=a.id JOIN document_version d USING(sha256)
+           GROUP BY f.project_id,d.integrity""")
+    db.execute("""INSERT INTO project_group SELECT project_id,'completeness',
+           printf('%d/%d',count(DISTINCT indicator),?),NULL FROM indicator_result
+           WHERE status NOT IN ('conflict','unknown','model') GROUP BY project_id""", (len(GOALS),))
     db.execute("""INSERT INTO project_group SELECT project_id,'comparability',code,NULL FROM decision_matrix
                WHERE state='COMPARABLE'""")
-    for dimension in sorted(set(DIMENSIONS.values()) | {"classification", "material", "availability", "comparability"}):
+    dimensions = {"material","classification","availability","comparability","evidence","completeness"}
+    for dimension in sorted(set(DIMENSIONS.values()) | dimensions):
         db.execute("""INSERT INTO project_group SELECT n.id,?,'UNKNOWN',NULL FROM graph_node n
                    WHERE n.kind='Project' AND NOT EXISTS(SELECT 1 FROM project_group g
                    WHERE g.project_id=n.id AND g.dimension=?)""", (dimension, dimension))
 
 
-def _role(q, species):
-    if q in ("oxide_mass", "element_mass") and species:
-        return species
-    if q == "grade" and species == "TREO":
-        return "treo_grade"
-    return ALIASES.get(q, q)
+def _leads(needs, roles):
+    # Account for unvalidated raw evidence per statement, even when its
+    # incomplete basis does not permit admission to the scientific solver.
+    groups = defaultdict(dict)
+    for role in needs:
+        for fid, state, _, _, _, _, scope in roles[role]+roles["blocked:"+role]:
+            if state in ("conflict","model"):
+                continue
+            statement, *context, anchor = scope
+            k = (statement or fid, *context, anchor or fid)
+            groups[k].setdefault(role, []).append(fid)
+    return [(v,"raw input requires scope and source verification",[]) for v in groups.values()] or [({},"",[])]
 
 
-def _schedule(db, project, goal, roles, sources, comparable):
-    # Prefer the closest route within ONE context. Its inputs are leads, not a licence to calculate.
+def _best(goal, checks, roles):
     options = []
-    for i, needs in enumerate(ROUTES[goal]):
-        contexts = defaultdict(dict)
-        for role in needs:
-            for context, fid in roles.get(role, ()):
-                contexts[context].setdefault(role, []).append(fid)
-        for group in list(contexts.values()) or [{}]:
-            options.append((len(needs)-len(group), i, sorted(group), needs))
-    absent, route, available, required = min(options)
-    evidence = sorted({fid for role in required + [goal] for _, fid in roles.get(role, ())})
-    formula = GOALS[goal][1][route] if GOALS[goal][1] else "direct"
+    for i, formula in enumerate(ROUTES[goal]):
+        needs = CATALOGUE[formula][0].split()
+        for present, reason, outputs in checks.get(formula) or _leads(needs, roles):
+            # Keep exactly one coherent statement per route. References from
+            # competing statements must not appear as usable operands.
+            options.append((len(needs)-len(present), -bool(outputs), -len(present), i, formula,
+                            needs, sorted(present), sorted({x for ids in present.values() for x in ids}), reason))
+    return min(options) if options else (1, 0, 0, 0, "direct", [goal], [], [], "")
+
+
+def _priority(goal, approved, downstream, available):
+    if (goal == "magnet_share" and "R1" in approved and "S1" not in approved
+            or goal == "contained_treo" and "S1" in approved and "R1" not in approved):
+        return 0
+    if len(downstream)>1 and available:
+        return 1
+    if available and goal in {"contained_treo","treo_grade","ore_mass","magnet_share"}:
+        return 2
+    return 4 if goal in {"development_stage","economics"} else 3
+
+
+def _disposition(goals, blocked, absent, reason, sources):
+    if goals:
+        if any(r[1]=='experimental' for r in goals):
+            return "derived experimentally"
+        if any(r[2] for r in goals):
+            return "standardized" if any(r[3] for r in goals) else "direct observation"
+        return "context incomplete"
+    if not absent:
+        return reason or "validation required"
+    if blocked:
+        return "conflicting evidence" if any(r[1]=='conflict' for r in blocked) else "quantity or basis unconfirmed"
+    return "missing compatible input" if sources else "no registered evidence"
+
+
+def _schedule(db, project, goal, roles, checks, sources, approved):
+    absent, _, _, _, formula, required, available, evidence, reason = _best(goal, checks, roles)
+    direct, blocked = roles[goal], roles["blocked:"+goal]
+    evidence = sorted(set(evidence) | {r[0] for r in direct+blocked})
+    if direct and not any(r[1]=="experimental" for r in direct):
+        evidence = sorted(r[0] for r in direct+blocked)
+        required, available, formula = [goal], [goal], "direct"
     downstream = sorted(set(_dependents(goal)).union(*(_dependents(n) for n in required)) - {goal})
-    priority = (0 if roles.get(goal) else 1 if not absent else 2 if len(downstream)>1 else
-                3 if comparable and goal in {"contained_treo", "magnet_share"} else 4)
+    priority = _priority(goal, approved, downstream, available)
     ident = key(project, goal)
     values = dict(project_id=project, indicator=goal, required=required, available=available,
                   transformation=formula, downstream=downstream, priority=priority,
-                  state="obtain" if absent else "validate" if formula == "direct" else "check compatibility",
+                  state=_disposition(direct, blocked, absent, reason, sources),
                   source_status="registered" if sources else "unknown", evidence=evidence,
                   stop_rule="wait for changed evidence, method or rule after attempted work")
-    fingerprint = key("goal-v1", formula, CATALOGUE.get(formula), required, sources, evidence)
+    witnesses = [r for n in sorted(set(required+[goal])) for prefix in ("","blocked:") for r in roles[prefix+n]]
+    fingerprint = key("goal-v2", formula, CATALOGUE.get(formula), required, sources, evidence, witnesses, reason)
     db.execute("""INSERT INTO research_task(id,project_id,indicator,required,available,transformation,
         downstream,priority,state,source_status,evidence,stop_rule,fingerprint) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(id) DO UPDATE SET required=excluded.required,available=excluded.available,
@@ -157,29 +223,42 @@ def attempt(db, task, fingerprint, method, rule, milliseconds, outcome):
 
 
 def _project(db, project):
-    roles, admitted = defaultdict(list), set()
-    sql = """SELECT id,quantity,species,status,origin,statement_id,scope,category,cutoff,effective_date
-             FROM attributed_fact WHERE project_id=? ORDER BY id"""
-    for fid, q, species, state, origin, statement, *scope in db.execute(sql, (project,)):
-        role = _role(q, species)
-        if state not in ("conflict", "model"):
-            roles[role].append(((statement or fid, *scope), fid))
+    roles, checks, admitted = defaultdict(list), defaultdict(list), set()
+    sql = """SELECT f.id,s.indicator,s.kind,f.status,f.origin,s.complete,s.value,s.reason,s.rule,s.species,
+                    f.statement_id,f.scope,f.category,f.cutoff,f.effective_date,f.anchor_id
+             FROM attributed_fact f JOIN fact_semantic s ON s.fact_id=f.id WHERE f.project_id=?
+             AND (f.status!='experimental' OR f.id IN active_flow)
+             AND f.id NOT IN (SELECT object_id FROM graph_edge WHERE relation='SUPERSEDES' AND eligible=1)
+             ORDER BY f.id"""
+    for fid, role, kind, state, origin, complete, value, reason, version, species, *scope in db.execute(sql,(project,)):
+        item = (fid,state,complete,value,reason,version,scope)
+        if state in ("conflict","model") or not role and kind in GOALS:
+            roles["blocked:"+kind].append(item)
+            continue
+        roles[role or kind].append(item)
+        if kind in ("oxide_mass","element_mass") and species:
+            roles[species].append(item)
         if role not in GOALS:
             continue
         if state == "formal":
             admitted.add(role)
             state = "formal-derived" if "DERIVED" in origin else "formal-direct"
         insert(db, "indicator_result", id=key(role, fid), project_id=project, indicator=role, fact_id=fid,
-               status=state, reason=origin)
-    sources = db.execute("""SELECT sha256,receipt_id,temporal_status FROM document_provenance
-                            WHERE project_id=? ORDER BY 1,2""", (project,)).fetchall()
-    comparable = db.execute("SELECT 1 FROM decision_matrix WHERE project_id=? AND state='COMPARABLE'",
-                            (project,)).fetchone()
+               status=state, reason=reason)
+    for name,available,reason,outputs in db.execute("""SELECT formula_id,available,reason,outputs FROM
+            flow_applicability WHERE project_id=? ORDER BY context_id,formula_id""",(project,)):
+        checks[name].append((json.loads(available), reason, json.loads(outputs)))
+    sources = db.execute("""SELECT p.sha256,p.receipt_id,p.temporal_status,d.integrity FROM document_provenance p
+              JOIN document_version d USING(sha256) WHERE p.project_id=? ORDER BY 1,2""", (project,)).fetchall()
+    approved = {r[0] for r in db.execute("SELECT code FROM decision_matrix WHERE project_id=? AND state='COMPARABLE'",
+                                         (project,))}
+    for goal in sorted(admitted):
+        db.execute("UPDATE research_task SET state='completed' WHERE id=?", (key(project,goal),))
     for goal in sorted(GOALS.keys() - admitted):
-        if not roles.get(goal):
+        if not roles[goal]:
             insert(db, "indicator_result", id=key("unknown", goal, project), project_id=project,
                    indicator=goal, fact_id=None, status="unknown", reason="no eligible observation")
-        _schedule(db, project, goal, roles, sources, comparable)
+        _schedule(db, project, goal, roles, checks, sources, approved)
 
 
 def refresh(db):
@@ -191,5 +270,9 @@ def refresh(db):
     db.execute("UPDATE research_task SET active=0")
     for project, in db.execute("SELECT id FROM graph_node WHERE kind='Project' ORDER BY id"):
         _project(db, project)
+    # A completed observation does not trigger acquisition work. Its
+    # eligibility for a formal model remains separately visible in the matrix.
+    db.execute("""UPDATE research_task SET active=0 WHERE active=1 AND
+             state IN ('standardized','derived experimentally','direct observation')""")
     _groups(db)
     return dict(db.execute("SELECT status,count(*) FROM indicator_result GROUP BY status"))

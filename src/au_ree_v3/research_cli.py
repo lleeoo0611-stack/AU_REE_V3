@@ -2,14 +2,14 @@
 from argparse import ArgumentParser
 from pathlib import Path
 
-from . import knowledge, material_flow, indicators, research_runtime as runtime
+from . import research_coverage, knowledge, material_flow, indicators, research_runtime as runtime
 from .document_intake import ingest_document
 from .explorer import build_site
 from .documents import OCRConfig
 from .research_graph import encode, node
 from .store import Store
 
-COMMANDS = ("init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "migrate")
+COMMANDS = ("init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "coverage", "migrate")
 
 
 def arguments(args):
@@ -24,6 +24,13 @@ def arguments(args):
     cmds["project"].add_argument("project_id")
     cmds["project"].add_argument("name")
     cmds["build"].add_argument("--release-id")
+    cmds["build"].add_argument("--reference",type=Path)
+    cmds["build"].add_argument("--reference-sha256",help="expected logical digest of SQLite comparison data")
+    stats = cmds["coverage"]
+    stats.add_argument("--cohort",choices=["fixed","all","additional"],default="all")
+    stats.add_argument("--dimension")
+    stats.add_argument("--label")
+    stats.add_argument("--model",nargs="+",default=("R1","S1"))
     cmds["build"].add_argument("--cas", type=Path, help="also replay the six frozen mineral balance cases")
     cmds["site"].add_argument("--out", type=Path, required=True)
     cmds["site"].add_argument("--frontend", type=Path, default=Path("web"))
@@ -57,6 +64,8 @@ def dispatch(store, op, data):
             result = ingest_document(db, **data)
             knowledge.index_facts(db)
             return result
+        if op == "coverage":
+            return research_coverage.report(db, **data)
         if op == "query":
             return knowledge.query(db, data["operation_id"], data["key"])
         if op == "work":

@@ -882,3 +882,60 @@ def _valid_tenement_point(evidence):
 # Public entry points for evidence-bound Census readback.
 unique_government_point = _unique_government_point
 wgs84_point = _wgs84_point
+
+
+def verify_native_position(proof, payload, longitude, latitude, role):
+    """Replay a single official layer location at native precision from CAS-verified bytes."""
+    dataset = proof.get("dataset")
+    if dataset not in _POINT_DATASETS or proof.get("native_id") is None:
+        return "original hash checked"
+    if proof.get("source_sha256") != sha256(payload).hexdigest():
+        return "wrong point edition"
+    indexed = _point_index(json.loads(payload), dataset)
+    native = indexed.get(proof["native_id"])
+    if native is None:
+        return "feature missing"
+    properties, geometry = native
+    spec = _POINT_DATASETS[dataset]
+    if spec.crs != proof.get("native_crs") or official_point_role(properties[spec.role_field]) != role:
+        return "coordinate reference or role differs"
+    tokens, coordinates = _wgs84_point(properties, geometry, spec.crs)
+    if proof.get("native_coordinates") != tokens or coordinates != [longitude, latitude]:
+        return "coordinate mismatch"
+    return "native identity, role, reference and coordinates verified"
+
+
+def replay_feature_witness(payload, locator, quote, longitude, latitude):
+    """Check native geometry and names on re-queried layers with feature= locators."""
+    location = re.fullmatch(r"feature=(S?[0-9]+)", locator or "")
+    if not location or not quote:
+        return "missing feature witness"
+    try:
+        claim = json.loads(quote)
+    except (TypeError, ValueError):
+        return "missing feature witness"
+    wa = location[1].startswith("S")
+    expected = "EPSG:7844" if wa else "EPSG:4283"
+    data = json.loads(payload)
+    if (not isinstance(claim, dict) or claim.get("native_crs") != expected
+            or str(data.get("spatialReference", {}).get("wkid")) != expected.split(":")[1]
+            or data.get("geometryType") != "esriGeometryPoint"):
+        return "native reference mismatch"
+    features = [row for row in data["features"]
+                if str(row["attributes"].get("site_code" if wa else "objectid")) == location[1]]
+    if len(features) != 1:
+        return "feature identity mismatch"
+    attrs, geom = features[0]["attributes"], features[0]["geometry"]
+    label = attrs.get("site_type_" if wa else "status") or ""
+    role = official_point_role(label.split(" - ")[0])
+    if role not in SITE_ROLES or role != claim.get("role"):
+        return "native role mismatch"
+    names = ("proj_title", "short_name", "site_title") if wa else ("projectname",)
+    if not any(claim.get(k) for k in names) or any(attrs.get(k) != claim.get(k) for k in names):
+        return "name mismatch"
+    if geom != claim.get("native_geometry"):
+        return "native geometry mismatch"
+    coords = transform_site_to_wgs84(geom["x"], geom["y"], expected)
+    if coords != (Decimal(longitude), Decimal(latitude)):
+        return "coordinate mismatch"
+    return "native identity, role, reference and coordinates verified"
