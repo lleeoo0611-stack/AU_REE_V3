@@ -130,6 +130,11 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
                 raise ValueError("printed value not reproducible", key)
             meta = proof.get("metadata", {})
             witnesses = list(meta.get("column_fragments", []))
+            relation = meta.get("relation") or {}
+            if isinstance(relation, dict) and relation.get("pilot_intermediate"):
+                witnesses.append(dict(page=relation["heading_page"], quote=relation["heading"]))
+                if key[1] != "product" or meta["formal"] or meta["mcda_eligible"]:
+                    raise ValueError("pilot study cannot support a production quantity")
             if "schedule_header" in meta:
                 witnesses.append(meta["schedule_header"])
                 if not jobs.store.read(meta["issuer_index"]["sha256"]):

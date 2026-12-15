@@ -37,7 +37,7 @@ def local_subject(lines, page, pos, aliases):
         text = compact(lines[n])
         if not text:
             continue
-        if SEPARATOR.search(text) or EXCLUDE.search(text):
+        if SEPARATOR.search(text) or EXCLUDE.search(text) or re.search(r"(?i)\b(?:not|without|no|never)\b",text):
             break
         ids = named_subject(text, aliases)
         if len(ids)>1:
@@ -68,6 +68,20 @@ def phrase(name):
     return re.compile(r"(?<!\w)"+re.escape(name)+r"(?!\w)",re.I)
 
 
+def continued_deposit(lines, a, b, pg):
+    """Allow one soft break inside an explicit child-to-parent relation, never a list."""
+    for n, (left, right) in enumerate(zip(lines, lines[1:]), 1):
+        if not (b.search(left) and a.search(right)) or a.search(left) or b.search(right):
+            continue
+        text = compact(left+" "+right)
+        if (len(text)>210 or EXCLUDE.search(text) or SEPARATOR.search(left.strip())
+                or SEPARATOR.search(right.strip()) or re.search(r"(?i)[,;:|•]|\.\s|\b(?:no|not|outside|unrelated)\b",text)):
+            continue
+        link = text[b.search(text).end():a.search(text).start()]
+        if re.fullmatch(r"(?i) (?:deposit |prospect )?(?:is )?(?:part of|within|located at|located in) (?:the )?",link):
+            return dict(**witness(pg,n,text),end=n+1)
+
+
 def deposit_proof(pages, parent, child):
     """Require a printed link, not two names somewhere in the PDF."""
     a,b = phrase(parent),phrase(child)
@@ -87,7 +101,31 @@ def deposit_proof(pages, parent, child):
             if (len(join)<=70 and not re.search(r"(?i)[,;]|\b(?:and|or|including)\b",join)
                     and re.search(r"(?i)\b(?:part of|within|located (?:at|in)|deposit at|project|at)\b|\s[-–—]\s",join)):
                 return witness(pg,n,q)
+        if proof := continued_deposit(body.splitlines(), a, b, pg):
+            return proof
     return None
+
+
+def continued_subject(lines, page, line, text, aliases, lane):
+    """Keep the original caption coordinate. Require explicit grammar across an adjacent line."""
+    if lane == "native" and line < len(lines) and re.search(r"(?i)\b(?:for|of|at|within)(?: the)?$", text):
+        number = line+1
+        extra = compact(lines[number-1])
+        if not re.fullmatch(r"(?i)[\w &–-]{1,65} (?:deposit|prospect|project)\.?", extra):
+            return [], None
+    elif lane == "prose" and line>1 and re.match(r"(?i)(?:the )?(?:JORC )?(?:mineral resource|MRE)\b",text):
+        number = line-1
+        extra = compact(lines[number-1])
+        if not re.fullmatch(r"(?i)[\w &–-]{1,65} (?:project|deposit|prospect) (?:has|hosts|reports|contains)(?: an?| the)?",extra):
+            return [], None
+    else:
+        return [], None
+    if EXCLUDE.search(extra) or SEPARATOR.search(extra) or re.search(r"(?i)\b(?:not|and|or|from|outside)\b",extra):
+        return [], None
+    ids = named_subject(extra,aliases)
+    if len(ids)==1 and aliases[ids[0]].match(extra):
+        return ids, witness(page,number,extra)
+    return [], None
 
 
 def anchor(row, lines, aliases, titles):
@@ -122,7 +160,11 @@ def anchor(row, lines, aliases, titles):
     ids = named_subject(text,aliases)
     section = None
     if not ids:
-        ids, section = local_subject(lines,pg,line-1,aliases)
+        ids, section = continued_subject(lines,pg,line,text,aliases,lane)
+        if not ids and lane=="native" and line<len(lines) and named_subject(lines[line], aliases):
+            return None
+        if not ids:
+            ids, section = local_subject(lines,pg,line-1,aliases)
     if len(ids)!=1 or (row.get("subjects") and row["subjects"]!=ids):
         return None
     return ids[0],witness(pg,line,text),section

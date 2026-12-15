@@ -45,6 +45,32 @@ def fake(text):
 
 
 class JointContextTest(unittest.TestCase):
+    def test_sum_does_not_support_two_individual_oxides(self):
+        q = dict(question(), targets=["ndpr", "el_nd2o3", "el_pr6o11"])
+        self.assertTrue(pr.scrutinize(q, ANSWER)["consistent"])
+        self.assertIsNone(pr.exclusion(dict(q, header=["% nd2o3", "% pr6o11"])))
+        self.assertIsNone(pr.exclusion(dict(q, header=["nd2o3 + pr6o11", "nd2o3"])))
+        self.assertFalse(pr.scrutinize(q, ANSWER)["projection_allowed"])
+
+    def test_shadow_location_never_becomes_a_scoped_reading(self):
+        from types import SimpleNamespace
+        source = SimpleNamespace(pages=lambda h: ["\n".join(TABLE)], editions={"h":[dict(project_ids=["p"])]})
+        projects = {"p":dict(cells=dict(mre_scope=dict(entries=[])))}
+        row = dict(id="1",page=1,sha256="h",registered=["p"],target=None,lane="native",line=6,
+                   quote=TABLE[5],title=TABLE[0],locator="PDF page 1, line 6, caption 1")
+        missing = {"p":{"el_nd2o3"}}
+        item, groups = {}, {}
+        pr.unbound_panel(item,row,projects,missing,source,groups)
+        self.assertFalse(item["diagnostic"]["projection_allowed"])
+        self.assertTrue(groups[item["diagnostic"]["panel"]]["diagnostic_only"])
+        self.assertNotIn("registration", row)
+        for invalid in (dict(row,target="q"), dict(row,registered=["p","q"])):
+            outcome = {}
+            pr.unbound_panel(outcome,invalid,projects,missing,source,{})
+            self.assertFalse(outcome)
+        with self.assertRaises(ValueError):
+            pr.unbound_panel({},dict(row,quote="replaced"),projects,missing,source,{})
+
     def test_exact_header_class_unit_note_and_no_neighbour(self):
         band = sp.physical_context(TABLE,1,6)
         self.assertEqual(band["header"],[2,3,4])

@@ -544,6 +544,17 @@ def fill(args):
     jobs = Checkpoints(root)
     parent, work, proof = frozen(f"r{args.round - 1}", jobs.store)
     projects = project(deepcopy(parent))
+    if getattr(args, "follow_citations", False):
+        from disclosure_targets import follow_citations
+        from archive_projection import PARENT
+        if args.targeted or args.advance or args.editions or args.update or args.catalogue:
+            raise ValueError("citation batches require their own workspace")
+        args.reconstruct = True
+        summary = z.read(PARENT / f"round_summary_r{args.round-1}.json")
+        base = json.loads(jobs.store.read(summary["engineering"]["delivery"]["inputs"]))
+        if summary["candidate_id"] != parent["candidate_id"] or base["cutoff"] != parent["cutoff"]:
+            raise ValueError("unexpected citation baseline")
+        args.advance = follow_citations(root, parent, work, jobs, base)
     if getattr(args, "targeted", False):
         from disclosure_targets import seal
         seal(args, root, parent, projects, jobs.store, work)
@@ -664,6 +675,7 @@ def cli():
     parser.add_argument("--advance", help="SHA-256 of a closed PDF capture list in this workspace CAS")
     parser.add_argument("--editions", type=Path, action="append", default=[])
     parser.add_argument("--targeted", action="store_true", help="Collect and seal targeted public editions once")
+    parser.add_argument("--follow-citations", action="store_true", help="Resolve public references then freeze")
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--catalogue", action="append", default=[])
     args = parser.parse_args()

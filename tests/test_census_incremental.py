@@ -728,6 +728,90 @@ class CensusIncrementalTest(unittest.TestCase):
 
 
 class PublisherEvidenceTests(unittest.TestCase):
+    def test_citations_are_not_project_assignments(self):
+        import re, sys
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from research.census_recovery import disclosure_targets as dt
+
+        uri = "https://example.org/report.pdf"
+        self.assertEqual(dt.original_url(uri+"#page=8",{"example.org"}),uri)
+        for bad in (uri+"?token=x",uri+":x",uri.replace("https:", "http:"),
+                    uri.replace("example", "other"),uri.replace("//","//name@")):
+            self.assertFalse(dt.original_url(bad,{"example.org"}))
+        parent = {"url": "https://example.org/a.pdf","final_url": "https://example.org/a.pdf"}
+        paper = dict(projects=["p"],pages={"1":["p"]},dates=[],
+                     links=[dict(page=1,url=uri,quote="Alpha REE mineral resource")]*2)
+        registry = SimpleNamespace(PROJECTS={},names=lambda _:re.compile("Alpha"))
+        with patch.dict(sys.modules,{"descriptive_evidence":registry}):
+            args = ({"h":paper},[parent],{"p":{}})
+            a = dt.citation_plan(*args,{}, {},None)
+            self.assertEqual(a,dt.citation_plan(*args,{}, {},None))
+            self.assertEqual(list(a[0]),[uri])
+            self.assertEqual(a[0][uri]["parents"],["h"])
+            self.assertEqual(a[0][uri]["refs"],["h#1"])
+            self.assertFalse(dt.citation_plan(*args,{},{"example.org":"HTTP_403"},None)[0])
+            self.assertFalse(dt.citation_plan(*args,{uri:{"status":"HTTP_404"}},{},None)[0])
+
+    def test_citation_ancestry_across_dates_and_corruption(self):
+        from types import SimpleNamespace
+        from research.census_recovery.disclosure_targets import citation_history
+        a = dict(cutoff="2025-09-01",parent="project",captures={"citations.json":"c"})
+        b = dict(cutoff="2025-11-01",captures={},previous_inputs_sha256="a")
+        objects = dict(a=a,c=dict(files={"routes.json":"r","restrictions.json":"b"},parent="project"),
+                       r={"u":{"status":"HTTP_404"}},b={"host":"HTTP_403"})
+        store = SimpleNamespace(read=lambda key:json.dumps(objects[key]))
+        self.assertEqual(citation_history(b,store),(objects["r"],objects["b"]))
+        a["previous_inputs_sha256"]="a"
+        with self.assertRaises(ValueError):
+            citation_history(b,store)
+
+    def test_partial_oxide_list_inherits_all_remaining_oxide_targets(self):
+        from research.census_recovery.disclosure_targets import targets
+        project = {"p":dict(cells=dict(mre_scope=dict(entries=[1]),el_ceo2={},el_y2o3={}))}
+        open_cells = {("p","el_y2o3")}
+        self.assertEqual({},targets(project,open_cells,[]))
+        self.assertEqual(["el_y2o3"],targets(project,open_cells,[],include_partial=True)["p"]["affected"])
+
+    def test_project_cover_cannot_override_intervening_subject_or_negation(self):
+        import re, sys
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from research.census_recovery.reported_context import pilot_product
+        names = {"p":re.compile("Alpha"),"q":re.compile("Beta")}
+        doc = dict(sha256="h",project_ids=["p"])
+        registry = SimpleNamespace(PROJECTS=names,names=names.get)
+        quote = "pilot plant study will produce 500 kg of mixed rare earth oxides as an intermediate product"
+        def read(heading, text, edition=doc):
+            pages = ["Alpha Project Update",heading,text]
+            view = SimpleNamespace(pages=lambda _:pages,witness=lambda h,p,s:s in pages[p-1])
+            return list(pilot_product("p",edition,view,names["p"]))
+        with patch.dict(sys.modules,{"descriptive_evidence":registry}):
+            fact, = read("",quote)
+            self.assertEqual((fact["field"],fact["role"],fact["page"]),("product","PROPOSED_PRODUCT",3))
+            self.assertFalse(read("Beta Project",quote))
+            self.assertFalse(read("","It is not expected that the "+quote))
+            self.assertFalse(read("",quote,dict(doc,project_ids=["p","q"])))
+
+    def test_assay_only_when_complete_and_rounding_consistent(self):
+        import importlib, sys, re
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from au_ree_v3.comparability import TOTAL_REO_15
+        from research.census_recovery import materialize, reported_context
+        modules = dict(materialize=materialize,reported_context=reported_context,
+                       descriptive_evidence=SimpleNamespace(names=None))
+        with patch.dict(sys.modules,modules):
+            panels = importlib.import_module("research.census_recovery.window_disclosures").concentrate_panels
+        page = ["Table 8: Rare earth oxide grade of the Alpha monazite concentrate.", "Oxide Grade (wt%)",
+                *(x+" 1.00" for x in TOTAL_REO_15),"TREO (incl. Y) 15.00"]
+        alias = re.compile("Alpha")
+        rows, = panels(page,alias)
+        self.assertEqual(15,len(rows[0]))
+        for wrong in (page[:-1]+["TREO (incl. Y) 16.00"],page[:3]+page[4:],page[:2]+[page[3]]+page[3:],
+                      [page[0].replace("concentrate","ore")]+page[1:]):
+            self.assertFalse(list(panels(wrong,alias)))
+
     def test_tenement_rows_require_project_status_and_geometry(self):
         import re
         from au_ree_v3.census_field_binding import named_schedule_rows

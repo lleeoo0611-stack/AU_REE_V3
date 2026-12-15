@@ -10,7 +10,7 @@ else:
     import public_intake as api
 
 
-def targets(projects, missing, calculations):
+def targets(projects, missing, calculations, *, include_partial=False):
     """One request per upstream operand even when two calculations depend on it."""
     links = defaultdict(set)
     for row in calculations:
@@ -26,6 +26,8 @@ def targets(projects, missing, calculations):
         scope = "mre_scope" in gaps
         whole = bool(cells["mre_scope"]["entries"]) and not grades & gaps and oxides <= gaps
         inputs = {k: sorted(v) for (i, k), v in links.items() if i == pid and k in gaps}
+        if include_partial and cells["mre_scope"]["entries"] and oxides & gaps:
+            whole = True
         if whole or inputs or scope:
             groups[pid] = dict(oxide_panel=whole, operands=inputs, resource_window=scope,
                                window_signal=bool(project.get("mre_window_review", {}).get("resource_mentions")),
@@ -319,7 +321,7 @@ def seal(args, root, parent, projects, store, work):
     baseline = json.loads(store.read(summary["engineering"]["delivery"]["inputs"]))
     recon = baseline["reconstruction"]
     checks = json.loads(gzip.decompress(store.read(recon["derivations"])))
-    grouping = targets(projects, work, checks)
+    grouping = targets(projects, work, checks, include_partial=True)
     folder = root / "targeting"
     folder.mkdir(exist_ok=True)
     if not (folder / "eligible.json").exists():
@@ -407,7 +409,7 @@ def prior_intake(baseline, store, cutoff):
     """Reuse sealed same-day attempts, even across intermediate reconstruction runs."""
     import json
 
-    routes, blocked, publishers = {}, {}, {}
+    routes, blocked, publishers, seen = {}, {}, {}, set()
     while baseline.get("cutoff") == cutoff:
         captures = baseline["captures"]
         for path, key in captures.items():
@@ -415,6 +417,15 @@ def prior_intake(baseline, store, cutoff):
                 publishers = json.loads(store.read(key)) | publishers
             elif path.endswith("restrictions.json"):
                 blocked.update(json.loads(store.read(key)))
+        if citations := captures.get("citations.json"):
+            pin = json.loads(store.read(citations))
+            if pin["parent"] != baseline["parent"]:
+                raise ValueError("inconsistent citation history")
+            files = pin["files"]
+            if "routes.json" in files:
+                routes = json.loads(store.read(files["routes.json"])) | routes
+            if "restrictions.json" in files:
+                blocked.update(json.loads(store.read(files["restrictions.json"])))
         if previous := captures.get("targeted.json"):
             pin = json.loads(store.read(previous))
             if pin["parent"] != baseline["parent"] or pin["cutoff"] != cutoff:
@@ -426,6 +437,9 @@ def prior_intake(baseline, store, cutoff):
                     blocked.update(json.loads(store.read(key)))
         if not (key := baseline.get("previous_inputs_sha256")):
             break
+        if key in seen:
+            raise ValueError("cyclic intake history")
+        seen.add(key)
         baseline = json.loads(store.read(key))
     return routes, blocked, publishers
 
@@ -487,3 +501,230 @@ def fetch_batch(folder, projects, groups, parent, store, baseline):
     if pending:
         raise OSError("insufficient staging space for pending documents")
     api.save(folder, "eligible", captures)
+
+
+# Citation history is a retrieval aid. Never derive the issuer, scope or date of a
+# child document from a parent, even when the URL is an official dated path.
+def citation_pages(store, sha, pages, cutoff):
+    """Keep physical page, link and neighbouring printed words. No OCR date guessing."""
+    import fitz
+    from evidence_links import DAY, explicit_day, folded
+
+    dates, links = [], []
+    with fitz.open(stream=store.read(sha),filetype="pdf") as doc:
+        for pg,raw in enumerate(pages,1):
+            lines = raw.splitlines()
+            for n,line in enumerate(lines):
+                if not DAY.search(line):
+                    continue
+                label = folded(" ".join(lines[max(0,n-1):n+2]))
+                if not re.search(r"(?i)\b(?:ASX|announc\w*|releases?|reports?|refer\w*)\b",label) or not topics(label):
+                    continue
+                for date in DAY.findall(line):
+                    try:
+                        day = explicit_day(date)
+                    except ValueError:
+                        continue
+                    if day <= cutoff:
+                        dates.append(dict(page=pg,line=n+1,day=day,label=label))
+            if not topics(raw) or pg>len(doc):
+                continue
+            for annotation in doc[pg-1].get_links():
+                url = annotation.get("uri","")
+                if not url.startswith("https://") or len(url)>2048:
+                    continue
+                box = annotation["from"]
+                quote = folded(doc[pg-1].get_textbox(fitz.Rect(0,box.y0-14,doc[pg-1].rect.width,box.y1+14)))
+                links.append(dict(page=pg,url=url,quote=quote[:600]))
+    return dict(dates=dates,links=links)
+
+
+def citation_history(base,store):
+    """Keep previous editions across frozen dates. A new cutoff does not erase a host restriction."""
+    import json
+
+    routes,blocked,seen = {},{},set()
+    while base:
+        old,restricted,publishers = prior_intake(base,store,base["cutoff"])
+        routes = publishers | old | routes
+        blocked.update(restricted)
+        day = base["cutoff"]
+        while base and base["cutoff"]==day:
+            pointer = base.get("previous_inputs_sha256")
+            if not pointer:
+                return routes,blocked
+            if pointer in seen:
+                raise ValueError("cyclic source inventory")
+            seen.add(pointer)
+            base = json.loads(store.read(pointer))
+    return routes,blocked
+
+
+def original_url(url, domains):
+    """Only direct public PDFs on known hosts or validated public exchange file identifiers."""
+    from au_ree_v3.issuer_publication import file_url
+    try:
+        parts = urlsplit(url)
+        if not api.is_public_https_url(url) or parts.username or parts.password or parts.port not in (None,443):
+            return
+    except ValueError:
+        return
+    if parts.hostname in {"asx.api.markitdigital.com","cdn-api.markitdigital.com"}:
+        match = re.fullmatch(r"/(?:apiman-gateway/ASX/)?asx-research/1\.0/file/(\d+-\d+-[A-Za-z0-9]+)(?:&v=[A-Za-z0-9]+)?",parts.path)
+        if match:
+            return file_url(match[1])
+    if parts.hostname in domains and parts.path.lower().endswith(".pdf") and not parts.query:
+        return parts._replace(fragment="").geturl()
+
+
+def citation_domains(editions):
+    return {urlsplit(e["final_url"]).hostname for e in editions} | {
+        "announcements.asx.com.au", "wcsecure.weblink.com.au"
+    }
+
+
+def cited_dates(routes, store):
+    by_day = defaultdict(list)
+    for row in metadata_pages(routes):
+        if row["role"]!="index":
+            continue
+        try:
+            for url,label,day in public_files(row,store.read(row["sha256"])):
+                by_day[row["code"],day[:10]].append((url,label,row["sha256"]))
+        except (ValueError,KeyError,TypeError):
+            continue
+    return by_day
+
+
+def matching_references(doc, origins, by_day):
+    from descriptive_evidence import PROJECTS, names
+
+    yield from doc["links"]
+    for item in doc["dates"]:
+        for pid in sorted(doc["pages"].get(str(item["page"]), origins)):
+            code = PROJECTS[pid].listing_code
+            matches = by_day.get((code,item["day"]),[])
+            for url,title,index in matches:
+                if topics(title) and (names(pid).search(title) or topics(title)&topics(item["label"])):
+                    yield dict(page=item["page"],url=url,quote=title,index=index,day=item["day"],ids=[pid])
+
+
+def citation_plan(documents, editions, projects, routes, restricted, store):
+    """Resolve dated citations against archived issuer indexes and original PDF annotations."""
+    from descriptive_evidence import names
+
+    domains = citation_domains(editions)
+    known = {e[k] for e in editions for k in ("url", "final_url")}
+    by_day = cited_dates(routes, store)
+    queue, ledger = {}, []
+    for h, doc in sorted(documents.items()):
+        origins = set(doc["projects"])
+        for item in matching_references(doc, origins, by_day):
+            pg = item["page"]
+            page_ids = set(doc["pages"].get(str(pg),[]))
+            named = [p for p in sorted(origins|page_ids) if names(p).search(item["quote"])]
+            ids = item.get("ids") or named or sorted(origins & page_ids or origins)
+            ids = [p for p in ids if p in projects]
+            link = original_url(item["url"],domains)
+            reason = "no direct public file"
+            if link and ids:
+                if link in known:
+                    reason = "already held"
+                elif link in routes or urlsplit(link).hostname in restricted:
+                    reason = "previous attempt or host restriction"
+                elif not (topics(item["quote"]) or (page_ids and re.search(r"(?i)announc|release|report|refer",item["quote"]))):
+                    reason = "no technical citation"
+                else:
+                    reason = "requested"
+                    for ref in [h] + ([item["index"]] if item.get("index") else []):
+                        api.add(projects,queue,{},link,ids,"pdf",title=item["quote"],parent_sha=ref,
+                                ref=f"{h}#{pg}")
+            ledger.append(dict(source=h,page=pg,projects=ids,target=link,reason=reason,index=item.get("index")))
+    return queue, ledger
+
+
+def citation_documents(root, jobs, rows, base, version, cutoff):
+    import json
+    from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
+    from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
+
+    store = jobs.store
+    index = {r["result"]["sha256"]:r["result"] for key in base["checkpoints"]["index"].values()
+             if (r:=json.loads(store.read(key)))}
+    survey = CensusSourceSurvey(rows,root/"cas")
+    docs = {}
+    with using_pdf_parse_cache(root/"views"):
+        for h,eds in sorted(survey.editions.items()):
+            data,_ = jobs.run("citations",[h,version,cutoff],
+                lambda: citation_pages(store,h,survey.pages(h),cutoff))
+            pages = defaultdict(list)
+            for pid,numbers in index[h]["aliases"].items():
+                for pg in numbers:
+                    pages[str(pg)].append(pid)
+            docs[h] = dict(**data,projects=sorted({p for e in eds for p in e["project_ids"]}),pages=pages)
+    return docs
+
+
+def follow_citations(root, parent, work, jobs, base):
+    """A closed set of public references, resumable before freeze and network-free afterwards."""
+    import json,shutil
+    from pathlib import Path
+    from hashlib import sha256
+    from au_ree_v3.scrapling_http import fetch_scrapling
+
+    folder = root/"citations"
+    folder.mkdir(exist_ok=True)
+    store = jobs.store
+    if (root/"intake/citations.json").is_file():
+        receipt = api.read(root/"intake/citations.json")
+        if receipt["parent"]!=parent["candidate_id"] or receipt["editions"]!=base["editions"]:
+            raise ValueError("sealed citation inventory mismatch")
+        for key in receipt["files"].values():
+            store.read(key)
+        if receipt["captures"]:
+            store.read(receipt["captures"])
+        return receipt["captures"]
+    version = sha256(Path(__file__).read_bytes()).hexdigest()
+    pin = dict(parent=parent["candidate_id"],editions=base["editions"],reader=version)
+    if api.read(folder/"identity.json",pin)!=pin:
+        raise ValueError("citation batch inputs changed")
+    api.save(folder,"identity",pin)
+
+    projects = {p["project_id"]:p for p in parent["projects"] if any(i==p["project_id"]for i,_ in work)}
+    rows = json.loads(store.read(base["editions"]))
+    prior,restricted = citation_history(base,store)
+    restricted.update(api.read(folder/"restrictions.json",{}))
+    plan = api.read(folder/"plan.json")
+    if plan is None:
+        docs = citation_documents(root, jobs, rows, base, version, parent["cutoff"])
+        plan,ledger = citation_plan(docs,rows,projects,prior,restricted,store)
+        api.save(folder,"ledger",ledger)
+        api.save(folder,"positions",jobs.used.pop("citations",{}))
+        api.save(folder,"plan",plan)
+    domains = citation_domains(rows)
+    for url, item in plan.items():
+        if url != item.get("url") or original_url(url, domains) != url or item["role"] != "pdf":
+            raise ValueError("invalid saved citation route")
+    routes = api.read(folder/"routes.json",{})
+    captures = api.read(folder/"editions.json",[])
+    known = {e["sha256"] for e in rows}
+    queue = {u:r for u,r in sorted(plan.items()) if u not in routes}
+    if queue:
+        if shutil.disk_usage(folder).free < 64*2**20:
+            raise OSError("insufficient space for citation intake")
+        api.acquire((parent["cutoff"],store,queue,captures,routes,restricted,
+                    lambda k,v:api.save(folder,k,v),lambda h:h if h in known else None,12,"editions"),
+                    "cited_originals",fetch=fetch_scrapling)
+    # A crash after recording a PDF but before its route cannot add a second copy.
+    if set(routes) != set(plan):
+        raise ValueError("incomplete citation routes")
+    unique = {r["receipt"]:r for r in routes.values() if r.get("receipt")}
+    selected = list({r["receipt_sha256"]:r for r in captures if r["receipt_sha256"] in unique}.values())
+    if len(selected)!=len(unique):
+        raise ValueError("incomplete capture inventory")
+    key = store.put(json.dumps(selected,sort_keys=True).encode()) if selected else None
+    files = {f.name:store.put(f.read_bytes())for f in sorted(folder.glob("*.json"))}
+    (root/"intake").mkdir(exist_ok=True)
+    api.save(root/"intake","citations",dict(**pin,files=files,captures=key))
+    api.save(folder,"closed",dict(captures=key))
+    return key

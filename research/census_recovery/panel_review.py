@@ -104,9 +104,9 @@ def context(lines, scope, band, stacked):
 
 
 def locate(row, source, layout):
-    link = row["registration"]
-    cap = link["title"]["line"]
-    if not 0 < cap <= len(source) or compact(source[cap-1])!=link["title"]["quote"]:
+    title = row["registration"]["title"] if row.get("registration") else row["unverified_title"]
+    cap = title["line"]
+    if not 0 < cap <= len(source) or compact(source[cap-1])!=title["quote"]:
         raise ValueError("heading moved")
     if row["lane"]=="native":
         n = row["line"]
@@ -132,7 +132,7 @@ def add_location(item, row, project, missing, source, layout, groups):
         item["reason"] = "no unique physical header and category band"
         return
     n,band,stacked = result
-    caption = row["registration"]["title"]["line"]
+    caption = (row["registration"]["title"] if row.get("registration") else row["unverified_title"])["line"]
     rails = panels.tier_columns(source,row["page"],band)
     projected = stacked or [" ".join([z["label"],*sorted(z.get("inline",{}))]) for z in rails]
     data = context(source,caption,band,projected)
@@ -143,6 +143,8 @@ def add_location(item, row, project, missing, source, layout, groups):
         item["reason"] = "all matching fields settled" if possible else "no compatible column cue"
         return
     key = digest(as_json([VERSION,row["sha256"],row["page"],caption,band,stacked,item["project"]]))
+    if "unverified_title" in row:
+        key = digest(as_json(["unregistered",key]))
     item.update(panel=key,reason="gap context")
     h,pg = row["sha256"],row["page"]
     group = groups.setdefault(key,dict(sha256=h,page=pg,caption=caption,project=item["project"],
@@ -151,7 +153,29 @@ def add_location(item, row, project, missing, source, layout, groups):
     group["readings"].append(row["id"])
 
 
-def inventory(report, board, survey, registry):
+def unbound_panel(item, row, projects, missing, survey, groups):
+    """Measure column ambiguity even where the title cannot license scope. No synthetic link."""
+    if row["lane"] != "native" or len(row["registered"]) != 1:
+        return
+    pid, = row["registered"]
+    if row["target"] not in (None, pid) or not missing.get(pid):
+        return
+    h = row["sha256"]
+    if not any(pid in e["project_ids"] for e in survey.editions[h]):
+        raise ValueError("unverified source assignment")
+    match = re.search(r"caption (\d+)$",row["locator"])
+    if not match:
+        return
+    title = dict(line=int(match[1]), quote=compact(row["title"]))
+    source = survey.pages(h)[row["page"]-1].splitlines()
+    shadow = dict(project=pid,projection_allowed=False)
+    add_location(shadow,dict(row,unverified_title=title),projects[pid],missing[pid],source,{},groups)
+    item["diagnostic"] = shadow
+    if "panel" in shadow:
+        groups[shadow["panel"]]["diagnostic_only"] = True
+
+
+def inventory(report, board, survey, registry, *, diagnostics=False):
     """Recheck only the registered, relevant pages. Preserve dispositions for the entire ledger."""
     by_project = {p["project_id"]:p for p in board["projects"]}
     missing = gaps(board)
@@ -166,6 +190,8 @@ def inventory(report, board, survey, registry):
             item["reason"] = "outside table review"
         elif not link:
             item["reason"] = "no local registration"
+            if diagnostics:
+                unbound_panel(item,row,by_project,missing,survey,groups)
         elif not missing[item["project"]]:
             item["reason"] = "project fields settled"
         else:
@@ -300,7 +326,14 @@ def exclusion(data):
     """A combined, modified or ratio label cannot prove its components. Never infer a residual."""
     text = " ".join(data["header"])
     terms = [SPECIES[k] for k in data["targets"] if k in SPECIES]
-    if not terms or len(terms)!=len(data["targets"]):
+    # A literal pair may also target the group field. Its two components
+    # are still inseparable. A bare group label is insufficient.
+    targets = set(data["targets"])
+    if targets == {"ndpr", "el_nd2o3", "el_pr6o11"}:
+        if not re.search(r"\b(?:nd2o3\s*\+\s*pr6o11|pr6o11\s*\+\s*nd2o3)\b",text):
+            return None
+        targets.remove("ndpr")
+    if not terms or len(terms)!=len(targets):
         return None
     sides = []
     for term in terms:

@@ -130,17 +130,52 @@ def text_inventory(survey,index,names,documents):
         documents[h] = dict(pages=len(doc.pages),**counts)
 
 
+def checked_rows(corpus, store):
+    for lane in ("table", "caption_review"):
+        for ref in sorted(set(corpus["checkpoints"].get(lane, {}).values())):
+            checkpoint = json.loads(store.read(ref))
+            pid, ed = checkpoint["inputs"][:2]
+            for row in checkpoint["result"]["review"]:
+                yield pid, ed["sha256"], row, ref
+
+
+def version_review(records):
+    """Audit repeated prints separately from reproducible cross-edition values."""
+    seen, printed, comparable, missing = set(), defaultdict(set), defaultdict(set), Counter()
+    for pid, h, row, _ in records:
+        keys = row["keys"]
+        identity = (pid, h, keys["row"])
+        if identity in seen:
+            continue
+        seen.add(identity)
+        values = [[t[k] for k in ("value", "variable", "unit", "chemical_basis", "precision")]
+                  for t in row["tokens"]]
+        signature = digest(as_json([pid, row["title"].split(), row["quote"].split(), values]))
+        printed[signature].add(h)
+        absent = [k for k in ("scope", "material", "cutoff", "category") if not row.get(k)]
+        if not keys.get("effective"):
+            absent.append("effective")
+        if row.get("issue"):
+            absent.append("validation")
+        if absent or not keys.get("estimate") or not keys.get("partition") or not values:
+            missing.update(absent or ["unresolved identity"])
+            continue
+        # Partition already includes project, date, scope, material, cutoff and class.
+        key = digest(as_json([pid, keys["estimate"], keys["partition"], values]))
+        comparable[key].add(h)
+    def repeated(table):
+        return {key: sorted(hashes) for key, hashes in sorted(table.items()) if len(hashes)>1}
+    return dict(distinct_rows=len(seen), missing=missing, repeated_prints=repeated(printed),
+                matching_contexts=repeated(comparable), transfer_allowed=False)
+
+
 def existing_checks(corpus,store):
     """Use SHA-verified readbacks only at their own subject, page and original row."""
     result = defaultdict(list)
-    for lane in ("table","caption_review"):
-        for ref in sorted(set(corpus["checkpoints"].get(lane,{}).values())):
-            checkpoint = json.loads(store.read(ref))
-            pid,ed = checkpoint["inputs"][:2]
-            for row in checkpoint["result"]["review"]:
-                key = (pid,ed["sha256"],row["page"]," ".join(row["quote"].split()))
-                result[key].append(dict(ref=ref, issue=row["issue"], row=row["keys"]["row"],
-                                        statement=row.get("statement_id")))
+    for pid,h,row,ref in checked_rows(corpus,store):
+        key = (pid,h,row["page"]," ".join(row["quote"].split()))
+        result[key].append(dict(ref=ref, issue=row["issue"], row=row["keys"]["row"],
+                                statement=row.get("statement_id")))
     return result
 
 
@@ -354,19 +389,22 @@ def receipt_inventory(survey):
     return dict(count=len(sources), sha256=digest(as_json(sorted(sources))))
 
 
-def extend(report, workspace, *, cache_root=None, joint=False):
+def extend(report, workspace, *, cache_root=None, joint=False, refresh_links=False):
     from descriptive_evidence import PROJECTS, names
     from archive_inventory import edition
     from research.census_recovery.announcement_registry import AnnouncementRegistry
 
     with (using_pdf_parse_cache(cache_root) if cache_root else nullcontext()):
-        state, board, index, _, survey = verified_inventory(workspace)
+        state, board, index, corpus, survey = verified_inventory(workspace)
     if (any(state[k]!=report[k] for k in ("inputs","candidate")) or report["cutoff"]!=board["cutoff"]
             or set(index)!=set(report["documents"]) or report["projection_allowed"] is not False):
         raise ValueError("unbound reading archive")
     receipts = receipt_inventory(survey)
     survey.announcements = AnnouncementRegistry(survey,PROJECTS,{pid:names(pid) for pid in PROJECTS},
                                                  board["cutoff"],edition)
+    if refresh_links:
+        report.pop("registrations", None)
+        report["version_review"] = version_review(checked_rows(corpus, survey.cas))
     if "registrations" not in report:
         with closing(sqlite3.connect(":memory:")) as db:
             report["registrations"] = compare_registrations(report,survey,board,db)
@@ -375,7 +413,7 @@ def extend(report, workspace, *, cache_root=None, joint=False):
         raise ValueError("different registration proof inventory")
     if joint:
         from research.census_recovery.panel_review import inventory
-        report["joint"] = inventory(report,board,survey,survey.announcements)
+        report["joint"] = inventory(report,board,survey,survey.announcements,diagnostics=refresh_links)
     return report
 
 
@@ -421,6 +459,7 @@ def main():
     parser.add_argument("--baseline",type=Path)
     parser.add_argument("--responses",type=Path)
     parser.add_argument("--register",action="store_true",help="Add scoped registrations to a fresh layout review")
+    parser.add_argument("--refresh-links", action="store_true", help="Rebind all locations before joint review")
     parser.add_argument("--joint",action="store_true",help="Prioritize Census gaps and review whole table contexts")
     parser.add_argument("--reuse-nano",action="append",default=[],help="Reuse verified joint receipt from the private CAS")
     nano = parser.add_mutually_exclusive_group()
@@ -435,6 +474,8 @@ def main():
         parser.error("output already exists")
     from research.census_recovery.column_review import advise
     from au_ree_v3.sources import ContentStore
+    if args.refresh_links and not args.joint:
+        parser.error("refresh requires --joint")
     if args.reuse_nano and not args.joint:
         parser.error("cached panel reuse requires --joint")
     if (args.nano_receipt or args.approve_nano or args.reuse_nano) and not args.responses:
@@ -444,7 +485,7 @@ def main():
     stats = dict(documents=len(result["documents"]),cache=counts,
                  rows=len(result["evidence"]),options=len(result["options"]))
     if args.joint or args.readings or args.register or args.nano_receipt or args.approve_nano:
-        extend(result,args.workspace,cache_root=args.cache_root,joint=args.joint)
+        extend(result,args.workspace,cache_root=args.cache_root,joint=args.joint,refresh_links=args.refresh_links)
         cache = ContentStore(args.responses) if args.responses else None
         if args.joint:
             from research.census_recovery.panel_review import assess
