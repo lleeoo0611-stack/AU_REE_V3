@@ -338,10 +338,20 @@ def compare_registrations(report, survey, board, db):
 
 def receipt_inventory(survey):
     """A replay with missing proof objects is incomplete, not a negative reading."""
-    refs = sorted({ed["receipt_sha256"] for group in survey.editions.values() for ed in group})
-    for ref in refs:
-        survey.cas.read(ref)
-    return dict(count=len(refs), sha256=digest(as_json(refs)))
+    from au_ree_v3.public_intake_schedule import verify_intake_objects
+    from au_ree_v3.public_source_intake import RECEIPT_SCHEMA
+
+    sources = defaultdict(set)
+    for group in survey.editions.values():
+        for ed in group:
+            sources[ed["receipt_sha256"]].add(ed["url"])
+    for ref, urls in sources.items():
+        receipt = json.loads(survey.cas.read(ref))
+        if receipt.get("schema") == RECEIPT_SCHEMA:
+            for item in receipt["entries"]:
+                if item["url"] in urls and item["status"] == "FETCHED":
+                    verify_intake_objects(survey.cas, item)
+    return dict(count=len(sources), sha256=digest(as_json(sorted(sources))))
 
 
 def extend(report, workspace, *, cache_root=None):

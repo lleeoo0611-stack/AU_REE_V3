@@ -26,7 +26,7 @@ def fixture(lines=LINES, date="2026-03-01"):
         evidence=[TemporalEvidence(SHA, "ARCHIVED_PUBLIC_CAPTURE", date, "sha256:"+REF, REF)])
     ed = dict(sha256=SHA, receipt_sha256=REF, temporal_decision=clock.to_dict(),
               project_ids=["a"], url="https://example.invalid/public.pdf")
-    cas = Object(read=lambda ref:as_json(dict(schema=ar.RECEIPT_SCHEMA)))
+    cas = Object(read=lambda ref:as_json(dict(schema=ar.RECEIPT_SCHEMA,entries=[])))
     survey = Object(pages=lambda h:("\n".join(lines),), editions={SHA:[ed]}, cas=cas)
     aliases = dict(a=ar.phrase("Alpha"), b=ar.phrase("Eastland"))
     return ar.AnnouncementRegistry(survey, projects, aliases, CUTOFF, lambda store,pin,day:ed)
@@ -87,6 +87,15 @@ class RegistrationTest(unittest.TestCase):
         with patch.object(survey.cas,"read",side_effect=FileNotFoundError(REF)):
             with self.assertRaises(FileNotFoundError):
                 sr.receipt_inventory(survey)
+
+    def test_replay_checks_nested_capture_dependencies(self):
+        survey = fixture().survey
+        item = dict(url=survey.editions[SHA][0]["url"], status="FETCHED", response=None,
+                    browser=None, resources=dict(policy=dict(sha256=SHA, bytes=2)))
+        receipt = dict(schema=ar.RECEIPT_SCHEMA, entries=[item])
+        survey.cas.read = lambda ref: as_json(receipt) if ref == REF else b"x"
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            sr.receipt_inventory(survey)
 
     def test_summary_requires_matching_lines_and_class_context(self):
         reg = fixture()
