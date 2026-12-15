@@ -3,6 +3,7 @@
     "statement_review_r359a.json.gz": "db0497cfc4103f1125c3fe65dc3631dcb9be4e2ba3a41f4d51400ef3f8251ca8"
   },
   "audit": {
+    "completed": 0,
     "missed": 0,
     "missed_cells": [],
     "sample_size": 0,
@@ -424,6 +425,26 @@
     "score_only_headings": 72,
     "transfers": "One allowlisted set of unique labels per model. No page images, quantities, URLs or names. No further calls during replay."
   },
+  "numeric_history": [
+    25,
+    10,
+    5,
+    15,
+    8,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
   "parent_receipt_sha256": "b4757143aa7cbaad7f41ffcb91b6691e601d1e4d5485fc5fd5d5ca1c96390bb6",
   "phase_timing": {
     "development": 1355.069,
@@ -441,7 +462,7 @@
     "all_cells_settled": false,
     "final_audit_at_most_five_percent": false,
     "last_audit_at_most_five_percent": false,
-    "last_two_rounds_zero_numeric": false
+    "last_two_rounds_zero_numeric": true
   },
   "terminal_states": {
     "by_column": {
