@@ -384,3 +384,31 @@ cmp "$PRIVATE/first.gz" "$PRIVATE/replay.gz"
 標準輸出列出私有封包 SHA 及去重頁數。跨機重播時先與原收據的 SHA 核對。離線重播只需前版 CAS、封包、PyMuPDF、Pydantic 2 和專案既有環境。PNG 從原始 PDF 按相同尺度重繪，逐字核對文字層及座標。封包包含模型預測的欄列及詞元位置，重播不再推論。原始試驗使用 CPU、單執行緒推論、每張表最多 180 步，遇到大表可能只還原部分列。無可用原生詞元時保留為缺件，既有 OCR 收據另列。
 
 `references` 產生對應頁面 PNG 的索引表。外部提案只能以 `response_model` 的結構指出原表儲存格，`check` 重建同列和欄義、單位及捨入區間。來源頁、前後頁、對照頁及其案別各自保留。表頭提及、鄰近註腳、相同數字和算術交集都無法授權採納。這個入口只寫影子研究收據，沒有網路或資料庫寫入。正常 Census 補值仍用 `resume.py --fill --reconstruct` 與既有選值契約。
+
+## 單頁圖文定位與離線回放
+
+`page_review` 共用 `table_alignment.verified_pages`。它從既有工作區重建目標頁集合，檢查封包、原件、PNG、每個字詞與座標。只有直接命中的頁面可進入清單。讀取器不接受整份 PDF 或任意上傳路徑。使用上節的環境與 `W`，另安裝 `httpx==0.28.1`。以下為 Bash 指令。將 `PRIVATE` 指向儲存庫外的空白私有目錄，將 `BUNDLE` 指向封存封包。
+
+```bash
+umask 077
+pin=$(python -c 'import json; print(json.load(open("docs/research/round_summary_r359.json"))["reader_scores"]["private_bundle_sha256"])')
+review=(python -m research.census_recovery.page_review --workspace "$R358_WORKSPACE"
+        --bundle "$BUNDLE" --sha256 "$pin")
+"${review[@]}" --out "$PRIVATE/inventory.json"
+```
+
+預設只在記憶體中建構請求。清單逐頁保存原件 SHA、頁碼、封包與請求雜湊、位元組數及本地候選列數，不含圖片、原文或認證資訊。先以原件清冊確認該頁可對外處理。將該筆的 `packet` 和 `request` 分別設成 `PACKET` 與 `REQUEST`。只有下一個指令會在快取未命中時使用 `OPENAI_API_KEY`，按用量計費。一次僅傳送指定頁的原圖、文字、欄列索引和雜湊，使用固定模型、`store=false`、輸出上限 1,024 tokens。沒有批次發送或自動重試。
+
+```bash
+one=("${review[@]}" --cache "$PRIVATE/replies" --packet "$PACKET")
+"${one[@]}" --send "$REQUEST" --out "$PRIVATE/review.json"
+```
+
+從 `review.json` 的 `pages[0].receipt` 取得回執 SHA，獨立保存。按該 SHA 重播不讀取金鑰、不發出網路請求，缺件即報錯。輸出路徑不得重用。同一程式、環境、來源、封包與回應應產生相同結果。
+
+```bash
+"${one[@]}" --replay "$RECEIPT" --out "$PRIVATE/replayed.json"
+cmp "$PRIVATE/review.json" "$PRIVATE/replayed.json"
+```
+
+私有 CAS 保留原始成功回應、請求與回應的對應關係及影子結果。表格位置須通過既有 `check`，區間運算結果分開保存。頁面以 L 標示原文行、N 標示單一數字所在詞、r 標示本地可選列。片段邊界只由本地原文產生，沒有合格列時請求的可選列上限為 0。表格內數字須再核對欄義及單位，敘述數字只作定位。清單分列目標案、頁面與資源表題命中的案名，其他案名只作警示。這只能證明位置存在，無法證明欄義、案別或聲明範圍。回應不完整、錯頁、越界、重複或額外欄位會隔離整筆並以非零狀態結束。所有結果均禁止直接投影至 Census、正式選值及 MCDA。
