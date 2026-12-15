@@ -1,5 +1,7 @@
 # AU_REE_V3 現行研究入口
 
+[資料理解開發提示詞與階段目標](evidence_roadmap.md) · 從資源估算版次、跨文件證據到正式選值，按各階段驗收紀錄接續。
+
 ## R359C 依 Census 空格判讀完整表格
 
 [逐筆收據](../research/round_summary_r359c.json) · [離線重播](../../research/census_recovery/README.md#依空格聯合判讀表格)
