@@ -203,6 +203,10 @@ class TableReviewTests(unittest.TestCase):
         self.assertEqual(check(words, text, value)["status"], "unit disagreement")
         self.assertEqual(check(words, text, dict(value, unit="ppm"))["status"], "supported")
         self.assertEqual(check(words, text, dict(value, column=2))["status"], "unresolved row")
+        panel = [(10, 31, 20, 35, "Classification"), (40, 31, 47, 35, "(Mt)")]
+        blocked = check(words + panel, text, value)
+        self.assertEqual(blocked["status"], "intervening section")
+        self.assertIn("rejected_header", blocked)
         blocker = [(10, 31, 20, 35, "Table")]
         self.assertEqual(check(words + blocker, text, value)["status"], "intervening section")
         self.assertEqual(check(words + [(81, 20, 85, 24, "%")], text, value)["status"], "competing headers")

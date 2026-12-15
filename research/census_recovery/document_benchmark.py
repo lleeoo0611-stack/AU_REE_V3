@@ -457,12 +457,13 @@ def check_visual_unit(words, text, value):
         ) / 2
 
     result = dict(word_box=box(target))
+    units = {"t", "Mt", "kt", "Kt", "%", "ppm", "g/t", "kg/t"}
     headers = []
     for w in words:
         dx, dy = offset(w)
         if abs(dx) > 12 or not 4 < dy < 110:
             continue
-        if w[4].strip("()") in {"t", "Mt", "kt", "Kt", "%", "ppm", "g/t", "kg/t"}:
+        if w[4].strip("()") in units:
             headers.append(w)
     if not headers:
         return dict(result, status="no aligned unit")
@@ -475,6 +476,26 @@ def check_visual_unit(words, text, value):
         a != b and abs(a[1] - b[1]) < 3 for a in oxides for b in oxides
     ):
         return dict(result, status="intervening section")
+    # Compact panels can restart on the same page without a new caption. A
+    # repeated classification heading invalidates a distant unit when the new
+    # header itself contains a different unit. Keep both for error analysis.
+    restart = [w for w in gap if w[4].casefold() in {"classification", "category"}]
+    for label in restart:
+        alternatives = [
+            w
+            for w in gap
+            if abs(offset(w)[1] - offset(label)[1]) <= 3
+            and w[4].strip("()") in units
+            and w[4].strip("()") != header[4].strip("()")
+        ]
+        if alternatives:
+            return dict(
+                result,
+                status="intervening section",
+                heading=box(label),
+                rejected_header=box(header),
+                alternatives=[box(w) for w in alternatives],
+            )
     # Reject a neighbouring column if the header is at least as close to its numeral.
     if any(
         w != target
