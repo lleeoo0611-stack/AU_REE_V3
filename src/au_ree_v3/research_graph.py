@@ -316,6 +316,7 @@ def evidence_audit(db, *, cas=None):
         raise RuntimeError("research writes require a Store transaction")
     if cas is not None:
         _recheck_missing(db, cas)
+        register_identity_evidence(db,cas)
     roles = _edge_review(db)
     conflicts = [dict(project=pid, statement=statement, quantity=q, cutoff=cutoff,
                       evidence=sorted(ids.split(",")), values=sorted(values.split("|")), unit=unit)
@@ -334,3 +335,38 @@ def evidence_audit(db, *, cas=None):
                 conflicts=conflicts, aliases=db.execute("SELECT count(*) FROM node_alias").fetchone()[0],
                 contexts=estimates[0], projects=estimates[1], pairs=_edition_pairs(db),
                 sites=sites)
+
+
+def register_identity_evidence(db,cas):
+    """Rebind registry facts by stable project key and exact field. No ownership or listing inference."""
+    from .registry import load_registry
+    from .sources import ContentStore
+    from pathlib import Path
+
+    state_en = {"南澳大利亞州":"South Australia","西澳大利亞州":"Western Australia","北領地":"Northern Territory",
+                "維多利亞州":"Victoria","新南威爾斯州":"New South Wales","昆士蘭州":"Queensland","塔斯馬尼亞州":"Tasmania"}
+    fields = {"location":"state","project_name":"name","developer":"developer","state":"state","listing":"listing_code"}
+    store = ContentStore(Path(cas))
+    cache = {}
+    for fid,pid,q,value,sha in db.execute("""SELECT f.id,f.project_id,f.quantity,f.value,a.sha256
+          FROM fact f JOIN evidence_anchor a ON a.id=f.anchor_id JOIN document_version d USING(sha256)
+          WHERE f.origin IN ('REGISTRY_MAPPING','REGISTRY_SNAPSHOT') AND d.integrity='EXACT_SHA'
+            AND NOT length(coalesce(a.locator,'')) ORDER BY 1"""):
+        if sha not in cache:
+            if not store.path(sha).exists():
+                continue
+            registry = load_registry(store.path(sha))
+            if registry.sha256!=sha:
+                raise ValueError("registry digest changed")
+            cache[sha] = {p.project_id:(i,p) for i,p in enumerate(registry.projects)}
+        if pid not in cache[sha] or q not in fields:
+            continue
+        index,project = cache[sha][pid]
+        field = fields[q]
+        reported = getattr(project,field)
+        if not reported or (value!=reported and not (q=="location" and value==state_en.get(reported))):
+            continue
+        aid = anchor(db,sha,locator=f"/projects/{index}/{field}",quote=reported,
+                     metadata={"project_id":pid,"use":"identity only","field":field})
+        edge(db,fid,"SUPPORTED_BY",sha,anchor_id=aid,rule="exact registry field",version="1",
+             status="verified",eligible=False,metadata={"purpose":"identity only","translated":value!=reported})

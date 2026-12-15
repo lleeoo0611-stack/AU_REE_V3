@@ -493,10 +493,18 @@ def _treo_definitions(grade: ResearchInput, *, extended: bool = False) -> list[t
     return definitions
 
 
-def _treo_denominator(grade: ResearchInput) -> dict | None:
+def _treo_denominator(grade: ResearchInput, *, extended=False) -> dict | None:
     """Require the disclosed 15-oxide denominator for this comparison group."""
-    definitions = _treo_definitions(grade)
+    definitions = _treo_definitions(grade,extended=extended)
     expected = sorted(species.upper() for species in TOTAL_REO_15)
+    if extended and not definitions and set(resource_semantic_context(grade).treo_members)==set(TOTAL_REO_15):
+        # Test the combination of a native 15-member table and the issuer's explicit
+        # inclusion/exclusion statement. The ordinary S1 rule still requires an enumeration.
+        references = json.loads(grade.raw.original_payload).get("statement_context") or []
+        definitions = [(ref,expected) for ref in references if ref.get("physical_page") and
+                       re.search(r"\bTREO\) is the sum|\bTREO\) and is the sum",ref.get("quote",""),re.I)
+                       and re.search(r"rare[- ]earth oxides \+ yttrium oxide \(scandium oxide not included\)",
+                                     ref["quote"],re.I)]
     if not definitions or any(species != expected for _, species in definitions):
         return None
     return {
@@ -508,6 +516,17 @@ def _treo_denominator(grade: ResearchInput) -> dict | None:
 
 def composition_comparison(by_variable, resource: Comparison, rule: dict) -> Comparison:
     """Evaluate the existing exact same-statement S1 composition rule."""
+    return _share(by_variable,resource,rule,extended=False)
+
+
+def research_share(by_variable,rule):
+    """Counterfactual only. Test R1 scope and extended explicit denominator syntax."""
+    bundle = resource_bundle(by_variable,r1_v2=True,method_decisions=True,extended_methods=True)
+    result = _share(by_variable,bundle,rule,extended=True)
+    return dict(reason=result.reason,value=result.value,proof=result.derivation)
+
+
+def _share(by_variable,resource,rule,*,extended):
     if not resource.comparable:
         return Comparison("SAME_STATEMENT_RESOURCE_REQUIRED")
     if (rule["unit"], rule["basis"], rule.get("resource_scope")) != ("%", ["PrNdDyTb_REO_DIV_TREO"], True):
@@ -519,7 +538,7 @@ def composition_comparison(by_variable, resource: Comparison, rule: dict) -> Com
         return Comparison(gap, inputs=input_rows if parts else ())
     if any(resource_context(item) != resource_context(ore) for item in parts.values()):
         return Comparison("COMPOSITION_SCOPE_STATEMENT_OR_EDITION_MISMATCH", inputs=input_rows)
-    treo_definition = _treo_denominator(grade)
+    treo_definition = _treo_denominator(grade,extended=extended)
     if treo_definition is None:
         return Comparison("COMPOSITION_TREO_CHEMICAL_DEFINITION_UNBOUND", inputs=input_rows)
     try:

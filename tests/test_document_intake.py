@@ -40,6 +40,33 @@ class DocumentIntakeTests(unittest.TestCase):
         with patch.object(DocumentCache, "pdf", return_value=doc):
             return self.ingest(sha, pages=selected)
 
+    def test_same_evidence_after_reader_upgrade_does_not_wake_jobs(self):
+        from au_ree_v3 import indicators, fact_semantics
+
+        def jobs():
+            with self.store.transaction():
+                fact_semantics.refresh(self.db)
+                indicators.refresh(self.db)
+            return list(self.db.execute("SELECT id,fingerprint FROM research_task ORDER BY id"))
+
+        sha = self.cas.put(b"Project,Porosity (%)\nWest Deposit,12.3\n")
+        original = self.ingest(sha,dataset="csv",published_at="2026-12-16")
+        before = jobs()
+        self.assertTrue(before)
+        with patch("au_ree_v3.document_intake._parser_key",return_value="a"*64):
+            reread = self.ingest(sha,dataset="csv",published_at="2026-12-16")
+        self.assertNotEqual(original["read_id"],reread["read_id"])
+        self.assertEqual(before,jobs())
+        self.db.execute("""UPDATE document_provenance SET metadata=json_set(metadata,'$.panel_request',?)
+                           WHERE receipt_id=?""", ("different-parser",reread["read_id"]))
+        self.assertEqual(before,jobs())
+        self.db.execute("""UPDATE document_provenance SET metadata=json_set(metadata,'$.evidence',?)
+                           WHERE receipt_id=?""", ("different-evidence",reread["read_id"]))
+        self.assertNotEqual(before,jobs())
+        before = jobs()
+        self.ingest(sha,dataset="csv",published_at="2026-12-16",cutoff="2026-12-18")
+        self.assertNotEqual(before,jobs())
+
     def test_arbitrary_new_quantity_anchor_duplicate_and_changed_cutoff(self):
         sha = self.cas.put(b"Project,Magnetic susceptibility (SI),unknown\nWest Deposit,1.230,\n")
         first = self.ingest(sha, dataset="csv", published_at="2026-12-16")

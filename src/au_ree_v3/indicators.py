@@ -248,8 +248,14 @@ def _project(db, project):
     for name,available,reason,outputs in db.execute("""SELECT formula_id,available,reason,outputs FROM
             flow_applicability WHERE project_id=? ORDER BY context_id,formula_id""",(project,)):
         checks[name].append((json.loads(available), reason, json.loads(outputs)))
-    sources = db.execute("""SELECT p.sha256,p.receipt_id,p.temporal_status,d.integrity FROM document_provenance p
-              JOIN document_version d USING(sha256) WHERE p.project_id=? ORDER BY 1,2""", (project,)).fetchall()
+    # A parser upgrade records another read. Scheduling depends on actual
+    # evidence and temporal decisions, not the number of equivalent reads.
+    sources = db.execute("""SELECT DISTINCT p.sha256,
+              CASE WHEN r.id IS NULL THEN p.receipt_id ELSE json_remove(p.metadata,'$.panel_request') END,
+              p.temporal_status,d.integrity,r.temporal_decision
+              FROM document_provenance p JOIN document_version d USING(sha256)
+              LEFT JOIN document_read r ON p.receipt_id=r.id
+              WHERE p.project_id=? ORDER BY 1,2,3,4,5""", (project,)).fetchall()
     approved = {r[0] for r in db.execute("SELECT code FROM decision_matrix WHERE project_id=? AND state='COMPARABLE'",
                                          (project,))}
     for goal in sorted(admitted):

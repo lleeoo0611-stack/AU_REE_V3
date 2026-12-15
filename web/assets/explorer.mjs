@@ -232,8 +232,42 @@ function goalRow(row) {
     "已取得":join(row.available),"下游指標":join(row.downstream),"計算":row.formula,"觀測編號":join(row.facts)},
     ()=>explainGoal(row));
 }
+function admissionRows(mode, a) {
+  const projects = (title,ids,fields)=>{
+    const box=details(title,fields);
+    for (const pid of ids) box.append(button(name(pid),()=>showProject(pid)));
+  };
+  if (mode==="ledger") return a.ledger.map(r=>record(r.project_id,{
+    "專案":name(r.project_id),"類別":r.disposition,"處置":r.block,"物理量":r.kind,"判定":r.validation,
+    "本版選值":Number(r.selected),"進入準則":join(r.used),"語義完整":Number(r.complete),
+    "可追溯":Number(r.trace),"觀測編號":r.id},()=>showFact(byId.get(r.id)),r.selected?"formal":r.status));
+  if (mode==="flow") return a.funnel.map(r=>record(null,{"關卡":r.stage,"適用":r.applicable,
+    "通過":r.pass,"未通過":r.rejected,"未判定":r.unknown,"未執行":r["not run"],"不在範圍":r.outside},
+    ()=>details(r.stage,{"觀測母體":r.total,"資料版本":a.source,"說明":"各關獨立計數。請在逐筆研究資格查核來源與用途。"})));
+  if (mode==="support") return a.support.map(r=>record(null,{"準則":r.code,"有線索":r.raw,
+    "有可追溯線索":r.evidence,"有完整語義":r.meaning,"標準量":r.normalized,"可計算或已有值":r.computable,
+    "本版採納":r.admitted,"可比較":r.comparable},()=>{
+    const box=details(r.code,{"可比較":r.comparable,"版本":a.source});
+    for (const c of a.cells.filter(c=>c.code===r.code))
+      box.append(button(name(c.project_id)+" · "+c.diagnosis,()=>showProject(c.project_id)));
+  }));
+  if (mode==="subsets") return a.combinations.map(r=>record(null,{"組合":r.codes,
+    "用途":r.panel||(!r.codes.includes("+")?"單指標":"實驗篩選"),"專案":r.n,"構面":r.dimensions,
+    "未納入":r.missing,"共用上游":r.shared.length,"最大名次差":r.rank_range,
+    "相關性":r.correlations?JSON.stringify(r.correlations):"無法估計",
+    "Pareto":a.pareto.includes(r.codes)?"前緣":"—"},()=>projects(r.codes,r.members,
+      {"合格樣本":r.n,"分群":JSON.stringify(r.represented),"共用證據":join(r.shared.map(name))})));
+  if (mode==="needs") return a.needs.map(r=>record(r.project_id,{"專案":name(r.project_id),
+    "缺件":r.role,"相依任務":r.tasks.length,"可進入下一次核對":join(r.next_checks),
+    "受影響指標":join(r.indicators)},()=>{
+    const box=details(r.role,{"脈絡":join(r.contexts),"公式":join(r.formulas),"任務":join(r.tasks)});
+    box.append(button(name(r.project_id),()=>showProject(r.project_id)));
+  }));
+}
 function auditRows() {
   const mode = $("#audit-mode").value;
+  const audit = db.admission && admissionRows(mode,db.admission);
+  if (audit) return audit;
   if (mode==="cases") return db.coverage.projects.map(goalRow);
   if (mode==="predictions") return db.predictions.map(p=>record(p.project_id,{"專案":name(p.project_id),
     "僅供複核":p.label,"模型版本":p.version,"觀測編號":p.fact_id,"模型編號":p.model_id,"特徵組":p.set_id},
@@ -244,12 +278,13 @@ function auditRows() {
       for (const row of db.coverage.projects.filter(r=>r.prior_task && r.state===key))
         box.append(button(name(row.project_id)+" · "+row.indicator,()=>explainGoal(row)));
     }));
-  if (mode==="eligibility") return db.matrix.map(r=>record(r.project_id,{
-    "專案":name(r.project_id),"準則":r.code,"可比較性":r.state,"排除原因":r.reason,"值":r.value,
+  if (mode==="eligibility") return (db.admission?.cells||db.matrix).map(r=>record(r.project_id,{
+    "專案":name(r.project_id),"準則":r.code,"可比較性":r.state,"排除原因":r.diagnosis||r.reason,"值":r.value,
     "單位":r.unit,"效用":r.utility,"版本":r.version},()=>{
-    const box = details(name(r.project_id)+" · "+r.code,{"判定":r.state,"原因":r.reason,"版本":r.version});
+    const box = details(name(r.project_id)+" · "+r.code,{"判定":r.state,"原因":r.diagnosis||r.reason,"版本":r.version||db.admission?.source});
     const inputs = db.inputs.filter(i=>i.project_id===r.project_id && i.code===r.code);
     listFacts(box,"正式依據",inputs.map(i=>byId.get(i.fact_id)).filter(Boolean));
+    if (r.facts) listFacts(box,"原始線索",r.facts.map(i=>byId.get(i)).filter(Boolean));
     box.append(button("全部觀測",()=>showProject(r.project_id)));
   }));
   const isGoal = mode==="goals";
@@ -289,11 +324,11 @@ function auditRows() {
 function configureAudit() {
   const active = state.tab==="quality" && db.coverage;
   const mode = $("#audit-mode").value;
-  const global = active && ["coverage","tasks"].includes(mode);
+  const global = active && ["coverage","tasks","support","flow","subsets"].includes(mode);
   $("#audit-tools").hidden = !active;
   $("#dimension").disabled = !!global || !db.groups.length;
   $("#group").disabled = !!global || !$("#dimension").value;
-  $("#status").disabled = !!(active ? mode!=="review" : ["mcda","flows"].includes(state.tab));
+  $("#status").disabled = !!(active ? !["review","ledger"].includes(mode) : ["mcda","flows"].includes(state.tab));
   $("#audit-hint").textContent = global?"依研究母體計算。點選項目查核分母及逐案證據。":
     mode==="predictions"?"模型預測僅供複核，不參與選值或排名。":
     mode==="goals"?"分子含量別符合的候選與試算，正式資格另以模型准入為準。選定分群與群組後顯示該群分母。":

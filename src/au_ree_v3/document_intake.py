@@ -282,6 +282,12 @@ def _line_tokens(line):
 def _classified_readings(page, text):
     """Bind native mass and grade to one clause. Neither authorizes an estimate."""
     lines = text.splitlines()
+    from .sand_layout import sand_tokens
+    for cell in sand_tokens([text]):
+        n,start = cell["line"],cell["column"]
+        address = f"PDF page {page}, line {n}, columns {start}-{start+len(cell['raw'])-1}"
+        yield Reading(cell["role"],cell["raw"],"%","native:bulk",page,address,lines[n-1],
+                      "\n".join(lines[cell["header"][0]-2:n]),cell["category_token"],None,dict(cell,page=page))
     for match in classified_pairs(text):
         top = text.count("\n",0,match.start())
         bottom = top + match[0].count("\n")
@@ -525,7 +531,7 @@ def ingest_document(db, cas, sha256, project_id, *, cutoff, published_at=None, a
 def _parser_key():
     return parser_source_fingerprint(
         "document_intake.py", "resource_witness.py", "documents.py", "native_table_discovery.py",
-        "resource_table_binding.py", "resource_table_layout.py", "normalization.py", "native_geography.py",
+        "resource_table_binding.py", "resource_table_layout.py", "sand_layout.py", "normalization.py", "native_geography.py",
     )
 
 
@@ -599,6 +605,7 @@ def ingest_linked(db, cas):
     windows = _links(db)
     counts = Counter()
     attempts = []
+    cache = DocumentCache()
     for (sha,pid,size,pub,acq), pages in windows.items():
         refs = [r[0] for r in db.execute("""SELECT receipt_id FROM document_provenance
             WHERE sha256=? AND project_id=? AND temporal_status='ELIGIBLE'
@@ -623,7 +630,7 @@ def ingest_linked(db, cas):
             counts["time"] += 1
             continue
         try:
-            doc = DocumentCache().pdf(ContentStore(Path(cas)).read(sha),sha)
+            doc = cache.pdf(ContentStore(Path(cas)).read(sha),sha)
         except (DocumentError, FileNotFoundError):
             counts["source"] += 1
             continue

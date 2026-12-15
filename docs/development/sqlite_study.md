@@ -1,8 +1,32 @@
 # 研究資料庫操作手冊
 
+## 第六版的現行採納
+
+先保留唯讀原庫及其雜湊。使用與研究版綁定的清冊、CAS、凍結基準和同一版程式碼。在私人工作目錄執行下列命令。輸入必須是已完成基準遷移的研究庫，輸出目錄必須尚未存在。
+
+```sh
+PYTHONPATH=src python tools/verify_study_admission.py \
+  --database "$ORIGINAL_DB" --cas "$CAS" --manifest "$SOURCE_MANIFEST" \
+  --code-commit "$PROGRAM_COMMIT" --out "$PRIVATE_RUN" --repeat --train
+```
+
+工具複製資料庫後升級。保留不同讀取器的歷史，將相同的時間證明及原件內容視為同一份排程輸入。重新讀取原件及發行人事件，執行 Store 驗證、選值、核准推導、九項準則與各模型。重複發行和撤回測試使用獨立副本。由操作者在工作目錄外固定 admission.json 的 SHA-256。下次開啟時使用已固定的值。
+
+```sh
+export PYTHONPATH=src
+python -m au_ree_v3 research build --database "$PRIVATE_RUN/research.sqlite" \
+  --release-id "$RELEASE_ID" --admission-receipt "$PRIVATE_RUN/admission.json" \
+  --receipt-sha256 "$PINNED_RECEIPT_SHA"
+python -m au_ree_v3 research diagnose --database "$PRIVATE_RUN/research.sqlite" > "$PRIVATE_RUN/review.json"
+```
+
+直接執行 `research admit --database "$DB_COPY" --cas "$CAS" --manifest "$SOURCE_MANIFEST" --code-commit "$PROGRAM_COMMIT"` 可在指定工作副本建立內部版本。收據輸出至標準輸出。撤回需帶入 `--withdraw` 及原始觀測 ID，建立不同版本。未指定 release ID 的 build 會切回歷史決策矩陣。缺少該版的外部時間證明時不得據此重發。網站須在選定研究版本後才重建。禁止公開資料庫、內部原文或預覽。
+
+研究用途分層記錄於 diagnosis.json。ledger 按事實 ID 對帳，funnel 逐關列明適用母體，cells 是專案與準則資格，combinations 記錄各種交集、共同輸入與排名範圍。needs 以專案、物理量和估算脈絡去重。一種缺件可能涉及多個指標，也可能只足以啟動驗證。凍結正式資料、重新選用的輸入及推導結果可能描述同一物理量，不得直接相加。
+
 ## 使用邊界
 
-由同一個 `Store` 管理一個研究檔案。CAS 保存不可變的原件與取得收據，路徑以 CAS 根目錄為基準。SQLite 5 版結構保存版本、錨點、事件、觀測、准入、血緣及研究結果。既有正式契約仍由 Store 驗證。研究者決定與固定公式規則是版本化設定。網站、特徵及報表均可重建。請在儲存庫根目錄執行下列命令。
+由同一個 `Store` 管理一個研究檔案。CAS 保存不可變的原件與取得收據，路徑以 CAS 根目錄為基準。SQLite 6 版結構保存版本、錨點、事件、觀測、准入、血緣及研究結果。既有正式契約仍由 Store 驗證。研究者決定與固定公式規則是版本化設定。網站、特徵及報表均可重建。請在儲存庫根目錄執行下列命令。
 
 正式發布仍需原有授權和全部發布條件。此處產生的 SQLite 與網站供私人研究，可能含授權受限資訊。請勿提交資料庫、原件、密鑰、私人快照或將其複製到 Pages。
 

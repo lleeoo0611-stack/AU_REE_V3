@@ -29,7 +29,8 @@ from .contracts import (
     canonical_json,
 )
 from .contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalDecision, evaluate_temporal
-from .research_schema import MEASUREMENT_SCHEMA, SCHEMA as RESEARCH_SCHEMA
+from .contracts.milestone import valid_event
+from .research_schema import ADMISSION_SCHEMA, MEASUREMENT_SCHEMA, SCHEMA as RESEARCH_SCHEMA
 from .derived_value_admission import validate_scientific_derivation
 from .resource_adjudication import publication_bound_origin
 from .resource_policy import (
@@ -41,7 +42,7 @@ from .resource_policy import (
 from .semantics import SemanticAssessment, SemanticStatus, assess_semantic_use
 
 APPLICATION_ID = 0x41555233
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 def _resource_date_upper_bound(raw, source):
@@ -202,6 +203,7 @@ _MIGRATIONS = {
     ),
     4: RESEARCH_SCHEMA,
     5: MEASUREMENT_SCHEMA,
+    6: ADMISSION_SCHEMA,
 }
 
 # Each entry lists the table, stable key and relational fields in its JSON payload.
@@ -606,6 +608,14 @@ class Store:
         if raw.anchor_id not in assessment.evidence_anchor_ids:
             raise ContractViolation("validated observations require their original evidence anchor")
         raw_anchor = self._required(EvidenceAnchor, raw.anchor_id)
+        if raw.variable == "study_maturity_ord" and assessment.comparable:
+            scope = self._required(ResourceScope, raw.scope_id)
+            if (not valid_event(raw, candidate, json.loads(raw.original_payload), scope.name,
+                                {a.anchor_id:a for a in anchors})
+                    or any((a.source_key,a.source_sha)!=source_key or not a.page or not a.quote or not a.locator
+                           for a in anchors) or source.publication_date!=raw.reported_publication_date):
+                raise ContractViolation("development event lacks bound issuer, date or project evidence")
+            return decision
         if any(
             (anchor.source_key, anchor.source_sha) != source_key or anchor.page != raw_anchor.page
             or (anchor.page is None and not anchor.locator)

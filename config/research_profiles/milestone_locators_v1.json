@@ -1,0 +1,46 @@
+[
+  {
+    "project_id": "AU-6d807eb7caec9db0f35e",
+    "source_sha256": "9de70e5a72e13e77800f501cc6f5fb794b158bd29f2421340975e3ddb4419038",
+    "receipt_sha256": "e8d9effebc0787cb933b1b3ac49a40fb28fde43abab8697f4039b034e9457ede",
+    "page": 1,
+    "phrase": "VHM has revised its Goschen DFS completed in",
+    "scope_hint": "Goschen DFS",
+    "corroboration": "extracted from two areas; Area 1 and Area 3",
+    "scope_page": 11,
+    "issuer": "VHM"
+  },
+  {
+    "project_id": "AU-efff91a06cf344122d88",
+    "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+    "receipt_sha256": "29b68c0bab8fb6e8054c35407658960fcef73802cf1739d88d3ba27dc5dbf7f4",
+    "page": 51,
+    "phrase": "Mining operations commenced at Mt Weld in",
+    "scope_hint": "commenced at Mt Weld",
+    "corroboration": "Lynas have been operating the Mt Weld mine and concentrator since",
+    "scope_page": 50,
+    "issuer": "Lynas"
+  },
+  {
+    "project_id": "AU-9bd8e5ed8408cd84d876",
+    "source_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+    "receipt_sha256": "9bb3ee47739c624c8423b49ae96a2ab8b2ed333305abd82237a086a4ddb0a453",
+    "page": 171,
+    "phrase": "Definitive Feasibility Study on the Browns",
+    "scope_hint": "Browns Range HRE",
+    "corroboration": "based solely on the development of the Wolverine deposit",
+    "scope_page": 5,
+    "issuer": "Northern Minerals"
+  },
+  {
+    "project_id": "AU-9bd8e5ed8408cd84d876",
+    "source_sha256": "6356f99697d150e2a0cb6592cdf98366cb2011fb542a356a880a5fdbf906b496",
+    "receipt_sha256": "070b73c48d6c78162dfc4481a012737a40acdec2deeaf17445750f3c267f7501",
+    "page": 20,
+    "phrase": "The DFS, completed in",
+    "scope_hint": "confirmed Browns Range as",
+    "corroboration": "The DFS mine plan is based on the Wolverine",
+    "scope_page": 64,
+    "issuer": "Northern Minerals"
+  }
+]

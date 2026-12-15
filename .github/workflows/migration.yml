@@ -210,11 +210,12 @@ jobs:
       - name: Verify and exercise the frozen PDF fixture
         if: steps.fixture-transport.outputs.offline_receipt == ''
         run: |
+          # Transport only. Retain the original publisher metadata and locked bytes.
           sha=fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503
           directory="$RUNNER_TEMP/resource-fixture/assets"
           mkdir -p "$directory"
           curl --fail --location --retry 2 --max-time 40 \
-            https://wcsecure.weblink.com.au/pdf/LYC/02835257.pdf --output "$directory/$sha"
+            https://raw.githubusercontent.com/lleeoo0611-stack/AU_REE_V2/0dff6beb5aca52e565c37289e3ab295737e76942/data/snapshots/mt_weld_2024.pdf --output "$directory/$sha"
           printf '%s  %s\n' "$sha" "$directory/$sha" | sha256sum --check
           export AU_REE_REPLAY_ASSETS="$directory"
           python -m unittest discover -s tests -p 'test_pipeline.py' -v

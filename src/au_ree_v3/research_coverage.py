@@ -53,6 +53,11 @@ def traceable(db):
     proven = {fid for fid, in db.execute("""SELECT f.id FROM fact f JOIN evidence_anchor a ON f.anchor_id=a.id
         JOIN document_version d USING(sha256) WHERE d.integrity='EXACT_SHA'
         AND (a.page IS NOT NULL OR length(trim(a.locator))>0)""")}
+    proven.update(fid for fid, in db.execute("""SELECT e.subject_id FROM graph_edge e
+        JOIN evidence_anchor a ON a.id=e.anchor_id JOIN document_version d USING(sha256)
+        JOIN fact f ON f.id=e.subject_id WHERE e.rule='exact registry field' AND e.status='verified'
+        AND e.relation='SUPPORTED_BY' AND e.eligible=0 AND a.sha256=e.object_id AND length(a.locator)>0
+        AND f.project_id=a.metadata->>'$.project_id' AND d.integrity='EXACT_SHA'"""))
     links = defaultdict(set)
     for output, dep in db.execute("""SELECT subject_id,object_id FROM graph_edge
             WHERE relation='DERIVED_FROM' AND status!='conflict'"""):
