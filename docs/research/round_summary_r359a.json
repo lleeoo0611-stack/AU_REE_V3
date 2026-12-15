@@ -1,0 +1,832 @@
+{
+  "artifacts": {
+    "statement_review_r359a.json.gz": "db0497cfc4103f1125c3fe65dc3631dcb9be4e2ba3a41f4d51400ef3f8251ca8"
+  },
+  "audit": {
+    "completed": 0,
+    "missed": 0,
+    "missed_cells": [],
+    "sample_size": 0,
+    "scope": "No new terminal outcomes. All 420 previous page results independently reproduced.",
+    "seed": 20261214,
+    "status": "NOT_RUN"
+  },
+  "base_commit": "8bb9cd9e303e9079fef2df907146a8c819d6ef37",
+  "branch": "feat/census-statement-routing",
+  "candidate_id": "b45c84d2181365e10886468c0c246ee0528b741af6b05e89c9c170a11e1be8cf",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "code_commit": "cbf2b49d7667aa1a8155640fabf69096e4ca5a3f",
+  "cold_readback": {
+    "assessment_sha256": "5bfb34dddd7ca931ff4d0cf10ab1848d8893d9bea8113a52fd14af9255b0e459",
+    "cache": false,
+    "independent_backup": false,
+    "rss_kib": [
+      918316,
+      918504
+    ],
+    "score_seconds": [
+      3.373,
+      3.259
+    ],
+    "second_materialized_objects": 4581,
+    "seconds": [
+      309.812,
+      306.993
+    ],
+    "sha256": "040eaeaa62485ad3d0231978b9035c0ce43b114c079a19d2bb14ada56751c2d9"
+  },
+  "completion": {
+    "column_diagnostic": {
+      "achieved": true,
+      "reason": "Same SQLite sample, exact feature overlap excluded from training. Exploratory comparison only.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": false,
+      "reason": "No eligible new field. 16 layout rows require registration and eight lack a unique subject.",
+      "status": "FAIL"
+    },
+    "independent_backup": {
+      "achieved": false,
+      "reason": "Separate temporary copies on one machine cannot satisfy F5.",
+      "status": "BLOCKED"
+    },
+    "layout_readback": {
+      "achieved": true,
+      "reason": "All 420 packet readings match R359, including all 110 targeted pages.",
+      "status": "PASS"
+    },
+    "text_inventory": {
+      "achieved": true,
+      "reason": "Read all 1675 indexed PDFs. Empty text is not proof of non-disclosure.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 2015
+  },
+  "coverage_counting": "Offline diagnosis only. Candidate, all terminal cells, legacy metrics, listing, gaps and 1180-cell ledger inherited unchanged from R359. No website publication or formal research mutation. CI reflects the local pre-push snapshot.",
+  "cutoff": "2026-12-14",
+  "decision_queue": [],
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "local_discovery": {
+      "elapsed_s": 27.822,
+      "failed": 0,
+      "rss_kib": 246088,
+      "skipped": 134,
+      "tests": 1477
+    },
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.01597183700050664
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 3.0218121669995526
+        },
+        {
+          "stage": "test_table_alignment.py",
+          "status": "PASS",
+          "wall_seconds": 0.6652610219998678
+        },
+        {
+          "stage": "test_page_review.py",
+          "status": "PASS",
+          "wall_seconds": 0.7162608720000208
+        },
+        {
+          "stage": "test_statement_panels.py",
+          "status": "PASS",
+          "wall_seconds": 1.9272464269997727
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 6.346594197000741
+    },
+    "receipt_mb": 0.333307,
+    "research_ast": {
+      "HEAD": {
+        "duplicates": 0,
+        "edges": 313,
+        "functions": 865,
+        "modules": 107,
+        "p90": 22,
+        "peak": 49
+      },
+      "origin/main": {
+        "duplicates": 0,
+        "edges": 305,
+        "functions": 824,
+        "modules": 104,
+        "p90": 22,
+        "peak": 49
+      }
+    },
+    "research_python_loc": 796,
+    "src_python_loc": 0,
+    "tests_python_loc": 163,
+    "tools_python_loc": 0,
+    "versions": {
+      "PyMuPDF": "1.26.6",
+      "pydantic": "2.13.4",
+      "scikit-learn": "1.8.0"
+    }
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "inventory": {
+    "aligned_controls": 630,
+    "documents": 1675,
+    "empty_text": 471,
+    "literal_pairs": 706,
+    "new_cue_rows": 6,
+    "new_layout_rows": 24,
+    "options": 0,
+    "original_proposals": 539,
+    "overlap": {
+      "different quantities": 2,
+      "equal quantities": 7,
+      "no common class statement": 1,
+      "no matching standalone class": 1
+    },
+    "pages": 61370,
+    "reasons": {
+      "layout": {
+        "no unique statement subject": 8,
+        "target edition registration required": 16
+      },
+      "native": {
+        "already routed to native selection": 54,
+        "native statement still blocked": 288,
+        "no unique statement subject": 459,
+        "not bound by native statement reader": 182,
+        "target edition registration required": 129
+      },
+      "prose": {
+        "ambiguous class or multiple amounts": 109,
+        "different edition from scope evidence": 10,
+        "no exact ore and TREO pair": 86,
+        "no unique native resource statement": 87,
+        "no unique statement subject": 771,
+        "requires same statement verification": 1,
+        "separate statements": 51,
+        "target edition registration required": 73,
+        "unconfirmed resource context": 21
+      }
+    },
+    "scoped_prose": 11,
+    "sqlite_rows": 1107,
+    "total_controls": 712,
+    "unique_context": 117,
+    "unique_subjects": 30
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "model_diagnostics": {
+    "classes": {
+      "augmented": {
+        "category": {
+          "correct": 43,
+          "count": 43
+        },
+        "contained": {
+          "correct": 20,
+          "count": 26
+        },
+        "cutoff": {
+          "correct": 0,
+          "count": 1
+        },
+        "grade": {
+          "correct": 9,
+          "count": 38
+        },
+        "other": {
+          "correct": 58,
+          "count": 63
+        },
+        "tonnes": {
+          "correct": 41,
+          "count": 41
+        }
+      },
+      "grouped": {
+        "category": {
+          "correct": 41,
+          "count": 43
+        },
+        "contained": {
+          "correct": 1,
+          "count": 26
+        },
+        "cutoff": {
+          "correct": 0,
+          "count": 1
+        },
+        "grade": {
+          "correct": 9,
+          "count": 38
+        },
+        "other": {
+          "correct": 58,
+          "count": 63
+        },
+        "tonnes": {
+          "correct": 41,
+          "count": 41
+        }
+      },
+      "joint": {
+        "category": {
+          "correct": 43,
+          "count": 43
+        },
+        "contained": {
+          "correct": 26,
+          "count": 26
+        },
+        "cutoff": {
+          "correct": 0,
+          "count": 1
+        },
+        "grade": {
+          "correct": 13,
+          "count": 38
+        },
+        "other": {
+          "correct": 60,
+          "count": 63
+        },
+        "tonnes": {
+          "correct": 41,
+          "count": 41
+        }
+      }
+    },
+    "folds": {
+      "augmented": [
+        {
+          "correct": 139,
+          "held": 172,
+          "tested": 172,
+          "train": 36
+        },
+        {
+          "correct": 21,
+          "held": 28,
+          "tested": 28,
+          "train": 145
+        },
+        {
+          "correct": 9,
+          "held": 10,
+          "tested": 10,
+          "train": 193
+        },
+        {
+          "correct": 2,
+          "held": 2,
+          "tested": 2,
+          "train": 210
+        }
+      ],
+      "grouped": [
+        {
+          "correct": 120,
+          "held": 172,
+          "tested": 172,
+          "train": 36
+        },
+        {
+          "correct": 21,
+          "held": 28,
+          "tested": 28,
+          "train": 145
+        },
+        {
+          "correct": 9,
+          "held": 10,
+          "tested": 10,
+          "train": 193
+        },
+        {
+          "correct": 0,
+          "held": 2,
+          "tested": 2,
+          "train": 210
+        }
+      ],
+      "joint": [
+        {
+          "correct": 147,
+          "held": 172,
+          "tested": 172,
+          "train": 36
+        },
+        {
+          "correct": 24,
+          "held": 28,
+          "tested": 28,
+          "train": 145
+        },
+        {
+          "correct": 10,
+          "held": 10,
+          "tested": 10,
+          "train": 193
+        },
+        {
+          "correct": 2,
+          "held": 2,
+          "tested": 2,
+          "train": 210
+        }
+      ]
+    },
+    "local_after": 72,
+    "local_before": 69,
+    "models": {
+      "gpt-4.1-mini-2025-04-14": {
+        "correct": 38,
+        "headings": 72,
+        "snapshot": "gpt-4.1-mini-2025-04-14",
+        "tokens": {
+          "input_tokens": 2570,
+          "output_tokens": 376
+        }
+      },
+      "gpt-5.4-mini": {
+        "correct": 72,
+        "headings": 72,
+        "snapshot": "gpt-5.4-mini-2026-03-17",
+        "tokens": {
+          "input_tokens": 2568,
+          "output_tokens": 1156
+        }
+      },
+      "gpt-5.4-nano": {
+        "correct": 72,
+        "headings": 72,
+        "snapshot": "gpt-5.4-nano-2026-03-17",
+        "tokens": {
+          "input_tokens": 2568,
+          "output_tokens": 657
+        }
+      }
+    },
+    "origin": "Technical heading concepts fixed before the API runs. Local heading rules revised against this set. Grouped splits by project, registered developer, SHA and exact ordered heading family. Multiple positions per heading. No independent accuracy claim.",
+    "panel_label_inventory": 84,
+    "score_only_headings": 72,
+    "transfers": "One allowlisted set of unique labels per model. No page images, quantities, URLs or names. No further calls during replay."
+  },
+  "numeric_history": [
+    25,
+    10,
+    5,
+    15,
+    8,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "parent_receipt_sha256": "b4757143aa7cbaad7f41ffcb91b6691e601d1e4d5485fc5fd5d5ca1c96390bb6",
+  "phase_timing": {
+    "development": 1355.069,
+    "fetch": 0,
+    "full": 27.822,
+    "parse": 309.812,
+    "quick": 6.346594197000741,
+    "reporting": 33.346
+  },
+  "progress_numeric_present": 0,
+  "projection_allowed": false,
+  "round": "R359A",
+  "schema": "round-summary-v1",
+  "stop_check": {
+    "all_cells_settled": false,
+    "final_audit_at_most_five_percent": false,
+    "last_audit_at_most_five_percent": false,
+    "last_two_rounds_zero_numeric": true
+  },
+  "terminal_states": {
+    "by_column": {
+      "coordinates": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 74,
+        "UNRESOLVED": 19
+      },
+      "deposit_type": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 84,
+        "UNRESOLVED": 9
+      },
+      "developer": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "development_stage": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 82,
+        "UNRESOLVED": 11
+      },
+      "el_ceo2": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 68
+      },
+      "el_dy2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 30,
+        "UNRESOLVED": 63
+      },
+      "el_er2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_eu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_gd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_ho2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_la2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_lu2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 20,
+        "UNRESOLVED": 73
+      },
+      "el_nd2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "el_pr6o11": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 29,
+        "UNRESOLVED": 64
+      },
+      "el_sm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 70
+      },
+      "el_tb4o7": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 28,
+        "UNRESOLVED": 65
+      },
+      "el_tm2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "el_y2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "el_yb2o3": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 21,
+        "UNRESOLVED": 72
+      },
+      "elements_reported": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "forecast_annual_output": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 40,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 25,
+        "UNRESOLVED": 28
+      },
+      "hree_dytb": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "inf_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 43,
+        "UNRESOLVED": 50
+      },
+      "inf_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 35,
+        "UNRESOLVED": 58
+      },
+      "inf_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 35,
+        "UNRESOLVED": 58
+      },
+      "issuer_website": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 92,
+        "UNRESOLVED": 1
+      },
+      "latest_announcement": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 88,
+        "UNRESOLVED": 5
+      },
+      "latest_study": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 24,
+        "UNRESOLVED": 69
+      },
+      "listing": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 88,
+        "UNRESOLVED": 5
+      },
+      "location": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "magnet_reo": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 26,
+        "UNRESOLVED": 67
+      },
+      "mi_ore_mt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 31,
+        "UNRESOLVED": 49
+      },
+      "mi_treo_grade": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 57
+      },
+      "mi_treo_kt": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 13,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 23,
+        "UNRESOLVED": 57
+      },
+      "mre_cutoff": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_date": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 44,
+        "UNRESOLVED": 49
+      },
+      "mre_scope": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 45,
+        "UNRESOLVED": 48
+      },
+      "mre_status": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 52,
+        "UNRESOLVED": 41
+      },
+      "ndpr": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 30,
+        "UNRESOLVED": 63
+      },
+      "notes": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "planned_start": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 41,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 17,
+        "UNRESOLVED": 35
+      },
+      "product": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 41,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 28,
+        "UNRESOLVED": 24
+      },
+      "project_name": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "state": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 93,
+        "UNRESOLVED": 0
+      },
+      "tenements": {
+        "NEEDS_RESEARCHER_DECISION": 0,
+        "NOT_APPLICABLE": 0,
+        "NOT_IN_SOURCES": 0,
+        "PRESENT": 89,
+        "UNRESOLVED": 4
+      }
+    },
+    "counts": {
+      "NEEDS_RESEARCHER_DECISION": 0,
+      "NOT_APPLICABLE": 161,
+      "NOT_IN_SOURCES": 0,
+      "PRESENT": 2015,
+      "UNRESOLVED": 2009
+    },
+    "total": 4185
+  },
+  "timing_scope": "Overlapping phases. Development from first local inventory script through local discovery. Parse is the first offline pass. Full is local discovery only. Fetch excludes model evaluation. No full science release or formal rerun.",
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
