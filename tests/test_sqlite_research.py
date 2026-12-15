@@ -103,3 +103,16 @@ main(['research','site','--database',sys.argv[1],'--out',sys.argv[2]])
         db.close()
         with Store(self.path) as upgraded:
             self.assertEqual(upgraded.connection.execute("PRAGMA user_version").fetchone()[0],4)
+
+    def test_sqlite_receipt_rejects_drift(self):
+        from au_ree_v3.contracts.round_summary import validate_round_summary, round_summary_violations
+        path = Path("docs/research/round_summary_r365.json")
+        data = json.loads(path.read_bytes())
+        self.assertEqual(round_summary_violations({}, {str(path):path.read_bytes()}), {})
+        for group,field,value in (("study","foreign_key_check",1),("replay","guard",False),
+                                  ("replay","runs",[]),("graph","queries",{})):
+            bad = {**data,group:{**data[group],field:value}}
+            self.assertTrue(validate_round_summary(bad))
+        data["replay"]["fingerprint"]["tables"]["fact"]["rows"] += 1
+        self.assertTrue(validate_round_summary(data))
+        self.assertTrue(round_summary_violations({},{"docs/research/round_summary_r364.json":path.read_bytes()}))

@@ -81,3 +81,5 @@ node web/tests/explorer.mjs "$WORK/a/site"
 ```
 
 `--train` 使用 scikit-learn。瀏覽器測試需依 [Web 說明](../../web/README.md) 配置 Playwright 與 Chromium。檢查 `transfer.json`、`native.json`。輸入快照不可寫入正式發布指標。相容入口 `python -m au_ree_v3 legacy --help` 僅供原設定與凍結結果重播。已簽署的舊公式收據繼續由原驗證器核驗。參閱[逐檔處置](sqlite_retirement.md)。
+
+新輪次依治理規範保存 `round-summary-v1`，研究契約標示 `research_contract = sqlite-study-v1`。CI 以資料表指紋、兩次獨立重播、十種圖譜查詢、研究資格、指標及模型分組對帳、快照身分與七道驗收記錄核對。R365 保留的舊資料格統計僅供歷史對照。先前輪次與指定的舊補值重播繼續走原驗收契約。

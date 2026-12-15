@@ -111,9 +111,9 @@
       199388
     ],
     "private_references": 0,
-    "receipt_mb": 0.060376,
-    "src_python_loc": 3416,
-    "tests_python_loc": 949,
+    "receipt_mb": 0.06047,
+    "src_python_loc": 3480,
+    "tests_python_loc": 962,
     "timings": "Two final independent roots including migration, second also repeats import. Earlier qualification roots 25.339/33.733s. No API calls.",
     "tools_python_loc": 160,
     "wall_seconds": [
@@ -131,12 +131,14 @@
     "A\tdocs/development/sqlite_retirement.md",
     "A\tdocs/development/sqlite_retirement_inventory.csv.gz",
     "A\tdocs/development/sqlite_study.md",
+    "A\tdocs/research/round_summary_r365.json",
     "A\tsrc/au_ree_v3/archive_cli.py",
     "A\tsrc/au_ree_v3/archive_schema.py",
     "M\tsrc/au_ree_v3/census_composition_formulas.py",
     "M\tsrc/au_ree_v3/cli.py",
     "M\tsrc/au_ree_v3/component_derivations.py",
     "A\tsrc/au_ree_v3/composition_formulas.py",
+    "M\tsrc/au_ree_v3/contracts/round_summary.py",
     "M\tsrc/au_ree_v3/derived_value_admission.py",
     "A\tsrc/au_ree_v3/document_intake.py",
     "A\tsrc/au_ree_v3/explorer.py",
@@ -178,8 +180,7 @@
     "M\tweb/index.html",
     "M\tweb/package.json",
     "M\tweb/tests/browser.mjs",
-    "A\tweb/tests/explorer.mjs",
-    "A\tdocs/research/round_summary_r365.json"
+    "A\tweb/tests/explorer.mjs"
   ],
   "formal_verification": {
     "O2": "FAIL",
@@ -791,7 +792,7 @@
     "full": 47.962,
     "parse": 61.89,
     "quick": 10.646,
-    "reporting": 347.87
+    "reporting": 467.239
   },
   "publication": "No publication or pointer change. F5 remains blocked.",
   "replay": {
@@ -1107,6 +1108,7 @@
     },
     "with_duplicate_import": true
   },
+  "research_contract": "sqlite-study-v1",
   "round": "R365",
   "schema": "round-summary-v1",
   "stage0": {

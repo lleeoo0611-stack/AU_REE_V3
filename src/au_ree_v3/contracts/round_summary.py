@@ -1,6 +1,7 @@
 """Structural and accounting checks for versioned research-round receipts."""
 
 from datetime import date
+from hashlib import sha256
 import json
 import math
 import re
@@ -126,18 +127,77 @@ def _completion(criteria):
     )
 
 
+def _study_errors(document):
+    """Validate an evidence-ledger receipt independently of any historical display shape."""
+    if "binding_contract" in document or "terminal_states" in document:
+        yield "Do not mix study and presentation contracts."
+    try:
+        replay = document["replay"]
+        tables = replay["fingerprint"]["tables"]
+        canonical = json.dumps(tables, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        digest = sha256(canonical).hexdigest()
+        if (digest != document["candidate_id"] or digest != replay["fingerprint"]["sha256"]
+                or digest != replay["resume"] or not replay["same_logical_data"]
+                or len(replay["runs"]) < 2 or any(r["resume"] != digest for r in replay["runs"])):
+            yield "Study fingerprint or independent replay mismatch."
+        if not all(type(v["rows"]) is int and v["rows"] >= 0
+                   and _matches(_DIGEST, v["sha256"]) for v in tables.values()):
+            yield "Malformed table fingerprint."
+        required = {"graph_node","graph_edge","fact","fact_validation","feature_row","document_version",
+                    "flow_result","research_task","evidence_anchor","indicator_result","decision_matrix"}
+        if not required <= tables.keys() or not replay["guard"] or not replay["with_duplicate_import"]:
+            yield "Missing independent SQL build, duplicate check or table evidence."
+        graph = document["graph"]
+        operations = {"history","deposit","evidence","upstream","projects","versions","conflicts",
+                      "downstream","missing","eligibility"}
+        if (not operations <= graph["queries"].keys()
+                or sum(graph["edges"].values()) != tables["graph_edge"]["rows"]):
+            yield "Incomplete graph audit."
+        study = document["study"]
+        comparison = study["decision"]
+        if (study["integrity_check"] != "ok" or study["foreign_key_check"] != 0
+                or sum(study["indicators"].values()) != tables["indicator_result"]["rows"]
+                or study["features"]["rows"] != sum(study["features"][k] for k in ("train","holdout","quarantine"))
+                or study["features"]["overlaps"] != 0):
+            yield "Study integrity, indicator or learning cohort accounting failed."
+        if (sum(comparison["criteria"].values()) != comparison["comparable"]
+                or comparison["rankings"] != tables["ranking_result"]["rows"]
+                or comparison["sensitivities"] != tables["sensitivity_result"]["rows"]):
+            yield "Decision counts differ from the SQL evidence."
+        if document["verification"]["browser"]["snapshot"] != replay["site"]["snapshot_sha256"]:
+            yield "Browser tested a different study."
+        if not all(f"Gate{i}" in document["completion"] for i in range(1,8)):
+            yield "Each study gate requires an explicit outcome."
+        if "transfer" in document:
+            transfer = document["transfer"]
+            archive = transfer["archive"]
+            if (not _matches(_DIGEST, archive["original_sha256"])
+                    or archive["original_sha256"] != archive["reconstructed_sha256"]
+                    or archive["entries"] + archive["details"] != tables["archive_entry"]["rows"]
+                    or archive["projects"] != tables["archive_project"]["rows"]
+                    or transfer["relations"] != tables["edition_relation"]["rows"]
+                    or transfer["operands"]["resolved"] + transfer["operands"]["unresolved"]
+                    != tables["archive_operand"]["rows"]):
+                yield "Archived study transfer did not reconcile."
+    except (TypeError, ValueError, KeyError, AttributeError):
+        yield "Incomplete or malformed SQLite study evidence."
+
+
 def validate_round_summary(document, *, phase_fields=None):
     """Return field diagnostics, without inferring results from execution or source availability."""
     if not isinstance(document, dict):
         return ["The round summary must be a JSON object."]
-    errors = list(_cohort_counts(document))
+    study = document.get("research_contract") == "sqlite-study-v1"
+    errors = list(_study_errors(document) if study else _cohort_counts(document))
+    if study and "worklist_1180" in document:
+        errors.extend(_cohort_counts(document))
     gates = document.get("gates")
     checks = (
         (document.get("schema") == SCHEMA, "schema must be round-summary-v1."),
         (_calendar_date(document.get("cutoff")), "cutoff must be an ISO calendar date."),
         (_matches(_COMMIT, document.get("base_commit")), "base_commit must be a full Git SHA."),
         (_matches(_DIGEST, document.get("candidate_id")), "candidate_id must be a candidate SHA-256."),
-        (_integer_counts(document.get("coverage"), _COVERAGE), "coverage requires the six requested counts."),
+        ((study and "coverage" not in document) or _integer_counts(document.get("coverage"), _COVERAGE), "coverage requires the six requested counts."),
         (_decision_counts(document.get("decisions")), "decisions require historical IDs or policy subrule IDs and in-scope/pass counts."),
         (_engineering_counts(document.get("engineering")), "engineering requires the measured counts and receipt_mb."),
         (isinstance(gates, dict) and gates.keys() == _GATES and all(_is_status(value, _STATUSES) for value in gates.values()),
@@ -285,7 +345,11 @@ def round_summary_violations(base, candidate):
         phase_fields = _PHASE_FIELDS.get(round_id, _PHASES) if governed_timing and path != R83_SUMMARY else None
         violations = validate_round_summary(document, phase_fields=phase_fields)
         if int(re.match(r"\d+", round_id)[0]) >= 320 and isinstance(document, dict):
-            violations.extend(_binding_loop_violations(document))
+            if document.get("research_contract") == "sqlite-study-v1":
+                if int(re.match(r"\d+", round_id)[0]) < 365:
+                    violations.append("The SQL study contract cannot replace an older receipt.")
+            else:
+                violations.extend(_binding_loop_violations(document))
             if (document.get("binding_contract")=="census-field-binding-loop-v3"
                     and int(re.match(r"\d+",round_id)[0])>=339 and not check_measured_work(document)):
                 violations.append("Settlement worksets must be nonempty, distinct, and account for every residual blocker.")
