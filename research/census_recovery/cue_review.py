@@ -141,13 +141,18 @@ def reading_summary(field, signals, documents):
     """Bind a hit to this field and this edition, not just to a nearby digit."""
     count, closest = 0, None
     sources = {}
+    targets = defaultdict(set)
+    whole = set()
     for sha, marks in signals:
-        if not marks:
-            continue
+        if isinstance(marks, int):
+            whole.add(sha)
+            targets[sha].update(documents[sha]["direct"])
+        elif marks:
+            targets[sha].update(m[0] if isinstance(m, list) else m for m in marks)
+    for sha, found in targets.items():
         record = documents[sha]
-        whole = isinstance(marks, int)
-        pages = record["direct"] if whole else [m[0] if isinstance(m, list) else m for m in marks]
-        sources[sha] = "all" if whole else sorted(set(pages))
+        pages = sorted(found)
+        sources[sha] = "all" if sha in whole else pages
         for n in pages:
             if n not in record["direct"]:
                 raise ValueError("not a primary page", sha, n)

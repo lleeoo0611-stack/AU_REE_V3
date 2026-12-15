@@ -16,6 +16,17 @@ class RecoveryAuditTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             cues.requests({("a", "g"): row([0])}, {"sha": 5})
 
+    def test_repeated_sha_unions_pages_without_inflating_the_hit_count(self):
+        page = dict(hits={"product": [1, "concentrate", 0]}, native=1)
+        docs = {"sha": dict(direct=[1, 2, 3], pages=dict.fromkeys("123", page))}
+        signals = [("sha", [[2, "unit"], [1, "product"]]), ("sha", [2, 3])]
+        result = cues.reading_summary("product", signals, docs)
+        self.assertEqual(result["checked"], {"sha": [1, 2, 3]})
+        self.assertEqual(result["matching_bands"], 3)
+        full = cues.reading_summary("product", [("sha", 3), *signals], docs)
+        self.assertEqual(full["checked"], {"sha": "all"})
+        self.assertEqual(full["matching_bands"], 3)
+
     def test_subscripts_and_hits_do_not_establish_a_measurement(self):
         self.assertEqual(cues.nums("Y₂O₃ CeO2 Pr6O11"), [])
         self.assertEqual(cues.nums("Y₂O₃ 1,680"), ["1680"])
