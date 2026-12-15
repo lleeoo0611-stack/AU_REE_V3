@@ -17,7 +17,7 @@
     "runs": []
   },
   "ci_scope": "Pre-push frozen record. Consult GitHub Actions for the merge SHA.",
-  "code_commit": "bc29e0c02d7897098bafb8e332daccc3c8b40ff0",
+  "code_commit": "a4c7ffa4f83ba920f0bbb846eee7ae2edc34c92a",
   "completion": {
     "Gate1": {
       "achieved": true,
@@ -82,7 +82,7 @@
       "cross_module_duplicate_groups": 4,
       "cycle_import_sites": 0,
       "dynamic_module_imports": 0,
-      "functions": 4035,
+      "functions": 4036,
       "internal_static_edges": 1563,
       "modules": 252,
       "private_import_statements": 0,
@@ -111,7 +111,7 @@
       199388
     ],
     "private_references": 0,
-    "receipt_mb": 0.06047,
+    "receipt_mb": 0.060469,
     "src_python_loc": 3480,
     "tests_python_loc": 962,
     "timings": "Two final independent roots including migration, second also repeats import. Earlier qualification roots 25.339/33.733s. No API calls.",
@@ -787,12 +787,12 @@
   "objective": "Replace presentation-driven research with a single evidence ledger and SQL graph",
   "parent_receipt_sha256": "37229a68e1af3f6f89828325a63afc883c9b666612e0c49375e92eb3fb932234",
   "phase_timing": {
-    "development": 1449.493,
+    "development": 1450.318,
     "fetch": 0,
-    "full": 47.962,
+    "full": 47.136,
     "parse": 61.89,
     "quick": 10.646,
-    "reporting": 467.239
+    "reporting": 537.007
   },
   "publication": "No publication or pointer change. F5 remains blocked.",
   "replay": {
@@ -1865,10 +1865,10 @@
       },
       "default_with_intake": {
         "failed": 0,
-        "rss_kib": 323784,
-        "run": 1616,
+        "rss_kib": 323204,
+        "run": 1617,
         "skipped": 134,
-        "wall": 33.846
+        "wall": 33.02
       },
       "r79_r82_old_store": {
         "errors": 4,
