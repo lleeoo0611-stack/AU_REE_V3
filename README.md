@@ -1,12 +1,13 @@
 # AU_REE_V3
 
-The active research entry is SQLite Store schema 4. CAS keeps immutable documents and acquisition evidence. SQLite holds the study, validation history, graph, calculations, work queue and downstream decisions. The [operating guide](docs/development/sqlite_study.md) covers import, intake, replay and private snapshots. Review the [current evidence](docs/development/CURRENT.md), [compatibility inventory](docs/development/sqlite_retirement.md) and [scientific contract](docs/migration/scientific_contract.md) before changing research inputs.
+The active research entry is SQLite Store schema 5. CAS keeps immutable documents and acquisition evidence. SQLite holds the study, validation history, graph, calculations, work queue and downstream decisions. The [operating guide](docs/development/sqlite_study.md) covers import, intake, replay and private snapshots. Review the [current evidence](docs/development/CURRENT.md), [compatibility inventory](docs/development/sqlite_retirement.md) and [scientific contract](docs/migration/scientific_contract.md) before changing research inputs.
 
 ```bash
 export PYTHONPATH=.:src
 python -m au_ree_v3 research init --database /tmp/study.sqlite
 python -m au_ree_v3 research build --database /tmp/study.sqlite
 python -m au_ree_v3 research check --database /tmp/study.sqlite
+python -m au_ree_v3 research coverage --database /tmp/study.sqlite --model R1 S1
 ```
 
 This creates an empty study. Use the pinned migration for the historical cohort. The explorer is a private review surface. No formal release is authorized by a successful build.

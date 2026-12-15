@@ -1,0 +1,4771 @@
+{
+  "base_commit": "914890d877ed7ade8e3d4cc05edd88ea5687e624",
+  "baseline": "6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145",
+  "branch": "feat/observation-reuse-20261215",
+  "candidate_id": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95",
+  "candidate_kind": "private SQLite logical data hash",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "ci_scope": "Pre-push. Use the exact PR and merge SHAs for observed job receipts.",
+  "code_commit": "86cd683ca8563dc9be4dbfe25b76bda092e36e4f",
+  "completion": {
+    "A": {
+      "achieved": true,
+      "reason": "All 2801 facts, fixed 134 and 1077 tasks accounted for, exact previous signatures.",
+      "status": "PASS"
+    },
+    "B": {
+      "achieved": true,
+      "reason": "134 units typed, 113 complete. Known basis and unit traps excluded. Original meaning does not imply comparability.",
+      "status": "PASS"
+    },
+    "C": {
+      "achieved": true,
+      "reason": "21 old and 7 added formulas checked. No compatible inputs pending, no cycle or mismatch after resolving scope aliases. Experimental only.",
+      "status": "PASS"
+    },
+    "D": {
+      "achieved": true,
+      "reason": "All 91 controlled masked cases rerun and twelve baseline failures traced to source panels. Development regression, independent panels separate.",
+      "status": "PASS"
+    },
+    "E": {
+      "achieved": true,
+      "reason": "837 decision positions re-evaluated. Model participation unchanged. One missing publisher proof prevents reissuance of three historical facts.",
+      "status": "PASS"
+    },
+    "F": {
+      "achieved": false,
+      "reason": "Local native checks passed. Historical suite cannot pass without exact inputs. Remote results tracked separately on commit.",
+      "status": "BLOCKED"
+    },
+    "Gate1": {
+      "achieved": true,
+      "reason": "Reversible entry replay, 2801/2801 immutable facts, 91 formal, 440 declared references, 153 edition links. SQLite checks clean.",
+      "status": "PASS"
+    },
+    "Gate2": {
+      "achieved": true,
+      "reason": "Clean subprocess disallows legacy runtime and presentation input files. Closed baseline read once for comparison.",
+      "status": "PASS"
+    },
+    "Gate3": {
+      "achieved": true,
+      "reason": "All 12 inventories, 9 approved keys and 18 ranks preserved. Historical acceptance only.",
+      "status": "PASS"
+    },
+    "Gate4": {
+      "achieved": true,
+      "reason": "13 retained mineral-sands outputs. All six lack carrier-specific assay.",
+      "status": "PASS"
+    },
+    "Gate5": {
+      "achieved": true,
+      "reason": "Ten reopened queries, repeat import, all graph classes and graph restrictions checked.",
+      "status": "PASS"
+    },
+    "Gate6": {
+      "achieved": true,
+      "reason": "Desktop and mobile private SQLite snapshot, exports and tamper checks.",
+      "status": "PASS"
+    },
+    "Gate7": {
+      "achieved": false,
+      "reason": "Historical listing attestation, issuer edition and government proofs unavailable. The exact-fixture run failed on two geography assertions and one missing issuer PDF.",
+      "status": "BLOCKED"
+    },
+    "extended_legacy_tests": {
+      "achieved": false,
+      "reason": "Two coordinate assertions failed, one issuer fixture error. No assertion changed.",
+      "status": "FAIL"
+    },
+    "local_sqlite": {
+      "achieved": true,
+      "reason": "Transactional v4 upgrade and repeat, v5 fresh double replay, isolation and statically checked dependencies.",
+      "status": "PASS"
+    },
+    "third_joint_project": {
+      "achieved": false,
+      "reason": "Incompatible chemistry, classification or scope. No policy change.",
+      "status": "BLOCKED"
+    }
+  },
+  "cutoff": "2026-12-15",
+  "data_differences": {
+    "active": 879,
+    "application_status": {
+      "candidate": 2778,
+      "conflict": 7,
+      "experimental": 290,
+      "formal": 91,
+      "verified": 65
+    },
+    "bytes": 68444160,
+    "comparison": {
+      "aligned": [
+        208,
+        82
+      ],
+      "complete": [
+        237,
+        82
+      ],
+      "current": [
+        253,
+        83
+      ],
+      "experimental": [
+        33,
+        25
+      ],
+      "legacy": [
+        255,
+        82
+      ],
+      "misrouted": [
+        47,
+        34
+      ],
+      "raw_additions": [
+        41,
+        27
+      ],
+      "raw_withdrawal": [
+        43,
+        31
+      ],
+      "reclassified": [
+        12,
+        9
+      ],
+      "reread": [
+        0,
+        0
+      ]
+    },
+    "cross_document_flows": 0,
+    "current": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95",
+    "cycles": 0,
+    "database_sha256": "f7ac4ca309b0207d18d48af9c028be9a10dafdf865b8f888f7de5228e8c39f7a",
+    "disposition": {
+      "context incomplete": 16,
+      "derived experimentally": 48,
+      "direct observation": 82,
+      "missing compatible input": 847,
+      "ore denominator required": 7,
+      "quantity or basis unconfirmed": 7,
+      "raw input requires scope and source verification": 2,
+      "standardized": 68
+    },
+    "eligible_pending": 0,
+    "evidence_roots": [
+      6,
+      5,
+      6
+    ],
+    "fixed_input_ids": 134,
+    "fixed_panel": {
+      "cases_digest": "ceb90fa0bf799c47112a0ee4c7922f2a08f7ff9cbdfbb2b069adc9e1c52cb80c",
+      "interpreted": 113,
+      "kinds": {
+        "annual_concentrate": 13,
+        "annual_ndpr_oxide": 4,
+        "annual_ndpr_unspecified": 2,
+        "annual_ore": 1,
+        "annual_product": 11,
+        "annual_supply": 12,
+        "dytb": 5,
+        "dytb_composition": 1,
+        "dytb_grade": 17,
+        "dytb_share": 4,
+        "magnet_composition": 1,
+        "magnet_grade": 25,
+        "magnet_reo": 2,
+        "magnet_share": 5,
+        "ndpr": 4,
+        "ndpr_composition": 1,
+        "ndpr_grade": 22,
+        "ndpr_share": 4
+      },
+      "n": 134,
+      "project_role": 107,
+      "projects": 43,
+      "units_resolved": 134
+    },
+    "foreign_key_check": 0,
+    "frozen_prior_splits": [
+      1771,
+      0
+    ],
+    "graph": {
+      "decision_matrix": [
+        837,
+        837
+      ],
+      "document_version": [
+        1843,
+        1843
+      ],
+      "evidence_anchor": [
+        2075,
+        2236
+      ],
+      "fact": [
+        2801,
+        3231
+      ],
+      "feature_row": [
+        1932,
+        2085
+      ],
+      "flow_input": [
+        33,
+        498
+      ],
+      "flow_result": [
+        13,
+        290
+      ],
+      "formula_version": [
+        21,
+        28
+      ],
+      "graph_edge": [
+        14379,
+        16449
+      ],
+      "graph_node": [
+        5819,
+        6275
+      ],
+      "project_group": [
+        1037,
+        1654
+      ],
+      "ranking_result": [
+        18,
+        18
+      ],
+      "sensitivity_result": [
+        24,
+        24
+      ]
+    },
+    "indicator_counts": {
+      "annual_supply": {
+        "aligned": 10,
+        "complete": 10,
+        "current": 10,
+        "experimental": 0,
+        "legacy": 25,
+        "misrouted": 15,
+        "raw_additions": 0,
+        "raw_withdrawal": 15,
+        "reclassified": 0,
+        "reread": 0
+      },
+      "contained_treo": {
+        "aligned": 34,
+        "complete": 32,
+        "current": 35,
+        "experimental": 0,
+        "legacy": 37,
+        "misrouted": 3,
+        "raw_additions": 1,
+        "raw_withdrawal": 3,
+        "reclassified": 1,
+        "reread": 0
+      },
+      "development_stage": {
+        "aligned": 82,
+        "complete": 82,
+        "current": 82,
+        "experimental": 0,
+        "legacy": 82,
+        "misrouted": 0,
+        "raw_additions": 0,
+        "raw_withdrawal": 0,
+        "reclassified": 0,
+        "reread": 0
+      },
+      "dytb": {
+        "aligned": 0,
+        "complete": 6,
+        "current": 6,
+        "experimental": 1,
+        "legacy": 0,
+        "misrouted": 0,
+        "raw_additions": 6,
+        "raw_withdrawal": 0,
+        "reclassified": 5,
+        "reread": 0
+      },
+      "economics": {
+        "aligned": 0,
+        "complete": 0,
+        "current": 0,
+        "experimental": 0,
+        "legacy": 0,
+        "misrouted": 0,
+        "raw_additions": 0,
+        "raw_withdrawal": 0,
+        "reclassified": 0,
+        "reread": 0
+      },
+      "infrastructure_distance": {
+        "aligned": 0,
+        "complete": 0,
+        "current": 0,
+        "experimental": 0,
+        "legacy": 0,
+        "misrouted": 0,
+        "raw_additions": 0,
+        "raw_withdrawal": 0,
+        "reclassified": 0,
+        "reread": 0
+      },
+      "magnet_share": {
+        "aligned": 0,
+        "complete": 9,
+        "current": 9,
+        "experimental": 5,
+        "legacy": 0,
+        "misrouted": 0,
+        "raw_additions": 9,
+        "raw_withdrawal": 0,
+        "reclassified": 4,
+        "reread": 0
+      },
+      "ndpr": {
+        "aligned": 4,
+        "complete": 8,
+        "current": 8,
+        "experimental": 4,
+        "legacy": 30,
+        "misrouted": 26,
+        "raw_additions": 0,
+        "raw_withdrawal": 22,
+        "reclassified": 0,
+        "reread": 0
+      },
+      "ore_mass": {
+        "aligned": 44,
+        "complete": 39,
+        "current": 45,
+        "experimental": 0,
+        "legacy": 44,
+        "misrouted": 0,
+        "raw_additions": 1,
+        "raw_withdrawal": 0,
+        "reclassified": 1,
+        "reread": 0
+      },
+      "recoverable_reo": {
+        "aligned": 0,
+        "complete": 0,
+        "current": 0,
+        "experimental": 0,
+        "legacy": 0,
+        "misrouted": 0,
+        "raw_additions": 0,
+        "raw_withdrawal": 0,
+        "reclassified": 0,
+        "reread": 0
+      },
+      "reo_per_tonne": {
+        "aligned": 0,
+        "complete": 23,
+        "current": 23,
+        "experimental": 23,
+        "legacy": 0,
+        "misrouted": 0,
+        "raw_additions": 23,
+        "raw_withdrawal": 0,
+        "reclassified": 0,
+        "reread": 0
+      },
+      "treo_grade": {
+        "aligned": 34,
+        "complete": 28,
+        "current": 35,
+        "experimental": 0,
+        "legacy": 37,
+        "misrouted": 3,
+        "raw_additions": 1,
+        "raw_withdrawal": 3,
+        "reclassified": 1,
+        "reread": 0
+      }
+    },
+    "intact": 2801,
+    "integrity_check": "ok",
+    "inventory": [
+      [
+        "AU-0098e17a63e7c05c213f",
+        "70.500",
+        "70.400",
+        "reported",
+        "864fd7d54e38108c32e6f159c9b045238b8bc3cb0052c194c052a1484df92ae6"
+      ],
+      [
+        "AU-12cc237ae66c7a6508ca",
+        "12.430",
+        "12.430",
+        "reported",
+        "a0d92f219225dd5bdbd7b8f201b2a626c839f892cb04d1d9a616dd91f1f0bfd3"
+      ],
+      [
+        "AU-1345edd8165c10930e94",
+        "1456.0",
+        "1456",
+        "derived",
+        "a6d4e93c911e5105bbe4a4f326d987e2bcfab5a37e47da3be132ce1ef356ed26"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "134.5600320",
+        "134.560032",
+        "derived",
+        "11e4295ce956e06dfa95bb82c5f6c3b87354bf2a15475560022627fb8ccda76d"
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "912.516",
+        "912.516",
+        "derived",
+        "b1a38bb56ae5ceb7c70a11e92b3bab447a78370c7afa50f517950c09f78f08a4"
+      ],
+      [
+        "AU-4ec1fb08563b42352d29",
+        "138.29067",
+        "138.290",
+        "reported",
+        "9c8076a121526bfdb32eb83fc31a4985861648af3c78b512e764de3d79f593a0"
+      ],
+      [
+        "AU-6d807eb7caec9db0f35e",
+        "75.36000000",
+        "74.000",
+        "reported",
+        "608bbd57c69b89bd5a913c4531638c6204b4ad1500ce537a70e72b5eda36f703"
+      ],
+      [
+        "AU-785536db5ff12c25350d",
+        "87.220",
+        "87.22",
+        "derived",
+        "8262495d4dee538f309a594aadcb97547322619172899a75c1cbc765471f549b"
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "70.080",
+        "70.500",
+        "reported",
+        "14de7fbc93e605750bccda85728b720d1e27d1f0f1561c3e98f90e2b79a1ef00"
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "421.890",
+        "421",
+        "reported",
+        "f0129f6ae60a35521c2ad4f4a417c2616c4da742b817572c01a0541d6d9e16be"
+      ],
+      [
+        "AU-dac3c8e40326b8244cdb",
+        "2890.000",
+        "2890",
+        "derived",
+        "93f040ad25da2d5ea9523d484eaec208a2c9630cd58be5c160324c7f90bfb627"
+      ],
+      [
+        "AU-efff91a06cf344122d88",
+        "4391.920",
+        "4389",
+        "reported",
+        "0a72c3852b5e7e8ce24a98eda970b0c563fdce386b1edc73ddc4577ba2b3e8bd"
+      ]
+    ],
+    "matrix_reason_changed": 651,
+    "matrix_values_equal": 837,
+    "missing_dependencies": 0,
+    "no_assessment": [],
+    "numeric": {
+      "after": [
+        1371,
+        1051,
+        45
+      ],
+      "before": [
+        374,
+        290,
+        42
+      ],
+      "existing": [
+        941,
+        621,
+        45
+      ]
+    },
+    "old_and_new_semantic": {
+      "TREO species or inclusion basis differs or unknown": 4,
+      "a separate material fraction is not bulk ore": 2,
+      "check statement and mineral fraction basis": 1,
+      "conflict or model restricted to review": 7,
+      "interval excludes reported value": 1,
+      "material basis not specified": 207,
+      "one-sided bound, not a point estimate": 3,
+      "one-sided bound, not a point estimate / material basis not specified": 1,
+      "one-sided bound, not a point estimate / statement, classification or scope incomplete / material basis not specified": 8,
+      "production period or scenario missing": 1,
+      "statement, classification or scope incomplete": 17,
+      "statement, classification or scope incomplete / material basis not specified": 74,
+      "statement, classification or scope incomplete / material basis not specified / TREO species or inclusion basis differs or unknown": 2
+    },
+    "original_incomplete": {
+      "annual_concentrate": 3,
+      "contained_treo": 26,
+      "dytb_grade": 2,
+      "hm_grade": 1,
+      "magnet_grade": 7,
+      "magnet_share": 1,
+      "mre_cutoff": 40,
+      "ndpr_grade": 7,
+      "ndpr_share": 1,
+      "ore_mass": 60,
+      "oxide_composition": 15,
+      "oxide_grade": 119,
+      "treo_grade": 46
+    },
+    "point_checks": {
+      "availability": 93,
+      "carrier": 4,
+      "classification": 45,
+      "comparability": 7,
+      "completeness": 83,
+      "deposit type": 91,
+      "estimate maturity": 52,
+      "evidence": 93,
+      "geology": 54,
+      "material": 44,
+      "maturity": 82,
+      "occurrence": 6,
+      "product": 32
+    },
+    "preserved": {
+      "accepted_values": true,
+      "archive_entry": true,
+      "archive_operand": true,
+      "archive_review": true,
+      "decision_binding": true,
+      "decision_inventory": true,
+      "decision_lineage": true,
+      "decision_matrix": false,
+      "decision_weight": true,
+      "derived_inputs": true,
+      "edition_relation": true,
+      "ranking_result": true,
+      "sensitivity_result": true
+    },
+    "previous": "6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145",
+    "raw_context_differences": 4,
+    "reference_trace_retained": 2215,
+    "reference_work": [
+      1077,
+      1077
+    ],
+    "resolved_context_differences": {},
+    "source_changes": [
+      [
+        "anchored material content",
+        15,
+        15,
+        15,
+        1
+      ],
+      [
+        "document-observations-v2",
+        122,
+        122,
+        122,
+        5
+      ],
+      [
+        "interval calculation",
+        277,
+        277,
+        277,
+        25
+      ],
+      [
+        "relative mineral assemblage",
+        16,
+        16,
+        16,
+        1
+      ]
+    ],
+    "statement_pairs": [
+      40,
+      31
+    ],
+    "trace_by_status": [
+      [
+        "candidate",
+        578
+      ]
+    ],
+    "verified_legacy": {
+      "candidate": 15644,
+      "conflict": 62,
+      "verified": 743
+    },
+    "with_context": [
+      144,
+      45
+    ]
+  },
+  "decisions": {},
+  "engineering": {
+    "after": {
+      "branch_score_max": 49,
+      "branch_score_p90": 19,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4172,
+      "internal_static_edges": 1615,
+      "modules": 257,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "api_cost_usd": 0,
+    "before": {
+      "branch_score_max": 49,
+      "branch_score_p90": 19,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4036,
+      "internal_static_edges": 1563,
+      "modules": 252,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "peak_kib": [
+      251276,
+      250188
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.148134,
+    "src_python_loc": 3144,
+    "tests_python_loc": 847,
+    "timings": "Two final independent roots including migration, second also repeats import. Interim split and browser group checks corrected before rerun. No API calls.",
+    "tools_python_loc": 5,
+    "wall_seconds": [
+      66.96,
+      71.869
+    ]
+  },
+  "file_inventory_sha256": "f4d5f6d6cf3539049823ba33501fab95159fb2e271e5f2f31a82621fc361342b",
+  "file_lifecycle": [
+    "M\tAGENTS.md",
+    "M\tREADME.md",
+    "M\tdocs/development/CURRENT.md",
+    "M\tdocs/development/evidence_roadmap.md",
+    "M\tdocs/development/sqlite_study.md",
+    "A\tsrc/au_ree_v3/decision_audit.py",
+    "M\tsrc/au_ree_v3/document_intake.py",
+    "M\tsrc/au_ree_v3/evidence_learning.py",
+    "M\tsrc/au_ree_v3/explorer.py",
+    "A\tsrc/au_ree_v3/fact_semantics.py",
+    "A\tsrc/au_ree_v3/flow_expansion.py",
+    "M\tsrc/au_ree_v3/fresh_decision.py",
+    "M\tsrc/au_ree_v3/indicators.py",
+    "M\tsrc/au_ree_v3/knowledge.py",
+    "M\tsrc/au_ree_v3/material_flow.py",
+    "M\tsrc/au_ree_v3/mineral_assemblage.py",
+    "M\tsrc/au_ree_v3/official_geography.py",
+    "M\tsrc/au_ree_v3/research_cli.py",
+    "A\tsrc/au_ree_v3/research_coverage.py",
+    "M\tsrc/au_ree_v3/research_decision.py",
+    "M\tsrc/au_ree_v3/research_features.py",
+    "M\tsrc/au_ree_v3/research_graph.py",
+    "M\tsrc/au_ree_v3/research_runtime.py",
+    "M\tsrc/au_ree_v3/research_schema.py",
+    "A\tsrc/au_ree_v3/resource_witness.py",
+    "M\tsrc/au_ree_v3/spatial.py",
+    "M\tsrc/au_ree_v3/store.py",
+    "M\tsrc/au_ree_v3/transformation_controls.py",
+    "A\ttests/test_decision_audit.py",
+    "M\ttests/test_document_intake.py",
+    "A\ttests/test_fact_semantics.py",
+    "A\ttests/test_flow_expansion.py",
+    "A\ttests/test_research_evidence.py",
+    "M\ttests/test_research_features.py",
+    "A\ttests/test_resource_witness.py",
+    "M\ttests/test_sqlite_research.py",
+    "M\ttests/test_web_explorer.py",
+    "M\ttools/verify_sqlite_study.py",
+    "M\tweb/README.md",
+    "M\tweb/assets/explorer.css",
+    "M\tweb/assets/explorer.mjs",
+    "M\tweb/index.html",
+    "M\tweb/tests/explorer.mjs",
+    "A\tdocs/research/round_summary_r366.json"
+  ],
+  "formal_verification": {
+    "O2": "FAIL",
+    "O2_scope": "Preserved prior zero-yield result. New O2 evaluation NOT_RUN.",
+    "blocked_release": "No ASX receipt or independent failure domain verified. Do not recapture an original by substitution.",
+    "build": "03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384",
+    "historical_replays": [
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree366/replay_a",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      },
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree366/replay_b",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      }
+    ],
+    "legacy_full_runner": "FAIL"
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "graph": {
+    "edges": {
+      "candidate": 15644,
+      "conflict": 62,
+      "verified": 743
+    },
+    "editions": {
+      "archived citation": 7,
+      "incompatible classification": 6,
+      "named panel": 32,
+      "restatement": 1,
+      "retrieval only": 107
+    },
+    "estimate_contexts": 144,
+    "projects_with_context": 45,
+    "queries": {
+      "conflicts": {
+        "key": "AU-2a3a86a4d971e9f9838d",
+        "rows": 6
+      },
+      "deposit": {
+        "key": "1cf91ddc2b27290d9a2693e29a2d2762c0dbdfa17acd07c785db1bbfe34e70c4",
+        "rows": 1
+      },
+      "downstream": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 3
+      },
+      "eligibility": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 9
+      },
+      "evidence": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 1
+      },
+      "history": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 3
+      },
+      "missing": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 7
+      },
+      "projects": {
+        "key": "038a9ab0a96a4ec326fddad310e0111e200a123423557afb1797c0e831ba7a62",
+        "rows": 1
+      },
+      "upstream": {
+        "key": "01eff64a2072571f61d9317861a95f01ad04f0fcaaf127c416b43c7ea1a82b90",
+        "rows": 5
+      },
+      "versions": {
+        "key": "f31b03a1cc21d92678c55afa7ff6bef56244432d67b16bc4b96334f48c97285d",
+        "rows": 1
+      }
+    }
+  },
+  "historical_recovery": {
+    "acquisition_mentions": 9,
+    "conditions": {
+      "03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384": "exact original acquisition receipt only, not recoverable by fresh GET",
+      "5c25aa33febdc263ee66e032be1cb0d1bde6e1ca1781086d609231ab951cbb3d": "historical official publisher record, fresh body did not match index",
+      "6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1": "exact 2026-11-30 issuer directory content",
+      "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615": "exact PDF body from historical issuer edition",
+      "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73": "exact WA dataset and acquisition receipt"
+    },
+    "controls": {
+      "acquisition_receipt_substitution": false,
+      "historical_attestation": "blocked",
+      "name_match_substitutes_for_ownership": false,
+      "official_capture_date_reassigned": false,
+      "old_digest_unchanged": true,
+      "point_precision_inferred_from_display": false
+    },
+    "disk": {
+      "archive_search": {
+        "counts": {
+          "AU_REE_V3 blobs": 5473,
+          "au-ree-pr4-v2-reference blobs": 3965,
+          "tar files": 6913,
+          "zip files": 55
+        },
+        "matches": []
+      },
+      "r365_archive_matches": [],
+      "r365_archive_scanned": 29,
+      "related_capture_hashes_present": [
+        "87f3e9d08871b83fbd7233d3674572e0cf41887acf54479a1990b070f1b3e808",
+        "d78da833742290812c4aae47c9a1bdffd82e9cf501e24f8ca625ab65634967bb"
+      ],
+      "sha_named_physical_matches_at_start": 0
+    },
+    "geography": {
+      "point_responses": {
+        "GA_CRITICAL_DEPOSITS": {
+          "receipt_sha256": "241d4f79bbd76306e5ef532692214d316fd9c4d529dbc4479cda9a611387dfb6",
+          "source_sha256": "exact"
+        },
+        "GA_CRITICAL_LAYER_5": {
+          "receipt_sha256": "1c2e36d320d3ed6234fdb1a3324c1efa5fea26e53a9a7f5f9970defe65a5d6bc",
+          "source_sha256": "e989d34ae1a58d5195661fb7d8e3b357677a7aa192ffa0bb8cb56d93ada98533"
+        },
+        "GA_CRITICAL_LAYER_6": {
+          "receipt_sha256": "abd1978f175b65b147eade4dd127abd497628e009061ccd372325120e1b0d516",
+          "source_sha256": "442c2bbd715db8f1030be80edb6261b4eb58ab6fb40df411cbb46f8423a2f35b"
+        },
+        "WA_MINEDEX": {
+          "receipt_sha256": "5ee9584e504564dd29551bc24811c5a85519f4564fe933e0916b759b3086e0bf",
+          "source_sha256": "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73"
+        }
+      },
+      "publisher_metadata": {
+        "GA_CRITICAL_DEPOSITS": {
+          "receipt_sha256": "d7e1a3cca6688c4ded2e48ae61b65190607e3f91da3cfb48ba1f077ca4ec86c3",
+          "source_sha256": "exact"
+        },
+        "GA_CRITICAL_LAYER_5": {
+          "receipt_sha256": "1325bbb7cc7d287914fa0ce3e7a83cd0293129dc5867b6138ee8ca8083c4c6c9",
+          "source_sha256": "9cd5f4a700c68f60ddd424991fb949bed4db892f356065940514eb2ba2723e3d"
+        },
+        "GA_CRITICAL_LAYER_6": {
+          "receipt_sha256": "1398d448deca79fcbe5082ad6fa2c1c5de11fe41b1a000713dc9c7a2c86b16c1",
+          "source_sha256": "5465655c14ea6e96e0a1dd7518bfbbbf9fcc0ae8ec1a56531ba989f913cdc54a"
+        },
+        "WA_MINEDEX": {
+          "receipt_sha256": "d35cabe1e8224b3ac611ff31929ef332479b164daf2d71663008ee650eaed5d3",
+          "source_sha256": "exact"
+        }
+      },
+      "publisher_release_reference": {
+        "GA_CITATION": {
+          "receipt_sha256": "0db06e8bf599f06018bb7bdcd2a99b54f3d3f9dee5771031dd5c2e9c1b345027",
+          "source_sha256": "exact"
+        }
+      }
+    },
+    "mention_only_title_links": 90,
+    "new_formal": 0,
+    "new_pdfs": 0,
+    "old_documents_missing": 3,
+    "pins": {
+      "03a60bc4": "03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384",
+      "06a30483": "06a304830deed954a9c22f51e41a3d4eca0c970d3f9cfda13b79ea77dbbfbba2",
+      "5c25aa33": "5c25aa33febdc263ee66e032be1cb0d1bde6e1ca1781086d609231ab951cbb3d",
+      "6ccc704a": "6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1",
+      "6e27df83": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+      "6f0db2a7": "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73",
+      "a028880e": "a028880e8db847df577edb09ffa107ee21ba1acbd9c2f7b6f7c9d8cb24ad33cb"
+    },
+    "queries": [
+      {
+        "actual": "06a304830deed954a9c22f51e41a3d4eca0c970d3f9cfda13b79ea77dbbfbba2",
+        "affected": 8,
+        "bytes": 4366,
+        "capture_expected": "241d4f79bbd76306e5ef532692214d316fd9c4d529dbc4479cda9a611387dfb6",
+        "content_restored": 8,
+        "formal_gain": 0,
+        "goal": "GA official deposit WGS84 coordinate replay",
+        "http": 200,
+        "method": "anonymous official source by pinned URL and exact SHA-256, one GET",
+        "original_capture": "not recovered",
+        "reason": null,
+        "recovery_record_sha256": "dca89bc1b2fa9575c99095ccf261014cd137c690c394f04ceb61b9c8aeb18a02",
+        "status": "FETCHED",
+        "stop": "exact historical content",
+        "target": "06a304830deed954a9c22f51e41a3d4eca0c970d3f9cfda13b79ea77dbbfbba2",
+        "target_projects": [
+          "AU-2a3a86a4d971e9f9838d",
+          "AU-4286ab9c245effb445ff",
+          "AU-447261eed0e81eae88bf",
+          "AU-7537d9555628040fab40",
+          "AU-cc4e217a90b7123dce0a",
+          "AU-fb4e914f86102baa414a",
+          "AU-fe65cb1bd28eacb7a67f",
+          "AU-ff758cad5beb276d327d"
+        ],
+        "time": "2026-12-15T12:03:49.456491+00:00"
+      },
+      {
+        "actual": "de25fb87915f352e879d22d94d387ce76af4d24fd7f354b077af656782abd3aa",
+        "affected": null,
+        "bytes": 106215,
+        "content_restored": 0,
+        "formal_gain": 0,
+        "goal": "historical exchange listing replay",
+        "http": 200,
+        "method": "anonymous official source by pinned URL and exact SHA-256, one GET",
+        "reason": null,
+        "status": "FETCHED",
+        "stop": "different edition",
+        "target": "6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1",
+        "target_projects": [
+          "historical listing replay"
+        ],
+        "time": "2026-12-15T12:03:47.170866+00:00"
+      },
+      {
+        "actual": "5523d7cf6d79f4dcea93de11d4f171f2af88198d918c718011adac12b468be7d",
+        "affected": 6,
+        "bytes": 3323266,
+        "content_restored": 0,
+        "formal_gain": 0,
+        "goal": "issuer stage and linked Yttria estimate",
+        "http": 200,
+        "method": "anonymous official source by pinned URL and exact SHA-256, one GET",
+        "reason": null,
+        "status": "FETCHED",
+        "stop": "different edition",
+        "target": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "target_projects": [
+          "AU-d0ce731e1d8198ffaf58",
+          "AU-ee5ca893d12883df35f1"
+        ],
+        "time": "2026-12-15T12:03:47.473962+00:00"
+      },
+      {
+        "actual": "6d529ce87e4c8a4c36cb5a535affb6c83155d97f50b2848d2e90ac5627788c89",
+        "affected": 1,
+        "bytes": 9319,
+        "content_restored": 0,
+        "formal_gain": 0,
+        "goal": "WA MINEDEX point S0240148",
+        "http": 200,
+        "method": "anonymous official source by pinned URL and exact SHA-256, one GET",
+        "reason": null,
+        "status": "FETCHED",
+        "stop": "different edition",
+        "target": "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73",
+        "target_projects": [
+          "AU-d0ce731e1d8198ffaf58"
+        ],
+        "time": "2026-12-15T12:03:47.412492+00:00"
+      },
+      {
+        "actual": "d4229aa77f64520ac9d17068dd98b404d0fe3051db770ea7bd514c2c898c652f",
+        "affected": 3,
+        "bytes": 1203,
+        "content_restored": 0,
+        "formal_gain": 0,
+        "goal": "official edition attestation for three Barkly selections",
+        "http": 200,
+        "matches": 0,
+        "method": "anonymous official source by pinned URL and exact SHA-256, one GET",
+        "reason": null,
+        "recomposed": "11b393345935144e4eb9eef7b59d0aab859e8c03542e347f62889761f175c824",
+        "status": "FETCHED",
+        "stop": "different edition",
+        "target": "a028880e8db847df577edb09ffa107ee21ba1acbd9c2f7b6f7c9d8cb24ad33cb",
+        "target_projects": [
+          "AU-ad64122c217f0dbfabc8"
+        ],
+        "time": "2026-12-15T12:03:47.476576+00:00"
+      }
+    ],
+    "remaining_documents_missing": 2,
+    "restored_points": 8,
+    "restored_sources": 1,
+    "still_missing_facts": 7
+  },
+  "increments": {
+    "additional_issuance_eligibility": 0,
+    "comparable_keys": 0,
+    "entry_loss": 0,
+    "method": "Old route must match current interpretation on same ID. Count distinct projects and quantities, reuse before reread before experimental. Completeness and decision eligibility separate.",
+    "new_formal": 0,
+    "new_joint": 0,
+    "new_pdfs": 0,
+    "newly_recovered_existing_geography_response": 1
+  },
+  "independent": {
+    "boundary": {
+      "tn": 16,
+      "tp": 40
+    },
+    "development": [
+      69,
+      69
+    ],
+    "general": [
+      12,
+      25
+    ],
+    "holdout": [
+      66,
+      66
+    ],
+    "unseen": [
+      150,
+      150
+    ]
+  },
+  "masked": {
+    "blind": {
+      "matched": 91
+    },
+    "cases": [
+      [
+        "fe62c59af3a6aceae54bd5ac169e9fe10e4776c2665fc957d730fe6828d782c0",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "abb3dd3655dddf50b8664388a90527a6380678560fe9af06cb00a38d350fa5ad",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "0becfb3b90fc5769dee04b2d77aed2551dde13e90bf4585d5239cc86fd6044f3",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "7a2371f94f5086a5a623189c39423d5d362c693fcc1369089f3405761e01d468",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "abdec7f37effa4343d290792f3881284e49b3bf7817e9337ff9f59e4a88a81d7",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "4fcd3f735967ee191aaf63a3a9304ac82eb6d1fb1f9efeefd6f66bf1df5d0191",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "764c5f9f63b8e12d16554375586ff1dee7a19a0fbd3fedb5988b2bc559cb428e",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "6d01dac489e0b33eaa43217b92832facc37d93adb3d50f375e90cc40b0a083fc",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "743e49634ec569f2e12fa55766efed8214413ee9edd06864f06db1553f37ba00",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "4ba82c918ce4997ad6af442aca7b188ff59beb654014a626e5181abb4b1bb547",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "df9390b9e2545139a4e4c6e9ccd98ff76644a4fdf6f183b8d78b5e4adf27055c",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "e742d2a084bfc654f8ae79cd1eae899c4a653b019442577abc12939acc67405e",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "46f70b11481e995efbbf34dab930710a902fbd18681c0dc6b4442876265d119a",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "8da99b7295f3a93fd543d63d4cac59c79e6b582f86c3ab18a8a86045d9b1cdd1",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "d36e9912893c459a2cfe497c3e41ac792ee26eba09e04b931d537046a084e6c9",
+        "matched",
+        "abstained",
+        "matched",
+        "classified resource sentence"
+      ],
+      [
+        "1c37354a45837a872dac9f8dd3a46414a90d85ccefb0ea08445a2cb753229103",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "11a9892cef8325102618de3f68d6d0639b8442fa99e71935d0c2e4d099b22b34",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "5ea6648c4e1157dee3b5e94a96d19421168bf91b97eecfe0d0dfe0d1b1ca1ca2",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "4c1d3de2df4e9d58eaba8518d594843287e0ccb4b412d039d2a518c393b11ae2",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "f8feb472eb7637368b9d1ea336b6a8cebf327421d9d981919ee5fc3b1d2fa8ae",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "1b01cedb515794b2f8d71480a5c34cf34ab07c48103893f64c2b710fd0cf247b",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "9b667946928b726c80d2b08d67226048e904916e08b3d5bf5d61ba164049ae54",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "a75a1a2b35e2084e26824084900ef844e5b0c5bee1ab9212071f4f2da83530a0",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "099bb90a4097a6154c7af469af47b8ecbfc62728ef1d42a98a554489f9517d17",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "05fda2881e95234c17c62c222c366648a7d7c64bdcbc116fd26ede4cca7aed41",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "efe52d17e9af4ccf88e34d50ac2a56c8b76ee4b1fa8f628484eefa76bf71ea52",
+        "matched",
+        "abstained",
+        "matched",
+        "separate classification bands"
+      ],
+      [
+        "832fd95c43c37b1b4b2085b2e7b0cd33c6e1cc67915d1dc60c87fa5a6bfba70f",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "6e619023d2665fb3ece7e2a549102fc42da63857eb622d284f5b72aca6fa5d00",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "842739354979aac24bb3eb6abe9c74cfa76d4f6cb01a386a493346ffb4a94422",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "ab6a85bac959ef6a71c6d32c7edff55ce3118af8831019ff3ee9d06baecf7486",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "3e2ace5290f0d5c7ee819a62b426959c8391f1003e28f0731add7e48b82cd6fa",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "5609713b9e4cf5098cae4b62e0af7d88f5a244463fad6473b78a48cad8354a24",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "87e321e4712ddfafabb88064179068e6b1cf584ff4057f36edac885013489661",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "e1ae9657d1d21c766625dc979307145c58151faafa47271a34228b47392158c6",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "208fc1b7cbb14f1a025a932dae1ab880a8a81674a19f17db13170ec0b5b2ccfe",
+        "matched",
+        "abstained",
+        "matched",
+        "paired absolute and relative columns"
+      ],
+      [
+        "7ea5c092ff614021ee5338e2a241424378cfb5bd79e4f39c96f41321bc73f8b6",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "94c57e0c66e7f913aa854fa51804a1aa36f8c91bd7e7ce9273f51a988c7bb9f7",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "f1f00276e465f8ae12d014a558cdc225866360d3de06813c6fc305d4dde54c1b",
+        "matched",
+        "abstained",
+        "matched",
+        "paired absolute and relative columns"
+      ],
+      [
+        "32f2606d845951fb8e65af1d1d2a2927cc98f49fa7baaf4e691ed5728eff6f52",
+        "matched",
+        "abstained",
+        "matched",
+        "classified resource sentence"
+      ],
+      [
+        "e5232a4c2251e6e5604a8b1817aa7aa86a2f83777d3a83954c15dce5ad2b574b",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "dae148e28b4c7b8f5ddbc929f9901b1cb6a3b1f911a90845a177f239a09f9c48",
+        "matched",
+        "different statement or document",
+        "matched",
+        "continued magnet panel"
+      ],
+      [
+        "f62310ca6e03c40cd7ccf82e8e2a234a9329811e0e1f3e4ad8881e8e1d274184",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "134b394a7574629c480c6cc6bc637df854a46e55c3794f90f1915a18b19b6b4a",
+        "matched",
+        "different statement or document",
+        "matched",
+        "adjacent classified oxide panel"
+      ],
+      [
+        "84c68cf2d1cd762045b782b385c2decb4d62678df933a1f8ecc576ce8a199f2c",
+        "matched",
+        "different statement or document",
+        "matched",
+        "adjacent classified oxide panel"
+      ],
+      [
+        "8e6004c25a4591583c45a324772dae61d8e735609c81a1530e94bac9eb42b8f3",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "bd76ff4925a6413420ca69a0d82b48eb315820b4b01155a2da15231e7b522c1f",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "68ffc79dd4d19e1d9c437675c5b1bbc96c13b97cd261f704122e659fdac6a9aa",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "bef71f46cb3830271ad9d965cd26c8dec59949f83d26507e82721a4497fa122f",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "68d619c2b90ec1d4edb703ea97e2c3eecfc86a0de174d5c7bf749a0f430f2546",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "d9c532d4a578ed65fb20d176f0d3df3ee98ea6a7712da2ca15a60c9ad3238fc0",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "bc28a72031279cbd190c2660386d021a8bad1d1b6ea74d6c0460e18bc78a69ed",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "694956c23bb67989c0b3ae9b8505f083d37ee644474aa70fb2316ddc5a802cae",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "13fc3baf56571619a5e2842e9e1d3b981c3a6492a130f34c72b2732c01aa2b04",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "d0f73cacca0c8f6e88ea438445afb756fdaa09040cd619c4086dbb4a13a0be43",
+        "matched",
+        "abstained",
+        "matched",
+        "subtotal contained tonnes"
+      ],
+      [
+        "0682dd606048d604b5b02aa9bebacb3cd98f447bd77fd4401fd930f44d473358",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "a8c8ca1c11a14d11b52d3ef44f1bfce44143b94f1453e82ccd437a16e8c5c1ed",
+        "matched",
+        "abstained",
+        "matched",
+        "combined resource row"
+      ],
+      [
+        "a52556bdd638b2994d2b9a6118c113f6b631e9fe821fc06a67c5eda637efe212",
+        "matched",
+        "abstained",
+        "matched",
+        "basket TREO fraction"
+      ],
+      [
+        "307f4998ffdbced652c269d3e06ccae98c8fbc1cd9433fb416bc36e070964695",
+        "matched",
+        "abstained",
+        "matched",
+        "combined resource row"
+      ],
+      [
+        "bcf78df94b61e5e1bc51fe4cbfc44463cf2e9e3d41fa6d47ed1523d4424d48e9",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "92a564b33df749335d5fa25dd126b0eacc344a0a6a3104c4e9aea72c4b704667",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "a82ce1298a4f5f8295143515240bb77e9ae7a15a26b694c6ac7d03b519c69446",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "460eee404b0c2e5c221a2cba8c9e9512cad044ca9d2b93d5f802bf2808b6fa68",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "16b1bdc30f430d8136f9f2d1b5a1c1dd8de71057fe6bad6190849f47a5a38713",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "636f2612514164ea3cd3c6fad48d2275c8ccaa98713464fa19465bf706ef4dd9",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "978408230a5147ffb9a07cc5484e2d26d5b4e659d6fdee4f42486db57a8698bf",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "56487c835e9f6001505f3ddc04e43fded94eb085e4640d47258e4e90930f9a4d",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "d311ec3dca617b7ed61d40c7b80e1f53b47f06f12376b9d111e1062aef508198",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "48236ebfb1bedab246b290592c66fd2cb9b7ab301adbe44ae44107babd07b819",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "8862277c4e767b51b8ed6d4f3d1ea0ab9bfd92cca691c07533bd9f6e2e543237",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "eb76c5ab8ad4bde2a93e6037ceeb596c2b5240000dc2eb0849291f81e24655e5",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "d4e8a299b13b8607fe7df993005a3a63150cb2da9d8c77ff960f9a3417ea738b",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "084df4bb752b21cbb9fd871cc57db64f861ea0c5ffa01ac935b127d36167f4b2",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "bd43f7eae3019ffd1fe90c2c06292ac94ce258a0df4a8be760f396a0040dc615",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "e72adbefd180c11c8d21850b7cac391be785645fe0a7a5e617a357fb49f75e97",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "e3514a4776a35b02317b015e7a1eb9cc7550d9cb2a52e90d0521165708c689b3",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "d3978eb968f9e11940ba19a72c3085a4556e2aab118c8af346f19bb891173514",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "862e56b786bac878c3b8cee22c011f5e5e8cb62329f120427b2a134c35ba302a",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "a48d61da9db397f72870a198ca84f5da90fbd68f537a51071840acd81e06fcb4",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "c35b1e758c94bd262d3a53175851c49bc2fab3532a2f00a0abcad185050f198a",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "fdaf08ca0ebc71392a0838e189ae1a2c7d6206c3d002a2ccc0086ff0a8284041",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "a7e0b444a14b6456b0834eb34f49dfa69d41a43cc3a995bf33a30f82007a440e",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "456bfbc4cbd35b887027d09ac0ad492d2d2d3a278321462177dc5751c2220daa",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "0b160ae8c97241c5a7141f4b3996846cb7abf1641f002c47a40f02b08dcfb380",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "f41ea3e6620e525a7eeba66bbe44847e11c4dde2bd953fa29d52c70d236d911c",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "ee9a8eee453be098d0247297ece2b4311e821ee1822e18adae5bc53510b6fbbc",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "bf1ee7a0521997f51341edd7c0b70a3048aece21c37925b9f8d2d7f65f54e70b",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "60ecf4e7a1fb7333645a5d6ef852b87e977d924acc9052f2ef63746d5027a419",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "dafa4f1fbbe4f114970861d1b16a37fdba3f50dd14c9f99ff427001d1e3aa805",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "9d866591b70e8cf1b62edd5e2288bd1accb562a42d8ab86772d658aa67a222d4",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "cfb9b16957475bc5da13ef59cc7214b8a8d68ce16138f8e02c9cc298d1599d47",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ],
+      [
+        "e4f4d66207b5e3e71b8bd9f3dcff2fb66463032d2e0947af8b8feabf87da717c",
+        "matched",
+        "matched",
+        "matched",
+        null
+      ]
+    ],
+    "dimensions": {
+      "baseline": {
+        "abstained": [
+          9,
+          91
+        ],
+        "chemistry": [
+          63,
+          72
+        ],
+        "complete": [
+          79,
+          91
+        ],
+        "estimate": [
+          79,
+          91
+        ],
+        "evidence": [
+          79,
+          91
+        ],
+        "project": [
+          82,
+          91
+        ],
+        "unit": [
+          82,
+          91
+        ],
+        "value": [
+          82,
+          91
+        ],
+        "wrong_of_all": [
+          3,
+          91
+        ],
+        "wrong_of_answered": [
+          3,
+          82
+        ]
+      },
+      "blind": {
+        "abstained": [
+          0,
+          91
+        ],
+        "chemistry": [
+          72,
+          72
+        ],
+        "complete": [
+          91,
+          91
+        ],
+        "estimate": [
+          91,
+          91
+        ],
+        "evidence": [
+          91,
+          91
+        ],
+        "project": [
+          91,
+          91
+        ],
+        "unit": [
+          91,
+          91
+        ],
+        "value": [
+          91,
+          91
+        ],
+        "wrong_of_all": [
+          0,
+          91
+        ],
+        "wrong_of_answered": [
+          0,
+          91
+        ]
+      }
+    },
+    "linked_arithmetic": {
+      "matched": 91
+    }
+  },
+  "native": {
+    "scope": {
+      "0": 37,
+      "1": 131
+    },
+    "sha": "e06a582365c35c3790ecbb454ccf8e3527b871fcc4f84f89faac4f51b8cd0149",
+    "types": {
+      "contained_treo": 3,
+      "geological_setting": 1,
+      "ore_mass": 21,
+      "oxide_grade": 44,
+      "printed:HREO": 9,
+      "printed:Nb2O5": 9,
+      "printed:P2O5": 9,
+      "printed:TREO + Y2O3": 9,
+      "printed:ThU": 9,
+      "reported_quantity": 11,
+      "treo_grade": 4,
+      "unresolved_table_quantity": 39
+    }
+  },
+  "next": "Recover exact historical receipts, independent chemistry and same-estimate evidence. Expand labels only with trusted independent sources.",
+  "objective": "Reconcile physical, evidence and model eligibility in the single SQLite Store on the frozen cohort",
+  "parent_receipt_sha256": "e9789b93067b73a54a92d6771c5ff2b1efefe297b9a0d32c34c7a34e5a6241d8",
+  "phase_timing": {
+    "development": 1130.538,
+    "fetch": 0,
+    "full": 105.15,
+    "parse": 138.829,
+    "quick": 13.712,
+    "reporting": 380.429
+  },
+  "publication": "Private build. No release or pointer change.",
+  "replay": {
+    "database_bytes": 68444160,
+    "database_file_sha256": "f7ac4ca309b0207d18d48af9c028be9a10dafdf865b8f888f7de5228e8c39f7a",
+    "fingerprint": {
+      "sha256": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95",
+      "tables": {
+        "accepted_values": {
+          "rows": 0,
+          "sha256": "6bf8aca2b4db3e5c5852deb63fd1dc41be099c6d642bddbf3ae31c092f170e59"
+        },
+        "anchors": {
+          "rows": 88,
+          "sha256": "2af988ccbf603651efaf18b3cb8e24e4c283affc4c1bf107241b19ba65c9061d"
+        },
+        "archive_batch": {
+          "rows": 1,
+          "sha256": "6a34b47becad0cca19b15ee2e4b1ae4c6fe242611a182354ae4969444c11dbc6"
+        },
+        "archive_capture": {
+          "rows": 2195,
+          "sha256": "c859aa744f247c98eb6514af639a55ee6749bbfefe74edf1d7598cfb40a42318"
+        },
+        "archive_disposition": {
+          "rows": 4185,
+          "sha256": "aecdd0baf0a1305b6ed3348f9640fb8b398281b509cb0174471585f096692a7f"
+        },
+        "archive_entry": {
+          "rows": 2670,
+          "sha256": "b2cc8a6a15f34389bb99d7b90be2d3655c054280fc95984205edf46561b81885"
+        },
+        "archive_operand": {
+          "rows": 440,
+          "sha256": "e240811be2d8053f6c8cbbe0dd44edf1c401832db18a26f2bde7ebf913a2a8bb"
+        },
+        "archive_project": {
+          "rows": 93,
+          "sha256": "2755ca10434449223f2117d69206c7d7a38874901ed19045d168d7fc500789e2"
+        },
+        "archive_review": {
+          "rows": 770,
+          "sha256": "d2158d4c600888f9b9d0962ebed936438a939a6bede6d9a07863cf5cd5866dd3"
+        },
+        "candidates": {
+          "rows": 88,
+          "sha256": "e3f7faf5ed175cd4e9a2a6c0c5adec433678c4c5cd4f8f37cf8122279b8a51e7"
+        },
+        "decision_binding": {
+          "rows": 88,
+          "sha256": "de48514297f7ea2645fc92e2886b2833110c50e9f4b134ae8795505a49a5db61"
+        },
+        "decision_criterion": {
+          "rows": 9,
+          "sha256": "56b8f1efe11f324b8db3835f4ba6714b4568f2ee46641a750fbb28ac54ef26fc"
+        },
+        "decision_inventory": {
+          "rows": 12,
+          "sha256": "5d1db3646040e5afdd14d0fd2ea43b7a2e04c65acf60017e37e9a38b6fb58119"
+        },
+        "decision_lineage": {
+          "rows": 32,
+          "sha256": "631d3f8fc7be2adc5bd7f10d8224242a60d40d21a7fc428b073c8444158c440e"
+        },
+        "decision_matrix": {
+          "rows": 837,
+          "sha256": "d3fe996530e987dc2d9b263ed01d32522aaf91b86be1268640193ea4d6cf3f57"
+        },
+        "decision_panel": {
+          "rows": 15,
+          "sha256": "fa88ca00c7fc9549aaf0d127df3167dc6eb26301e99eacc85b1578d6da98c84a"
+        },
+        "decision_reference": {
+          "rows": 12,
+          "sha256": "42cc03ba2bea195003d215cd7c5416eb37b4107e3cbbe51b8dc88b39099c9bb0"
+        },
+        "decision_snapshot": {
+          "rows": 1,
+          "sha256": "f35362fa1279c22a8d1606e91b3816b14c5413ac3590698e02285bd4fd08003c"
+        },
+        "decision_weight": {
+          "rows": 51,
+          "sha256": "fbf74cd2bd1cbf9f3c8a4a144897934d68eb3beaf8a690fed362a16b7f448a90"
+        },
+        "derived_inputs": {
+          "rows": 0,
+          "sha256": "d8fef1494b4754a5c5fc880100af156ee52d51549b5c93847d10827c618f5370"
+        },
+        "derived_values": {
+          "rows": 0,
+          "sha256": "b2b116d2427e3aebf664e6b01edcfcd7d5b508c34c15ba250807e169ba6f8540"
+        },
+        "document_provenance": {
+          "rows": 2757,
+          "sha256": "6082b0a2fcb2234ea76f10fcc838a6103612bdf9df6bfac3bc0272cf52508e63"
+        },
+        "document_read": {
+          "rows": 58,
+          "sha256": "be9097f1b54da476063a82055c8c0d54f3b1628c4c6960500d8d3027d07c9729"
+        },
+        "document_version": {
+          "rows": 1843,
+          "sha256": "edf3c63bbcab2732dbaaaaca16521245663f02f88c4f99d5374dc7f57912968d"
+        },
+        "edge_evidence": {
+          "rows": 16156,
+          "sha256": "3cc6284d4a1997cd18eb242d6d6873b8010ed661f7dbbd736abde067b5ef1ac1"
+        },
+        "edge_validation": {
+          "rows": 33051,
+          "sha256": "685415fa48a070721a8b201a12e5ff776c758198bc6625dbe3e2b8654dabecd6"
+        },
+        "edition_relation": {
+          "rows": 153,
+          "sha256": "0056ab21fece8e8cbe06d2b18235e9000071976b0c543921f5f41851a3590bdf"
+        },
+        "entities": {
+          "rows": 15,
+          "sha256": "81edeb2eda6c00c61efe9024143626cbe555733be0f9432e458fdc2288313017"
+        },
+        "evidence_anchor": {
+          "rows": 2236,
+          "sha256": "f5e821fdcbb4a648eccee0ecb10d82b2ce04dcaacfeedb6a43d30ff073a478a3"
+        },
+        "fact": {
+          "rows": 3231,
+          "sha256": "2b2ed391d94f495c7ea3eb0ab7ea6a4484360ef98d48de0c66065e4b40c34ac9"
+        },
+        "fact_semantic": {
+          "rows": 3231,
+          "sha256": "2868ac3c9df7fbb51a06cd46da9275a226c0404ffed3c0e8e6ace1c3dd9a0b1a"
+        },
+        "fact_validation": {
+          "rows": 3251,
+          "sha256": "0aa639426b7913cc39de0be7dfdfe48d0c4b1d7b5e8ada4f196bdd584be067ac"
+        },
+        "feature_model": {
+          "rows": 4,
+          "sha256": "51754b869b1ff49b11cb0fe0f37e2ff88f6538ce5c1e6fee2535dbdbb47923d8"
+        },
+        "feature_row": {
+          "rows": 2085,
+          "sha256": "d3fff9e526d07e04567c8e8c15a7fa51a197dccfa9bb2ba1ed9d181209587054"
+        },
+        "feature_set": {
+          "rows": 1,
+          "sha256": "6288ec43eb34705dae4a4031bee52fa11f107d89a062b08c92b9fa392316d14e"
+        },
+        "flow_applicability": {
+          "rows": 3976,
+          "sha256": "a8cb98d69c184e9c5b279240c29278401006d71d1b5d417cd9a5baab28615d96"
+        },
+        "flow_check": {
+          "rows": 6,
+          "sha256": "02da1c729cfd113f422cf60ceec666ea93623ddc1550afb2b935121f4888f6bc"
+        },
+        "flow_chemistry": {
+          "rows": 11,
+          "sha256": "a5ccdc48d002bcb9c7e430c1a6ded4f48252ac1626aa71f787d8efb8d562ba4e"
+        },
+        "flow_input": {
+          "rows": 498,
+          "sha256": "8672a711179262bf893b05b9098b81384659132b29737e406293ed1344e03987"
+        },
+        "flow_result": {
+          "rows": 290,
+          "sha256": "a60e4f52d76943a1906a969122d65c784db8c64fa0ce24993745d9168b14947e"
+        },
+        "formula_version": {
+          "rows": 28,
+          "sha256": "d5782ab726952f4bf3c99853011b5a4f555dfce2f2e3f51ecdc0564355df0717"
+        },
+        "graph_edge": {
+          "rows": 16449,
+          "sha256": "a24c4badea099efbf9ea3c67161b9b3634a287f39ff447e6b2ee22bd498e9e79"
+        },
+        "graph_node": {
+          "rows": 6275,
+          "sha256": "91535827ed94734ed57fda1ad46f689beb73c49effc03d97bf07c395b8cc35ed"
+        },
+        "indicator_definition": {
+          "rows": 12,
+          "sha256": "975bc2ac0ddb463be81bb59bc7b3df210fc92312109e5dd440998252f6949b88"
+        },
+        "indicator_result": {
+          "rows": 1525,
+          "sha256": "b10cc3cbc52ab659920ab756f25e3db85cdd544f1980706e0f8f157a3d3acecc"
+        },
+        "node_alias": {
+          "rows": 2,
+          "sha256": "5323da6a851c9daf04529d0a8423d9116c9eecfd05cac7bbc0d2e0ebe78c8f37"
+        },
+        "node_version": {
+          "rows": 167,
+          "sha256": "5c645afd327c4948c3a2422deb657f131f7c197faf12af47155ef763ce0c7184"
+        },
+        "project_group": {
+          "rows": 1654,
+          "sha256": "832fe9f056d5fe64dde5443ef1285207d2fae2b3a1e9ab9add28d4e7ee1d9296"
+        },
+        "ranking_result": {
+          "rows": 18,
+          "sha256": "e66579df70f4d8ec7845bf415796c481eb4193fb9dcfe262c4d337b7ac2f17b1"
+        },
+        "raw_observations": {
+          "rows": 88,
+          "sha256": "5ba808bbe24305b25bb48b31259e6eabc60dcebd6e1026f952f5b283c9a86862"
+        },
+        "read_fact": {
+          "rows": 122,
+          "sha256": "42ec972f142b475f1ec1d4494cfc0a86f655f2d01c0b2475cb31421c9edfb807"
+        },
+        "read_page": {
+          "rows": 186,
+          "sha256": "29602a51834fe7e057f870b93943eabf172282153ede79c56a222306b935ff36"
+        },
+        "reference_observation": {
+          "rows": 2801,
+          "sha256": "f1d338807d4098e9c4144fd0fe94f462d2f8a36040a79218edb430c40b8c9a1e"
+        },
+        "reference_project": {
+          "rows": 93,
+          "sha256": "6188954d17ff25a2aea77511d37457b518fd86a431e3e60e9c7a42cf46fe46f2"
+        },
+        "reference_split": {
+          "rows": 1771,
+          "sha256": "5f4a9975395c8dfd68b87d2f1d5e8e1ec0106908768d0b8737c7ee456b7a591b"
+        },
+        "reference_work": {
+          "rows": 1077,
+          "sha256": "4529cefc42afb4121cbe4601128f39fedb23cdeb464edecc156c121b7da2d86d"
+        },
+        "relationships": {
+          "rows": 0,
+          "sha256": "912c734ee03a419dbf78b9eb52c3f483b04cc9cc04d772b9e50039154fa10313"
+        },
+        "release_projects": {
+          "rows": 0,
+          "sha256": "338f4068fbda4d4410010fb03f62e45b4a8d5cd478993025f04a16bad28f9334"
+        },
+        "releases": {
+          "rows": 0,
+          "sha256": "6ed32e9734c3a72bff697efa42d2eb253452a4902601a0f8797d1e80dde96823"
+        },
+        "report_family": {
+          "rows": 309,
+          "sha256": "a64c3af5e4ce2be80fdb9287198dfc91ab674395bc6ca814f198c14140782225"
+        },
+        "research_task": {
+          "rows": 1077,
+          "sha256": "0cce0232fc6f8dca9d7d5476a01bc7ca426cffa5effaa337a5fb34552c43fae0"
+        },
+        "scopes": {
+          "rows": 19,
+          "sha256": "19bb488031bdcbd823238ad0bc8fdc466a49b1a93051283d8db157dc9fe56a50"
+        },
+        "semantic_assessment_anchors": {
+          "rows": 0,
+          "sha256": "10e5ad6eeb1a4d59da4bd195903d2f7b1adbaf5382e0765392fc2b76d8a0b36b"
+        },
+        "semantic_assessment_inputs": {
+          "rows": 0,
+          "sha256": "080df186ebab0c81ff881692aab75a45db56d072f0904fc8245561f52b26c0d8"
+        },
+        "semantic_assessments": {
+          "rows": 0,
+          "sha256": "2ec55aff08aaaa46f3ae82dbfde78ccd8eb40922e64ca6ce86ca37c083b130fa"
+        },
+        "sensitivity_result": {
+          "rows": 24,
+          "sha256": "0e5a86bbb2335782f79a2665bc18b221ba2c40ad6542640de23af265a0867276"
+        },
+        "shadow_prediction": {
+          "rows": 462,
+          "sha256": "bc7c4a62928e4dbd4829b82cc03bfe9399e17d953e9b161158e55ad5e1314ca3"
+        },
+        "sources": {
+          "rows": 15,
+          "sha256": "6d1850a68fe7ff381d8f59a69fece29845082b46678bf77527ec1e0bf2909ff0"
+        },
+        "study_context": {
+          "rows": 1,
+          "sha256": "b1f15ce8c6829b6a44cdebd5aca2a9341efe9a422f68e7b056a4fd1fb9ca39e5"
+        },
+        "study_reference": {
+          "rows": 1,
+          "sha256": "38c2a4cae1bbd2db7213ec5a8441375bbb5221fa4d1f175358f336a7e034800c"
+        },
+        "task_attempt": {
+          "rows": 0,
+          "sha256": "4be52eca204123f4696de7cea5166bc93ac966847692f4a89ba01cf117c81dd1"
+        },
+        "temporal_decisions": {
+          "rows": 88,
+          "sha256": "547d4f4357dd3947b56ac948de23618562dd9ac6101a4301f77aa7551204c640"
+        },
+        "validation_anchors": {
+          "rows": 88,
+          "sha256": "c1c395a512094258ed40560d3087100407e02677b1d323485610501285745fa9"
+        },
+        "validations": {
+          "rows": 88,
+          "sha256": "266255f698511642b9fc5b98eefda1348dd59ff897439a433db5215ad5455218"
+        },
+        "verified_sources": {
+          "rows": 15,
+          "sha256": "0585e07ee55b600a9e49d5e2b8d2cbb3cbc64d1022511264cdf049003e5e2f86"
+        }
+      }
+    },
+    "guard": true,
+    "resume": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95",
+    "runs": [
+      {
+        "elapsed": 45.00746763600182,
+        "peak_kib": 251276,
+        "resume": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95"
+      },
+      {
+        "elapsed": 41.22272382599476,
+        "peak_kib": 250188,
+        "resume": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95"
+      }
+    ],
+    "same_logical_data": true,
+    "site": {
+      "edges": 16449,
+      "facts": 3231,
+      "files": {
+        "assets/australia.geojson": "45e9b60001a6bbf856a289871de87ca79955038cf53fe7900bf8889dee1da643",
+        "assets/explorer.css": "cdfd634a02d842410cc94532168c4641457194a4fdc2edca44f27a1f5c26d737",
+        "assets/explorer.mjs": "19f53c84d7ced6b4a95fae76bf33b7c3a8b3992261ad1c68e1d20820009ba621",
+        "data/f0152cc87a475914342b41c51ae828c27ea0ea6afaad20971da1b98f3d8233e0/observations.xlsx": "00a5b8e222e53b3d7015a3b0dd3a0b01aa977266d48bed4eb8fa0c7db8d7ce16",
+        "data/f0152cc87a475914342b41c51ae828c27ea0ea6afaad20971da1b98f3d8233e0/research.json": "f0152cc87a475914342b41c51ae828c27ea0ea6afaad20971da1b98f3d8233e0",
+        "data/snapshot.json": "f8b6882a3e62702be667c062478cd9c90f993dbed05be869c38ad9b35fe6fba3",
+        "index.html": "e748a6046a41d277cfd2134280b1a47e80e0e94b75795d1ee04b87b186f48449"
+      },
+      "gis_points": 81,
+      "mode": "local-review-only",
+      "projects": 93,
+      "ranked_rows": 18,
+      "schema": "research-browser-v1",
+      "snapshot_sha256": "f0152cc87a475914342b41c51ae828c27ea0ea6afaad20971da1b98f3d8233e0",
+      "workbook_sha256": "00a5b8e222e53b3d7015a3b0dd3a0b01aa977266d48bed4eb8fa0c7db8d7ce16"
+    },
+    "with_duplicate_import": true
+  },
+  "research_contract": "sqlite-study-v1",
+  "round": "R366",
+  "schema": "round-summary-v1",
+  "stage0": {
+    "boundary": {
+      "digest": "d0f225f9a79cb5583b5c504603f9235f56ac8c1490c683e241d051f6e14de659",
+      "n": 56,
+      "same_as_r365": true
+    },
+    "development": {
+      "digest": "af99627c45771dc6509709e4d72aa9a2d76d85e10d598d8dca39b49d582dc6c6",
+      "n": 69,
+      "same_as_r365": true
+    },
+    "general": {
+      "digest": "cd1daa7bfff13ffbcf3bb94179a2094e2bfe7e2777131b5a007ada4304951dff",
+      "n": 25,
+      "same_as_r365": true
+    },
+    "holdout": {
+      "digest": "74d17f7ee34823a838f0910a73f5a19255827c430c5c60bd54126571a8c8b053",
+      "n": 66,
+      "same_as_r365": true
+    },
+    "stage0": {
+      "digest": "c0d77301787d45f2a1bb531109c4bfd22eabdaaafa61733ee7172c230949e1b5",
+      "n": 120,
+      "same_as_r365": true
+    },
+    "unseen": {
+      "digest": "ab7ff719eeef28cb70d421fffb82178ec5a2568ae416b655344d8832ec2294df",
+      "n": 150,
+      "same_as_r365": true
+    }
+  },
+  "study": {
+    "comparison_ml": {
+      "eligible_labels": "replayed raw anchors",
+      "feature_set": "b90e360ed644aea8f94a3950a95a7cf01fef036ff97de1ab52c9fad35f40d83f",
+      "headings": {
+        "documents": 11,
+        "matched": 38
+      },
+      "models": "shadow only",
+      "official_gain": 0,
+      "overlaps": 0,
+      "sample_digest": "5ba54421ba0426a20bc89ed1ba10da9a30af8549af3b9fe4ed514a245437b680",
+      "support_limits": {
+        "conflict": "no resolved competing value outcomes",
+        "deposit": "deposit descriptions lack independently replayed source labels",
+        "document_type": "no independently labelled contrasting document types",
+        "edition": "retrieval links are not labeled statement equivalence",
+        "entity": "no validated hard negative pairs",
+        "formula_ranking": "no audited candidate rankings beyond selected inputs",
+        "retrieval": "no randomized source success observations",
+        "table_type": "no independent table-level labels attached to reviewed anchors"
+      },
+      "tasks": {
+        "classification": {
+          "classes": {
+            "INDICATED_INFERRED_TOTAL": 6,
+            "INFERRED_ONLY": 23,
+            "MEASURED_INDICATED_INFERRED_TOTAL": 5,
+            "MEASURED_INDICATED_TOTAL": 3
+          },
+          "correct_delta_vs_rule": {
+            "hybrid": 0,
+            "logistic": 6,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "hybrid": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 6,
+              "coverage": 1.0,
+              "f1": 0.24,
+              "false_positive": 19,
+              "false_positive_rate": 0.38,
+              "precision": 0.24,
+              "recall": 0.24,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            }
+          },
+          "model_id": "1c36ab85188b9b6e43d91364afe8734b74b3dd0ae904d44655ec53aea16a51e7",
+          "prediction_digest": "4fbc9b853f674f14cc1dacb1da6d14e4118f9fd495a0d3ba8a64413f015fd9bb",
+          "status": "PASS",
+          "train": 37
+        },
+        "material": {
+          "classes": {
+            "WHOLE_ORE": 37
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "reason": "need independent examples and two training classes",
+          "status": "BLOCKED",
+          "train": 37
+        },
+        "role": {
+          "classes": {
+            "component": 16,
+            "contained": 5,
+            "grade": 8,
+            "ore": 8
+          },
+          "correct_delta_vs_rule": {
+            "hybrid": 0,
+            "logistic": 2,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "hybrid": {
+              "abstain": 7,
+              "abstention_rate": 0.28,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 13,
+              "coverage": 0.72,
+              "f1": 0.604651,
+              "false_positive": 5,
+              "false_positive_rate": 0.066667,
+              "precision": 0.722222,
+              "recall": 0.52,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 15,
+              "coverage": 1.0,
+              "f1": 0.6,
+              "false_positive": 10,
+              "false_positive_rate": 0.133333,
+              "precision": 0.6,
+              "recall": 0.6,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 13,
+              "coverage": 0.52,
+              "f1": 0.684211,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "precision": 1.0,
+              "recall": 0.52,
+              "support": 25
+            }
+          },
+          "model_id": "78eff25e748e32ba8c354dfab0b10cafe9c2ce83d2e3ad5ac8fbab271fb15055",
+          "prediction_digest": "38137bf765829a2e0d4303405e80d5251f3024489144db58dbadf96a3e297306",
+          "status": "PASS",
+          "train": 37
+        },
+        "unit": {
+          "classes": {
+            "%": 2,
+            "Bt": 1,
+            "Mt": 5,
+            "million tonnes": 1,
+            "ppm": 22,
+            "t": 5,
+            "‘000 tonnes": 1
+          },
+          "correct_delta_vs_rule": {
+            "hybrid": 0,
+            "logistic": 10,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "hybrid": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 12,
+              "coverage": 0.52,
+              "f1": 0.631579,
+              "false_positive": 1,
+              "false_positive_rate": 0.013333,
+              "precision": 0.923077,
+              "recall": 0.48,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 22,
+              "coverage": 1.0,
+              "f1": 0.88,
+              "false_positive": 3,
+              "false_positive_rate": 0.04,
+              "precision": 0.88,
+              "recall": 0.88,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 12,
+              "coverage": 0.52,
+              "f1": 0.631579,
+              "false_positive": 1,
+              "false_positive_rate": 0.013333,
+              "precision": 0.923077,
+              "recall": 0.48,
+              "support": 25
+            }
+          },
+          "model_id": "60dd014fb586707d1d110719ba351b2f145b52c233afeb516942a7ba319a5c11",
+          "prediction_digest": "ce000df89387273bb0787df9ac1bb53b2b2ef3551c493b52e6dcef46a360d057",
+          "status": "PASS",
+          "train": 37
+        }
+      },
+      "trusted": 62,
+      "version": "raw-anchor-role-review-v1"
+    },
+    "decision": {
+      "comparable": 9,
+      "criteria": {
+        "R1": 7,
+        "S1": 2
+      },
+      "inventory": 12,
+      "joint": 2,
+      "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "rankings": 18,
+      "sensitivities": 24,
+      "source": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+    },
+    "decision_audit": {
+      "criteria": {
+        "C1": {
+          "definition": {
+            "code": "C1",
+            "direction": "MAX",
+            "domain": "Commercial",
+            "function": "linear",
+            "high": 4,
+            "low": 0,
+            "unit": "ordinal",
+            "variable": "financing_ord"
+          },
+          "eligible": 0,
+          "projects": 93,
+          "reasons": {
+            "NO_APPROVED_SELECTION": 93
+          },
+          "requirement": "financial milestone codebook remains exploratory"
+        },
+        "D1": {
+          "definition": {
+            "code": "D1",
+            "direction": "MAX",
+            "domain": "Development",
+            "function": "linear",
+            "high": 6,
+            "low": 1,
+            "meaning": {
+              "1": "MRE",
+              "2": "Scoping",
+              "3": "PFS",
+              "4": "DFS",
+              "5": "Construction",
+              "6": "Production"
+            },
+            "unit": "ordinal",
+            "variable": "study_maturity_ord"
+          },
+          "eligible": 0,
+          "projects": 93,
+          "reasons": {
+            "NO_APPROVED_SELECTION": 93
+          },
+          "requirement": "dated completed milestone with explicit project scope"
+        },
+        "I1": {
+          "definition": {
+            "code": "I1",
+            "direction": "MIN",
+            "domain": "Infrastructure",
+            "function": "linear",
+            "high": 200,
+            "interpretation": "Official geometry proximity; not access, capacity or connection cost",
+            "low": 0,
+            "unit": "km",
+            "variable": "road_distance_km"
+          },
+          "eligible": 0,
+          "projects": 93,
+          "reasons": {
+            "NO_APPROVED_SELECTION": 93
+          },
+          "requirement": "qualified site and complete official ROAD layer"
+        },
+        "I2": {
+          "definition": {
+            "code": "I2",
+            "direction": "MIN",
+            "domain": "Infrastructure",
+            "function": "linear",
+            "high": 1000,
+            "interpretation": "Official geometry proximity; not access, capacity or connection cost",
+            "low": 0,
+            "unit": "km",
+            "variable": "rail_distance_km"
+          },
+          "eligible": 0,
+          "projects": 93,
+          "reasons": {
+            "NO_APPROVED_SELECTION": 93
+          },
+          "requirement": "qualified site and complete official RAIL layer"
+        },
+        "I3": {
+          "definition": {
+            "code": "I3",
+            "direction": "MIN",
+            "domain": "Infrastructure",
+            "function": "linear",
+            "high": 500,
+            "interpretation": "Official geometry proximity; not access, capacity or connection cost",
+            "low": 0,
+            "unit": "km",
+            "variable": "power_distance_km"
+          },
+          "eligible": 0,
+          "projects": 93,
+          "reasons": {
+            "NO_APPROVED_SELECTION": 93
+          },
+          "requirement": "qualified site and complete official POWER_GRID layer"
+        },
+        "I4": {
+          "definition": {
+            "code": "I4",
+            "direction": "MIN",
+            "domain": "Infrastructure",
+            "function": "linear",
+            "high": 2000,
+            "low": 0,
+            "unit": "km",
+            "variable": "port_distance_km"
+          },
+          "eligible": 0,
+          "projects": 93,
+          "reasons": {
+            "NO_APPROVED_SELECTION": 93
+          },
+          "requirement": "qualified site and complete official PORT layer"
+        },
+        "R1": {
+          "definition": {
+            "code": "R1",
+            "direction": "MAX",
+            "domain": "Resource",
+            "function": "log1p",
+            "high": 5000,
+            "interpretation": "In-situ reported inventory; not recoverable product or success probability",
+            "low": 0,
+            "unit": "kt TREO",
+            "variable": "contained_treo_kt"
+          },
+          "eligible": 7,
+          "projects": 93,
+          "reasons": {
+            "INCOMPLETE_SELECTED_RESOURCE_BUNDLE": 86,
+            "RELEASE_BOUND_COMPARABLE_SELECTION": 7
+          },
+          "requirement": "selected ore, grade and reported total from one resource statement"
+        },
+        "S1": {
+          "definition": {
+            "code": "S1",
+            "direction": "MAX",
+            "domain": "Strategic",
+            "function": "linear",
+            "high": 100,
+            "low": 0,
+            "unit": "%",
+            "variable": "magnet_reo_share_pct"
+          },
+          "eligible": 2,
+          "projects": 93,
+          "reasons": {
+            "NO_COMPOSITION_SELECTION": 2,
+            "SAME_STATEMENT_FOUR_OXIDE_DERIVATION": 2,
+            "SAME_STATEMENT_RESOURCE_REQUIRED": 89
+          },
+          "requirement": "same eligible mineral resource and selected four oxides over the complete TREO definition"
+        },
+        "T1": {
+          "definition": {
+            "code": "T1",
+            "definition_version": "technical-disclosure-transparency-v1",
+            "direction": "MAX",
+            "domain": "Technical",
+            "function": "linear",
+            "high": 100,
+            "interpretation": "Technical Disclosure Transparency; fixed seven binary items; not technical capability, recovery performance or feasibility",
+            "low": 0,
+            "unit": "%",
+            "variable": "technical_disclosure_pct"
+          },
+          "eligible": 0,
+          "projects": 93,
+          "reasons": {
+            "NO_APPROVED_SELECTION": 93
+          },
+          "requirement": "reviewed TD1 through TD7 with no unverifiable item"
+        }
+      },
+      "evidence_policy": "c86f8fe81c21a5147d82b633c1d54f310e979d07487fad0f02db5504d5130d80",
+      "experimental_removals": {
+        "R1": {
+          "added": [],
+          "complete": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-9bd8e5ed8408cd84d876"
+          ],
+          "expanded": {
+            "development_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            },
+            "resource_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            },
+            "strategic_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            }
+          },
+          "fixed": {
+            "development_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            },
+            "resource_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            },
+            "strategic_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            }
+          }
+        },
+        "S1": {
+          "added": [
+            "AU-12cc237ae66c7a6508ca",
+            "AU-4ec1fb08563b42352d29",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-efff91a06cf344122d88"
+          ],
+          "complete": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-12cc237ae66c7a6508ca",
+            "AU-4ec1fb08563b42352d29",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-efff91a06cf344122d88"
+          ],
+          "expanded": {
+            "development_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              }
+            },
+            "resource_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              }
+            },
+            "strategic_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 6.0,
+                "AU-12cc237ae66c7a6508ca": 7.0,
+                "AU-4ec1fb08563b42352d29": 3.0,
+                "AU-6d807eb7caec9db0f35e": 4.0,
+                "AU-9bd8e5ed8408cd84d876": 5.0,
+                "AU-ad64122c217f0dbfabc8": 2.0,
+                "AU-efff91a06cf344122d88": 1.0
+              }
+            }
+          },
+          "fixed": {
+            "development_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              }
+            },
+            "resource_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              }
+            },
+            "strategic_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 2.0,
+                "AU-9bd8e5ed8408cd84d876": 1.0
+              }
+            }
+          }
+        }
+      },
+      "matrix_sha256": "5c2a27aba95efc1e2132192b6129c3f7281db677eefcaf587ba58b1761d70dc8",
+      "panels": {
+        "issuer_resource_composition": {
+          "eligible": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-9bd8e5ed8408cd84d876"
+          ],
+          "ranks": {
+            "development_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            },
+            "resource_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            },
+            "strategic_assumption": {
+              "promethee": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "saw": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              },
+              "topsis": {
+                "AU-0098e17a63e7c05c213f": 1.0,
+                "AU-9bd8e5ed8408cd84d876": 2.0
+              }
+            }
+          },
+          "status": "PASS"
+        },
+        "issuer_resource_infrastructure": {
+          "eligible": [],
+          "ranks": {},
+          "status": "INSUFFICIENT_COHORT"
+        },
+        "issuer_resource_study": {
+          "eligible": [],
+          "ranks": {},
+          "status": "INSUFFICIENT_COHORT"
+        },
+        "resource_infrastructure_pilot": {
+          "eligible": [],
+          "ranks": {},
+          "status": "INSUFFICIENT_COHORT"
+        },
+        "six_domain": {
+          "eligible": [],
+          "ranks": {},
+          "status": "INSUFFICIENT_COHORT"
+        }
+      },
+      "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "reconciliation": {
+        "rankings": 18,
+        "sensitivities": 24
+      }
+    },
+    "evidence": {
+      "aliases": 2,
+      "conflict_groups": 4,
+      "contexts": 144,
+      "cross_source_checks": {
+        "pairs": 21,
+        "qualified": 0
+      },
+      "edges": 16449,
+      "editions": {
+        "archived citation": 7,
+        "incompatible classification": 6,
+        "named panel": 32,
+        "restatement": 1,
+        "retrieval only": 107
+      },
+      "projects": 45,
+      "roles": {
+        "conflict": 62,
+        "derivation": 883,
+        "edition": 115,
+        "entity": 45,
+        "estimate": 2240,
+        "source": 7125,
+        "structure": 5979
+      },
+      "sites": {
+        "blockers": {
+          "eligible_temporal_decision": 48,
+          "feature_effective_date": 15,
+          "location_role": 64,
+          "native_feature_id": 49,
+          "no research use approval": 81,
+          "original unavailable": 1,
+          "positional_precision": 81,
+          "verified_project_location_link": 64
+        },
+        "exact_original": 80,
+        "offline_replay": {
+          "native identity, role, reference and coordinates verified": 30,
+          "original hash checked": 50,
+          "original unavailable": 1
+        },
+        "points": 81,
+        "replay_digest": "419f4ce19e258ff1dd0e24dc3d5d5858dcf436cfbb4824b62c7ecfa8ccb44b05",
+        "roles": {
+          "GOVERNMENT_SITE_POINT": 16,
+          "OFFICIAL_DEPOSIT_POINT": 14,
+          "OFFICIAL_MINE_POINT": 3,
+          "REPRESENTATIVE_POINT_TENEMENT": 48
+        },
+        "site_candidates": 0
+      }
+    },
+    "expansion": {
+      "assessments": {
+        "complete": 212,
+        "computed share cannot regenerate mass": 6,
+        "different rows require explicit cutoff and date": 1,
+        "grade not relative to whole ore": 4,
+        "missing compatible operands": 3654,
+        "missing material": 1,
+        "ore denominator required": 18,
+        "reverse conversion would reuse its source": 62,
+        "whole ore required": 18
+      },
+      "completed": 290,
+      "contexts": 142,
+      "outputs": {
+        "Dy2O3_to_Dy": 7,
+        "Dy_to_Dy2O3": 0,
+        "Nd2O3_to_Nd": 20,
+        "Nd_to_Nd2O3": 0,
+        "Pr6O11_to_Pr": 20,
+        "Pr_to_Pr6O11": 0,
+        "Tb4O7_to_Tb": 15,
+        "Tb_to_Tb4O7": 0,
+        "annual_supply": 0,
+        "balance": 0,
+        "carrier_mass": 7,
+        "contained_treo": 32,
+        "dytb": 4,
+        "dytb_from_grade": 0,
+        "dytb_from_share": 0,
+        "hm_mass": 6,
+        "magnet_from_grade": 4,
+        "magnet_from_share": 0,
+        "magnet_reo": 4,
+        "magnet_share": 6,
+        "mineral_treo": 0,
+        "ndpr": 20,
+        "ndpr_from_grade": 2,
+        "ndpr_from_share": 0,
+        "oxide_from_share": 0,
+        "oxide_mass": 108,
+        "recoverable_reo": 0,
+        "reo_per_tonne": 35
+      }
+    },
+    "features": {
+      "holdout": 387,
+      "overlaps": 0,
+      "quarantine": 161,
+      "rows": 2085,
+      "set_id": "b90e360ed644aea8f94a3950a95a7cf01fef036ff97de1ab52c9fad35f40d83f",
+      "train": 1537
+    },
+    "foreign_key_check": 0,
+    "frozen_comparison": {
+      "eligible_labels": "replayed raw anchors",
+      "feature_set": "393d6ddc0fbbfaf61775b81ae0c7bba57b46dc3af50dfb1c88db881f115ba64b",
+      "headings": {
+        "documents": 11,
+        "matched": 38
+      },
+      "models": "shadow only",
+      "official_gain": 0,
+      "overlaps": 0,
+      "sample_digest": "5ba54421ba0426a20bc89ed1ba10da9a30af8549af3b9fe4ed514a245437b680",
+      "support_limits": {
+        "conflict": "no resolved competing value outcomes",
+        "deposit": "deposit descriptions lack independently replayed source labels",
+        "document_type": "no independently labelled contrasting document types",
+        "edition": "retrieval links are not labeled statement equivalence",
+        "entity": "no validated hard negative pairs",
+        "formula_ranking": "no audited candidate rankings beyond selected inputs",
+        "retrieval": "no randomized source success observations",
+        "table_type": "no independent table-level labels attached to reviewed anchors"
+      },
+      "tasks": {
+        "classification": {
+          "classes": {
+            "INDICATED_INFERRED_TOTAL": 6,
+            "INFERRED_ONLY": 23,
+            "MEASURED_INDICATED_INFERRED_TOTAL": 5,
+            "MEASURED_INDICATED_TOTAL": 3
+          },
+          "correct_delta_vs_rule": {
+            "hybrid": 0,
+            "logistic": 6,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "hybrid": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 6,
+              "coverage": 1.0,
+              "f1": 0.24,
+              "false_positive": 19,
+              "false_positive_rate": 0.38,
+              "precision": 0.24,
+              "recall": 0.24,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            }
+          },
+          "model_id": "9512f64a9694410886a7baa3e42bd56bd546aa31720877a26b7e234fcae9db1d",
+          "prediction_digest": "4fbc9b853f674f14cc1dacb1da6d14e4118f9fd495a0d3ba8a64413f015fd9bb",
+          "status": "PASS",
+          "train": 37
+        },
+        "material": {
+          "classes": {
+            "WHOLE_ORE": 37
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "reason": "need independent examples and two training classes",
+          "status": "BLOCKED",
+          "train": 37
+        },
+        "role": {
+          "classes": {
+            "component": 16,
+            "contained": 5,
+            "grade": 8,
+            "ore": 8
+          },
+          "correct_delta_vs_rule": {
+            "hybrid": 0,
+            "logistic": 2,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "hybrid": {
+              "abstain": 7,
+              "abstention_rate": 0.28,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 13,
+              "coverage": 0.72,
+              "f1": 0.604651,
+              "false_positive": 5,
+              "false_positive_rate": 0.066667,
+              "precision": 0.722222,
+              "recall": 0.52,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 15,
+              "coverage": 1.0,
+              "f1": 0.6,
+              "false_positive": 10,
+              "false_positive_rate": 0.133333,
+              "precision": 0.6,
+              "recall": 0.6,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 13,
+              "coverage": 0.52,
+              "f1": 0.684211,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "precision": 1.0,
+              "recall": 0.52,
+              "support": 25
+            }
+          },
+          "model_id": "d6a3183c723b7836ccbe0d843ca90f58ffe270498594b1e44a21bbfcd2783690",
+          "prediction_digest": "38137bf765829a2e0d4303405e80d5251f3024489144db58dbadf96a3e297306",
+          "status": "PASS",
+          "train": 37
+        },
+        "unit": {
+          "classes": {
+            "%": 2,
+            "Bt": 1,
+            "Mt": 5,
+            "million tonnes": 1,
+            "ppm": 22,
+            "t": 5,
+            "‘000 tonnes": 1
+          },
+          "correct_delta_vs_rule": {
+            "hybrid": 0,
+            "logistic": 10,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "hybrid": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 12,
+              "coverage": 0.52,
+              "f1": 0.631579,
+              "false_positive": 1,
+              "false_positive_rate": 0.013333,
+              "precision": 0.923077,
+              "recall": 0.48,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 22,
+              "coverage": 1.0,
+              "f1": 0.88,
+              "false_positive": 3,
+              "false_positive_rate": 0.04,
+              "precision": 0.88,
+              "recall": 0.88,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 12,
+              "coverage": 0.52,
+              "f1": 0.631579,
+              "false_positive": 1,
+              "false_positive_rate": 0.013333,
+              "precision": 0.923077,
+              "recall": 0.48,
+              "support": 25
+            }
+          },
+          "model_id": "8e43b6b46683bcbb2ad894c45e97e819b044b5dcb427907f8960a070316f370c",
+          "prediction_digest": "ce000df89387273bb0787df9ac1bb53b2b2ef3551c493b52e6dcef46a360d057",
+          "status": "PASS",
+          "train": 37
+        }
+      },
+      "trusted": 62,
+      "version": "raw-anchor-role-review-v1"
+    },
+    "gis": {
+      "excluded": 0,
+      "missing_crs": 0,
+      "missing_source": 0,
+      "observations": 81,
+      "points": 81,
+      "roles": {
+        "GOVERNMENT_SITE_POINT": 22,
+        "OFFICIAL_DEPOSIT_POINT": 9,
+        "OFFICIAL_MINE_POINT": 2,
+        "REPRESENTATIVE_POINT_TENEMENT": 48
+      }
+    },
+    "indicators": {
+      "candidate": 493,
+      "experimental": 99,
+      "formal-derived": 8,
+      "formal-direct": 31,
+      "unknown": 863,
+      "verified": 31
+    },
+    "integrity_check": "ok",
+    "inventory_evidence": {
+      "AU-0098e17a63e7c05c213f": {
+        "comparable": {
+          "R1": "RELEASE_BOUND_COMPARABLE_SELECTION",
+          "S1": "SAME_STATEMENT_FOUR_OXIDE_DERIVATION"
+        },
+        "grade_id": "3006c076a1c7abfebf3d00dfd9aae2ca526790db3a5cccda1a1ee79ab2a3984d",
+        "live_blocked": 0,
+        "method": "reported",
+        "missing": [],
+        "page": 3,
+        "restrictions": [],
+        "source": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "statement": "763a4d2d39f3afed5792b22f9bcf99f7dd22e60c5138e9259baaced2756087f0",
+        "upper_bound": null
+      },
+      "AU-12cc237ae66c7a6508ca": {
+        "comparable": {
+          "R1": "RELEASE_BOUND_COMPARABLE_SELECTION",
+          "S1": "SAME_STATEMENT_RESOURCE_REQUIRED"
+        },
+        "grade_id": "6976be140b21302de1e2449bda80b4502baef33016304066304af80f7fb9a23a",
+        "live_blocked": 0,
+        "method": "reported",
+        "missing": [],
+        "page": 2,
+        "restrictions": [
+          "inferred-only outside composition comparison",
+          "publication upper bound cannot replace the S1 estimate date"
+        ],
+        "source": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+        "statement": "5acaf9bf8980c29379957fed0d681061772bdef359d28173d0556f7af42f8733",
+        "upper_bound": "2025-01-22"
+      },
+      "AU-1345edd8165c10930e94": {
+        "comparable": {
+          "R1": "INCOMPLETE_SELECTED_RESOURCE_BUNDLE",
+          "S1": "SAME_STATEMENT_RESOURCE_REQUIRED"
+        },
+        "grade_id": "74d21372741d6a1480e7053a243c73a902fe67fb040455f4669f927ddd5ccbad",
+        "live_blocked": 0,
+        "method": "derived",
+        "missing": [
+          "reported same-statement TREO inventory, not calculated mass",
+          "approved same-statement selection of whole-ore ppm for Dy2O3, Nd2O3, Pr6O11, Tb4O7 or explicitly defined same-statement MREO"
+        ],
+        "page": 2,
+        "restrictions": [
+          "selected for descriptive or derived use only"
+        ],
+        "source": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+        "statement": "7edd7c1ddb1f592ec792ec95e29f9dd8820f011fc3929e1102d750087282d166",
+        "upper_bound": null
+      },
+      "AU-216d0983f6892f9b58f9": {
+        "comparable": {
+          "R1": "INCOMPLETE_SELECTED_RESOURCE_BUNDLE",
+          "S1": "SAME_STATEMENT_RESOURCE_REQUIRED"
+        },
+        "grade_id": "6c382e0a6172bb40604ffce900713f60c586025d0a72cc4b16ae4a8b469e485d",
+        "live_blocked": 0,
+        "method": "derived",
+        "missing": [
+          "reported same-statement TREO inventory, not calculated mass",
+          "approved same-statement selection of whole-ore ppm for Dy2O3, Nd2O3, Pr6O11, Tb4O7 or explicitly defined same-statement MREO"
+        ],
+        "page": 97,
+        "restrictions": [
+          "selected for descriptive or derived use only"
+        ],
+        "source": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "statement": "93a7ad3794fb431b95a3388b10492b10bf5eff36811f35776f59a74fa14badd0",
+        "upper_bound": null
+      },
+      "AU-2262a37ca19531f08da3": {
+        "comparable": {
+          "R1": "INCOMPLETE_SELECTED_RESOURCE_BUNDLE",
+          "S1": "SAME_STATEMENT_RESOURCE_REQUIRED"
+        },
+        "grade_id": "e3ad77c620c7dc909243d0f4b586ebc326d3c78438a718909cb662a00b093da2",
+        "live_blocked": 0,
+        "method": "derived",
+        "missing": [
+          "reported same-statement TREO inventory, not calculated mass"
+        ],
+        "page": 2,
+        "restrictions": [
+          "selected for descriptive or derived use only",
+          "publication upper bound cannot replace the S1 estimate date"
+        ],
+        "source": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+        "statement": "ffa2aaae44062d79b5fed67c14e792c1ef1752bef8bfe3ee6c64f1d5ab2d7578",
+        "upper_bound": "2024-05-29"
+      },
+      "AU-4ec1fb08563b42352d29": {
+        "comparable": {
+          "R1": "RELEASE_BOUND_COMPARABLE_SELECTION",
+          "S1": "SAME_STATEMENT_RESOURCE_REQUIRED"
+        },
+        "grade_id": "8ec0a13c49038e6d92bed4a549a274bc2769defd9ad555ff4ba301e2b82b07f0",
+        "live_blocked": 0,
+        "method": "reported",
+        "missing": [
+          "approved same-statement selection of whole-ore ppm for Dy2O3, Nd2O3, Pr6O11, Tb4O7 or explicitly defined same-statement MREO"
+        ],
+        "page": 16,
+        "restrictions": [
+          "inferred-only outside composition comparison",
+          "cutoff outside base composition admission"
+        ],
+        "source": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "statement": "cbf6248247ea9d5a4b9804571e523483851af44d61bf54699fe424ce0e0e0b97",
+        "upper_bound": null
+      },
+      "AU-6d807eb7caec9db0f35e": {
+        "comparable": {
+          "R1": "RELEASE_BOUND_COMPARABLE_SELECTION",
+          "S1": "NO_COMPOSITION_SELECTION"
+        },
+        "grade_id": "c2096a9574e9efe846f1eeff73b18fd2d0660ce43498debe361b7b2a74d4b520",
+        "live_blocked": 0,
+        "method": "reported",
+        "missing": [
+          "exact 15-oxide TREO denominator including yttrium",
+          "approved same-statement selection of whole-ore ppm for Dy2O3, Nd2O3, Pr6O11, Tb4O7 or explicitly defined same-statement MREO"
+        ],
+        "page": 12,
+        "restrictions": [],
+        "source": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+        "statement": "d67596ebb069c13d0466aaf8aef8b7dba96cc98c8351eeb1f9f57a3b3bc9b3c4",
+        "upper_bound": null
+      },
+      "AU-785536db5ff12c25350d": {
+        "comparable": {
+          "R1": "INCOMPLETE_SELECTED_RESOURCE_BUNDLE",
+          "S1": "SAME_STATEMENT_RESOURCE_REQUIRED"
+        },
+        "grade_id": "1d04d983f38ea26d0db0b5f45cc7134d8fb6f40b6b7418ae1e43b4c03f3ace5a",
+        "live_blocked": 0,
+        "method": "derived",
+        "missing": [
+          "reported same-statement TREO inventory, not calculated mass",
+          "approved same-statement selection of whole-ore ppm for Dy2O3, Nd2O3, Pr6O11, Tb4O7 or explicitly defined same-statement MREO"
+        ],
+        "page": 2,
+        "restrictions": [
+          "selected for descriptive or derived use only",
+          "inferred-only outside composition comparison",
+          "publication upper bound cannot replace the S1 estimate date",
+          "cutoff outside base composition admission"
+        ],
+        "source": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "statement": "0164f1c61043872778c7d28f53432c0658ca659c3fe6957a8338a096a0b512ef",
+        "upper_bound": "2023-06-14"
+      },
+      "AU-9bd8e5ed8408cd84d876": {
+        "comparable": {
+          "R1": "RELEASE_BOUND_COMPARABLE_SELECTION",
+          "S1": "SAME_STATEMENT_FOUR_OXIDE_DERIVATION"
+        },
+        "grade_id": "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+        "live_blocked": 0,
+        "method": "reported",
+        "missing": [],
+        "page": 5,
+        "restrictions": [],
+        "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement": "81f27299da02fbba3ba82660d49437021544e8bad8b182685173dbdf68347fa0",
+        "upper_bound": null
+      },
+      "AU-ad64122c217f0dbfabc8": {
+        "comparable": {
+          "R1": "RELEASE_BOUND_COMPARABLE_SELECTION",
+          "S1": "SAME_STATEMENT_RESOURCE_REQUIRED"
+        },
+        "grade_id": "ab4884e1d2659f77047ff5250f49d5b0b5f85a8a571af589d7840497daade76a",
+        "live_blocked": 3,
+        "method": "reported",
+        "missing": [
+          "approved same-statement selection of whole-ore ppm for Dy2O3, Nd2O3, Pr6O11, Tb4O7 or explicitly defined same-statement MREO"
+        ],
+        "page": 20,
+        "restrictions": [
+          "inferred-only outside composition comparison",
+          "publication upper bound cannot replace the S1 estimate date",
+          "cutoff outside base composition admission"
+        ],
+        "source": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+        "statement": "0348a08a9cee7d87a8b3e8cad338be44d589e674df50810cb9de6b0151da7360",
+        "upper_bound": "2026-11-27"
+      },
+      "AU-dac3c8e40326b8244cdb": {
+        "comparable": {
+          "R1": "INCOMPLETE_SELECTED_RESOURCE_BUNDLE",
+          "S1": "SAME_STATEMENT_RESOURCE_REQUIRED"
+        },
+        "grade_id": "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc",
+        "live_blocked": 0,
+        "method": "derived",
+        "missing": [
+          "reported same-statement TREO inventory, not calculated mass",
+          "approved same-statement selection of whole-ore ppm for Dy2O3, Nd2O3, Pr6O11, Tb4O7 or explicitly defined same-statement MREO"
+        ],
+        "page": 4,
+        "restrictions": [
+          "selected for descriptive or derived use only"
+        ],
+        "source": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "statement": "e13a8e719360c76a6ea09dc502d27c6cf02d5353318827d96c38fe66f94a7daa",
+        "upper_bound": null
+      },
+      "AU-efff91a06cf344122d88": {
+        "comparable": {
+          "R1": "RELEASE_BOUND_COMPARABLE_SELECTION",
+          "S1": "NO_COMPOSITION_SELECTION"
+        },
+        "grade_id": "655b6ceb7192c2ef608582ea22ca3dc9d2088e7735138d8b822e239e7b11cff9",
+        "live_blocked": 0,
+        "method": "reported",
+        "missing": [
+          "approved same-statement selection of whole-ore ppm for Dy2O3, Nd2O3, Pr6O11, Tb4O7 or explicitly defined same-statement MREO"
+        ],
+        "page": 2,
+        "restrictions": [],
+        "source": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+        "statement": "acef282903d7665a529929b69b0365b0372e5161a317034f2d86b27c3c9495db",
+        "upper_bound": null
+      }
+    },
+    "linked": {
+      "blocked": {},
+      "candidates": 122,
+      "pages": 186,
+      "routes": 58
+    },
+    "measurement": {
+      "as_of": "2026-12-15",
+      "indicators": [
+        {
+          "added": 1,
+          "as_of": "2026-12-15",
+          "code": "ore_mass",
+          "complete": 39,
+          "corrected": 0,
+          "definition": "Ore tonnage",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 48
+          },
+          "net": 1,
+          "new_evidence": 0,
+          "not_applicable": 0,
+          "numerator": 45,
+          "previous": 44,
+          "previous_denominator": 93,
+          "previous_rate": 0.4731182795698925,
+          "rate": 0.4838709677419355,
+          "reused": 1,
+          "rule": "physical-observation-v1",
+          "unknown": 48,
+          "withdrawn": 0
+        },
+        {
+          "added": 1,
+          "as_of": "2026-12-15",
+          "code": "treo_grade",
+          "complete": 28,
+          "corrected": 0,
+          "definition": "TREO grade",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 55,
+            "quantity or basis unconfirmed": 3
+          },
+          "net": 1,
+          "new_evidence": 0,
+          "not_applicable": 0,
+          "numerator": 35,
+          "previous": 34,
+          "previous_denominator": 93,
+          "previous_rate": 0.3655913978494624,
+          "rate": 0.3763440860215054,
+          "reused": 1,
+          "rule": "physical-observation-v1",
+          "unknown": 58,
+          "withdrawn": 0
+        },
+        {
+          "added": 1,
+          "as_of": "2026-12-15",
+          "code": "contained_treo",
+          "complete": 32,
+          "corrected": 0,
+          "definition": "Contained TREO",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 55,
+            "quantity or basis unconfirmed": 3
+          },
+          "net": 1,
+          "new_evidence": 0,
+          "not_applicable": 0,
+          "numerator": 35,
+          "previous": 34,
+          "previous_denominator": 93,
+          "previous_rate": 0.3655913978494624,
+          "rate": 0.3763440860215054,
+          "reused": 1,
+          "rule": "physical-observation-v1",
+          "unknown": 58,
+          "withdrawn": 0
+        },
+        {
+          "added": 4,
+          "as_of": "2026-12-15",
+          "code": "ndpr",
+          "complete": 8,
+          "corrected": 0,
+          "definition": "NdPr oxide mass",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 85
+          },
+          "net": 4,
+          "new_evidence": 4,
+          "not_applicable": 0,
+          "numerator": 8,
+          "previous": 4,
+          "previous_denominator": 93,
+          "previous_rate": 0.043010752688172046,
+          "rate": 0.08602150537634409,
+          "reused": 0,
+          "rule": "physical-observation-v1",
+          "unknown": 85,
+          "withdrawn": 0
+        },
+        {
+          "added": 6,
+          "as_of": "2026-12-15",
+          "code": "dytb",
+          "complete": 6,
+          "corrected": 0,
+          "definition": "DyTb oxide mass",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 87
+          },
+          "net": 6,
+          "new_evidence": 1,
+          "not_applicable": 0,
+          "numerator": 6,
+          "previous": 0,
+          "previous_denominator": 93,
+          "previous_rate": 0.0,
+          "rate": 0.06451612903225806,
+          "reused": 5,
+          "rule": "physical-observation-v1",
+          "unknown": 87,
+          "withdrawn": 0
+        },
+        {
+          "added": 9,
+          "as_of": "2026-12-15",
+          "code": "magnet_share",
+          "complete": 9,
+          "corrected": 0,
+          "definition": "Declared magnet oxides / TREO",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 83,
+            "quantity or basis unconfirmed": 1
+          },
+          "net": 9,
+          "new_evidence": 5,
+          "not_applicable": 0,
+          "numerator": 9,
+          "previous": 0,
+          "previous_denominator": 93,
+          "previous_rate": 0.0,
+          "rate": 0.0967741935483871,
+          "reused": 4,
+          "rule": "physical-observation-v1",
+          "unknown": 84,
+          "withdrawn": 0
+        },
+        {
+          "added": 23,
+          "as_of": "2026-12-15",
+          "code": "reo_per_tonne",
+          "complete": 23,
+          "corrected": 0,
+          "definition": "REO per tonne of ore",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 61,
+            "ore denominator required": 7,
+            "raw input requires scope and source verification": 2
+          },
+          "net": 23,
+          "new_evidence": 23,
+          "not_applicable": 0,
+          "numerator": 23,
+          "previous": 0,
+          "previous_denominator": 93,
+          "previous_rate": 0.0,
+          "rate": 0.24731182795698925,
+          "reused": 0,
+          "rule": "physical-observation-v1",
+          "unknown": 70,
+          "withdrawn": 0
+        },
+        {
+          "added": 0,
+          "as_of": "2026-12-15",
+          "code": "recoverable_reo",
+          "complete": 0,
+          "corrected": 0,
+          "definition": "Recoverable REO",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 93
+          },
+          "net": 0,
+          "new_evidence": 0,
+          "not_applicable": 0,
+          "numerator": 0,
+          "previous": 0,
+          "previous_denominator": 93,
+          "previous_rate": 0.0,
+          "rate": 0.0,
+          "reused": 0,
+          "rule": "physical-observation-v1",
+          "unknown": 93,
+          "withdrawn": 0
+        },
+        {
+          "added": 0,
+          "as_of": "2026-12-15",
+          "code": "annual_supply",
+          "complete": 10,
+          "corrected": 0,
+          "definition": "Annual supply by product and period",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 83
+          },
+          "net": 0,
+          "new_evidence": 0,
+          "not_applicable": 0,
+          "numerator": 10,
+          "previous": 10,
+          "previous_denominator": 93,
+          "previous_rate": 0.10752688172043011,
+          "rate": 0.10752688172043011,
+          "reused": 0,
+          "rule": "physical-observation-v1",
+          "unknown": 83,
+          "withdrawn": 0
+        },
+        {
+          "added": 0,
+          "as_of": "2026-12-15",
+          "code": "development_stage",
+          "complete": 82,
+          "corrected": 0,
+          "definition": "Development maturity",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 11
+          },
+          "net": 0,
+          "new_evidence": 0,
+          "not_applicable": 0,
+          "numerator": 82,
+          "previous": 82,
+          "previous_denominator": 93,
+          "previous_rate": 0.8817204301075269,
+          "rate": 0.8817204301075269,
+          "reused": 0,
+          "rule": "physical-observation-v1",
+          "unknown": 11,
+          "withdrawn": 0
+        },
+        {
+          "added": 0,
+          "as_of": "2026-12-15",
+          "code": "infrastructure_distance",
+          "complete": 0,
+          "corrected": 0,
+          "definition": "Distance by point role and infrastructure",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 93
+          },
+          "net": 0,
+          "new_evidence": 0,
+          "not_applicable": 0,
+          "numerator": 0,
+          "previous": 0,
+          "previous_denominator": 93,
+          "previous_rate": 0.0,
+          "rate": 0.0,
+          "reused": 0,
+          "rule": "physical-observation-v1",
+          "unknown": 93,
+          "withdrawn": 0
+        },
+        {
+          "added": 0,
+          "as_of": "2026-12-15",
+          "code": "economics",
+          "complete": 0,
+          "corrected": 0,
+          "definition": "Economic measures by currency, period and scenario",
+          "denominator": 93,
+          "evidence": "physically matched observations including qualified experimental units",
+          "exclusions": {
+            "missing compatible input": 93
+          },
+          "net": 0,
+          "new_evidence": 0,
+          "not_applicable": 0,
+          "numerator": 0,
+          "previous": 0,
+          "previous_denominator": 93,
+          "previous_rate": 0.0,
+          "rate": 0.0,
+          "reused": 0,
+          "rule": "physical-observation-v1",
+          "unknown": 93,
+          "withdrawn": 0
+        }
+      ],
+      "metrics": [
+        {
+          "added": 1,
+          "as_of": "2026-12-15",
+          "code": "observations",
+          "corrected": 0,
+          "definition": "Projects with a target quantity",
+          "denominator": 93,
+          "evidence": "local attribution and matching unit",
+          "exclusions": {
+            "insufficient evidence": 10
+          },
+          "net": 1,
+          "not_applicable": 0,
+          "numerator": 83,
+          "previous": 82,
+          "previous_denominator": 93,
+          "previous_rate": 0.8817204301075269,
+          "rate": 0.8924731182795699,
+          "rule": "physical-observation-v1",
+          "unknown": 10,
+          "withdrawn": 0
+        },
+        {
+          "added": 430,
+          "as_of": "2026-12-15",
+          "code": "semantics",
+          "corrected": 0,
+          "definition": "Observations with role-specific context",
+          "denominator": 3231,
+          "evidence": "meaning, subject and basis",
+          "exclusions": {
+            "TREO species or inclusion basis differs or unknown": 4,
+            "a separate material fraction is not bulk ore": 2,
+            "check statement and mineral fraction basis": 1,
+            "conflict or model restricted to review": 7,
+            "interval excludes reported value": 1,
+            "material basis not specified": 207,
+            "one-sided bound, not a point estimate": 3,
+            "one-sided bound, not a point estimate / material basis not specified": 1,
+            "one-sided bound, not a point estimate / statement, classification or scope incomplete / material basis not specified": 8,
+            "production period or scenario missing": 1,
+            "statement, classification or scope incomplete": 17,
+            "statement, classification or scope incomplete / material basis not specified": 74,
+            "statement, classification or scope incomplete / material basis not specified / TREO species or inclusion basis differs or unknown": 2
+          },
+          "net": 430,
+          "not_applicable": 0,
+          "numerator": 2903,
+          "previous": 2473,
+          "previous_denominator": 2801,
+          "previous_rate": 0.8828989646554802,
+          "rate": 0.8984834416589291,
+          "rule": "physical-observation-v1",
+          "unknown": 328,
+          "withdrawn": 0
+        },
+        {
+          "added": 438,
+          "as_of": "2026-12-15",
+          "code": "traceability",
+          "corrected": 0,
+          "definition": "Facts traceable to exact source leaves",
+          "denominator": 3231,
+          "evidence": "original digest with page or locator",
+          "exclusions": {
+            "insufficient evidence": 578
+          },
+          "net": 438,
+          "not_applicable": 0,
+          "numerator": 2653,
+          "previous": 2215,
+          "previous_denominator": 2801,
+          "previous_rate": 0.7907890039271689,
+          "rate": 0.8211080160940886,
+          "rule": "physical-observation-v1",
+          "unknown": 578,
+          "withdrawn": 0
+        },
+        {
+          "added": 3,
+          "as_of": "2026-12-15",
+          "code": "standardization",
+          "corrected": 0,
+          "definition": "Projects with a normalized measurement",
+          "denominator": 93,
+          "evidence": "complete quantitative semantics",
+          "exclusions": {
+            "insufficient evidence": 48
+          },
+          "net": 3,
+          "not_applicable": 0,
+          "numerator": 45,
+          "previous": 42,
+          "previous_denominator": 93,
+          "previous_rate": 0.45161290322580644,
+          "rate": 0.4838709677419355,
+          "rule": "physical-observation-v1",
+          "unknown": 48,
+          "withdrawn": 0
+        },
+        {
+          "added": 202,
+          "as_of": "2026-12-15",
+          "code": "derivation",
+          "corrected": 0,
+          "definition": "Compatible formula contexts",
+          "denominator": 212,
+          "evidence": "interval evaluation in a common context",
+          "exclusions": {},
+          "net": 202,
+          "not_applicable": 0,
+          "numerator": 212,
+          "previous": 10,
+          "previous_denominator": 212,
+          "previous_rate": 0.04716981132075472,
+          "rate": 1.0,
+          "rule": "physical-observation-v1",
+          "unknown": 0,
+          "withdrawn": 0
+        },
+        {
+          "added": 0,
+          "as_of": "2026-12-15",
+          "code": "formal",
+          "corrected": 0,
+          "definition": "Projects with formal science",
+          "denominator": 93,
+          "evidence": "authorized selection or approved derivative",
+          "exclusions": {
+            "insufficient evidence": 81
+          },
+          "net": 0,
+          "not_applicable": 0,
+          "numerator": 12,
+          "previous": 12,
+          "previous_denominator": 93,
+          "previous_rate": 0.12903225806451613,
+          "rate": 0.12903225806451613,
+          "rule": "physical-observation-v1",
+          "unknown": 81,
+          "withdrawn": 0
+        },
+        {
+          "added": 0,
+          "as_of": "2026-12-15",
+          "code": "comparable",
+          "corrected": 0,
+          "definition": "Eligible for R1",
+          "denominator": 93,
+          "evidence": "approved matrix, all required criteria",
+          "exclusions": {
+            "INCOMPLETE_SELECTED_RESOURCE_BUNDLE": 86
+          },
+          "net": 0,
+          "not_applicable": 0,
+          "numerator": 7,
+          "previous": 7,
+          "previous_denominator": 93,
+          "previous_rate": 0.07526881720430108,
+          "rate": 0.07526881720430108,
+          "rule": "physical-observation-v1",
+          "unknown": 86,
+          "withdrawn": 0
+        },
+        {
+          "added": 0,
+          "as_of": "2026-12-15",
+          "code": "model",
+          "corrected": 0,
+          "definition": "Eligible for R1, S1",
+          "denominator": 93,
+          "evidence": "approved matrix, all required criteria",
+          "exclusions": {
+            "INCOMPLETE_SELECTED_RESOURCE_BUNDLE / SAME_STATEMENT_RESOURCE_REQUIRED": 86,
+            "NO_COMPOSITION_SELECTION": 2,
+            "SAME_STATEMENT_RESOURCE_REQUIRED": 3
+          },
+          "net": 0,
+          "not_applicable": 0,
+          "numerator": 2,
+          "previous": 2,
+          "previous_denominator": 93,
+          "previous_rate": 0.021505376344086023,
+          "rate": 0.021505376344086023,
+          "rule": "physical-observation-v1",
+          "unknown": 91,
+          "withdrawn": 0
+        }
+      ],
+      "rule": "physical-observation-v1",
+      "tasks": {
+        "context incomplete": 16,
+        "derived experimentally": 48,
+        "direct observation": 82,
+        "missing compatible input": 847,
+        "ore denominator required": 7,
+        "quantity or basis unconfirmed": 7,
+        "raw input requires scope and source verification": 2,
+        "standardized": 68
+      }
+    },
+    "rankings": [
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "promethee",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.2567922135068144
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "promethee",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        -0.2567922135068144
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "saw",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.3697125642335682
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "saw",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.31835412153220527
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "topsis",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.37866044284091616
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "topsis",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.3422115556819327
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "promethee",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.11807708242728683
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "promethee",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        -0.11807708242728683
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "saw",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.4404743214067989
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "saw",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.4168589049213415
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "topsis",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.4798482514642936
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "topsis",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.4722124621469562
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "promethee",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.34266348512747435
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "promethee",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        -0.34266348512747435
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "saw",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.32590766693585393
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "saw",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.257374969910359
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "topsis",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.3013937674649998
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "topsis",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.24047020071442754
+      ]
+    ],
+    "semantics": {
+      "complete": 2903,
+      "normalized": 1378,
+      "total": 3231
+    },
+    "six_cases": [
+      {
+        "anchor_id": "8450daab5ba22a5d8de1ec3888f4b302e392827656fb00feb7fc44167c5a5055",
+        "available": {
+          "hm_grade": "5dd65598c573699b507fa3024a9c2059849f29e40bce1e18430de68a0450c572",
+          "ore_mass": "4385c9360cdfc29e90471bf675fcec6b20730cc4ace937c43a406f9964aea2eb"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_fraction",
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "a53060546048bc3c23b10fb6f411441a7a4f454b323973a4e5dcd1020c0fda9f",
+            "formula_id": "hm_mass",
+            "high": "1.23525",
+            "low": "1.16525",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "1.2"
+          }
+        ],
+        "page": 46,
+        "project_id": "AU-329908ab8d4c1d1d3e03",
+        "reported_hm_mt": null,
+        "sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "statement_id": "5ac6f1270104527394eded55c26cc9c389a009064897f70deddfe5226ec620f2",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "268776f9c5b4d940248489f963962d1cda08b14b81aaae111d800faf6cb83070",
+        "available": {
+          "hm_grade": "2be7aa4e56afc81d1b143cafc32c8aad7b2da0eae5c11029adbef3e8914cd2cc",
+          "monazite+xenotime": "a87de5a50087bec7ad60f216254879f39b0502021fe030df19f0122d05b029f7",
+          "ore_mass": "4d8e530c12be8dffc093340041320cd68744aa8b0b52e7aa07dec625e59a4df3"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "0732dbf312cb1bb37767d44f4538d50c12203b0e654ddc19ca328c7a1426f15f",
+            "formula_id": "hm_mass",
+            "high": "1.20575",
+            "low": "1.13475",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "1.17"
+          },
+          {
+            "fact_id": "8224f74d555a2f5dfeab3b50a158fa0642e9c48b7b22a89722077ab4e0ad1928",
+            "formula_id": "carrier_mass",
+            "high": "9.043125",
+            "low": "7.375875",
+            "species": "monazite+xenotime",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "8.19"
+          }
+        ],
+        "page": 3,
+        "project_id": "AU-524c37fc04cf47bf8dca",
+        "reported_hm_mt": "1.2",
+        "sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+        "statement_id": "13ce3f558a09254bb5b28c77d25f2c80c3cb684bc5e5009bb12511cebdb16fc0",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "a7238d72b3f11b778f26c0c87d113a0661baa864879c05005a18027fb1ef64e7",
+        "available": {
+          "hm_grade": "fb2ced04b99a265f4883161f18ca846c69b055a0c5f6fc8f4c45b57a33a79afa",
+          "ore_mass": "7a0551fba7963b503d118a05f8a6748b471e3aa7d606b0c680c4f765ae454615"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_fraction",
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "fe8943cad831c647fd1f1745784786fbb603243c4ddf1cab4893c27e0be06b99",
+            "formula_id": "hm_mass",
+            "high": "11.00625",
+            "low": "10.11425",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "10.56"
+          }
+        ],
+        "page": 85,
+        "project_id": "AU-73549b8a9b1c6faf55eb",
+        "reported_hm_mt": "10.4",
+        "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+        "statement_id": "3a3bb8ee50ed10e848489c93fab1bab68ee07a7c1be251e24c1f139940374fa4",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "c269e7c476c56076267c5836bb6de1c78b8708438a1df75155b8b8f74a641595",
+        "available": {
+          "hm_grade": "69aa821b1723ee7d2a1fae612af432e96b1341b99ae3e333c12a6336562697e7",
+          "monazite": "80a2afbd15e38c35db0da4661d1740128cd66b9c4548559d1e6d4c022be0334c",
+          "ore_mass": "7b44dd406a026bff342425b20d09c185935a4bccb4668108df7dd7ea8a6b315f",
+          "xenotime": "1392144b5f00a6bf1e6e60c0621247cd2bdbd355dce773bb9cdd2f1071f91e12"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "4d7cddf2e901485c1d9255aad9682ef0e904feda481133c9d2d185804aafcd63",
+            "formula_id": "hm_mass",
+            "high": "20.64825",
+            "low": "19.96225",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "20.305"
+          },
+          {
+            "fact_id": "182af4b470b404dca75985aada17b19a572b81dc8b7746e0457bc5acaf8780dd",
+            "formula_id": "carrier_mass",
+            "high": "402.640875",
+            "low": "369.301625",
+            "species": "monazite",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "385.795"
+          },
+          {
+            "fact_id": "51e7f0b8cb228bab6ba1a2af7ddc888e69e2a9019ceba1ea1d53cad102484c81",
+            "formula_id": "carrier_mass",
+            "high": "73.3012875",
+            "low": "68.8697625",
+            "species": "xenotime",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "71.0675"
+          }
+        ],
+        "page": 4,
+        "project_id": "AU-fb4e914f86102baa414a",
+        "reported_hm_mt": null,
+        "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+        "statement_id": "8cf68bd1ed5befba7cfbdb60aa24148812f11066bb054d0f45afa6bf9009debf",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "278057cea5c17f21c34fdedfb48329bad19ae740f3bc4cce00db47ea6d9ec482",
+        "available": {
+          "hm_grade": "e8d60b03903b7ac0a88b1aaac2d1cd99fe025123c8da53a750955ccaa7918f8d",
+          "monazite": "c3882650255558347e916d7faf59d64ae08fe9f58fca62e579a35feb3608824e",
+          "ore_mass": "279d9ab0903f0fae48420b4b590e13199c38dee5236810ee408ebdc530365145",
+          "xenotime": "4131cc2c0e62e8ded617fb5f810bd03a54232044012ab6aeaac6ee746032f7ff"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "39438e7bbbccd39a36d9dc3c23a1122579d5041cf90fc5fdb7752f19c661f400",
+            "formula_id": "hm_mass",
+            "high": "5.93725",
+            "low": "5.23125",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "5.584"
+          },
+          {
+            "fact_id": "9c2bd9b5f40159d5b324eff83bfa4c359cab14c3217305af25820edb4c11daa7",
+            "formula_id": "carrier_mass",
+            "high": "68.278375",
+            "low": "54.928125",
+            "species": "monazite",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "61.424"
+          },
+          {
+            "fact_id": "2dc214e8de830f8c4ba2a7ec4629410b41bf491fac6d908c6f2bde936dc03610",
+            "formula_id": "carrier_mass",
+            "high": "8.6090125",
+            "low": "7.0621875",
+            "species": "xenotime",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "7.8176"
+          }
+        ],
+        "page": 13,
+        "project_id": "AU-fe65cb1bd28eacb7a67f",
+        "reported_hm_mt": null,
+        "sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+        "statement_id": "4e5622810c25074ffb73d5aee14a4d6b775902aab96519e6f02727c1e92c405a",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "5d3bb39c93ce5e571c906c3d1e8a8dd23707138262ef811d6df7046811108b07",
+        "available": {
+          "hm_grade": "58f395d6fd8a77bf1d000a2254f1659adcd07b26ffc6add3b458d7bbdf2bd3f1",
+          "monazite": "a849bb4dfdb0a300852356dde671c08b6d7b681bc28635ea10e646741bc35d3c",
+          "ore_mass": "3e200065dad8318db4844728f6b425a1520b25dbc1dfcc1aa03f6cf495feafbf",
+          "xenotime": "add83d15fe5d30d825ca5013b40bb5913cff8e1b6fea6a61f36e0a8479ad857b"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "9c1ff6cdf4031743fcd2e7caf4b68a66faa083c0d796eb00c9a2ad9f8fcedde0",
+            "formula_id": "hm_mass",
+            "high": "2.26875",
+            "low": "2.17175",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "2.22"
+          },
+          {
+            "fact_id": "69a3df59d634b27e5719de71750ca48e4d3d610388bfa596345bf05a45a84b05",
+            "formula_id": "carrier_mass",
+            "high": "53.315625",
+            "low": "48.864375",
+            "species": "monazite",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "51.06"
+          },
+          {
+            "fact_id": "ac7b401ef87fc620a1a6b385320ab11c0f02599d02b2fa3dc1737d8f8ac2a069",
+            "formula_id": "carrier_mass",
+            "high": "12.478125",
+            "low": "9.772875",
+            "species": "xenotime",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "11.1"
+          }
+        ],
+        "page": 3,
+        "project_id": "AU-ff758cad5beb276d327d",
+        "reported_hm_mt": "2",
+        "sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+        "statement_id": "18560bed829c841c6d5181d17c81bb021546f95fda21f1bf13f4bc9b25590865",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      }
+    ],
+    "six_scan": {
+      "digest": "b08958376208054539ff06a743006cda42c1b4a0899317fc8b24f43264ba16f0",
+      "documents": 128,
+      "empty_pages": 79,
+      "hits": 21,
+      "pages": 7101
+    },
+    "training": {
+      "direct_correct": 4,
+      "direct_support": 7,
+      "labels": 24,
+      "model_id": "488f38fd794c076db5c60c940c9eb5d8dee5dab25fa4fc936bd9f7e12d496a7d",
+      "predictions": 387
+    }
+  },
+  "timezone": "Asia/Taipei",
+  "timing_scope": "Wall clock from workspace preflight, partitioned by last measured gates. Reporting includes concurrent fixture investigation. Only targeted historical checks, included in development. Timing includes waits.",
+  "transfer": {
+    "archive": {
+      "acquisition_receipts": 2045,
+      "batch_id": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+      "captures": 2195,
+      "details": 222,
+      "dispositions": 4185,
+      "entries": 2448,
+      "formal": 91,
+      "missing_auxiliary": [
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73"
+      ],
+      "original_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894",
+      "pages": 64790,
+      "pdfs": 1797,
+      "present": 2034,
+      "projects": 93,
+      "reconstructed_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894"
+    },
+    "covers": {
+      "blank": 1,
+      "indexed": 309
+    },
+    "elapsed": 21.308431123994524,
+    "foreign_key_check": 0,
+    "integrity_check": "ok",
+    "operands": {
+      "references": 440,
+      "resolved": 440,
+      "selected_sources": 31,
+      "unresolved": 0
+    },
+    "raw": {
+      "blocked_live_selection": [
+        "212aa2b6e433fccb9e741bfc8a6314319baf22c17605816b75ce0bcb5e690f4e",
+        "454b48d7d1c03347bb039f2bea0d167e11f3efa8b641c55ae7da9eca130f47e9",
+        "ab4884e1d2659f77047ff5250f49d5b0b5f85a8a571af589d7840497daade76a"
+      ],
+      "frozen_selections": 65,
+      "independently_rechecked": 62,
+      "manifest": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+      "missing_publisher_receipts": {
+        "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6": "5c25aa33febdc263ee66e032be1cb0d1bde6e1ca1781086d609231ab951cbb3d"
+      },
+      "observations": 88,
+      "pdfs": 15,
+      "snapshot": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+    },
+    "relations": 153,
+    "repeat": false
+  },
+  "verification": {
+    "browser": {
+      "browser": "156.0.8078.79",
+      "snapshot": "f0152cc87a475914342b41c51ae828c27ea0ea6afaad20971da1b98f3d8233e0",
+      "source": "sqlite",
+      "viewports": [
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 950,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 18,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 1440
+        },
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 844,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 18,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 390
+        }
+      ]
+    },
+    "oracle": {
+      "fingerprint": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95",
+      "status": "PASS"
+    },
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.017813981001381762
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 3.231407177998335
+        },
+        {
+          "stage": "test_research_*.py",
+          "status": "PASS",
+          "wall_seconds": 2.58258778200252
+        },
+        {
+          "stage": "test_sqlite_research.py",
+          "status": "PASS",
+          "wall_seconds": 1.5730565289995866
+        },
+        {
+          "stage": "test_fact_semantics.py",
+          "status": "PASS",
+          "wall_seconds": 1.6315982740052277
+        },
+        {
+          "stage": "test_web_explorer.py",
+          "status": "PASS",
+          "wall_seconds": 0.4656764710016432
+        },
+        {
+          "stage": "test_document_intake.py",
+          "status": "PASS",
+          "wall_seconds": 2.1865571449961863
+        },
+        {
+          "stage": "test_decision_audit.py",
+          "status": "PASS",
+          "wall_seconds": 0.6169718349992763
+        },
+        {
+          "stage": "test_store.py",
+          "status": "PASS",
+          "wall_seconds": 0.5658327920027659
+        },
+        {
+          "stage": "test_flow_expansion.py",
+          "status": "PASS",
+          "wall_seconds": 0.5713781739978003
+        },
+        {
+          "stage": "test_resource_witness.py",
+          "status": "PASS",
+          "wall_seconds": 0.2682010730059119
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 13.711668112002371
+    },
+    "tests": {
+      "augmented_exact_cas": {
+        "errors": [
+          "test_live_issuer_regions_and_report_results"
+        ],
+        "failures": [
+          "test_real_fixed_project_coordinates_and_candidate_isolation",
+          "test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+        ],
+        "run": 1659,
+        "sha256": "73b8f94dbefeefaf007247f53cbfbcdac7498159a304fca2e2d4b32f91440137",
+        "skipped": 107,
+        "status": "FAIL",
+        "verified_objects": 592,
+        "wall": 51.46
+      },
+      "default_with_intake_and_fixed_regressions": {
+        "errors": [],
+        "failures": [],
+        "run": 1659,
+        "sha256": "fdf01c589e86752506cbf15bf19dc96a0644d86ed36bc753179fe6e33b7b5f27",
+        "skipped": 134,
+        "status": "PASS",
+        "wall": 37.14
+      }
+    },
+    "upgrade": {
+      "features_equal": true,
+      "old": "6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145",
+      "repeat": "a706d42c24c58eac7319f47bdee27449be602a86fc2043b84b328ac5dbddc9ca",
+      "statistics_equal": true,
+      "upgrade": "a706d42c24c58eac7319f47bdee27449be602a86fc2043b84b328ac5dbddc9ca",
+      "upgrade_changed_vs_cold": [
+        "document_provenance",
+        "document_read",
+        "feature_model",
+        "feature_row",
+        "feature_set",
+        "read_fact",
+        "read_page",
+        "research_task",
+        "shadow_prediction"
+      ],
+      "version": 5
+    }
+  }
+}
