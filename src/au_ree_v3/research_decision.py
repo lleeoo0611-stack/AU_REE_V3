@@ -278,11 +278,11 @@ def _apply_supplementary(rows, inputs, policy):
             if not items:
                 cell["reason"] = "NO_APPROVED_SELECTION"
             elif len(items) != 1 or not supplementary_eligible(code, items[0], policy):
-                cell["reason"] = "PURPOSE_DIMENSIONS_INCOMPATIBLE"
+                cell["reason"] = "SCIENTIFIC_INCOMPATIBILITY"
             else:
                 item, = items
                 value = item.candidate.value
-                cell.update(state="COMPARABLE", reason="RELEASE_BOUND_COMPARABLE_SELECTION",
+                cell.update(state="COMPARABLE", reason="FORMAL_VALUE_SELECTED",
                             accepted_value=value, utility=criterion_utility(Decimal(value), definition),
                             source_token=item.raw.raw_value, unit=definition["unit"], lineage=[item.lineage()],
                             scientific_context={"scope_id": item.scope.scope_id, "source_sha256": item.source.sha256,

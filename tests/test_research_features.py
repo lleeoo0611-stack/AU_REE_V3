@@ -119,3 +119,14 @@ class FeatureTests(unittest.TestCase):
         self.db.execute("UPDATE feature_row SET split=? WHERE fact_id IN "
                         "(SELECT id FROM fact WHERE project_id='a')", (groups["c"],))
         self.assertIn(("statement", "same-statement"), overlap(self.db, result["set_id"]))
+
+    def test_new_documents_cannot_move_frozen_groups_across_partitions(self):
+        from au_ree_v3.research_features import pinned_folds
+        rows = [dict(id=i, pid=i, sha=i, family=i) for i in ("a","b","c","new")]
+        aliases = {"a":["first"],"b":["second"],"new":["second"],"c":["third"]}
+        reference = {"a":(2,"train"),"b":(1,"holdout")}
+        self.assertEqual(pinned_folds(rows,aliases,reference)["new"],(1,"holdout"))
+        aliases["new"].append("first")
+        joined = pinned_folds(rows,aliases,reference)
+        self.assertEqual(set(joined), {"a","b","new"})
+        self.assertEqual(set(joined.values()),{(None,"quarantine")})

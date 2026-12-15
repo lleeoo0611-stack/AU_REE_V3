@@ -71,10 +71,10 @@ def rebuild(store, *, cas=None, release_id=None, reference=None, reference_sha25
         result["evidence_review"] = research_graph.evidence_audit(db, cas=cas)
         if result["decision"]["inventory"] or release_id:
             result["decision_audit"] = research_decision.decision_audit(db, cas=cas)
-        result["features"] = research_features.rebuild_features(db)
         result["indicators"] = indicators.refresh(db)
         if reference:
             research_coverage.freeze(db, reference, fingerprint, reference_sha256)
+        result["features"] = research_features.rebuild_features(db)
         evaluation = research_coverage.report(db)
         result["measurement"] = {k:evaluation[k] for k in ("rule","as_of","metrics","indicators","tasks")}
         result["edges"] = dict(db.execute("SELECT status,count(*) FROM graph_edge GROUP BY status"))

@@ -18,6 +18,9 @@ SCHEMA = (
     """CREATE TABLE reference_observation(
        fact_id TEXT PRIMARY KEY NOT NULL REFERENCES fact, original_role TEXT,
        traced INTEGER NOT NULL, signature TEXT NOT NULL)""",
+    """CREATE TABLE reference_split(
+       fact_id TEXT PRIMARY KEY NOT NULL REFERENCES reference_observation, fold INTEGER NOT NULL,
+       split TEXT NOT NULL CHECK(split IN ('train','holdout')), CHECK(fold BETWEEN 0 AND 4))""",
     """CREATE TABLE reference_work(
        task_id TEXT PRIMARY KEY NOT NULL, project_id TEXT NOT NULL REFERENCES reference_project,
        indicator TEXT NOT NULL REFERENCES indicator_definition, fingerprint TEXT NOT NULL,
@@ -82,6 +85,9 @@ def freeze(db, source, fingerprint, expected):
                 raise ContractViolation(f"missing or changed reference observation {fid}")
             insert(db, "reference_observation", fact_id=fid, original_role=roles.get(fid),
                    traced=int(fid in proven), signature=signature)
+        for fid, fold, split in ref.execute("""SELECT DISTINCT fact_id,fold,split FROM feature_row
+                WHERE split!='quarantine' ORDER BY 1,2,3"""):
+            insert(db, "reference_split", fact_id=fid, fold=fold, split=split)
         for t, p, code, sig in ref.execute("SELECT id,project_id,indicator,fingerprint FROM research_task WHERE active"):
             insert(db, "reference_work", task_id=t, project_id=p, indicator=code, fingerprint=sig)
     return digest
@@ -133,7 +139,13 @@ def _projects(db, ids, groups):
     return result
 
 
-def indicator_metrics(projects, ids):
+def _period(metric, measured, prior_count):
+    metric["as_of"] = measured
+    denominator = metric.setdefault("previous_denominator", prior_count)
+    metric["previous_rate"] = metric["previous"]/denominator if denominator else None
+
+
+def indicator_metrics(projects, ids, measured, pinned):
     result = []
     for code, (name, _) in GOALS.items():
         selected = [p for p in projects if p["indicator"] == code]
@@ -143,6 +155,7 @@ def indicator_metrics(projects, ids):
                          ids, subset("present"), subset("previous"), {p["project_id"]:p["reason"] for p in selected})
         metric.update(complete=len(subset("complete")), reused=len(subset("existing_inputs")-subset("previous")),
                       new_evidence=len(subset("present")-subset("existing_inputs")))
+        _period(metric, measured, len(ids.intersection(pinned)))
         result.append(metric)
     return result
 
@@ -221,14 +234,16 @@ def report(db, *, cohort="all", dimension=None, label=None, model=("R1","S1")):
         ids = {p for p in ids if label in groups[p].get(dimension,())}
     projects = _projects(db, ids, groups)
     metrics = list(_metrics(db, ids, projects, model))
-    indicators = indicator_metrics(projects, ids)
     measured = db.execute("SELECT max(cutoff) FROM study_context").fetchone()[0]
-    for m in metrics+indicators:
-        m["as_of"] = measured
-        m.setdefault("previous_denominator", m["denominator"] if pinned else 0)
-        m["previous_rate"] = m["previous"]/m["previous_denominator"] if m["previous_denominator"] else None
+    indicators = indicator_metrics(projects, ids, measured, pinned)
+    for m in metrics:
+        # Derivation uses a fixed set of compatible recipes rather than project counts.
+        count = len(ids & pinned)
+        if m["code"] == "derivation" and count:
+            count = m["denominator"]
+        _period(m, measured, count)
     return dict(rule=RULE, cohort=cohort, model=list(model), population=sorted(ids),
                 as_of=measured,
-                pinned=bool(pinned), indicators=indicators,
+                pinned=bool(pinned), reference_members=sorted(pinned & ids), indicators=indicators,
                 metrics=metrics, projects=projects,
                 tasks=dict(Counter(p["state"] for p in projects if p["prior_task"])))

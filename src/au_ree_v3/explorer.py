@@ -34,7 +34,7 @@ def _group_rates(coverage, groups):
         lookup[row["dimension"], row["label"]].add(row["project_id"])
     for (dimension, label), ids in sorted(lookup.items()):
         projects = [p for p in coverage["projects"] if p["project_id"] in ids]
-        for metric in indicator_metrics(projects, ids):
+        for metric in indicator_metrics(projects, ids, coverage["as_of"], coverage["reference_members"]):
             yield dict(dimension=dimension, label=label, **metric)
 
 

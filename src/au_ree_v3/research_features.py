@@ -19,7 +19,7 @@ from .table_role_model import (
 )
 
 COVER = "cover-whitespace-first-500-v1"
-POLICY = "observation-features-v2"
+POLICY = "observation-features-v3"
 SCHEMA = (
     """CREATE TABLE report_family(
         sha256 TEXT NOT NULL REFERENCES document_version, version TEXT NOT NULL,
@@ -110,6 +110,25 @@ def _vector(meta, quote, literal):
     return features(dict(geometry={}, adjacent_rows=[], header=header, caption=quote, literal=literal))
 
 
+def pinned_folds(records, aliases, reference):
+    """Keep original holdouts across expansion, isolate newly discovered bridges."""
+    if not reference:
+        return {}
+    groups = grouped_folds(records, aliases, components=True)
+    assignments = defaultdict(set)
+    for row in records:
+        if row["id"] in reference:
+            assignments[groups[row["sha"]]].add(reference[row["id"]])
+    overrides = {}
+    for sha, component in groups.items():
+        members = assignments[component]
+        if len({split for _,split in members}) > 1:
+            overrides[sha] = None, "quarantine"
+        elif members:
+            overrides[sha] = min(members)
+    return overrides
+
+
 def _rows(db):
     issuers = _issuer_keys(db)
     family = dict(db.execute("SELECT sha256,family FROM report_family WHERE version=?", (COVER,)))
@@ -146,7 +165,14 @@ def _rows(db):
                          vector=_vector(meta, quote, literal), reason=reason))
     folds = grouped_folds(grouped, aliases)
     holdout = _holdout(grouped, folds, labeled)
+    pins = {i:(f,s) for i,f,s in db.execute("SELECT fact_id,fold,split FROM reference_split")}
+    overrides = pinned_folds(grouped, aliases, pins)
     for row in rows:
+        if not row["reason"] and row["sha256"] in overrides:
+            row["fold"], row["split"] = overrides[row["sha256"]]
+            if row["split"] == "quarantine":
+                row["reason"] = "new evidence connects both reference partitions"
+            continue
         fold = None if row["reason"] else folds[row["sha256"]]
         row.update(fold=fold, split="quarantine" if fold is None else "holdout" if fold == holdout else "train")
     return rows
