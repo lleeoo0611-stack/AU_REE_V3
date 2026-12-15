@@ -825,7 +825,7 @@
     "id": "214a61576a5c8b21849e",
     "kind": "display",
     "page": 97,
-    "partition": "historical holdout",
+    "partition": "regression",
     "project": "AU-216d0983f6892f9b58f9",
     "section": "The August 2026 North Stanmore Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO",
     "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
@@ -835,7 +835,7 @@
     "id": "3436bb35f02b3c64030a",
     "kind": "display",
     "page": 97,
-    "partition": "historical holdout",
+    "partition": "regression",
     "project": "AU-216d0983f6892f9b58f9",
     "section": "Total 53,338,000 1,023.62 331.85 691.78 6.58",
     "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
@@ -922,7 +922,7 @@
     "id": "d7777de60e285eebf56a",
     "kind": "R1",
     "page": 144,
-    "partition": "historical holdout",
+    "partition": "regression",
     "project": "AU-216d0983f6892f9b58f9",
     "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
   },
