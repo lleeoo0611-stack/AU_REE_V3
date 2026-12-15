@@ -278,10 +278,14 @@ class Store:
             for target in range(version + 1, SCHEMA_VERSION + 1):
                 for statement in _MIGRATIONS[target]:
                     if target == 4:
-                        statement = statement.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ", 1)
-                        statement = statement.replace("CREATE INDEX ", "CREATE INDEX IF NOT EXISTS ", 1)
-                        statement = statement.replace("CREATE UNIQUE INDEX ", "CREATE UNIQUE INDEX IF NOT EXISTS ", 1)
-                        statement = statement.replace("CREATE VIEW ", "CREATE VIEW IF NOT EXISTS ", 1)
+                        # A restored earlier user_version can contain newer objects.
+                        # Only accept an exact definition, never shadow a partial migration.
+                        name = statement.replace("UNIQUE INDEX", "INDEX").split()[2].split("(")[0]
+                        existing = self._db.execute("SELECT sql FROM sqlite_schema WHERE name=?", (name,)).fetchone()
+                        if existing:
+                            if existing[0] != statement:
+                                raise ContractViolation(f"schema collision for {name}")
+                            continue
                     self._db.execute(statement)
                 self._db.execute(f"PRAGMA user_version = {target}")
 

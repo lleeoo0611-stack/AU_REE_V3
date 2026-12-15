@@ -3,6 +3,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -83,3 +84,22 @@ main(['research','site','--database',sys.argv[1],'--out',sys.argv[2]])
             before=fingerprint(c)
             rebuild(s)
             self.assertEqual(before,fingerprint(c))
+
+    def test_upgrade_rollback(self):
+        from au_ree_v3.store import APPLICATION_ID
+        from unittest.mock import patch
+        # Simulate the last released migration boundary. Deliberately add
+        # an incompatible existing table after v3 and check DDL rollback.
+        with patch("au_ree_v3.store.SCHEMA_VERSION",3),Store(self.path) as previous:
+            c=previous.connection
+            self.assertEqual(c.execute("PRAGMA application_id").fetchone()[0],APPLICATION_ID)
+            c.execute("CREATE TABLE evidence_anchor(wrong TEXT)")
+        with self.assertRaises(ContractViolation):
+            Store(self.path)
+        db=sqlite3.connect(self.path)
+        self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],3)
+        self.assertFalse(db.execute("SELECT 1 FROM sqlite_schema WHERE name='graph_node'").fetchall())
+        db.execute("DROP TABLE evidence_anchor")
+        db.close()
+        with Store(self.path) as upgraded:
+            self.assertEqual(upgraded.connection.execute("PRAGMA user_version").fetchone()[0],4)
