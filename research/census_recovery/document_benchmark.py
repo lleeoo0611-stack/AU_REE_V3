@@ -108,6 +108,11 @@ def usage(q, project):
 def paired(q, project, survey, patterns, cutoff):
     """Check what the current reader proves. An unbound reference cannot assert equivalence."""
     h, orig = q["sha256"], q["original"]
+    separate = statement_review.distinct_periods(
+        survey, patterns, q["project"], (orig, q["original_page"]), (h, q["page"]), cutoff
+    )
+    if separate:
+        return "different", separate
     rows = source_items(project, h)
     for r in rows:
         meta = r["evidence"].get("metadata", {})
@@ -138,7 +143,8 @@ def paired(q, project, survey, patterns, cutoff):
         )
         if witness:
             return "same", witness
-    return "insufficient", None
+    return "insufficient", dict(transfer_allowed=False, checked_pages=[q["original_page"], q["page"]],
+                                reason="no verified shared statement or disjoint classified periods")
 
 
 def native(doc):
@@ -147,10 +153,12 @@ def native(doc):
     return rows
 
 
-def answer(questions, workspace):
+def answer(questions, workspace, supplement=None):
     from descriptive_evidence import PROJECTS, names
 
     state, board, _, _, survey = statement_review.verified_inventory(workspace)
+    if supplement is not None:
+        survey = statement_review.ReferenceSurvey(survey, supplement, questions, board["cutoff"])
     projects = {p["project_id"]: p for p in board["projects"]}
     patterns = {k: names(k) for k in PROJECTS}
     documents, outputs = {}, {}
@@ -173,13 +181,25 @@ def answer(questions, workspace):
                 documents[q["sha256"]] = native(doc)
             prediction, proof = probe_cell(q, doc, documents[q["sha256"]], patterns)
         elif q["kind"] == "pair":
+            original = survey.pages(q["original"])
+            if not 1 <= q["original_page"] <= len(original):
+                raise ValueError("nonexistent reference page")
+            if not doc.pages[q["page"]-1].strip() or not original[q["original_page"]-1].strip():
+                outputs[q["id"]] = dict(answer={}, reason="unreadable reference page")
+                continue
             value, proof = paired(q, projects[q["project"]], survey, patterns, board["cutoff"])
             prediction = dict(edition=value)
         else:
             prediction, rows = usage(q, projects[q["project"]])
             proof = [(e["evidence"]["page"], e["evidence"]["locator"]) for e in rows]
         outputs[q["id"]] = dict(answer=prediction, proof=proof)
+    from research.census_recovery.estimate_links import period_conflicts
+    links = list(period_conflicts(
+        ((q["project"], q["sha256"], q["original"]) for q in questions if q["kind"] == "pair"),
+        survey, patterns, board["cutoff"]
+    ))
     return dict(
+        period_conflicts_without_page_hint=links,
         schema=VERSION,
         reader=digest(Path(statement_review.__file__).read_bytes()),
         questions=digest(as_json(questions)),
@@ -289,6 +309,112 @@ def differences(before, after):
     return dict(delta)
 
 
+def native_values(doc):
+    for row in native(doc):
+        pg = row["page"]
+        lines = doc.pages[pg - 1].splitlines()
+        for cell in row["cells"]:
+            unit, _ = statement_review.aligned_mass_unit(lines, row, cell)
+            if not unit:
+                continue
+            value = cell["value"]
+            yield dict(
+                page=pg,
+                line=value["line"],
+                column=value["start_column"],
+                raw=value["text"],
+                unit=unit,
+                method="native",
+                header=position(cell["unit_label"]),
+            )
+
+
+def discover(sources, workspace, *, native_only=False):
+    """Scan complete PDFs with no page, project, role, number or location hints."""
+    if not sources or sorted(set(sources)) != sources:
+        raise ValueError("expected sorted unique source hashes")
+    _, board, _, _, survey = statement_review.verified_inventory(workspace)
+    results = {}
+    for h in sources:
+        doc = survey.document(h)
+        if doc is None:
+            results[h] = dict(pages=0, values=[], links=[])
+            continue
+        rows = list(native_values(doc))
+        if not native_only:
+            rows.extend(statement_panels.supplement_values(doc.pages, rows))
+        links = [
+            dict(page=g["inherited"]["page"], line=g["inherited"]["caption"], next_line=g["caption"])
+            for g in evidence_links.grids(doc.pages)
+            if g["inherited"]
+        ]
+        if not native_only:
+            links.extend(statement_panels.page_links(doc.pages))
+        results[h] = dict(pages=len(doc.pages), values=rows, links=links)
+    return dict(
+        schema="physical-unit-search-v1", sources=results, cutoff=board["cutoff"], native_only=native_only
+    )
+
+
+def grade_boundaries(submitted, labels):
+    """Physical page pairs. Presence of a continuation never licenses unit inheritance."""
+    if submitted["schema"] != "physical-unit-search-v1" or not labels:
+        raise ValueError("missing boundary evaluation inputs")
+    if {v["source"] for v in labels.values()} != set(submitted["sources"]):
+        raise ValueError("different boundary inventory")
+    judged = {}
+    for key, row in labels.items():
+        results = submitted["sources"][row["source"]]
+        predicted = any(all(x[k] == row[k] for k in ("page", "line", "next_line")) for x in results["links"])
+        if not results["pages"]:
+            judged[key] = "missing"
+        elif predicted:
+            judged[key] = "tp" if row["expected"] else "fp"
+        else:
+            judged[key] = "fn" if row["expected"] else "tn"
+    return dict(scores=Counter(judged.values()), by_question=judged, key_sha256=digest(as_json(labels)))
+
+
+def grade_locations(submitted, labels):
+    """Evaluate exact physical locations only. Other findings do not have negatives."""
+    if submitted["schema"] != "physical-unit-search-v1":
+        raise ValueError("different discovery protocol")
+    expected = labels["expected"]
+    if not expected or {c["source"] for c in expected.values()} != set(submitted["sources"]):
+        raise ValueError("different question inventory")
+    index = defaultdict(list)
+
+    def key(h, row):
+        return h, row["page"], row["line"], row["column"]
+
+    if len({key(c["source"], c) for c in expected.values()}) != len(expected):
+        raise ValueError("duplicate physical label")
+    for source, result in submitted["sources"].items():
+        for value in result["values"]:
+            index[key(source, value)].append(value)
+    judged, counts = {}, Counter()
+    for card, item in expected.items():
+        rows = index.pop(key(item["source"], item), [])
+        if not rows:
+            status = "missed"
+        elif len(rows) != 1:
+            status = "ambiguous"
+        elif (rows[0]["raw"], rows[0]["unit"]) != (item["raw"], item["unit"]):
+            status = "wrong value or unit"
+        else:
+            status = "correct"
+        counts[status] += 1
+        judged[card] = dict(status=status, readings=rows)
+    return dict(
+        scores=counts,
+        n=len(expected),
+        uncovered_predictions=sum(map(len, index.values())),
+        recall=counts["correct"] / len(expected),
+        by_question=judged,
+        key_sha256=digest(as_json(labels)),
+    )
+
+
 def write(path, result):
     with path.open("xb") as output:
         output.write(as_json(result))
@@ -299,9 +425,38 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--workspace", type=Path)
     mode.add_argument("--score", type=Path)
+    parser.add_argument("--supplement", type=Path, help="Read-only CAS of pinned public captures")
     parser.add_argument("--side", choices=("before", "after"))
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--sources", type=Path, help="List of source hashes for unprompted retrieval")
+    parser.add_argument("--native-only", action="store_true")
+    parser.add_argument("--geometry-key", type=Path, help="Score physical positions after discovery")
+    parser.add_argument("--boundary-key", type=Path, help="Score table continuation links")
     opts = parser.parse_args()
+    if opts.boundary_key:
+        if not opts.score or opts.geometry_key:
+            parser.error("Select the boundary key and frozen predictions")
+        write(
+            opts.out,
+            grade_boundaries(json.loads(opts.score.read_bytes()), json.loads(opts.boundary_key.read_bytes())),
+        )
+        raise SystemExit(0)
+    if opts.sources:
+        if not opts.workspace or opts.geometry_key or opts.supplement:
+            parser.error("Source discovery takes a workspace without labels or supplemental files")
+        write(
+            opts.out,
+            discover(json.loads(opts.sources.read_bytes()), opts.workspace, native_only=opts.native_only),
+        )
+        raise SystemExit(0)
+    if opts.geometry_key:
+        if not opts.score:
+            parser.error("Specify the frozen predictions with --score")
+        write(
+            opts.out,
+            grade_locations(json.loads(opts.score.read_bytes()), json.loads(opts.geometry_key.read_bytes())),
+        )
+        raise SystemExit(0)
     bank = json.loads(QUESTIONS.read_bytes())
     if opts.score:
         submitted = json.loads(opts.score.read_bytes())
@@ -309,4 +464,4 @@ if __name__ == "__main__":
             submitted = submitted["stage0"][opts.side]["answers"]
         write(opts.out, score(bank, submitted, json.loads(GOLD.read_bytes())))
     else:
-        write(opts.out, answer(bank, opts.workspace))
+        write(opts.out, answer(bank, opts.workspace, opts.supplement))

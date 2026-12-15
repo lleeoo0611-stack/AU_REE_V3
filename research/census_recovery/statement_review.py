@@ -22,6 +22,40 @@ from research.census_recovery import table_alignment as alignment
 from research.census_recovery.layout_review import inputs
 
 
+class ReferenceSurvey(CensusSourceSurvey):
+    """Read-only extension for pinned evaluation sources. Never amend the Census inventory."""
+
+    def __init__(self, baseline, root, questions, cutoff):
+        from zoneinfo import ZoneInfo
+        from au_ree_v3.contracts.temporal import evaluate_temporal
+        from au_ree_v3.sources import ContentStore, validate_capture_proof
+
+        self.baseline = baseline
+        store = ContentStore(root)
+        allowed = {q[k] for q in questions for k in ("sha256", "original") if k in q}
+        editions = []
+        for captures in store.prior_captures().values():
+            for receipt, record in captures:
+                h = record["sha256"]
+                if h not in allowed or h in baseline.editions or record["kind"] != "pdf":
+                    continue
+                proof = validate_capture_proof(store, receipt, h, ZoneInfo("Asia/Taipei"))
+                clock = evaluate_temporal(
+                    source_sha256=h, cutoff=cutoff, observation_role="DOCUMENT",
+                    acquired_at=record["acquired_at"], evidence=[proof],
+                )
+                if publication_bound(clock, cutoff):
+                    editions.append(dict(sha256=h, kind="pdf", project_ids=record["project_ids"],
+                                         receipt_sha256=receipt, temporal_decision=clock.to_dict()))
+        super().__init__(editions, root)
+        self.editions.update(baseline.editions)
+
+    def document(self, digest):
+        if digest in self.baseline.editions:
+            return self.baseline.document(digest)
+        return super().document(digest)
+
+
 def verified_inventory(root):
     state = json.loads((root/"current.json").read_bytes())
     store, board, index, _ = inputs(root)
@@ -606,6 +640,56 @@ def aligned_mass_unit(lines, row, cell):
     unit = printed_unit(magnitude + " " + token[0])
     return unit, dict(page=row["page"], magnitude=line, tonnes=end, column=token.start()+1,
                       labels=[magnitude, token[0]], previous=cell["unit"], unit=unit)
+
+
+
+def distinct_periods(survey, patterns, pid, first, other, cutoff):
+    """A mismatch vetoes transfer. Even a day match does not prove two statements are identical."""
+    witnesses = []
+    for h, page in (first, other):
+        if not any(eligibility(e, pid, h, cutoff) for e in survey.editions[h]):
+            return
+        matches = list(panels.period_anchors(survey.pages(h), page, patterns, pid, cutoff))
+        if len(matches) != 1:
+            return
+        witnesses.append(dict(sha256=h, **matches[0]))
+    dated = {row["notes"][0]["day"] for row in witnesses if row["notes"]}
+    if len(dated) > 1 or witnesses[0]["period"] != witnesses[1]["period"]:
+        return dict(tables=witnesses, transfer_allowed=False)
+
+
+def original_inventory(survey, patterns, cutoff, checked, historical, cases):
+    """Reuse text analysis, never eligibility, between byte-distinct renditions of the same route."""
+    work = defaultdict(set)
+    for item in checked:
+        work[item["project"], item["origin"]].add("citation")
+    for (pid, url), editions in historical.items():
+        for h in editions:
+            work[pid, h].add(url)
+    for pid, case in cases.items():
+        for item in case["scope_search"]["cases"]:
+            work[pid, item["sha256"]].add("scope search")
+    analysis, seen = {}, {}
+    for (pid, h), origins in sorted(work.items()):
+        registered = any(pid in e["project_ids"] for e in survey.editions[h])
+        valid = any(eligibility(e, pid, h, cutoff) for e in survey.editions[h])
+        restriction = None if valid else ("verify capture date" if registered else "need project registration")
+        pages = survey.pages(h)
+        fingerprint = digest(as_json(pages))
+        key = pid, fingerprint
+        if key not in analysis:
+            analysis[key] = panels.inspect_original(pages, patterns, pid, cutoff)
+            if pages and any(s.strip() for s in pages):
+                seen[key] = h
+        yield dict(
+            project=pid,
+            sha256=h,
+            routes=sorted(origins),
+            text_sha256=fingerprint,
+            excluded=restriction,
+            repeated_text_of=seen.get(key) if seen.get(key) != h else None,
+            **analysis[key],
+        )
 
 
 if __name__ == "__main__":
