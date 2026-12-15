@@ -412,3 +412,29 @@ cmp "$PRIVATE/review.json" "$PRIVATE/replayed.json"
 ```
 
 私有 CAS 保留原始成功回應、請求與回應的對應關係及影子結果。表格位置須通過既有 `check`，區間運算結果分開保存。頁面以 L 標示原文行、N 標示單一數字所在詞、r 標示本地可選列。片段邊界只由本地原文產生，沒有合格列時請求的可選列上限為 0。表格內數字須再核對欄義及單位，敘述數字只作定位。清單分列目標案、頁面與資源表題命中的案名，其他案名只作警示。這只能證明位置存在，無法證明欄義、案別或聲明範圍。回應不完整、錯頁、越界、重複或額外欄位會隔離整筆並以非零狀態結束。所有結果均禁止直接投影至 Census、正式選值及 MCDA。
+
+## 資源表分段與敘述查核
+
+R359A 是離線診斷。沿用 R359 候選，不建立新研究版本。工作根目錄設定沿用本頁前述 R343–R346 工作區。以下以倉庫根目錄為起點。`R358` 與 `R359` 為兩版封存工作區，`PRIVATE` 為本次新開的私有輸出目錄。`RESPONSES` 是三份雲端回覆的私有 CAS。僅執行原件重讀可省略後半段評分。
+
+```bash
+export PYTHONPATH=.:src:research/census_recovery
+export PYTHONDONTWRITEBYTECODE=1
+pin=15108768b0fb8660b3ecdd08ba8257abb4fd73e6dfc2a48a463e6f01c8df3b58
+for side in a b
+do
+  python -m research.census_recovery.statement_review \
+    --baseline "$R358/$side" --workspace "$R359/$side" \
+    --bundle "$R359/tableformer.json.gz" --sha256 "$pin" --out "$PRIVATE/$side.gz" || exit 1
+done
+cmp "$PRIVATE/a.gz" "$PRIVATE/b.gz" || exit 1
+python -m research.census_recovery.column_review \
+  --workspace "$R359/a" --readings "$PRIVATE/a.gz" --responses "$RESPONSES" \
+  --receipt docs/research/statement_review_r359a.json.gz \
+  --prior docs/research/census_routing_r359.json.gz
+```
+
+- 先檢查兩份 CAS 的實際路徑及檔案來源。若曾去重，先在獨立的暫存工作區複製並核 SHA。這次第二份重建使用 4,581 個物件，包括 R359 輸入、版本、重建清冊、PDF、索引、發行人及表格檢查點。這只能驗證同機重建。冷讀省略 `--cache-root`，指定時請使用另備的可寫快取。輸出已存在時程式拒絕覆寫。
+- 逐頁核對 420 份版面封包與原圖、文字座標和原路由。在原表中切出連續的分類與欄名，保留原始列、格、字詞及表題位置。既有驗算器仍從原字詞取值。每個截斷品位是個別方案，缺含量欄時沒有獨立乘積驗證。全庫文字另行回讀，空文字頁不推定未揭露。此步沒有為其他頁新跑 TableFormer 或 OCR。
+- 重用專案別名及發行人登錄、原件版本、時間證據、原文回讀和既有選值程式。標題命中別案只產生查核路由，不能移轉原案的證據資格。短句的數量相等檢查採正式單位換算，只比較 Inferred 且兩值均指向同一聲明的已選欄位。禁止由命中、模型標籤或算術反推聲明。輸出含逐字引文，請勿提交原始輸出。
+- 離線評分以封存的允許清單欄名和回應雜湊重算。任何改版均應另立比較組。既有 `page_review.capture` 只接受明確核准的請求指紋。兩條 CLI 均不發送請求。單獨欄名與欄位出現位置採不同分母。本機訓練重用 SQLite 暫存索引和既有分類器，依 SHA、專案、登錄開發商、整組欄名分組，排除與留出組特徵完全相同的訓練樣本。四組樣本差距很大，缺少獨立外部標註。研究收據保存每折樣本、預測、權重指紋及回放套件版本。
