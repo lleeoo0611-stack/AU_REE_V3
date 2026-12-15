@@ -658,6 +658,52 @@ def distinct_periods(survey, patterns, pid, first, other, cutoff):
         return dict(tables=witnesses, transfer_allowed=False)
 
 
+def _peer_routes(peer, candidates, owners, index, projects):
+    def same_code(pid):
+        return pid in projects and projects[pid].listing_code == peer["issuer"]
+
+    for h in sorted(candidates):
+        registered = sorted(pid for pid in owners[h] if same_code(pid))
+        mentions = sorted(pid for pid in index[h]["aliases"] if same_code(pid))
+        if registered or mentions:
+            yield dict(sha256=h, registered=registered, mentioned=mentions)
+
+
+def related_sections(survey, index, cases, records, projects, patterns, owners, reviewed):
+    """Search remaining indexed pages for classified panels. Never transfer by alias or citation."""
+    days = defaultdict(set)
+    for h, record in records.items():
+        clock = record["clock"]
+        if clock["day"] and not clock["conflict"]:
+            days[clock["day"]].add(h)
+    for h, doc in sorted(index.items()):
+        for pid in sorted(doc["aliases"].keys() & cases.keys()):
+            if (pid, h) in reviewed:
+                continue
+            pages = survey.pages(h)
+            selected = sorted(set(doc["aliases"][pid]))
+            sections = []
+            for pg in selected:
+                if not 1 <= pg <= len(pages):
+                    raise ValueError("invalid section locator")
+                result = panels.page_context(pages[pg - 1], patterns, pid, projects[pid].listing_code)
+                if result is None:
+                    continue
+                for peer in result["peer_dates"]:
+                    peer["search_only"] = list(
+                        _peer_routes(peer, days[peer["day"]] - {h}, owners, index, projects)
+                    )
+                sections.append(dict(page=pg, page_sha256=digest(pages[pg - 1].encode()), **result))
+            yield dict(
+                project=pid,
+                sha256=h,
+                registered=pid in owners[h],
+                indexed_pages=len(selected),
+                sections=sections,
+                projection_allowed=False,
+            )
+
+
 def original_inventory(survey, patterns, cutoff, checked, historical, cases):
     """Reuse text analysis, never eligibility, between byte-distinct renditions of the same route."""
     work = defaultdict(set)
