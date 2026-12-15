@@ -57,6 +57,13 @@ class DocumentIntakeTests(unittest.TestCase):
             reread = self.ingest(sha,dataset="csv",published_at="2026-12-16")
         self.assertNotEqual(original["read_id"],reread["read_id"])
         self.assertEqual(before,jobs())
+        self.db.execute("""UPDATE document_provenance SET metadata=json_set(metadata,'$.panel_request',?)
+                           WHERE receipt_id=?""", ("different-parser",reread["read_id"]))
+        self.assertEqual(before,jobs())
+        self.db.execute("""UPDATE document_provenance SET metadata=json_set(metadata,'$.evidence',?)
+                           WHERE receipt_id=?""", ("different-evidence",reread["read_id"]))
+        self.assertNotEqual(before,jobs())
+        before = jobs()
         self.ingest(sha,dataset="csv",published_at="2026-12-16",cutoff="2026-12-18")
         self.assertNotEqual(before,jobs())
 

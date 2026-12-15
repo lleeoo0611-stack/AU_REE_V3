@@ -251,7 +251,7 @@ def _project(db, project):
     # A parser upgrade records another read. Scheduling depends on actual
     # evidence and temporal decisions, not the number of equivalent reads.
     sources = db.execute("""SELECT DISTINCT p.sha256,
-              CASE WHEN r.id IS NULL THEN p.receipt_id ELSE p.metadata END,
+              CASE WHEN r.id IS NULL THEN p.receipt_id ELSE json_remove(p.metadata,'$.panel_request') END,
               p.temporal_status,d.integrity,r.temporal_decision
               FROM document_provenance p JOIN document_version d USING(sha256)
               LEFT JOIN document_read r ON p.receipt_id=r.id
