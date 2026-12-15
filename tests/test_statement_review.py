@@ -160,6 +160,126 @@ class TableReviewTests(unittest.TestCase):
             )
         )
         self.assertEqual(len(load("table_continuations_v1.json")), 56)
+        unseen = load("geometry_unseen_v1.json")["expected"]
+        self.assertEqual(len(unseen), 150)
+        transfer = load("geometry_general_v1.json")["expected"]
+        self.assertEqual(len(transfer), 25)
+        for key in ("issuer", "source"):
+            earlier = {c[key] for group in (dev, held, unseen) for c in group.values()}
+            self.assertTrue(earlier.isdisjoint(c[key] for c in transfer.values()))
+        self.assertTrue({c["issuer"] for c in transfer.values()}.isdisjoint(q["group"] for q in prior))
+        for key in ("issuer", "source"):
+            earlier = {c[key] for group in (dev, held) for c in group.values()}
+            self.assertTrue(earlier.isdisjoint(c[key] for c in unseen.values()))
+        self.assertTrue({c["issuer"] for c in unseen.values()}.isdisjoint(q["group"] for q in prior))
+
+    def test_merged_rotated_and_spaced_mass_headers(self):
+        body = "Mineral Resource Estimate\nClassification  Tonnes (Mt)            TREO (ppm)\n"
+        row = "Inferred            123                    456"
+        for title in (body, body.replace("Tonnes (Mt)", "     (M t) ")):
+            values = list(panels.classified_tokens([title + row]))
+            self.assertEqual([(v["raw"], v["unit"]) for v in values], [("123", "Mt"), ("456", "ppm")])
+            self.assertTrue(all(not v["projection_allowed"] for v in values))
+        rotated = "TREO\nClassification\n                Tonnes (Mt)\n" + "\n" * 37 + row
+        self.assertEqual([v["raw"] for v in panels.classified_tokens([rotated])], ["123"])
+        self.assertFalse(list(panels.classified_tokens([rotated.replace("Tonnes", "threshold before")])))
+
+    def test_second_panel_cannot_borrow_unit_and_oxide_labels_can_share_unit_row(self):
+        body = "TREO\n                Mt        %       TiO2    ZrO2\n"
+        row = "Total           12        2        1       3"
+        page = body + row + "\n % of total HM\n              La2O3     CeO2\n" + row
+        self.assertEqual(
+            [(r["raw"], r["line"]) for r in panels.classified_tokens([page])], [("12", 3), ("2", 3)]
+        )
+        conflict = "TREO\n                Mt\n                 kt\n" + row
+        self.assertFalse(list(panels.classified_tokens([conflict])))
+
+    def test_recheck_by_row_ordinal_without_reusing_reader_unit(self):
+        text = "2024  Inferred  4  4"
+        value = dict(category_token="Inferred", column=len(text), raw="4", unit="Mt")
+        words = [(x, 60, x + 5, 64, w) for x, w in [(1, "2024"), (10, "Inferred"), (45, "4"), (80, "4")]]
+        words.append((80, 12, 85, 16, "(ppm)"))
+        check = benchmark.check_visual_unit
+        self.assertEqual(check(words, text, value)["status"], "unit disagreement")
+        self.assertEqual(check(words, text, dict(value, unit="ppm"))["status"], "supported")
+        self.assertEqual(check(words, text, dict(value, column=2))["status"], "unresolved row")
+        panel = [(10, 31, 20, 35, "Classification"), (40, 31, 47, 35, "(Mt)")]
+        blocked = check(words + panel, text, value)
+        self.assertEqual(blocked["status"], "intervening section")
+        self.assertIn("rejected_header", blocked)
+        blocker = [(10, 31, 20, 35, "Table")]
+        self.assertEqual(check(words + blocker, text, value)["status"], "intervening section")
+        self.assertEqual(check(words + [(81, 20, 85, 24, "%")], text, value)["status"], "competing headers")
+
+    def test_tenure_name_cannot_supply_neighbouring_resource_section(self):
+        page = "East EL 300\nSummary estimate of Mineral Resources for West" + BODY
+        result = panels.page_context(page, NAMES, "east", "APP")
+        self.assertEqual(result["reason"], "another project section")
+        self.assertFalse(result["projection_allowed"])
+        self.assertEqual(result["titles"][0]["subjects"], ["west"])
+        self.assertEqual(result["tokens"], 2)
+
+    def test_different_issuer_only_directs_search_not_transfer(self):
+        text = "East    22/05/2024\nOther Metals    ASX   XYZ\nJORC 2012"
+
+        def refs(body):
+            return list(panels.peer_references(body.splitlines(), NAMES["east"], "APP"))
+
+        self.assertEqual(refs(text)[0]["day"], "2024-05-22")
+        for old, new in [
+            ("22/", "02/"),
+            ("22/", "32/"),
+            ("XYZ", "APP"),
+            ("XYZ", "XYZ ASX: ZZZ"),
+            ("2024", "2024 23 May 2024"),
+        ]:
+            self.assertFalse(refs(text.replace(old, new)))
+        raw = "East Mineral Resources\nASX: XYZ  JORC 2012  12 Oct 2025" + BODY
+        survey = SimpleNamespace(pages=lambda h: [raw])
+        idx = {"h": dict(aliases={"east": [1]})}
+        idx.update({h: dict(aliases={}) for h in ["original", "disputed", "other"]})
+        records = {
+            h: dict(clock=dict(day="2025-10-12", conflict=h == "disputed"))
+            for h in ["h", "original", "disputed", "other"]
+        }
+        projects = {p: SimpleNamespace(listing_code=t) for p, t in [("east", "APP"), ("west", "XYZ")]}
+        owners = {"h": {"east"}, "original": {"west"}, "disputed": {"west"}, "other": {"east"}}
+
+        def search(reviewed):
+            return list(
+                review.related_sections(survey, idx, {"east": {}}, records, projects, NAMES, owners, reviewed)
+            )
+
+        found = search(set())[0]
+        peers = found["sections"][0]["peer_dates"]
+        self.assertEqual(
+            peers[0]["search_only"], [dict(sha256="original", registered=["west"], mentioned=[])]
+        )
+        self.assertFalse(found["projection_allowed"])
+        self.assertEqual(search({("east", "h")}), [])
+
+    def test_mass_denominator_and_fused_leading_quantity(self):
+        for label in ("(g/t)", "kg / t", "g/t"):
+            cell = dict(unit="t", role="ore_mt", unit_label=dict(line=1, end_column=len(label)))
+            self.assertEqual(review.aligned_mass_unit([label], {}, cell), (None, None))
+        page = "JORC\n                 (Mt)        (g/t)\nInferred 12.50   0.25         1.3"
+        self.assertEqual(list(panels.classified_tokens([page])), [])
+
+    def test_complete_strip_cannot_skip_unknown_units_or_separator_gaps(self):
+        head = "TREO\n          (Mt)   (g/t)   (ppm) (ppm) (ppm)"
+        row = "Total     4.1    3.1     0.01 0.02 0.03"
+        result = list(panels.classified_tokens([head + "\n" + row]))
+        self.assertEqual(
+            [(v["raw"], v["unit"]) for v in result],
+            [("4.1", "Mt"), ("0.01", "ppm"), ("0.02", "ppm"), ("0.03", "ppm")],
+        )
+        for changed in [row.replace("3.1", "-  "), row.replace("0.02", "    "), row.replace("0.02", "1 234")]:
+            hits = list(panels.classified_tokens([head + "\n" + changed]))
+            self.assertNotIn("complete unit sequence", [v["method"] for v in hits])
+
+    def test_ambiguous_day_or_another_issuer_cannot_bridge_rows(self):
+        t = ["East", "ASX: BBB  12/03/2024 JORC 2012", "ASX: CCC 12 March 2024"]
+        self.assertFalse(list(panels.peer_references(t, NAMES["east"], "AAA")))
 
     def test_no_duplicate_per_role_denominator(self):
         qs = [dict(id="q", kind="phrase", group="a", partition="development", sha256="h")]

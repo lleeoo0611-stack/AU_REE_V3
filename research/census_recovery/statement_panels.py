@@ -3,6 +3,7 @@ from collections import defaultdict
 import re
 
 from au_ree_v3.census_display_exports import as_json, digest
+from au_ree_v3.resource_table_layout import Span
 from au_ree_v3.resource_table_binding import (
     candidate_header_role, candidate_header_unit, has_non_resource_material_header,
     column_spans_overlap, layout_line_spans,
@@ -509,6 +510,107 @@ def passage_issue(text, patterns, pid):
     return None
 
 
+_ISSUER = re.compile(r"\bASX(?:\s*:\s*|\s+)([A-Z][A-Z0-9]{2})\b")
+
+
+def _peer_day(lines, n):
+    cited = []
+    for j in range(max(1, n - 1), n + 1):
+        text = lines[j - 1]
+        cited.extend((j, t) for t in evidence.DAY.findall(text))
+        for d, m, y in re.findall(r"\b(\d\d?)/(\d\d?)/(20\d\d)\b", text):
+            if int(d) <= 12:  # Ambiguous numeric date without declared convention.
+                return
+            cited.append((j, f"{y}-{m.zfill(2)}-{d.zfill(2)}"))
+    if len(cited) == 1:
+        line, token = cited[0]
+        try:
+            return line, evidence.explicit_day(token)
+        except ValueError:
+            return
+
+
+def peer_references(lines, pattern, ticker):
+    """A peer's release date can direct a search. It cannot certify a deposit identity."""
+    if not ticker:
+        return
+    for n, raw in enumerate(lines, 1):
+        issuers = _ISSUER.findall(raw)
+        if len(issuers) != 1 or issuers[0] == ticker:
+            continue
+        window = " ".join(lines[max(0, n - 5) : n + 2])
+        if len(_ISSUER.findall(window)) != 1 or not re.search(r"\bJORC\b", window, re.I):
+            continue
+        hits = [j for j in range(max(1, n - 4), min(len(lines), n + 2) + 1) if pattern.search(lines[j - 1])]
+        dated = _peer_day(lines, n)
+        if not hits or not dated:
+            continue
+        line, day = dated
+        yield dict(
+            issuer=issuers[0],
+            day=day,
+            line=n,
+            quote=evidence.folded(raw),
+            mentions=hits,
+            date_line=line,
+            date_quote=evidence.folded(lines[line - 1]),
+        )
+
+
+def _section(lines, start, patterns):
+    # Record context for rechecking the original. Even a unique name is not a scope assertion.
+    for n in range(start - 1, max(0, start - 11), -1):
+        title = evidence.folded(lines[n - 1])
+        if not title:
+            continue
+        if _BOUNDARY.match(title) or _ESTIMATE.search(title):
+            return dict(
+                line=n,
+                quote=title,
+                subjects=named_subject(title, patterns),
+                non_resource=bool(evidence.EXCLUDE.search(title)),
+            )
+        if NOTE_START.match(title) or len(evidence.NUMBER.findall(title)) >= 2:
+            break
+    return {}
+
+
+def page_context(body, patterns, pid, ticker):
+    """Resolve the next search separately from the page-wide alias and chemistry hits."""
+    if not (_CHEMISTRY.search(body) and _ESTIMATE.search(body)):
+        return
+    lines = body.splitlines()
+    tokens = list(classified_tokens([body]))
+    headers = sorted({t["header"][0] for t in tokens})
+    titles = [s for start in headers if (s := _section(lines, start, patterns))]
+    peers = list(peer_references(lines, patterns[pid], ticker))
+    reason = next(
+        key
+        for flag, key in (
+            (not tokens, "seek printed class and unit"),
+            (peers, "check issuer and tenure against peer citation"),
+            (any(t["non_resource"] for t in titles), "exclude non-resource context"),
+            (any(t["subjects"] and pid not in t["subjects"] for t in titles), "another project section"),
+            (
+                not titles or len(titles) != len(headers) or any(t["subjects"] != [pid] for t in titles),
+                "seek uniquely titled classified table",
+            ),
+            (True, "check scope, period and chemistry in named section"),
+        )
+        if flag
+    )
+    return dict(
+        reason=reason,
+        tokens=len(tokens),
+        token_sha256=digest(as_json(tokens)),
+        headers=headers,
+        titles=titles,
+        peer_dates=peers,
+        mentions=[n for n, s in enumerate(lines, 1) if patterns[pid].search(s)],
+        projection_allowed=False,
+    )
+
+
 def inspect_original(pages, patterns, pid, cutoff):
     """Locate the missing evidence in an entire PDF, even when no numeric row was parsed."""
     titles, periods = [], []
@@ -569,49 +671,181 @@ def inspect_original(pages, patterns, pid, cutoff):
 
 # Physical labels only. An Mt or % occurrence carries no ore/grade interpretation.
 _ROW_NAME = re.compile(r"\b(?:inferred|indicated|measured|total)\b", re.I)
-_RAIL_UNIT = re.compile(r"\(?(Mt|kt|ppm|%)\)?")
+# Rectangular tables can print a heading with its unit or rotate headings,
+# producing many blank text lines. Do not read through a second panel.
+_RAIL_UNIT = re.compile(r"\(?(Mt|[Kk]t|ppm|%|t)\)?|\((M t|k t)\)")
+_EMBEDDED = re.compile(r"([A-Za-z][\w +/.-]{0,24}?)(?:\s*\((Mt|kt|ppm|%|t)\)|\s+(Mt|kt|ppm|%))")
+_CLASS_COLUMN = re.compile(r"(?i)^(?:classification|category)\b")
+_OXIDE = re.compile(r"\b[A-Z][a-z]?\d*O\d+\b")
+_MASS_TITLE = re.compile(r"(?i)^(?:ore )?(?:tonnes|tonnage|millions? of tonnes)\b")
 
 
-def _unit_stripe(lines, page, n):
-    stripe = []
-    for k in range(n - 1, max(0, n - 16), -1):
-        line = lines[k - 1]
-        if _BOUNDARY.search(line.strip()) or (
-            not _ROW_NAME.search(line) and len(line.split()) > 10 and line.rstrip().endswith(".")
+def _printed_unit(span):
+    if m := _RAIL_UNIT.fullmatch(span.text):
+        return span, (m[1] or m[2]).replace(" ", "").replace("Kt", "kt")
+    if re.fullmatch(r"\(0+(?:,0{3})+[’']?s?\)\s+\(t\)", span.text):
+        return span, "t"
+    if m := _EMBEDDED.fullmatch(span.text):
+        if not re.search(r"(?i)cut[ -]?off|\b(?:per|to|from|below|above)\b", m[1]):
+            return span, m[2] or m[3]
+
+
+def _compact_cells(line, page, n):
+    # Split a single space only between explicit units or a run of decimal numbers.
+    # In particular, never split thousands groups ("1 234") into two cells.
+    for cell in layout_line_spans(line, page, n, disjoint=True):
+        pieces = list(re.finditer(r"\S+", cell.text))
+        if len(pieces) > 1 and (
+            all(re.fullmatch(r"\(\w+\)|\(%\)", m[0]) for m in pieces)
+            or all(
+                (align.VALUE.fullmatch(m[0]) and "." in m[0]) or re.fullmatch(r"\d+%", m[0]) for m in pieces
+            )
         ):
-            break
-        spans = layout_line_spans(line, page, k, disjoint=True)
-        units = [(s, m[1]) for s in spans if (m := _RAIL_UNIT.fullmatch(s.text))]
-        if units and not any(align.VALUE.fullmatch(s.text) for s in spans):
-            stripe.extend(units)
-        elif stripe and line.strip():
-            break
-    return stripe
+            for m in pieces:
+                yield Span(page, n, cell.start_column + m.start(), cell.start_column + m.end() - 1, m[0])
+        else:
+            yield cell
+
+
+def _ordered_units(lines, row, values, rail):
+    """Order applies only to complete rows and a single contiguous unit strip."""
+    if len(rail) < 3 or len({s.line for s, _ in rail}) != 1:
+        return
+    text = lines[rail[0][0].line - 1]
+    stripe = re.search(r"(?:\([\w%/³]+\)\s+){2,}\([\w%/³]+\)\s*$", text)
+    if not stripe or row[values[0].start_column - 1 :].split() != [v.text for v in values]:
+        return
+    headers = list(re.compile(r"\([\w%/³]+\)").finditer(text, stripe.start()))
+    if len(headers) != len(values):
+        return
+    units = {h.start_column: (h, unit) for h, unit in rail}
+    ordered = [(v, *units[m.start() + 1]) for v, m in zip(values, headers) if m.start() + 1 in units]
+    if len(ordered) != len(rail):
+        return
+    # For equal adjacent units, precise column centring is immaterial to the
+    # unit alone. Each change of unit must lie between the two numeric centres.
+    centers = [v.start_column + v.end_column for v in values]
+    for i, (left, right) in enumerate(zip(headers, headers[1:])):
+        if left[0] != right[0]:
+            midpoint = (left.start() + left.end() + right.start() + right.end() + 2) / 2
+            if not centers[i] < midpoint < centers[i + 1]:
+                return
+    if any(
+        centers[j] < headers[j].start() * 2 - 8 or centers[j] > headers[j].end() * 2 + 10 for j in (0, -1)
+    ):
+        return
+    if not any(abs(c - m.start() - m.end() - 1) <= 8 for c, m in zip(centers, headers)):
+        return
+    return ordered
+
+
+def _header_lines(lines, page, n):
+    """Stop at captions, narrative and a change of column schema within one caption."""
+    labels = 0
+    header = False
+    crossed_row = False
+    for k in range(n - 1, max(0, n - 81), -1):
+        line = lines[k - 1]
+        if not line.strip():
+            continue
+        if _BOUNDARY.search(line.strip()):
+            return
+        spans = list(_compact_cells(line, page, k))
+        if sum(1 for s in spans if align.VALUE.fullmatch(s.text)) >= 2:
+            if header:
+                return
+            crossed_row = True
+            continue
+        units = [u for s in spans if (u := _printed_unit(s))]
+        if not units and (
+            NOTE_START.match(line.strip())
+            or (crossed_row and _CLASS_COLUMN.match(line.strip()))
+            or sum(bool(_OXIDE.fullmatch(s.text)) for s in spans) >= 2
+            or re.match(r"(?i)^\s*%\s+of\b", line)
+        ):
+            return
+        if len(line.split()) > 10 and line.rstrip().endswith("."):
+            return
+        labels += 1
+        if labels > 24:
+            return
+        if units:
+            header = True
+            yield from units
+        elif header and (len(spans) != 1 or len(line.split()) > 2):
+            return
+        if _CLASS_COLUMN.match(line.strip()):
+            return
+
+
+def _leading_mass(lines, values, rail):
+    # A wide, skewed header may not centre over the numbers in a text rendering.
+    # Require an explicit adjacent class and mass field with no intervening placeholder.
+    left, right = values[:2]
+    if not rail:
+        return
+    heading, unit = min(rail, key=lambda item: item[0].start_column)
+    if unit not in ("Mt", "kt", "t") or not _MASS_TITLE.match(heading.text):
+        return
+    line = lines[heading.line - 1]
+    prefix = line[: heading.start_column - 1].strip()
+    if not prefix and heading.line > 1:
+        prefix = lines[heading.line - 2][: heading.start_column - 1].strip()
+    if not CLASS_HEADER.fullmatch(prefix):
+        return
+    tail = line[heading.end_column :]
+    limit = heading.end_column + len(tail) - len(tail.lstrip())
+    if not tail.strip():
+        limit = heading.end_column
+    lead = lines[left.line - 1][: left.start_column - 1].strip()
+    if not _ROW_NAME.fullmatch(lead) or right.start_column <= heading.end_column:
+        return
+    if heading.start_column <= left.end_column and left.start_column <= limit:
+        if all(s == heading or s.start_column > left.end_column for s, _ in rail):
+            return left, heading, unit
 
 
 def _aligned_units(values, rail):
     # Two centred fields can differ by a few print columns in a proportional font.
     # Require a unique mutual nearest neighbour, even if an adjacent value is missing.
+    def centers(span):
+        yield span.start_column + span.end_column
+        # A right-aligned number may align with the parenthesised suffix of
+        # its heading. Preserve the complete label including any scale.
+        suffix = re.search(r"\((?:Mt|[Kk]t|t|ppm|%)\)$", span.text)
+        if suffix:
+            yield span.start_column + suffix.start() + span.end_column
+
+    headers = [s for s, _ in rail]
+    positions = {v: tuple(centers(v)) for v in headers + values}
+
     def nearest(span, others):
-        center = span.start_column + span.end_column
-        scores = [(abs(s.start_column + s.end_column - center), s) for s in others]
+        scores = [(min(abs(a - b) for a in positions[span] for b in positions[s]), s) for s in others]
         best = min((delta for delta, _ in scores), default=9)
         choices = [s for delta, s in scores if delta == best and delta <= 8]
         return choices[0] if len(choices) == 1 else None
 
-    headers = [s for s, _ in rail]
+    aligned = {h: nearest(h, values) for h in headers}
     for header, unit in rail:
-        value = nearest(header, values)
-        if value and nearest(value, headers) == header:
+        value = aligned[header]
+        if (
+            value
+            and nearest(value, headers) == header
+            and not any(
+                other != header
+                and other_unit != unit
+                and other.line != header.line
+                and aligned[other] == value
+                for other, other_unit in rail
+            )
+        ):
             yield value, header, unit
 
 
 def classified_tokens(pages):
     """Search without page hints. Return page-local unit witnesses, never approved observations."""
-    from au_ree_v3.resource_table_binding import candidate_numeric_spans
-
     for page, body in enumerate(pages, 1):
-        if not _CHEMISTRY.search(body):
+        if not (_CHEMISTRY.search(body) or evidence.RESOURCE.search(body)):
             continue
         lines = body.splitlines()
         for n, row in enumerate(lines, 1):
@@ -620,21 +854,32 @@ def classified_tokens(pages):
                 continue
             values = [
                 v
-                for v in candidate_numeric_spans(row, page, n)
+                for v in _compact_cells(row, page, n)
                 if v.start_column > category.end() and align.VALUE.fullmatch(v.text)
             ]
-            if len(values) < 2 or len(row[category.end() : values[0].start_column - 1].split()) > 1:
+            if len(values) < 2:
                 continue
-            for value, header, unit in _aligned_units(values, _unit_stripe(lines, page, n)):
+            prefix = row[category.end() : values[0].start_column - 1].strip()
+            if len(prefix.split()) > 1 or re.search(r"\d", prefix):
+                # A fused leading quantity makes all remaining offsets suspect.
+                continue
+            rail = list(_header_lines(lines, page, n))
+            ordered = _ordered_units(lines, row, values, rail)
+            matches = ordered or list(_aligned_units(values, rail))
+            first = _leading_mass(lines, values, rail)
+            if first and not any(v == first[0] or s == first[1] for v, s, _ in matches):
+                matches.insert(0, first)
+            for value, header, unit in matches:
                 yield dict(
                     page=page,
                     line=n,
                     column=value.start_column,
+                    printed_header=header.text,
                     raw=value.text,
                     unit=unit,
                     header=[header.line, header.start_column, header.end_column],
                     category_token=category[0],
-                    method="aligned unit only",
+                    method="complete unit sequence" if ordered else "aligned unit only",
                     projection_allowed=False,
                 )
 

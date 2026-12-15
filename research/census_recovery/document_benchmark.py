@@ -415,6 +415,141 @@ def grade_locations(submitted, labels):
     )
 
 
+def _visual_number(words, text, value):
+    # Bind the submitted character offset to an ordinal in the *whole* number sequence.
+    # Equal digits in the next column, line, or subtable must not receive credit.
+    number = re.compile(r"(?<![\w.,])\d+(?:,\d{3})*(?:\.\d+)?(?![\w.,])")
+    tag = value.get("category_token")
+    start = text.find(tag) if tag else 0
+    if start < 0:
+        return None
+    raw = list(number.finditer(text, start))
+    ordinals = [j for j, m in enumerate(raw) if m.start() + 1 == value["column"] and m[0] == value["raw"]]
+    if len(ordinals) != 1 or len(raw) < 2:
+        return None
+    matches = set()
+    for target in words:
+        if target[4] != value["raw"]:
+            continue
+        stripe = [w for w in words if abs(w[1] + w[3] - target[1] - target[3]) <= 5]
+        labels = [w for w in stripe if tag and w[4].casefold() == tag.casefold() and w[2] <= target[0]]
+        if tag and len(labels) != 1:
+            continue
+        left = labels[0][2] if tag else 0
+        row = sorted((w for w in stripe if w[0] >= left and number.fullmatch(w[4])), key=lambda w: w[0])
+        if [w[4] for w in row] == [m[0] for m in raw] and row[ordinals[0]] == target:
+            matches.add(target)
+    return matches.pop() if len(matches) == 1 else None
+
+
+def check_visual_unit(words, text, value):
+    """Independent PDF points, no Poppler header hint, expected value list or project policy."""
+    target = _visual_number(words, text, value)
+    if not target:
+        return dict(status="unresolved row")
+
+    def box(word):
+        return [round(c, 2) for c in word[:4]]
+
+    def offset(word):
+        return (target[0] + target[2] - word[0] - word[2]) / 2, (
+            target[1] + target[3] - word[1] - word[3]
+        ) / 2
+
+    result = dict(word_box=box(target))
+    units = {"t", "Mt", "kt", "Kt", "%", "ppm", "g/t", "kg/t"}
+    headers = []
+    for w in words:
+        dx, dy = offset(w)
+        if abs(dx) > 12 or not 4 < dy < 110:
+            continue
+        if w[4].strip("()") in units:
+            headers.append(w)
+    if not headers:
+        return dict(result, status="no aligned unit")
+    if len(headers) != 1:
+        return dict(result, status="competing headers", alternatives=[box(w) for w in headers])
+    header = headers[0]
+    gap = [w for w in words if 3 < offset(w)[1] < offset(header)[1] - 3]
+    oxides = [w for w in gap if w[2] - w[0] > w[3] - w[1] and re.fullmatch(r"[A-Z][a-z]?\d*O\d+", w[4])]
+    if any(re.match(r"(?i)^(?:table|figure|notes?):?$", w[4]) for w in gap) or any(
+        a != b and abs(a[1] - b[1]) < 3 for a in oxides for b in oxides
+    ):
+        return dict(result, status="intervening section")
+    # Compact panels can restart on the same page without a new caption. A
+    # repeated classification heading invalidates a distant unit when the new
+    # header itself contains a different unit. Keep both for error analysis.
+    restart = [w for w in gap if w[4].casefold() in {"classification", "category"}]
+    for label in restart:
+        alternatives = [
+            w
+            for w in gap
+            if abs(offset(w)[1] - offset(label)[1]) <= 3
+            and w[4].strip("()") in units
+            and w[4].strip("()") != header[4].strip("()")
+        ]
+        if alternatives:
+            return dict(
+                result,
+                status="intervening section",
+                heading=box(label),
+                rejected_header=box(header),
+                alternatives=[box(w) for w in alternatives],
+            )
+    # Reject a neighbouring column if the header is at least as close to its numeral.
+    if any(
+        w != target
+        and abs(offset(w)[1]) < 2.5
+        and re.fullmatch(r"[0-9,.]+", w[4])
+        and abs(offset(w)[0] - offset(header)[0]) <= abs(offset(header)[0])
+        for w in words
+    ):
+        return dict(result, status="competing columns")
+    printed = header[4].strip("()").replace("Kt", "kt")
+    return dict(
+        result,
+        status="supported" if printed == value["unit"] else "unit disagreement",
+        printed=printed,
+        unit_box=box(header),
+    )
+
+
+def audit_units(workspace, submitted):
+    """Reopen every predicted position independently. This is a second read, not a gold label."""
+    import pymupdf
+
+    if submitted["schema"] != "physical-unit-search-v1":
+        raise ValueError("different discovery protocol")
+    _, board, index, _, survey = statement_review.verified_inventory(workspace)
+    if board["cutoff"] != submitted["cutoff"] or not submitted["sources"].keys() <= index.keys():
+        raise ValueError("different archive or cutoff")
+    counts, reports = Counter(), {}
+    for h, source in submitted["sources"].items():
+        pages = survey.pages(h)
+        checked, words = [], {}
+        with pymupdf.open(stream=survey.cas.read(h), filetype="pdf") as pdf:
+            if len(pdf) != len(pages) or len(pdf) != source["pages"]:
+                raise ValueError("page counts differ")
+            for value in source["values"]:
+                pg, line = value["page"], value["line"]
+                if pg < 1 or line < 1:
+                    raise ValueError("invalid location")
+                if pg not in words:
+                    words[pg] = pdf[pg - 1].get_text("words")
+                result = check_visual_unit(words[pg], pages[pg - 1].splitlines()[line - 1], value)
+                counts[result["status"]] += 1
+                checked.append(dict(reading=value, **result))
+        reports[h] = checked
+    return dict(
+        schema="visual-unit-audit-v1",
+        reader=pymupdf.VersionBind,
+        counts=counts,
+        input_sha256=digest(as_json(submitted)),
+        sources=reports,
+        projection_allowed=False,
+    )
+
+
 def write(path, result):
     with path.open("xb") as output:
         output.write(as_json(result))
@@ -432,7 +567,13 @@ if __name__ == "__main__":
     parser.add_argument("--native-only", action="store_true")
     parser.add_argument("--geometry-key", type=Path, help="Score physical positions after discovery")
     parser.add_argument("--boundary-key", type=Path, help="Score table continuation links")
+    parser.add_argument("--audit-readings", type=Path, help="Recheck frozen predictions in PDF coordinates")
     opts = parser.parse_args()
+    if opts.audit_readings:
+        if not opts.workspace or opts.sources or opts.boundary_key or opts.geometry_key or opts.supplement:
+            parser.error("The visual audit takes a workspace and previously frozen predictions only")
+        write(opts.out, audit_units(opts.workspace, json.loads(opts.audit_readings.read_bytes())))
+        raise SystemExit(0)
     if opts.boundary_key:
         if not opts.score or opts.geometry_key:
             parser.error("Select the boundary key and frozen predictions")

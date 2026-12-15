@@ -26,7 +26,7 @@ from research.census_recovery import announcement_registry as registry
 from research.census_recovery import binding_review as bindings
 from research.census_recovery import evidence_links as evidence
 from research.census_recovery import resource_feedback as feedback
-from research.census_recovery.statement_review import original_inventory, verified_document_records, verified_inventory
+from research.census_recovery.statement_review import original_inventory, related_sections, verified_document_records, verified_inventory
 
 RULE = "resource-edition-retrieval-v1"
 ROOT = Path(__file__).resolve().parents[2]
@@ -733,7 +733,15 @@ def verified_search(root, receipt_path, cache_root=None, jobs=None):
     archives = {(c["project"], url): by_url[url] for c in cohort
                 for gap in c["historical_gaps"].values() for url in gap["routes"]}
     targets["inventory"] = list(original_inventory(survey, patterns, board["cutoff"], targets["checked"], archives, cases))
+    prior = {(doc["project"], doc["sha256"]) for doc in targets["inventory"]}
+    targets["related_sections"] = list(related_sections(
+        survey, index, cases, records, PROJECTS, patterns, owners, prior
+    ))
     for c in cohort:
+        c["section_followup"] = Counter(
+            section["reason"] for doc in targets["related_sections"] if doc["project"] == c["project"]
+            for section in doc["sections"]
+        )
         c["source_followup"] = Counter(
             row["excluded"] or row["next_search"] for row in targets["inventory"] if row["project"] == c["project"]
         )
