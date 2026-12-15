@@ -5,6 +5,7 @@ import re
 from au_ree_v3.census_display_exports import as_json, digest
 from au_ree_v3.resource_table_binding import (
     candidate_header_role, candidate_header_unit, has_non_resource_material_header,
+    column_spans_overlap, layout_line_spans,
 )
 from research.census_recovery import table_alignment as align
 from research.census_recovery.binding_review import named_subject
@@ -210,3 +211,122 @@ def narrative_record(lines, pos, match, patterns):
         issue = None
     return dict(line=start+1, end=end+1, quote=quote, subjects=subjects, subject_lines=[i+1 for i in region],
                 pair=pair, classification=tags, issue=issue, offset=match.start() if match else None)
+
+
+# Physical text lines and table-local row indices are different coordinate systems.
+NEXT_BLOCK = re.compile(r"(?i)^(?:table\s*\d|figure\s*\d|appendix\b|section\b|references\b|source\s*:)")
+AGGREGATE_LINE = re.compile(r"(?i)\b(?:m(?:easured)?\s*\+\s*)?ind(?:icated)?\s*\+\s*inf(?:erred)?\b")
+CLASS_LINE = re.compile(r"(?i)\b(?:M\s*&\s*I|measured(?:\s+(?:and|&)\s+indicated)?|indicated|inferred|sub[ -]?total|total)\b")
+NOTE_START = re.compile(r"(?i)^(?:notes?\b|[⁰¹²³⁴⁵⁶⁷⁸⁹*†‡•]|\(\d+\)|\d+[.)]\s|(?:all |figures |totals? |numbers? ).*(?:cut.off|round|expressed|reported|exclude|include))")
+UNIT_TERM = re.compile(r"(?i)(?<!\w)(?:kg/t|ppm|g/t|kt|mt|tonnes?|t)\b|%")
+HEADING_TERM = re.compile(r"(?i)\b(?:classification|grade|category|resource|tonnage|domain|geology|prospect|layer|deposit|treo|[a-z]{1,2}\d*o\d+)\b")
+
+
+def row_class(text):
+    """Only the label before the first number can identify a category."""
+    combined = AGGREGATE_LINE.search(text)
+    if combined and re.search(r"\d",text[combined.end():]):
+        return "combined total"
+    text = re.sub(r"\(\d+\)", "", text.strip())
+    prefix = re.split(r"(?<!\w)\d", text, maxsplit=1)[0]
+    match = CLASS_LINE.search(prefix)
+    if match and (len(prefix)<len(text) or re.search(r"-\s+-",text)) and not HEADING_TERM.search(prefix):
+        return match[0]
+    return None
+
+
+def header_band(lines, row, low):
+    """Locate the contiguous header/units above this row, stopping at a previous data band."""
+    seen = False
+    start = row
+    for n in range(row-1, low-1, -1):
+        text = lines[n-1].strip()
+        if not text:
+            continue
+        if NEXT_BLOCK.match(text) or NOTE_START.match(text):
+            break
+        if row_class(text) or (not HEADING_TERM.search(text) and len(re.findall(r"(?<!\w)\d[\d.,]*\b", text)) >= 2):
+            if seen:
+                break
+            continue
+        if HEADING_TERM.search(text) or UNIT_TERM.search(text):
+            if len(text.split()) > 32 or re.search(r"(?i)\b(?:reported|calculated|announced|constrained)\b",text):
+                break
+            start,seen = n,True
+        elif seen:
+            break
+    return start
+
+
+def physical_context(lines, caption, row):
+    """Return one printed panel, with explicit physical line numbers. Do not borrow adjacent notes."""
+    if not (0 < caption <= len(lines) and 0 < row <= len(lines)) or caption == row:
+        return None
+    low = caption+1 if caption < row else max(1,row-30)
+    start = header_band(lines,row,low)
+    if start >= row:
+        return None
+    header, classes, notes = [], [], []
+    in_body = False
+    for n in range(start, len(lines)+1):
+        text = lines[n-1].strip()
+        if not text or n == caption:
+            continue
+        if NEXT_BLOCK.match(text):
+            break
+        category = row_class(text)
+        if notes and n>notes[-1]+1 and not NOTE_START.match(text):
+            break
+        if notes or (in_body and NOTE_START.match(text)):
+            if category or (not NOTE_START.match(text) and
+                    (re.match(r"(?i)^(?:category|classification|deposit|prospect|tonnes?)\b",text)
+                     or re.search(r"(?i)\b(?:project|deposit)\s*(?:[–—-]|$)",text))):
+                break
+            notes.append(n)
+        elif category:
+            label = re.split(r"(?<!\w)\d|\s+-\s+",text,maxsplit=1)[0]
+            classes.append((n,category if category=="combined total" else label.strip() or category))
+            in_body = True
+        elif not in_body and n < row:
+            if HEADING_TERM.search(text) or UNIT_TERM.search(text) or not re.search(r"\d",text):
+                header.append(n)
+        elif n < row and HEADING_TERM.search(text) and UNIT_TERM.search(text):
+            return None
+        elif n >= row and not in_body:
+            return None
+        elif n > row and (HEADING_TERM.search(text) or len(text.split())>14):
+            break
+    if not header or row not in {n for n,_ in classes}:
+        return None
+    return dict(header=header,units=[n for n in header if UNIT_TERM.search(lines[n-1])],
+                classes=classes,notes=notes)
+
+
+def tier_columns(lines, pg, band):
+    """Join only unambiguous overlapping column rails. Keep the full source tiers separately."""
+    rails = []
+    for n in band["header"]:
+        tier = layout_line_spans(lines[n-1],pg,n,disjoint=True)
+        for cell in tier:
+            matches = [rail for rail in rails if column_spans_overlap(rail[0],cell)]
+            if len(matches)==1 and sum(column_spans_overlap(matches[0][0],c) for c in tier)==1:
+                matches[0].append(cell)
+            else:
+                rails.append([cell])
+    result = []
+    for rail in sorted(rails,key=lambda r:r[0].start_column):
+        header = " ".join(c.text for c in rail)
+        result.append(dict(label=header,spans=[[c.line,c.start_column,c.end_column] for c in rail]))
+    # Some headers omit the mass scale and print 't' beside each quantity instead.
+    for n,_ in band["classes"]:
+        for value in layout_line_spans(lines[n-1],pg,n,disjoint=True):
+            m = re.fullmatch(r"(?i)[\d.,]+\s*(t|kg/t|ppm|mt|kt|%)",value.text)
+            if not m:
+                continue
+            columns = [c for c in result if any(a<=value.end_column and value.start_column<=b
+                                                 for _,a,b in c["spans"])]
+            if len(columns)==1:
+                col = columns[0]
+                col.setdefault("inline",{}).setdefault(m[1].lower(),[]).append(
+                    [n,value.start_column+m.start(1),value.end_column])
+    return result
