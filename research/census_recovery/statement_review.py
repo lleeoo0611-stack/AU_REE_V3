@@ -414,6 +414,7 @@ def main():
     mode.add_argument("--bundle",type=Path)
     parser.add_argument("--baseline",type=Path)
     parser.add_argument("--responses",type=Path)
+    parser.add_argument("--register",action="store_true",help="Add scoped registrations to a fresh layout review")
     nano = parser.add_mutually_exclusive_group()
     nano.add_argument("--nano-receipt")
     nano.add_argument("--approve-nano",help="Opt in to one billable request with this exact digest")
@@ -429,16 +430,20 @@ def main():
     if (args.nano_receipt or args.approve_nano) and not args.responses:
         parser.error("private response CAS required")
     result, counts = collect(args)
-    extend(result,args.workspace,cache_root=args.cache_root)
-    cache = ContentStore(args.responses) if args.responses else None
-    result["columns"] = advise(result["layouts"],cache,approval=args.approve_nano,receipt=args.nano_receipt)
-    annotate_columns(result)
+    # The original layout-only CLI remains an exact input to historical score receipts.
+    stats = dict(documents=len(result["documents"]),cache=counts,
+                 rows=len(result["evidence"]),options=len(result["options"]))
+    if args.readings or args.register or args.nano_receipt or args.approve_nano:
+        extend(result,args.workspace,cache_root=args.cache_root)
+        cache = ContentStore(args.responses) if args.responses else None
+        result["columns"] = advise(result["layouts"],cache,approval=args.approve_nano,receipt=args.nano_receipt)
+        annotate_columns(result)
+        stats.update(registered=result["registrations"]["indexed"],
+                     nano_request=result["columns"].get("request"),options=len(result["registrations"]["options"]))
     raw = gzip.compress(as_json(result),mtime=0)
     with args.out.open("xb") as f:
         f.write(raw)
-    print(json.dumps(dict(sha256=digest(raw), documents=len(result["documents"]),cache=counts,
-                          rows=len(result["evidence"]),registered=result["registrations"]["indexed"],
-                          nano_request=result["columns"].get("request"),options=len(result["registrations"]["options"]))))
+    print(json.dumps(dict(sha256=digest(raw), **stats)))
 
 
 if __name__ == "__main__":

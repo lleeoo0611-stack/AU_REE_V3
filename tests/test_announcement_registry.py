@@ -1,6 +1,11 @@
 """A single issuer may report two projects, but cannot transfer their estimates."""
 from collections import defaultdict
+import gzip
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import redirect_stdout
+from io import StringIO
 from types import SimpleNamespace as Object
 import unittest
 from unittest.mock import patch
@@ -128,6 +133,16 @@ class RegistrationTest(unittest.TestCase):
 
 
 class AuxiliaryRolesTest(unittest.TestCase):
+    def test_layout_only_cli_preserves_frozen_pre_registration_bytes(self):
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            out = Path(folder)/"sealed.gz"
+            original = dict(evidence=[],documents={},options=[])
+            command = ["statement_review","--workspace",folder,"--bundle","old",
+                       "--baseline","base","--sha256",SHA,"--out",str(out)]
+            with patch("sys.argv",command), patch.object(sr,"collect",return_value=(original,None)):
+                sr.main()
+            self.assertEqual(out.read_bytes(),gzip.compress(as_json(original),mtime=0))
+
     def test_only_ambiguous_headings_and_literal_units(self):
         self.assertEqual(cr.advisory_role("Nd2O3+Pr6O11 (kg/t)","species_assay"), "species_assay")
         self.assertIsNone(cr.advisory_role("U (ppm)","treo_assay"))
