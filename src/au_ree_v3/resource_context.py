@@ -209,6 +209,11 @@ def _date_basis(statement):
     return "ISSUER_DISCLOSURE_WITH_EFFECTIVE_DATE_UNREPORTED"
 
 
+def edition_statement_id(scope: ResourceScope, source_sha: str, effective_date, publication_date) -> str:
+    """A restatement retains its own edition even when both documents refer to one estimate."""
+    return digest(["fresh-resource-statement-v1", scope.scope_id, source_sha, effective_date, publication_date])
+
+
 def _bound_statement(
     statement: ResourceStatement, project: Entity, source: Source, binding: dict, proofs,
     cutoff: str, rules_sha: str, reacquired_at: str | None,
@@ -228,8 +233,7 @@ def _bound_statement(
     scope_id = digest(["fresh-resource-scope-v1", project.entity_id, statement.scope, statement.category,
                        scope_cutoff, statement.cutoff_unit, statement.cutoff_analyte, material])
     scope = ResourceScope(scope_id=scope_id, project_id=project.entity_id, name=statement.scope)
-    statement_id = digest(["fresh-resource-statement-v1", scope_id, source.sha256,
-                           statement.effective_date, source.publication_date])
+    statement_id = edition_statement_id(scope, source.sha256, statement.effective_date, source.publication_date)
     decision = evaluate_temporal(
         source_sha256=source.sha256, cutoff=cutoff, publication_date=source.publication_date,
         acquired_at=source.acquired_at, reacquired_at=reacquired_at,

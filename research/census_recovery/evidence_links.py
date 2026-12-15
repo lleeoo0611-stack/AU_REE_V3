@@ -582,3 +582,51 @@ def binding_trace(row, audit, operands, scope, history, conflict):
         gate = "no field cue"
     return dict(gate=gate, missing_inputs=missing, editions=len(scope), historical_gaps=gaps,
                 cue_sources=len({h for h, marks in signals if marks}), readers=len(audit["readings"]))
+
+
+REFERENCE = re.compile(r"(?i)\b(?:ASX|release[ds]?|announc\w+|unchanged|reported|refer to)\b")
+ESTIMATE = re.compile(r"(?i)\b(?:MRE|JORC|resources?|inferred|indicated|measured|TREO)\b")
+
+
+_BOUNDARY = re.compile(
+    r"(?i)(?<=[.!?;])\s+|\s+(?=(?:[¹²³⁴⁵⁶⁷⁸⁹]|\d{1,2})\s*(?:details|note|see|refer|ASX)\b)"
+)
+
+
+def citation_clause(quote, start, end):
+    """Keep dates joined by 'and' together, separate neighbouring footnotes and sentences."""
+    left = _BOUNDARY.split(quote[:start])[-1]
+    right = _BOUNDARY.split(quote[end:], maxsplit=1)[0]
+    return (left + quote[start:end] + right).strip()
+
+
+def dated_mentions(pages):
+    """Only a retrieval key. Neither a citation nor a date nearby establishes the effective day."""
+    mentions = {}
+    for pg, body in enumerate(pages, 1):
+        if not ESTIMATE.search(body):
+            continue
+        text = folded(body)
+        for hit in DAY.finditer(text):
+            quote = text[max(0, hit.start() - 165) : hit.end() + 165]
+            if not ESTIMATE.search(quote) or not REFERENCE.search(quote):
+                continue
+            try:
+                day = explicit_day(hit[0])
+            except ValueError:
+                continue
+            pos = min(165, hit.start())
+            clause = citation_clause(quote, pos, pos + len(hit[0]))
+            mentions.setdefault(
+                day, dict(page=pg, offset=hit.start(), literal=hit[0], quote=quote, clause=clause)
+            )
+    return mentions
+
+
+def financial_period(anchor):
+    """A year end in a report masthead is not an ASX release date."""
+    literal = anchor.get("literal")
+    if not literal:
+        return False
+    left = anchor["clause"].partition(literal)[0]
+    return bool(re.search(r"(?i)\b(?:year|quarter|period|months?) (?:ended|ending)\s*$", left))

@@ -541,5 +541,57 @@ def main():
     print(json.dumps(dict(sha256=digest(raw), **stats)))
 
 
+def verified_document_records(corpus, index, store):
+    """Join only document checkpoints belonging to the sealed edition index."""
+    records = {}
+    for key, ref in corpus["checkpoints"]["document_evidence"].items():
+        packet = json.loads(store.read(ref))
+        reader, version, sha, captures, cutoff = packet["inputs"]
+        if (packet["kind"] != "document_evidence" or key != packet["key"] or sha in records
+                or sha not in index or reader != corpus["reconstruction"]["reader"]
+                or version != corpus["index_version"] or cutoff != corpus["cutoff"]):
+            raise ValueError("document evidence is not from this snapshot")
+        body = json.loads(gzip.decompress(store.read(packet["result"])))
+        if sorted(x[0] for x in captures) != body["clock"]["receipts"]:
+            raise ValueError("different capture set")
+        records[sha] = dict(clock=body["clock"], statements=body["statements"],
+                            checkpoint=ref, rows=body["rows"], captures=captures)
+    if records.keys() != index.keys():
+        raise ValueError("incomplete document records")
+    return records
+
+
+def aligned_mass_unit(lines, row, cell):
+    """Check split magnitude/tonnage headings on their original character rail for retrieval."""
+    from au_ree_v3.resource_table_binding import printed_unit
+
+    label = cell.get("unit_label")
+    if not label or cell["unit"] != "t" or cell["role"] != "ore_mt":
+        return cell["unit"], None
+    end = label["line"]
+    title = lines[end-1]
+    found = list(re.finditer(r"(?i)\btonnes?\b", title))
+    found = [m for m in found if label["start_column"] <= m.start()+1 and m.end() <= label["end_column"]]
+    if len(found) != 1:
+        return "t", None
+    token, = found
+    start = max(row["caption"]+1, end-3)
+    tiers = []
+    for line in range(start, end):
+        for tier in re.finditer(r"(?i)\b(?:billion|million|thousand)\b", lines[line-1]):
+            if abs(tier.start()-token.start()) <= 1 and abs(tier.end()-token.end()) <= 2:
+                tiers.append((line, tier[0]))
+    if not tiers:
+        return "t", None
+    if len(tiers) != 1 or not re.fullmatch(r"(?i)\s*(?:category\s+)?tonnes?\s*", label["text"]):
+        return None, None
+    line, magnitude = tiers[0]
+    if any(s[token.start():token.end()].strip() for s in lines[line:end-1]):
+        return None, None
+    unit = printed_unit(magnitude + " " + token[0])
+    return unit, dict(page=row["page"], magnitude=line, tonnes=end, column=token.start()+1,
+                      labels=[magnitude, token[0]], previous=cell["unit"], unit=unit)
+
+
 if __name__ == "__main__":
     main()

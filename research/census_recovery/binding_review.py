@@ -375,3 +375,39 @@ def oxide_context(lines, index, previous, page):
                 return dict(role=role, page=page, line=j+1, quote=origin[j])
         if re.search(r"(?i)^\s*(?:table|fig(?:ure)?|appendix)\b|\b(?:mineral resources?|ore reserves?)\b", label):
             break
+
+
+def index_estimate_links(connection, edges):
+    """Use the review connection. Temporary relationships never enter research selection."""
+    from au_ree_v3.contracts import EntityRelationship
+
+    connection.execute("""CREATE TEMP TABLE IF NOT EXISTS estimate_links(
+        link_id TEXT PRIMARY KEY, project TEXT NOT NULL, estimate TEXT, report TEXT NOT NULL,
+        original TEXT, relation TEXT NOT NULL, anchor TEXT NOT NULL, payload TEXT NOT NULL)""")
+    connection.execute("SAVEPOINT register_estimate_evidence")
+    try:
+        for edge in edges:
+            relationship = EntityRelationship(**edge["link"])
+            if digest(as_json(edge["anchor"])) != relationship.anchor_id or edge.get("projection_allowed") is not False:
+                raise ValueError("invalid review anchor or permissions")
+            key = relationship.relationship_id
+            text = as_json(edge).decode()
+            previous = connection.execute("SELECT payload FROM temp.estimate_links WHERE link_id=?", (key,)).fetchone()
+            if previous and previous[0] != text:
+                raise ValueError("different evidence under one relationship")
+            connection.execute("INSERT OR IGNORE INTO temp.estimate_links VALUES(?,?,?,?,?,?,?,?)",
+                               (key, edge["project"], edge.get("estimate"), edge["report"],
+                                edge.get("original"), relationship.relation, relationship.anchor_id, text))
+    except Exception:
+        connection.execute("ROLLBACK TO register_estimate_evidence")
+        raise
+    finally:
+        connection.execute("RELEASE register_estimate_evidence")
+
+
+def estimate_history(connection, *, project=None, estimate=None, source=None):
+    query = """SELECT payload FROM temp.estimate_links
+               WHERE (? IS NULL OR project=?) AND (? IS NULL OR estimate=?)
+               AND (? IS NULL OR report=? OR original=?) ORDER BY link_id"""
+    return [json.loads(r[0]) for r in connection.execute(
+        query, (project, project, estimate, estimate, source, source, source))]
