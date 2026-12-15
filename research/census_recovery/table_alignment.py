@@ -249,7 +249,7 @@ def totals(findings):
             yield dict(table=t, quantity=name, status="overlap" if match else "class conflict")
 
 
-def replay(workspace, folder, manifest, archive=None):
+def verified_pages(workspace, folder, manifest, archive=None, *, cue_only=False, packet_id=None):
     """Read a sealed manifest and the actual source CAS. Independent of PyTorch or a network."""
     import pymupdf
     from research.census_recovery.layout_review import inputs
@@ -271,9 +271,14 @@ def replay(workspace, folder, manifest, archive=None):
     for row in manifest["pages"]:
         if row["recipe"]!=recipe or expected.pop((row["source"],row["page"]),None)!=row["routes"]:
             raise ValueError("page set, model or route mismatch")
-        by_sha[row["source"]].append(row)
+        if cue_only and not row["routes"].get("cue"):
+            continue
+        if packet_id is None or row["packet"] == packet_id:
+            by_sha[row["source"]].append(row)
     if expected:
         raise ValueError("missing pages")
+    if packet_id is not None and sum(map(len, by_sha.values())) != 1:
+        raise ValueError("expected one target page")
     for h,group in sorted(by_sha.items()):
         with pymupdf.open(stream=store.read(h),filetype="pdf") as doc:
             for row in sorted(group,key=lambda x:x["page"]):
@@ -281,8 +286,13 @@ def replay(workspace, folder, manifest, archive=None):
                 data = json.loads(cas.read(ref)) if archive is None else archive[ref]
                 if data["key"]!={k:row[k] for k in ("recipe","source","page")} or digest(as_json(data))!=ref:
                     raise ValueError("stale page")
-                verify_native(doc[row["page"]-1],data,cas if archive is None else None)
-                yield dict(source=h, page=row["page"], **evaluate(data,row["routes"],controls,aliases))
+                png = verify_native(doc[row["page"]-1],data,cas if archive is None else None)
+                yield row, data, png, controls, aliases
+
+
+def replay(workspace, folder, manifest, archive=None):
+    for row, data, _, controls, aliases in verified_pages(workspace, folder, manifest, archive):
+        yield dict(source=row["source"], page=row["page"], **evaluate(data,row["routes"],controls,aliases))
 
 
 def verify_native(page, packet, cas):
@@ -291,12 +301,22 @@ def verify_native(page, packet, cas):
         page.set_rotation(0)
     scale = packet["scale"]
     pix = page.get_pixmap(matrix=pymupdf.Matrix(scale,scale), colorspace=pymupdf.csRGB, alpha=False)
-    if digest(pix.tobytes("png"))!=packet["png"] or (cas and not cas.read(packet["png"])):
+    png = pix.tobytes("png")
+    if digest(png)!=packet["png"] or (cas and not cas.read(packet["png"])):
         raise ValueError("changed page pixels")
     words = page.get_text("words",sort=True)
     for i,(w,t) in enumerate(zip(words,packet["words"],strict=True)):
         if t["id"]!=i or t["text"]!=w[4] or any(t["bbox"][k]!=w[j]*scale for j,k in enumerate("ltrb")):
             raise ValueError("changed original word")
+    return png
+
+
+def read_bundle(packed, sha256):
+    import gzip
+    if digest(packed) != sha256:
+        raise ValueError("missing or invalid bundle digest")
+    saved = json.loads(gzip.decompress(packed))
+    return saved["manifest"], saved["packets"]
 
 
 def run():
@@ -325,10 +345,7 @@ def run():
         packed = gzip.compress(as_json(dict(manifest=manifest,packets=packets)),mtime=0)
     else:
         packed = args.bundle.read_bytes()
-        if digest(packed)!=args.sha256:
-            parser.error("missing or invalid bundle digest")
-        saved = json.loads(gzip.decompress(packed))
-        manifest, archive = saved["manifest"], saved["packets"]
+        manifest, archive = read_bundle(packed, args.sha256)
     pages = list(replay(args.workspace,args.cache or args.bundle.parent,manifest,archive))
     if args.model:
         with args.bundle.open("xb") as out:
