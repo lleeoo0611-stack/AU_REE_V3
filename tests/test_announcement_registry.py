@@ -60,6 +60,36 @@ class RegistrationTest(unittest.TestCase):
             reg.target_edition(beta)
         self.assertEqual(len(reg.by_source[SHA]), 1)
 
+    def test_line_break_requires_one_affirmative_relationship(self):
+        lines = ["Eastland deposit is within", "the Beta Project"]
+        self.assertEqual(2, ar.deposit_proof(["\n".join(lines)], "Beta", "Eastland")["end"])
+        for left in ("Eastland is not within", "Eastland and", "Eastland nearby", "Eastland."):
+            self.assertIsNone(ar.deposit_proof([left+"\nthe Beta Project"],"Beta","Eastland"))
+        self.assertIsNone(ar.deposit_proof(lines,"Beta","Eastland"))
+        reg = fixture()
+        title = "Table 1: Mineral Resources for the"
+        p = [title,"Alpha Project","Indicated 8 900"]
+        self.assertEqual(ar.anchor(row(p,1,3),p,reg.aliases,())[0], "a")
+        record = dict(row(),lane="prose",line=2,end=2,quote="MRE of 6 Mt")
+        self.assertEqual(ar.anchor(record,["Alpha Project hosts an",record["quote"]],reg.aliases,())[0],"a")
+        self.assertIsNone(ar.anchor(record,["Alpha Project does not host an",record["quote"]],reg.aliases,()))
+
+    def test_duplicate_print_is_not_a_common_estimate(self):
+        keys = dict(row="x",partition="one",estimate="e",effective="2020-03-01")
+        token = dict(value="1.0",variable="ore",unit="Mt",chemical_basis=None,precision="0.1")
+        def check(material, other):
+            base = dict(keys=keys,scope="s",category="TOTAL",material=material,cutoff="c",
+                        quote="1.0",title="Summary",tokens=[token])
+            data = [("p","h",base,"x"),("p","h",base,"y"),("p","j",dict(base,**other),"z")]
+            return sr.version_review(data)
+        result = check(None,{})
+        self.assertEqual(result["distinct_rows"],2)
+        self.assertEqual(len(result["repeated_prints"]),1)
+        self.assertFalse(result["matching_contexts"])
+        self.assertFalse(result["transfer_allowed"])
+        self.assertTrue(check("ore",{})["matching_contexts"])
+        self.assertFalse(check("ore",dict(tokens=[dict(token,precision="0.01")]))["matching_contexts"])
+
     def test_no_portfolio_transfer(self):
         for i,text in ((0,"ASX: XYZ Acme Mining Limited"), (4,"Beta Project and Eastland"),
                        (4,"Eastland adjacent to Beta Project"), (5,TITLE+" and Alpha"),

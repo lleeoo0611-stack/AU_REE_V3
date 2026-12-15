@@ -101,6 +101,49 @@ LABEL = dict(
 )
 
 
+PILOT = re.compile(
+    r"(?i)\b(?:small[- ]scale production|pilot[- ]scale|demonstration|pilot plant) (?:study|trial|plant) "
+    r"(?:will|is expected to) produce (?:between )?[\d,.]+(?:\s*(?:-|–|to|and)\s*[\d,.]+)?\s*"
+    r"(?:kg|kilograms?|tonnes?) of (mixed rare earth (?:oxides?|carbonates?)|MREC) "
+    r"(?:within|as) an intermediate product\b"
+)
+
+
+def pilot_product(pid, edition, view, alias):
+    """Carry a single named cover into the opening pages of a registered project update."""
+    from descriptive_evidence import PROJECTS, names
+
+    h = edition["sha256"]
+    if set(edition["project_ids"]) != {pid}:
+        return
+    pages = view.pages(h)[:3]
+    if not pages:
+        return
+    titles = [s.strip() for s in pages[0].splitlines() if alias.search(s)
+              and re.fullmatch(r"(?i)\s*[\w &–-]{2,75} project (?:development )?update\s*", s)]
+    if len(titles) != 1 or not view.witness(h, 1, titles[0]):
+        return
+    preceding = ""
+    for pg, text in enumerate(pages, 1):
+        flat = " ".join(text.split())
+        preceding += "\n" + text
+        for match in PILOT.finditer(flat):
+            clause = re.split(r"[.;!?]",flat[:match.start()])[-1]
+            if re.search(r"(?i)\b(?:no|never|not|cancelled|abandoned|unlikely|whether|if)\b", clause):
+                continue
+            if flat.count(match[0]) != 1 or not view.witness(h, pg, match[0]):
+                continue
+            if any(names(p).search(preceding) for p in PROJECTS if p != pid):
+                return
+            if any(re.search(r"(?i)\bproject\b", s) and not alias.search(s)
+                   and re.fullmatch(r"[A-Z][\w &–-]{1,75} Project(?: Update)?", s.strip())
+                   for s in preceding.splitlines()):
+                return
+            yield dict(field="product", role="PROPOSED_PRODUCT", term=match[1], distance=0,
+                       sha256=h, page=pg, quote=match[0], start=match.start(),
+                       relation=dict(heading=titles[0], heading_page=1, pilot_intermediate=True))
+
+
 def passages(pid, fields, edition, view, cutoff):
     from descriptive_evidence import names
 
@@ -126,6 +169,8 @@ def passages(pid, fields, edition, view, cutoff):
                                       page=number, start=line.index(quote), quote=quote, sha256=sha))
     from study_reuse import linked_context
     from passage_relations import confirmed
+    if "product" in fields:
+        found.extend(pilot_product(pid, edition, view, match))
     found.extend(confirmed(pid, fields, edition, view))
     found.extend(linked_context(pid, fields, edition, view))
     return found
@@ -155,6 +200,8 @@ def passage_entry(pid, fact, edition, view):
     label = LABEL[role]
     if role == "PROPOSED_PRODUCT" and fact.get("relation", {}).get("conditional"):
         label = "假設流程產物，非投產"
+    if role == "PROPOSED_PRODUCT" and fact.get("relation", {}).get("pilot_intermediate"):
+        label = "試驗預計產出的中間產品，非商業生產"
     return entry("〔" + label + "〕" + fact["term"], "SOURCE_EVIDENCE", proof,
                  scope=pid, raw_value=fact["term"], basis=label, statement_date=proof["published_at"])
 

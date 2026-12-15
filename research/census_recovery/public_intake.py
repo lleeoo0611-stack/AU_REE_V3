@@ -102,7 +102,9 @@ def acquire(inputs, stage, timeout=14, *, fetch=None):
                     references=item["parents"],
                     kind="pdf",
                     historical_sha256=[],
-                    project_ids=item["projects"],
+                    # A bibliographic reference identifies a search lead only.
+                    # Registration needs independent evidence on the retrieved PDF.
+                    project_ids=[] if stage == "cited_originals" else item["projects"],
                 )
                 event, edition = capture_edition(seed, resp, C, profile, prior, by)
                 item.update(status=event["status"])

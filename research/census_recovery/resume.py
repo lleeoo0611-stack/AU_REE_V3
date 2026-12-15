@@ -85,7 +85,7 @@ class Checkpoints:
         self.stats = defaultdict(Counter)
         self.used = defaultdict(dict)
 
-    def run(self, kind, parameters, fn):
+    def run(self, kind, parameters, fn, *, valid=None):
         import inputs as z
 
         key = fingerprint([kind, parameters])
@@ -95,15 +95,19 @@ class Checkpoints:
             item = json.loads(self.store.read(link["object"]))
             if item["key"] != key or item["kind"] != kind:
                 raise ValueError("stale or displaced checkpoint", path)
-            self.stats[kind]["reused"] += 1
             result = item["result"]
-        else:
-            result = fn()
-            payload = as_json(dict(key=key, kind=kind, inputs=parameters, result=result))
-            link = {"object": self.store.put(payload)}
-            z.save(path, link)
-            result = json.loads(payload)["result"]
-            self.stats[kind]["executed"] += 1
+            if valid is None or valid(result):
+                self.stats[kind]["reused"] += 1
+                self.used[kind][key] = link["object"]
+                return result, link["object"]
+        result = fn()
+        if valid is not None and not valid(result):
+            raise ValueError("cannot checkpoint an incomplete read", kind, key)
+        payload = as_json(dict(key=key, kind=kind, inputs=parameters, result=result))
+        link = {"object": self.store.put(payload)}
+        z.save(path, link)
+        result = json.loads(payload)["result"]
+        self.stats[kind]["executed"] += 1
         self.used[kind][key] = link["object"]
         return result, link["object"]
 
@@ -267,6 +271,21 @@ def possible_projects(text):
     words = set(re.findall("[a-z0-9]+", text))
     index = possible_projects.tokens
     return sorted(set().union(*(index[w] for w in words & index.keys())))
+
+
+def physical_index(jobs, view, h, revision):
+    """An unavailable native parse cannot become a persistent zero-page success."""
+    def read():
+        if view.document(h) is None:
+            # Retry once with the original bytes. Surface the exception on failure.
+            view.cache.pdf(view.cas.read(h), h)
+            view.document.cache_clear()
+        return document_index(h, view)
+
+    def valid(item):
+        return item["sha256"] == h and item["pages"] > 0
+
+    return jobs.run("index", [h, revision], read, valid=valid)[0]
 
 
 def index_version():
@@ -544,6 +563,17 @@ def fill(args):
     jobs = Checkpoints(root)
     parent, work, proof = frozen(f"r{args.round - 1}", jobs.store)
     projects = project(deepcopy(parent))
+    if getattr(args, "follow_citations", False):
+        from disclosure_targets import follow_citations
+        from archive_projection import PARENT
+        if args.targeted or args.advance or args.editions or args.update or args.catalogue:
+            raise ValueError("citation batches require their own workspace")
+        args.reconstruct = True
+        summary = z.read(PARENT / f"round_summary_r{args.round-1}.json")
+        base = json.loads(jobs.store.read(summary["engineering"]["delivery"]["inputs"]))
+        if summary["candidate_id"] != parent["candidate_id"] or base["cutoff"] != parent["cutoff"]:
+            raise ValueError("unexpected citation baseline")
+        args.advance = follow_citations(root, parent, work, jobs, base)
     if getattr(args, "targeted", False):
         from disclosure_targets import seal
         seal(args, root, parent, projects, jobs.store, work)
@@ -557,7 +587,7 @@ def fill(args):
             z.board = dict(z.board, cutoff=target["cutoff"])
             revision = index_version()
             index = {
-                h: jobs.run("index", [h, revision], lambda: document_index(h, view))[0]
+                h: physical_index(jobs, view, h, revision)
                 for h in sorted(view.editions)
             }
             reconstruction = None
@@ -664,6 +694,7 @@ def cli():
     parser.add_argument("--advance", help="SHA-256 of a closed PDF capture list in this workspace CAS")
     parser.add_argument("--editions", type=Path, action="append", default=[])
     parser.add_argument("--targeted", action="store_true", help="Collect and seal targeted public editions once")
+    parser.add_argument("--follow-citations", action="store_true", help="Resolve public references then freeze")
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--catalogue", action="append", default=[])
     args = parser.parse_args()

@@ -309,7 +309,10 @@ function disclosureDetails(panel, rows) {
     const meta = item.evidence.metadata;
     if (!meta?.oxide_rows) continue;
     const table = element("table", null, more);
-    element("caption", "混合碳酸稀土產品 · TREO " + meta.total_in_mrec + " wt% · 非原礦品位", table);
+    const caption = meta.material === "concentrate"
+      ? meta.product_caption + " · 精礦 TREO（含 Y）" + meta.total_in_concentrate
+      : "混合碳酸稀土產品 · TREO " + meta.total_in_mrec;
+    element("caption", caption + " wt% · 非原礦品位", table);
     const head = element("tr", null, element("thead", null, table));
     for (const label of ["氧化物", ...meta.columns]) element("th", label, head).scope = "col";
     const body = element("tbody", null, table);

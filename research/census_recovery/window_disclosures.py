@@ -167,6 +167,15 @@ def read_context(project, index, scope, view, jobs, rule, window, fields, contex
         unique = sorted(set(numbers).difference(*(v for k, v in aliases.items() if k != pid)))
         rows, ref = jobs.run("section_context", [h, pid, numbers, unique, rule],
                              lambda: [list(x) for x in excerpts(pid, view.pages(h), numbers, unique)])
+        for pg in numbers:
+            text = view.pages(h)[pg-1]
+            if "wt%" not in text or "concentrate" not in text.lower():
+                continue
+            for values, total, quote, caption in concentrate_panels(text.splitlines(), names(pid)):
+                if view.witness(h, pg, quote):
+                    found["concentrate:" + digest(as_json([caption, values, total]))] = annotation(
+                        ed, pg, quote, "ASSAY", pid, oxide_rows=values, columns=["wt%"],
+                        total_in_concentrate=total, product_caption=caption, material="concentrate")
         if "PRODUCT_PANEL" not in found:
             for pg in numbers:
                 text = view.pages(h)[pg-1]
@@ -216,9 +225,43 @@ def refresh(doc, work, reviewed, inputs, store):
     return dict(review_changes=changed, disclosure_details=details)
 
 
+def closed_panel(rows, totals):
+    from au_ree_v3.comparability import TOTAL_REO_15
+    from au_ree_v3.normalization import reported_interval
+
+    return set(rows) == set(TOTAL_REO_15) and all(
+        sum(reported_interval(r[k])[1] for r in rows.values()) <= reported_interval(v)[2]
+        and sum(reported_interval(r[k])[2] for r in rows.values()) >= reported_interval(v)[1]
+        for k, v in enumerate(totals)
+    )
+
+
+def concentrate_panels(lines, alias):
+    """Read a named product assay in its own mass basis. Preserve the printed subscripts."""
+    import unicodedata
+    from decimal import Decimal
+
+    compact = [" ".join(x.split()) for x in lines if x.strip()]
+    for i, title in enumerate(compact[:-17]):
+        if not re.fullmatch(r"(?i)table\s+\d+[.:]? rare earth oxide grade of (?:the )?[\w -]+ concentrate\.?", title):
+            continue
+        if not alias.search(title) or not re.fullmatch(r"(?i)oxide grade \(wt%\)", compact[i+1]):
+            continue
+        tail = re.fullmatch(r"(?i)TREO \(incl\. Y\) (\d+(?:\.\d+)?)", compact[i+17])
+        if not tail or not 0 < Decimal(tail[1]) <= 100:
+            continue
+        rows = {}
+        for raw in compact[i+2:i+17]:
+            m = re.fullmatch(r"([A-Za-z0-9]+) (\d+(?:\.\d+)?)", unicodedata.normalize("NFKC", raw))
+            if not m or m[1] in rows or not 0 < Decimal(m[2]) < 100:
+                break
+            rows[m[1]] = [m[2]]
+        if closed_panel(rows, [tail[1]]):
+            yield rows, tail[1], " ".join(compact[i:i+18]), title
+
+
 def product_panels(pid, lines, alias):
     """Keep the two printed percentages separate, check closure with printed rounding intervals."""
-    from au_ree_v3.comparability import TOTAL_REO_15
     from au_ree_v3.normalization import reported_interval
 
     for j, line in enumerate(lines):
@@ -233,11 +276,7 @@ def product_panels(pid, lines, alias):
                 continue
             if m := re.fullmatch(r"\s*TREO\s+(\d+(?:\.\d+)?)\s*", s):
                 total = m[1]
-                if set(rows) == set(TOTAL_REO_15) and all(
-                    sum(reported_interval(r[k])[1] for r in rows.values()) <= reported_interval(v)[2]
-                    and sum(reported_interval(r[k])[2] for r in rows.values()) >= reported_interval(v)[1]
-                    for k, v in enumerate([total, "100.000000"])
-                ):
+                if closed_panel(rows, [total, "100.000000"]):
                     yield rows, total, " ".join(" ".join(lines[max(0, j-4):lines.index(s, j+1)+1]).split())
                 break
             tokens = s.strip().split()
