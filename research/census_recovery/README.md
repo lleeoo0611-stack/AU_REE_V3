@@ -645,3 +645,47 @@ python -B -m research.census_recovery.estimate_links --workspace "$R360_WORKSPAC
 **取樣範圍**　從 64,790 頁文字層找出 539 個同頁出現資源、化學詞及分類數字的頁面。新分組以發行人隔離，排除固定題庫、48 案所屬發行人、跨版重刊及已用於關聯診斷的 SHA。用 PyMuPDF 1.26.6 取得分類詞與同列至少兩個數字的字框，列中心差至多 2 pt。上方 4 至 96 pt 內須只有一個中心相差不超過 10 pt 的單位。質量取首欄，品位須有同欄 TREO。按頁文字及字框去重，再以分類、原報字串及必要時整列數字順序匹配 Poppler 的唯一位置。開發組 94 處排除 25 處多解，留出組 72 處排除 4 處多解與 2 處無匹配。正解不供搜尋器讀取。此評測只量測能獨立對位的印刷數字和單位，未標註輸出不能當作負例。對多欄分母、材料或名下估算的研究資格仍由原有規則驗證。
 
 跨頁控制用另一個 PDF 文字引擎核對相鄰頁的印刷表號及延續詞，記錄兩頁行號。前版只有表格欄序與單位能繼承時才輸出延續，新版額外記錄有明文依據的結構關係。40 個正例涵蓋一般技術表格，16 個反例包含別張表的註釋。此處不以判對續表來證明任何跨頁數值或日期已可採納。
+
+<a id="unit-replay"></a>
+## 重播同頁數字與單位核對
+
+從儲存庫根目錄使用版本化的 [R363 收據](../../docs/research/round_summary_r363.json)。`R360_WORKSPACE` 指向原工作區。下列命令把 SHA 清單與正解分開，搜尋整份文件後才讀標註。需要 Poppler 與 PyMuPDF。
+
+```sh
+set -eu
+export PYTHONPATH="$PWD:$PWD/src:$PWD/research/census_recovery"
+export work="$(mktemp -d)" result=docs/research/round_summary_r363.json
+bench=research.census_recovery.document_benchmark
+python -B - <<'PY'
+import json, os, pathlib
+r = json.loads(pathlib.Path(os.environ['result']).read_bytes())
+for part in ('development','holdout','unseen','general','boundary'):
+    (pathlib.Path(os.environ['work'])/part).write_text(json.dumps(r['scan'][part]['sources']))
+PY
+for part in development holdout unseen general boundary
+do
+  python -B -m "$bench" --workspace "$R360_WORKSPACE" --sources "$work/$part" --out "$work/$part.json"
+  if [ "$part" = boundary ]; then
+    python -B -m "$bench" --score "$work/$part.json" --boundary-key tests/fixtures/table_continuations_v1.json --out "$work/$part.grade"
+  else
+    python -B -m "$bench" --score "$work/$part.json" --geometry-key "tests/fixtures/geometry_${part}_v1.json" --out "$work/$part.grade"
+  fi
+done
+python -B -m "$bench" --workspace "$R360_WORKSPACE" --audit-readings "$work/holdout.json" --out "$work/visual.json"
+python -B -m research.census_recovery.estimate_links --workspace "$R360_WORKSPACE" --cache-root "$R360_WORKSPACE/views" --snapshot docs/research/round_summary_r360.json --out "$work/search.gz"
+python -B - <<'PY'
+import json, os, hashlib, pathlib
+r = json.loads(pathlib.Path(os.environ['result']).read_bytes())
+w = pathlib.Path(os.environ['work'])
+for part in ('development','holdout','unseen','general','boundary'):
+    expected = r['scan'][part]['after']
+    assert json.loads((w/(part+'.grade')).read_bytes()) == expected['grade']
+    assert hashlib.sha256((w/(part+'.json')).read_bytes()).hexdigest() == expected['output_sha256']
+assert hashlib.sha256((w/'search.gz').read_bytes()).hexdigest() == r['evidence_sha256']
+assert hashlib.sha256((w/'visual.json').read_bytes()).hexdigest() == r['visual']['holdout-after']['sha256']
+PY
+```
+
+首次盲測使用 `58db44f`，基準為 `b252fed`。要比較舊輸出時保留本輪的 SHA 清單與標註檔，分別簽出對應讀取器，將位置結果送回本輪的評分器與第二讀取器。120 題請沿用前節補件與評分方式，改用 R363 收據。原報逐版核對可將 `evidence.target_review.inventory` 按 SHA 去重，將各文件的 `pages` 與 `physical_units` 依 `discover` 格式轉為 `pages` 與 `values`，供 `--audit-readings` 重讀。
+
+位置只表示看見一個印刷數字及量綱。內含倍率的表頭保留 `printed_header`，不得把百萬噸按噸採納。核對器另以 PDF 點座標、分類文字、整列數字序列與原字串的列內次序定位，遇到不同表頭、重複或對不上的位置會保留原因。相同數字與文件日期不授予專案、估算版本或科學用途。
