@@ -86,6 +86,13 @@ def run(args):
         before = fingerprint(src)
     with Store(dbfile) as store:
         save(args.out/"initial.json",diagnose(store.connection))
+        if args.train:
+            from au_ree_v3 import research_features
+            with store.transaction():
+                db = store.connection
+                set_id = research_features.rebuild_features(db)["set_id"]
+                research_features.fit_shadow(db,set_id)
+                research_features.evaluate(db,set_id,cas=args.cas)
     params = args.cas,args.manifest,args.code_commit
     start = monotonic()
     receipt = admit(dbfile,*params)
@@ -116,5 +123,6 @@ if __name__ == "__main__":
     for name in ("database","cas","manifest","out"):
         parser.add_argument("--"+name,type=Path,required=True)
     parser.add_argument("--code-commit",required=True)
+    parser.add_argument("--train",action="store_true")
     parser.add_argument("--repeat",action="store_true")
     run(parser.parse_args())

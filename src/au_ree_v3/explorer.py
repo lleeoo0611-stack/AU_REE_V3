@@ -21,8 +21,8 @@ MODE = "local-review-only"
 VERSION = "research-browser-v1"
 
 
-def rows(db, sql):
-    cursor = db.execute(sql)
+def rows(db, sql, params=()):
+    cursor = db.execute(sql, params)
     keys = tuple(c[0] for c in cursor.description)
     return [dict(zip(keys, row)) for row in cursor]
 
@@ -119,10 +119,15 @@ def snapshot(db, *, cutoff=None):
             for field in ("locator","literal","scope","material","anchor_id","category","statement_id"):
                 row.pop(field,None)
         data["admission"] = review
+    # Keep superseded shadow runs available to auditors in SQLite, not mixed
+    # with current predictions in a versioned snapshot.
+    from .research_features import REVIEW_VERSION
     data["predictions"] = rows(db, """
         SELECT f.project_id,p.fact_id,p.label,p.model_id,p.set_id,m.version
         FROM shadow_prediction p JOIN feature_model m ON m.id=p.model_id
-        JOIN fact f ON f.id=p.fact_id ORDER BY 1,2,4""")
+        JOIN fact f ON f.id=p.fact_id
+        WHERE m.version NOT LIKE 'raw-anchor-role-review-%' OR m.version LIKE ?
+        ORDER BY 1,2,4""", (REVIEW_VERSION+"/%",))
     return data
 
 
