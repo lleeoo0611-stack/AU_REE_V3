@@ -438,3 +438,27 @@ python -m research.census_recovery.column_review \
 - 逐頁核對 420 份版面封包與原圖、文字座標和原路由。在原表中切出連續的分類與欄名，保留原始列、格、字詞及表題位置。既有驗算器仍從原字詞取值。每個截斷品位是個別方案，缺含量欄時沒有獨立乘積驗證。全庫文字另行回讀，空文字頁不推定未揭露。此步沒有為其他頁新跑 TableFormer 或 OCR。
 - 重用專案別名及發行人登錄、原件版本、時間證據、原文回讀和既有選值程式。標題命中別案只產生查核路由，不能移轉原案的證據資格。短句的數量相等檢查採正式單位換算，只比較 Inferred 且兩值均指向同一聲明的已選欄位。禁止由命中、模型標籤或算術反推聲明。輸出含逐字引文，請勿提交原始輸出。
 - 離線評分以封存的允許清單欄名和回應雜湊重算。任何改版均應另立比較組。既有 `page_review.capture` 只接受明確核准的請求指紋。兩條 CLI 均不發送請求。單獨欄名與欄位出現位置採不同分母。本機訓練重用 SQLite 暫存索引和既有分類器，依 SHA、專案、登錄開發商、整組欄名分組，排除與留出組特徵完全相同的訓練樣本。四組樣本差距很大，缺少獨立外部標註。研究收據保存每折樣本、預測、權重指紋及回放套件版本。
+
+## 同版公告的多案關聯與歧義欄名
+
+沿用上節的環境、R359 原件清冊和 R359A 封存讀值。未加新選項的 `--bundle` 仍產生原始 R359A 格式。新原件在同一命令加 `--register` 即可讀表後登錄。既有讀值用下列命令，`$READINGS` 指向私有原始讀值，`$PRIVATE` 是本次空目錄。請勿把原件、回應或含原文的輸出提交到 Git。
+
+```bash
+export PYTHONPATH=.:src:research/census_recovery
+pin=040eaeaa62485ad3d0231978b9035c0ce43b114c079a19d2bb14ada56751c2d9
+review=(python -B -m research.census_recovery.statement_review --readings "$READINGS" --sha256 "$pin")
+# 離線產生有歧義的技術欄名清單及精確請求指紋
+"${review[@]}" --workspace "$R359/a" --out "$PRIVATE/local.gz"
+# 重播同一次付費回應，兩份工作區各自掛載原件及私有回應 CAS
+receipt=c55a8843c0ca31285dd0381fd8d67f36f0b9d250e48e66a58c8a7974da89c8e5
+for side in a b
+do
+  "${review[@]}" --workspace "$R359/$side" --responses "$RESPONSES/$side" \
+    --nano-receipt "$receipt" --out "$PRIVATE/linked-$side.gz" || exit 1
+done
+cmp "$PRIVATE/linked-a.gz" "$PRIVATE/linked-b.gz" && sha256sum "$PRIVATE/linked-a.gz"
+```
+
+- 封存盤點以原有 4,581 個物件為底，再帶入各版次的 1,917 份取得收據，以及對應 URL 的已取得回應所引用的資源與瀏覽器 DOM，去重後共 6,520 個。另需提供私有回應 CAS 內的請求對照和原始回應。缺物件時重播失敗。中途快取請指定獨立的 `--cache-root`。
+- `archive_projection` 在原生表格重建時自動把可定位的列送回原有讀取器。依同頁表題、最近唯一章節、礦床與母專案的同版明示關係定位。跨案須重驗發行人、收據及時間。新關聯只涵蓋指定位置，原登錄案別不變。敘述和版面位置保留在診斷層。原始路由記在 `reason`，新結果查 `registration`、`registration_issue` 和以讀值 ID 索引的 `registrations.checks`。
+- 預設不呼叫 API。新批次須先查閱本地的 `columns.labels`，再以 `--responses "$CAS" --approve-nano "$APPROVED_DIGEST"` 明確核准一次請求，輸出到新檔案。只接受本機允許的技術欄名及匿名代號，每批最多 64 種。以 `--nano-receipt` 指定已存的回應即可離線重播。每筆提示限同 SHA、頁面、表格及欄位位置。欄義提示在選值之後附加，不能據以產生觀測或變更專案歸屬。
