@@ -7,8 +7,9 @@ import json
 from .comparability import resource_context
 from .contracts import ContractViolation, Entity, ResearchRelease, canonical_json
 from .decision import LEAVE_OUT_VERSION, POINT_METHOD_VERSION
+from .decision_audit import decision_audit as decision_audit
 from .derivations import registered_formula
-from .fresh_decision import POLICY_V4, criterion_rows, comparison_panels, load_policy, policy_sha256
+from .fresh_decision import POLICY_V4, criterion_rows, criterion_utility, comparison_panels, load_policy, policy_sha256
 from .research_graph import anchor, edge, fact, insert, node
 from .research_inputs import (
     CENSUS_RESOURCE_RULE, archived_decision_inputs, checked_research_inputs, decision_witness,
@@ -176,6 +177,120 @@ def _current_inputs(store, release_id, policy):
     return inputs
 
 
+# The v4 weights and clipping rules do not themselves authorize a score.
+# These names come from the pinned evidence-resolution-v15-peer-scope definition.
+_MILESTONES = {"DATED_DFS_REAFFIRMED": "DFS", "ROUTE_SPECIFIC_SCOPING": "Scoping",
+               "DATED_PFS_COMPLETED": "PFS", "DATED_PFS_COMPLETION_NOT_CURRENT_OPERATING_STATUS": "PFS"}
+_TRANSPARENCY = {"DISCLOSED": 1, "EXPLICIT_UNKNOWN": 1, "INSUFFICIENT": 0}
+
+
+def _dated_milestone(item, data, definition):
+    from .development import reported_calendar_date, review_development_language
+
+    raw = item.raw
+    name = definition["meaning"].get(item.candidate.value)
+    token = data.get("event_date_token")
+    if (not name or name != _MILESTONES.get(data.get("evidence_basis"))
+            or raw.observation_role != "HISTORICAL_EVENT" or not raw.event_date
+            or not isinstance(token, str) or not token or token not in (item.anchor.quote or "")
+            or data.get("scope_label") != item.scope.name
+            or data.get("scope_anchor_id") == item.anchor.anchor_id
+            or data.get("scope_anchor_id") not in item.validation.evidence_anchor_ids):
+        return False
+    try:
+        return reported_calendar_date(token) == raw.event_date and any(
+            stage == name and state == "COMPLETED" for stage, state, _ in
+            review_development_language(item.anchor.quote))
+    except ValueError:
+        return False
+
+
+def _disclosure_review(item, data, definition):
+    # Each of the seven adjudications is required, including explicit, reviewed insufficiency.
+    reviews = data.get("reviewed_items")
+    if (data.get("definition_version") != definition["definition_version"] or not isinstance(reviews, dict)
+            or set(reviews) != {f"TD{i}" for i in range(1, 8)}):
+        return False
+    total = 0
+    for entry in reviews.values():
+        if (not isinstance(entry, dict) or entry.get("state") not in _TRANSPARENCY
+                or not entry.get("rationale") or not entry.get("scope")
+                or entry["scope"] != item.scope.scope_id
+                or entry.get("anchor") not in item.validation.evidence_anchor_ids):
+            return False
+        total += _TRANSPARENCY[entry["state"]]
+    with localcontext() as ctx:
+        ctx.prec = 34
+        return Decimal(item.candidate.value) == Decimal(total * 100) / 7
+
+
+def _distance_selection(code, item, data):
+    from .geography import INFRASTRUCTURE_LAYERS, SITE_ROLES
+
+    return (data.get("geometry_role") in SITE_ROLES and data.get("layer") == INFRASTRUCTURE_LAYERS[code]
+            and data.get("distance_crs") == "EPSG:3577" and data.get("complete_layer") is True
+            and data.get("measure") == "STRAIGHT_LINE_SPATIAL_PROXIMITY"
+            and data.get("site_anchor") != data.get("layer_anchor")
+            and all(data.get(k) in item.validation.evidence_anchor_ids for k in ("site_anchor", "layer_anchor"))
+            and item.raw.raw_unit == "km" and Decimal(item.raw.raw_value) == Decimal(item.candidate.value))
+
+
+def supplementary_eligible(code, item, policy):
+    """Pass through only already validated release inputs. Commercial scores are exploratory."""
+    definition = policy["criteria"][code]
+    validation, raw = item.validation, item.raw
+    if (code == "C1" or raw.status not in {"REPORTED", "DERIVED"}
+            or raw.variable != definition["variable"] or item.candidate.unit != definition["unit"]
+            or item.temporal_trace.get("status") != "ELIGIBLE" or not validation.comparable
+            or validation.outcome != "VALIDATED" or validation.temporal_decision_id != item.temporal_trace.get("decision_id")
+            or raw.anchor_id != item.anchor.anchor_id or raw.source_sha != item.source.sha256
+            or item.raw.scope_id != item.scope.scope_id or raw.source_key != item.source.source_key
+            or validation.candidate_id != item.candidate.candidate_id or item.accepted.validation_id != validation.validation_id
+            or item.candidate.observation_id != raw.observation_id or item.accepted.reason == CENSUS_RESOURCE_RULE
+            or item.anchor.anchor_id not in validation.evidence_anchor_ids
+            or raw.project_id != item.scope.project_id or item.anchor.source_sha != item.source.sha256
+            or raw.observation_role != ("HISTORICAL_EVENT" if code == "D1" else "HISTORICAL_MEASUREMENT")):
+        return False
+    data = json.loads(raw.original_payload)
+    try:
+        value = Decimal(item.candidate.value)
+        if not value.is_finite() or value < 0:
+            return False
+        if code == "T1":
+            return _disclosure_review(item, data, definition)
+        if code == "D1":
+            return _dated_milestone(item, data, definition)
+        return code in {"I1", "I2", "I3", "I4"} and _distance_selection(code, item, data)
+    except (ArithmeticError, ValueError, TypeError):
+        return False
+
+
+def _apply_supplementary(rows, inputs, policy):
+    by_quantity = defaultdict(list)
+    for item in inputs:
+        by_quantity[item.raw.project_id, item.raw.variable].append(item)
+    for project, criteria in rows.items():
+        for code, definition in policy["criteria"].items():
+            if code in {"R1", "S1"}:
+                continue
+            cell = criteria[code]
+            items = by_quantity[project, definition["variable"]]
+            if not items:
+                cell["reason"] = "NO_APPROVED_SELECTION"
+            elif len(items) != 1 or not supplementary_eligible(code, items[0], policy):
+                cell["reason"] = "PURPOSE_DIMENSIONS_INCOMPATIBLE"
+            else:
+                item, = items
+                value = item.candidate.value
+                cell.update(state="COMPARABLE", reason="RELEASE_BOUND_COMPARABLE_SELECTION",
+                            accepted_value=value, utility=criterion_utility(Decimal(value), definition),
+                            source_token=item.raw.raw_value, unit=definition["unit"], lineage=[item.lineage()],
+                            scientific_context={"scope_id": item.scope.scope_id, "source_sha256": item.source.sha256,
+                                                "validation_rules": item.validation.rules_sha,
+                                                "event_date": item.raw.event_date,
+                                                "variable": item.raw.variable})
+
+
 def rebuild_decisions(db, *, store=None, release_id=None):
     """Produce the matrix and sensitivities in the caller's transaction, from SQLite only."""
     if not db.in_transaction:
@@ -197,6 +312,7 @@ def rebuild_decisions(db, *, store=None, release_id=None):
         inputs = [x for x in frozen if x.accepted.reason != CENSUS_RESOURCE_RULE]
     projects = [p for p, in db.execute("SELECT id FROM graph_node WHERE kind='Project' ORDER BY id")]
     criteria = criterion_rows(projects, inputs, policy, None)
+    _apply_supplementary(criteria, inputs, policy)
     inventory = _verify_snapshot(db, frozen, criteria) if frozen else 0
     panels, results = comparison_panels(criteria, policy)
     fingerprint = policy_sha256(POLICY_V4)

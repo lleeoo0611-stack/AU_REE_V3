@@ -77,3 +77,38 @@ class ResearchBrowserTests(TestCase):
             with self.assertRaises(ValueError):
                 explorer.build_site(store.connection, out, frontend=self.root)
             self.assertFalse(out.exists())
+
+    def test_coverage_worksheet_keeps_members_independent_of_cell_limits(self):
+        from io import BytesIO
+        members = [str(i).zfill(64) for i in range(600)]
+        metric = dict(code="observation", denominator=610, numerator=600, members=members)
+        table = dict(metrics=[metric], indicators=[], tasks={}, projects=[], paths=[])
+        with ZipFile(BytesIO(explorer.workbook([], coverage=table))) as book:
+            self.assertIn(b"Members", book.read("xl/workbook.xml"))
+            cells = book.read("xl/worksheets/sheet2.xml")
+            self.assertIn(b"610", cells)
+            self.assertNotIn(members[-1].encode(), cells)
+            self.assertIn(members[-1].encode(), book.read("xl/worksheets/sheet4.xml"))
+
+    def test_physical_routes_and_group_denominators_agree_with_cli(self):
+        from au_ree_v3 import research_coverage, research_runtime
+        with Store(self.path) as store:
+            db = store.connection
+            with store.transaction():
+                node(db, "Q", "Project", "Second")
+                for quantity, value in (("deposit_type","laterite"), ("geological_setting","regolith"),
+                                        ("occurrence","ion exchange"), ("mre_status","reported")):
+                    fact(db, "P", quantity, value, anchor_id=self.pin)
+                for mass in ("100", "110"):
+                    fact(db, "P", "ore_mt", mass, unit="Mt", anchor_id=self.pin)
+            research_runtime.rebuild(store)
+            data = explorer.snapshot(db)
+            report = data["coverage"]
+            dimensions = {r["dimension"] for r in report["groups"]}
+            self.assertTrue({"occurrence","geology","deposit type","estimate maturity"} <= dimensions)
+            for dim, label in [("deposit type","laterite"), ("deposit type","UNKNOWN")]:
+                expected = research_coverage.report(db, dimension=dim, label=label)["indicators"]
+                shown = [r for r in report["groups"] if r["dimension"] == dim and r["label"] == label]
+                self.assertEqual([dict(dimension=dim,label=label,**r) for r in expected], shown)
+                self.assertTrue(all(r["numerator"] <= r["denominator"] == 1 for r in shown))
+            self.assertEqual(report["metrics"], research_coverage.report(db)["metrics"])

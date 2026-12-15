@@ -170,7 +170,12 @@ def _panel(db, f):
     """Keep scoped native caption mentions separate even when reports repeat their titles."""
     if not f["sha256"] or not f["caption"] or not f["anchor_id"]:
         return None
-    spans = json.loads(f["caption"])
+    return caption_statement(db,f["project_id"],f["sha256"],json.loads(f["caption"]))
+
+
+def caption_statement(db, project, source, spans):
+    """Bind only an explicit resource caption to its own document version."""
+
     if not isinstance(spans, list) or not spans:
         return None
     if not all(isinstance(s, dict) and s.get("text") and s.get("physical_page") and s.get("locator") for s in spans):
@@ -178,10 +183,10 @@ def _panel(db, f):
     title = " ".join(span["text"] for span in spans)
     if not re.search(r"\bmineral resources?\b", title, re.I) or re.search(r"\b(reserves?|targets?)\b", title, re.I):
         return None
-    statement = node(db, key("caption", f["project_id"], f["sha256"], spans), "ResourceStatement", title)
+    statement = node(db, key("caption", project, source, spans), "ResourceStatement", title)
     for s in spans:
-        aid = anchor(db, f["sha256"], s["physical_page"], s["locator"], s["text"])
-        edge(db, statement, "REPORTED_IN", f["sha256"], anchor_id=aid, rule="scoped-table-title")
+        aid = anchor(db, source, s["physical_page"], s["locator"], s["text"])
+        edge(db, statement, "REPORTED_IN", source, anchor_id=aid, rule="scoped-table-title")
     return statement
 
 
@@ -257,4 +262,67 @@ def index_facts(db):
                 edge(db, pid, "HAS_DEPOSIT", entity, **proof)
             elif kind == "Mineral":
                 edge(db, pid, "HAS_MINERAL", entity, **proof)
+    index_names(db)
+    _territory_links(db)
     return db.total_changes - before
+
+
+def index_names(db):
+    """Extract explicit dated names from attributed documents. A mention conveys no ownership."""
+    rows = db.execute("""
+        SELECT DISTINCT f.project_id,a.metadata->>'$.historical_scope_alias'
+        FROM fact f JOIN evidence_anchor a ON a.id=f.anchor_id
+        WHERE f.subject_id=f.project_id AND f.status NOT IN ('model','experimental','conflict')
+          AND json_type(a.metadata,'$.historical_scope_alias')='object' ORDER BY 1,2""")
+    for pid, raw in rows:
+        proof = json.loads(raw)
+        digest = proof.get("sha256")
+        match = re.fullmatch(r"([\w .&'-]+?)\s*\((?:formerly|previously)\s+([\w .&'-]+)\)\s+"
+                             r"(deposit|mine)", proof.get("quote") or "", re.I)
+        if not (match and digest and proof.get("page") and proof.get("locator") and proof.get("published_at")):
+            continue
+        if not db.execute("SELECT 1 FROM document_version WHERE sha256=? AND integrity='EXACT_SHA'", (digest,)).fetchone():
+            continue
+        current, prior, kind = match.groups()
+        ident = node(db, key("mention", pid, kind.title(), current), kind.title(), current)
+        aid = anchor(db, digest, proof["page"], proof["locator"], proof["quote"])
+        edge(db, ident, "REPORTED_IN", digest, anchor_id=aid, rule="explicit former name",
+             metadata={"project_id": pid, "published_at": proof["published_at"]})
+        insert(db, "node_alias", node_id=ident, alias=prior, source_sha=digest)
+        if kind.lower() == "deposit":
+            edge(db, pid, "HAS_DEPOSIT", ident, anchor_id=aid, rule="explicit former name")
+    for pid, name, aid, sha, quote in db.execute("""
+            SELECT DISTINCT e.project_id,n.name,e.anchor_id,e.sha256,e.quote
+            FROM observation_evidence e JOIN graph_node n ON n.id=e.project_id
+            WHERE e.project_id=e.subject_id AND e.page IS NOT NULL AND e.locator IS NOT NULL
+              AND e.status NOT IN ('model','experimental','conflict') AND e.integrity='EXACT_SHA'
+              AND (e.quote LIKE '%(formerly %' OR e.quote LIKE '%(previously %') ORDER BY 1,2,3"""):
+        match = re.match(r"([\w .&'-]+? Project)\s*\((?:formerly|previously)\s+[‘\"]?([\w .&-]+)[’\"]?\)", quote, re.I)
+        if not match:
+            continue
+        current, former = match.groups()
+        if len(former) < 4 or not re.fullmatch(re.escape(former) + r"(?: (?:rare earths?|REE))? Project", name, re.I):
+            continue
+        insert(db, "node_alias", node_id=pid, alias=current, source_sha=sha)
+        edge(db, pid, "REPORTED_IN", sha, anchor_id=aid, rule="explicit project rename",
+             metadata={"former": former, "as_reported": current})
+
+
+def _territory_links(db):
+    """Resource titles and company transitions are evidence routes, not current ownership."""
+    for pid, aid, title, quote, day, sha in db.execute("""
+            SELECT f.project_id,f.anchor_id,f.value,f.quote,f.published_at,f.sha256
+            FROM observation_evidence f
+            WHERE f.quantity='tenements' AND f.subject_id=f.project_id AND f.integrity='EXACT_SHA'
+                AND f.status NOT IN ('conflict','model','experimental') AND f.page IS NOT NULL
+                AND f.quote IS NOT NULL ORDER BY f.id"""):
+        if not re.fullmatch(r"[A-Z]{1,3}\s?\d{1,3}/\d{1,8}", title):
+            continue
+        token = re.sub(r"\s", "", title)
+        if not re.search(r"(?<!\w)" + re.escape(token).replace("/", r"\s*/\s*") + r"(?!\w)",
+                         re.sub(r"([A-Z])\s+(?=\d)", r"\1", quote)):
+            continue
+        ident = node(db, key("mention", pid, "Tenement", title), "Tenement", title)
+        event = bool(re.search(r"\bacquired\b", quote, re.I))
+        edge(db, ident, "PART_OF", pid, rule="reported project title", anchor_id=aid,
+             metadata={"published": day, "sha256": sha, "mentions_acquisition": event})

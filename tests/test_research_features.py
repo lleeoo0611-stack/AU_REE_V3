@@ -90,3 +90,32 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(result, rebuild_features(self.db))
         self.assertEqual(list(self.db.execute("PRAGMA foreign_key_check")), [])
         self.assertIn("scikit-learn", json.loads(self.db.execute("SELECT libraries FROM feature_model").fetchone()[0]))
+
+    def test_shadow_review_is_missing_label_safe(self):
+        from au_ree_v3.research_features import evaluate, review_metrics
+        self.project("new", "Unknown company", "fresh")
+        self.project("other", "Other company", "other")
+        report = evaluate(self.db)
+        self.assertEqual(report["trusted"], 0)
+        self.assertEqual(report["tasks"]["role"]["status"], "BLOCKED")
+        self.assertIsNone(review_metrics([])["coverage"])
+        scores = review_metrics([("ore","ore"), ("grade", None), ("grade","ore")])
+        self.assertEqual(scores["abstain"], 1)
+        self.assertEqual(scores["false_positive"], 1)
+        self.assertEqual(scores["precision"], .5)
+        self.assertAlmostEqual(scores["recall"], 1/3, places=5)
+        self.assertEqual(scores["f1"], .4)
+
+    def test_shared_statement_ties_document_editions(self):
+        self.project("a", "Alpha", "first")
+        self.project("b", "Beta", "revision")
+        self.project("c", "Gamma", "independent")
+        node(self.db,"same-statement","ResourceStatement")
+        self.db.execute("UPDATE fact SET statement_id='same-statement' WHERE project_id IN ('a','b')")
+        result = rebuild_features(self.db)
+        groups = dict(self.db.execute("SELECT project_id,split FROM feature_row JOIN fact ON id=fact_id"))
+        self.assertEqual(groups["a"], groups["b"])
+        self.assertNotEqual(groups["a"], groups["c"])
+        self.db.execute("UPDATE feature_row SET split=? WHERE fact_id IN "
+                        "(SELECT id FROM fact WHERE project_id='a')", (groups["c"],))
+        self.assertIn(("statement", "same-statement"), overlap(self.db, result["set_id"]))

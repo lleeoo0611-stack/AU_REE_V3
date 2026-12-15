@@ -8,6 +8,7 @@ from decimal import Decimal, localcontext
 import json
 
 from .derivation_math import decimal_text
+from .resource_witness import PageReader, recover
 from .normalization import MAGNET_OXIDES as MAGNET, exact_unit_exponent, reported_interval
 
 MEMBERS = {"hree_dytb": MAGNET[2:], "ndpr": MAGNET[:2], "magnet_reo": MAGNET}
@@ -108,7 +109,7 @@ def recompute(db, pid, statement, role, meta):
     return decimal_text(value), unit
 
 
-def replay(db):
+def replay(db, cas=None):
     # Separate reads: only after restoring operands, reveal the answers for comparison.
     sql = SAMPLE + """SELECT f.id,f.project_id,f.quantity
            FROM sample f JOIN evidence_anchor a ON a.id=f.anchor_id
@@ -120,9 +121,12 @@ def replay(db):
     rows = []
     targets = db.execute(sql).fetchall()
     siblings = sibling_facts(db, {t[0] for t in targets})
-    predictions = {fid: blind_prediction(siblings[pid], role) for fid, pid, role in targets}
+    pages = PageReader(cas) if cas else None
+    baseline = {fid: blind_prediction(siblings[pid], role) for fid, pid, role in targets}
+    predictions = {fid: resolve(siblings[pid], role, baseline[fid], pages)
+                   for fid, pid, role in targets}
     for fid, pid, role in targets:
-        statement, evidence = db.execute("""SELECT f.statement_id,a.metadata FROM fact f
+        statement, evidence, page, basis = db.execute("""SELECT f.statement_id,a.metadata,a.page,f.basis FROM fact f
                                          JOIN evidence_anchor a ON a.id=f.anchor_id WHERE f.id=?""", (fid,)).fetchone()
         case = dict(project_id=pid, column_id=role, fact_id=fid, statement_id=statement)
         try:
@@ -134,7 +138,10 @@ def replay(db):
             case["reason"] = str(exc)
         expected, original_unit, sha = db.execute("SELECT value,unit,sha256 FROM observation_evidence WHERE id=?",
                                                   (fid,)).fetchone()
-        case["blind"] = compare_prediction(predictions[fid], role, expected, original_unit, statement, sha)
+        chemistry = json.loads(evidence).get("native_chemical_label") or basis
+        for label, output in (("baseline", baseline), ("blind", predictions)):
+            attempt = compare_prediction(output[fid], role, expected, original_unit, statement, sha)
+            case[label] = dict(attempt, criteria=criteria(attempt, pid, statement, page, sha, chemistry, original_unit))
         if value is None:
             rows.append(dict(**case, result="abstained"))
             continue
@@ -144,13 +151,15 @@ def replay(db):
                          result=result))
     return dict(n=len(rows), scores=dict(Counter(r["result"] for r in rows)), rows=rows,
                 blind_scores=dict(Counter(r.get("blind", {}).get("result", "abstained") for r in rows)),
-                method="masked SQL arithmetic with linked operand witnesses, not independent document rediscovery")
+                controls={label: metrics(rows, label) for label in ("baseline", "blind")},
+                consulted=sorted(pages.opened) if pages else [],
+                method="SQL sibling reconstruction and optional source reread anchored by visible facts")
 
 
 def sibling_facts(db, hidden):
     """Mask all target observations *and* their anchors in one pass."""
     sql = SAMPLE + """SELECT f.project_id,f.statement_id,a.sha256,f.quantity,f.id,f.value,f.unit,
-                    f.material,f.category,f.basis,a.quote,a.metadata
+                    f.material,f.category,f.basis,a.quote,a.metadata,a.page
              FROM sample f JOIN evidence_anchor a ON a.id=f.anchor_id
              WHERE f.id NOT IN (SELECT value FROM json_each(?))
                AND f.status IN ('formal','verified','candidate')
@@ -235,7 +244,9 @@ def blind_prediction(groups, role):
         except (KeyError, TypeError, ValueError):
             continue
         candidates.append(dict(computed=value, unit=unit, statement_id=statement, sha256=sha,
-                               inputs=[r["id"] for r in inputs]))
+                               inputs=[r["id"] for r in inputs], project_id=inputs[0]["project_id"],
+                               pages=sorted({r["page"] for r in inputs if r.get("page")}),
+                               basis=chemical_set(role, inputs)))
     if not candidates:
         return dict(result="abstained", reason="no compatible sibling observations")
     if role == "elements_reported":
@@ -263,4 +274,88 @@ def compare_prediction(predicted, role, expected, unit, statement, sha):
         status = "different statement or document"
     else:
         status = "matched"
-    return dict(predicted, result=status)
+    return dict(predicted, result=status, value_correct=match)
+
+
+def chemical_set(role, inputs):
+    if role == "elements_reported":
+        return None
+    if role in MEMBERS:
+        return "+".join(MEMBERS[role])
+    return inputs[1]["metadata"].get("native_chemical_label") or inputs[1]["basis"]
+
+
+def recovered_quantity(proof, role):
+    rows = proof["operands"]
+    if role in MEMBERS:
+        unit = "% of TREO" if proof["method"] == "basket TREO fraction" else "ppm"
+        values = [{"species": name, "value": rows[name], "unit": unit} for name in MEMBERS[role]]
+        return oxide_sum(role, values, unit)
+    if proof["method"] == "subtotal contained tonnes":
+        return sum(transform(n, unit, "kt") for n, unit in rows), "kt"
+    return sum(row_product(*inputs) for inputs in rows), "kt"
+
+
+def resolve(groups, role, previous, pages):
+    """Choose only a single, locally reproducible anchor before unmasking.
+
+    A sibling from another edition cannot override a scoped source. Reattach a
+    previously unscoped result only if its quantity agrees with that source.
+    """
+    if pages is None or role == "elements_reported":
+        return previous
+    answered = "computed" in previous
+    if answered and "mre_scope" in groups[previous["statement_id"],previous["sha256"]]:
+        return previous
+    proposals = []
+    for (statement,sha), group in groups.items():
+        if answered and not ("mre_scope" in group and "magnet_reo" in group):
+            continue
+        for row, read in recover(group, role, pages):
+            try:
+                with localcontext() as precision:
+                    precision.prec = 60
+                    proof = read()
+                    value, unit = recovered_quantity(proof, role)
+            except (KeyError, IndexError, TypeError, ValueError, FileNotFoundError):
+                continue
+            if answered and (previous["unit"] != unit or Decimal(previous["computed"]) != value):
+                return dict(result="abstained", reason="conflicting anchored estimates")
+            proposals.append(dict(computed=decimal_text(value), unit=unit,
+                                  statement_id=statement, sha256=sha, pages=[proof["page"]],
+                                  basis=proof["basis"] or "+".join(MEMBERS[role]),
+                                  inputs=[row["id"]], source_panel=proof, project_id=row["project_id"]))
+    if len(proposals) > 1:
+        return dict(result="abstained", reason="ambiguous source panels")
+    return proposals[0] if proposals else previous
+
+
+def constituents(chemical):
+    return sorted((chemical or "").replace(" ", "").split("+"))
+
+
+def criteria(attempt, project, statement, page, sha, basis, unit):
+    """The original SHA/statement score remains comparable to the frozen run.
+
+    The stronger complete score also requires the correct physical page and
+    chemical set. The element count has no numerator chemistry to compare.
+    """
+    answered = "computed" in attempt
+    score = dict(value=attempt.get("value_correct", False), unit=answered and attempt["unit"] == unit,
+                 project=answered and attempt["project_id"] == project,
+                 estimate=answered and attempt["statement_id"] == statement,
+                 evidence=answered and attempt["sha256"] == sha and page in attempt["pages"])
+    if basis:
+        score["chemistry"] = answered and constituents(attempt["basis"]) == constituents(basis)
+    return dict(score, complete=all(score.values()))
+
+
+def metrics(rows, label):
+    scores = [r[label]["criteria"] for r in rows]
+    abstained = sum(r[label]["result"]=="abstained" for r in rows)
+    metrics_by_field = {field: [sum(s.get(field, False) for s in scores),sum(field in s for s in scores)]
+                        for field in sorted({k for s in scores for k in s})}
+    answers = len(rows) - abstained
+    errors = answers - sum(s["complete"] for s in scores)
+    return dict(metrics_by_field, wrong_of_answered=[errors,answers],
+                abstained=[abstained,len(rows)], wrong_of_all=[errors,len(rows)])

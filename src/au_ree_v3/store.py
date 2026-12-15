@@ -29,7 +29,7 @@ from .contracts import (
     canonical_json,
 )
 from .contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalDecision, evaluate_temporal
-from .research_schema import SCHEMA as RESEARCH_SCHEMA
+from .research_schema import MEASUREMENT_SCHEMA, SCHEMA as RESEARCH_SCHEMA
 from .derived_value_admission import validate_scientific_derivation
 from .resource_adjudication import publication_bound_origin
 from .resource_policy import (
@@ -41,7 +41,7 @@ from .resource_policy import (
 from .semantics import SemanticAssessment, SemanticStatus, assess_semantic_use
 
 APPLICATION_ID = 0x41555233
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 def _resource_date_upper_bound(raw, source):
@@ -201,6 +201,7 @@ _MIGRATIONS = {
         """CREATE INDEX temporal_decision_by_raw_and_id ON temporal_decisions(raw_record_id, decision_id)""",
     ),
     4: RESEARCH_SCHEMA,
+    5: MEASUREMENT_SCHEMA,
 }
 
 # Each entry lists the table, stable key and relational fields in its JSON payload.
@@ -277,7 +278,7 @@ class Store:
                 raise ContractViolation(f"unsupported SQLite schema version {version}")
             for target in range(version + 1, SCHEMA_VERSION + 1):
                 for statement in _MIGRATIONS[target]:
-                    if target == 4:
+                    if target >= 4:
                         # A restored earlier user_version can contain newer objects.
                         # Only accept an exact definition, never shadow a partial migration.
                         name = statement.replace("UNIQUE INDEX", "INDEX").split()[2].split("(")[0]

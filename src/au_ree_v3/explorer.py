@@ -5,6 +5,7 @@ old display programs or deployment pointers enter the bundle. It is never an
 authorized public release. Build inside a read transaction for a consistent view.
 """
 
+from collections import defaultdict
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -26,8 +27,22 @@ def rows(db, sql):
     return [dict(zip(keys, row)) for row in cursor]
 
 
+def _group_rates(coverage, groups):
+    from .research_coverage import indicator_metrics
+    lookup = defaultdict(set)
+    for row in groups:
+        lookup[row["dimension"], row["label"]].add(row["project_id"])
+    for (dimension, label), ids in sorted(lookup.items()):
+        projects = [p for p in coverage["projects"] if p["project_id"] in ids]
+        for metric in indicator_metrics(projects, ids):
+            yield dict(dimension=dimension, label=label, **metric)
+
+
 def snapshot(db, *, cutoff=None):
     """Export typed, sortable fields. Only anchors and fingerprints identify originals."""
+    from .research_coverage import report
+    from .research_graph import key
+    upgraded = db.execute("SELECT 1 FROM sqlite_master WHERE name='fact_semantic'").fetchone()
     data = dict(schema=VERSION, mode=MODE, cutoff=cutoff)
     data["projects"] = rows(db, "SELECT id,name FROM graph_node WHERE kind='Project' ORDER BY name,id")
     data["facts"] = rows(db, """
@@ -77,6 +92,26 @@ def snapshot(db, *, cutoff=None):
         SELECT panel,scenario,change_type,removed,project_id,
                json_extract(metadata,'$.rank') AS rank,json_extract(metadata,'$.rank_change') AS rank_change
         FROM sensitivity_result ORDER BY 1,2,3,4,5""")
+    if upgraded:
+        semantics = rows(db, """SELECT fact_id,kind,value AS standard_value,unit AS standard_unit,
+            complete,reason AS semantic_reason,denominator,numerator,scenario,approximate,rule,
+            factor,low,high,qualifier FROM fact_semantic""")
+        by_fact = {row.pop("fact_id"): row for row in semantics}
+        for f in data["facts"]:
+            f.update(by_fact.get(f["id"], {}))
+        coverage = data["coverage"] = report(db)
+        data["cutoff"] = cutoff or coverage["as_of"]
+        coverage["groups"] = list(_group_rates(coverage, data["groups"]))
+        coverage["paths"] = [
+            dict(member=key(context, formula), project_id=pid, formula=formula, outputs=json.loads(outputs))
+            for pid,context,formula,outputs in db.execute("""SELECT project_id,context_id,formula_id,outputs
+                FROM flow_applicability WHERE eligible>0 ORDER BY 1,2,3""")]
+    else:
+        data["coverage"] = None
+    data["predictions"] = rows(db, """
+        SELECT f.project_id,p.fact_id,p.label,p.model_id,p.set_id,m.version
+        FROM shadow_prediction p JOIN feature_model m ON m.id=p.model_id
+        JOIN fact f ON f.id=p.fact_id ORDER BY 1,2,4""")
     return data
 
 
@@ -84,49 +119,70 @@ def encoded(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
-def workbook(facts):
-    """An OOXML sheet of raw observations. Inline text retains precision and prevents formula execution."""
-    if len(facts) >= 1048576:
-        raise ValueError("Too many rows for a single Excel worksheet")
+def workbook(facts, *, coverage=None, matrix=(), predictions=()):
+    """Use inline text for all worksheets, including the same denominators used by the CLI."""
+    sheets = {"Observations": facts}
+    if coverage:
+        def summary(name):
+            return [{k:v for k,v in m.items() if k!="members"} for m in coverage.get(name, [])]
+        members = [dict(metric=r["code"], member=member)
+                   for r in coverage["metrics"] + coverage["indicators"] for member in r["members"]]
+        sheets.update(Coverage=summary("metrics"), Indicators=summary("indicators"),
+                      Members=members, Paths=coverage["paths"], GroupCoverage=summary("groups"),
+                      Projects=coverage["projects"], Tasks=[dict(reason=k, count=v)
+                                                          for k, v in sorted(coverage["tasks"].items())])
+    sheets.update(Eligibility=matrix, Shadow=predictions)
     xml = 'http://schemas.openxmlformats.org/'
     mime = 'application/vnd.openxmlformats-officedocument.'
     book = xml + "spreadsheetml/2006/main"
     link = xml + "officeDocument/2006/relationships"
     result = BytesIO()
-
     def put(name, content):
         archive.writestr(ZipInfo(name), content, compress_type=ZIP_DEFLATED)
 
-    def relationship(target, kind):
-        return (f'<Relationships xmlns="{xml}package/2006/relationships">'
-                f'<Relationship Id="rId1" Type="{link}/{kind}" Target="{target}"/></Relationships>')
+    def relationships(targets, kind):
+        entries = (f'<Relationship Id="rId{i}" Type="{link}/{kind}" Target="{target}"/>'
+                   for i, target in enumerate(targets, 1))
+        return f'<Relationships xmlns="{xml}package/2006/relationships">' + ''.join(entries) + '</Relationships>'
 
     with ZipFile(result, "w") as archive:
+        targets = [f"worksheets/sheet{i}.xml" for i in range(1, len(sheets)+1)]
+        overrides = ''.join(f'<Override PartName="/xl/{t}" ContentType="{mime}spreadsheetml.worksheet+xml"/>'
+                            for t in targets)
         put("[Content_Types].xml", f'<Types xmlns="{xml}package/2006/content-types">'
             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             f'<Override PartName="/xl/workbook.xml" ContentType="{mime}spreadsheetml.sheet.main+xml"/>'
-            f'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="{mime}spreadsheetml.worksheet+xml"/></Types>')
-        put("_rels/.rels", relationship("xl/workbook.xml", "officeDocument"))
-        put("xl/_rels/workbook.xml.rels", relationship("worksheets/sheet1.xml", "worksheet"))
-        put("xl/workbook.xml", f'<workbook xmlns="{book}" xmlns:r="{link}"><sheets>'
-            '<sheet name="Observations" sheetId="1" r:id="rId1"/></sheets></workbook>')
-        columns = tuple(facts[0]) if facts else ("project_id", "quantity", "value", "unit")
-        info = ZipInfo("xl/worksheets/sheet1.xml")
-        info.compress_type = ZIP_DEFLATED
-        with archive.open(info, "w") as stream:
-            stream.write(f'<worksheet xmlns="{book}"><sheetData>'.encode())
-            for index in range(len(facts) + 1):
-                values = (facts[index-1][k] for k in columns) if index else columns
-                cells = []
-                for value in values:
-                    text = "" if value is None else str(value)
-                    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
-                    if len(text) > 32767:
-                        raise ValueError("Observation exceeds the Excel cell length limit")
-                    cells.append(f'<c t="inlineStr"><is><t xml:space="preserve">{escape(text)}</t></is></c>')
-                stream.write(f'<row>{"".join(cells)}</row>'.encode())
-            stream.write(b'</sheetData></worksheet>')
+            f'{overrides}</Types>')
+        put("_rels/.rels", relationships(["xl/workbook.xml"], "officeDocument"))
+        put("xl/_rels/workbook.xml.rels", relationships(targets, "worksheet"))
+        names = ''.join(f'<sheet name="{name}" sheetId="{i}" r:id="rId{i}"/>' for i, name in enumerate(sheets, 1))
+        put("xl/workbook.xml", f'<workbook xmlns="{book}" xmlns:r="{link}"><sheets>{names}</sheets></workbook>')
+        for target, records in zip(targets, sheets.values(), strict=True):
+            _sheet(archive, target, book, records)
     return result.getvalue()
+
+
+def _sheet(archive, target, book, records):
+    if len(records) >= 1048576:
+        raise ValueError("Too many rows for a single Excel worksheet")
+    columns = tuple(dict.fromkeys(k for row in records for k in row))
+    info = ZipInfo("xl/" + target)
+    info.compress_type = ZIP_DEFLATED
+    with archive.open(info, "w") as stream:
+        stream.write(f'<worksheet xmlns="{book}"><sheetData>'.encode())
+        for index in range(len(records) + 1):
+            values = (records[index-1].get(k) for k in columns) if index else columns
+            cells = []
+            for value in values:
+                if isinstance(value, (list, dict)):
+                    value = encoded(value).decode()
+                text = "" if value is None else str(value)
+                text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
+                if len(text) > 32767:
+                    raise ValueError("Observation exceeds the Excel cell length limit")
+                cells.append(f'<c t="inlineStr"><is><t xml:space="preserve">{escape(text)}</t></is></c>')
+            stream.write(f'<row>{"".join(cells)}</row>'.encode())
+        stream.write(b'</sheetData></worksheet>')
 
 
 def build_site(db, out, *, frontend=Path("web"), cutoff=None):
@@ -141,7 +197,7 @@ def build_site(db, out, *, frontend=Path("web"), cutoff=None):
         db.execute("RELEASE browser_read")
     payload = encoded(data)
     key = sha256(payload).hexdigest()
-    excel = workbook(data["facts"])
+    excel = workbook(data["facts"], coverage=data["coverage"], matrix=data["matrix"], predictions=data["predictions"])
     pointer = dict(schema=VERSION, mode=MODE, snapshot_sha256=key, workbook_sha256=sha256(excel).hexdigest())
     files = {f"data/{key}/research.json": payload, f"data/{key}/observations.xlsx": excel,
              "data/snapshot.json": encoded(pointer)}

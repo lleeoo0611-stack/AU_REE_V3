@@ -101,11 +101,12 @@ def independent(args):
                 raise InterruptedError()
         except InterruptedError:
             require(before == runtime.fingerprint(store.connection), "rollback")
-        result = runtime.rebuild(store, cas=args.cas)
-        scores = material_flow.masked_replay(store.connection)
+        result = runtime.rebuild(store, cas=args.cas, reference=args.reference, reference_sha256=args.reference_sha256)
+        scores = material_flow.masked_replay(store.connection, cas=args.cas)
         if args.train:
             with store.transaction():
                 result["training"] = research_features.fit_shadow(store.connection, result["features"]["set_id"])
+                result["comparison_ml"] = research_features.evaluate(store.connection, result["features"]["set_id"], cas=args.cas)
         first = runtime.fingerprint(store.connection)
     with Store(path) as store:
         db = store.connection
@@ -145,7 +146,9 @@ def cold(args):
             require(first[k]==second[k], "duplicate import "+k)
     (args.out/"transfer.json").write_text(json.dumps(dict(first,elapsed=seconds,repeat=args.repeat),sort_keys=True))
     subprocess.run([sys.executable,"-B",__file__,"--independent","--out",str(args.out),"--cas",str(args.sources/"cas")]
-                   + (["--train"] if args.train else []), check=True)
+                   + (["--train"] if args.train else [])
+                   + (["--reference",str(args.reference),"--reference-sha256",args.reference_sha256]
+                      if args.reference else []), check=True)
     print(json.loads((args.out/"native.json").read_bytes())["fingerprint"]["sha256"])
 
 
@@ -153,6 +156,8 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--independent", action="store_true")
     parser.add_argument("--train",action="store_true")
+    parser.add_argument("--reference",type=Path)
+    parser.add_argument("--reference-sha256")
     parser.add_argument("--repeat",action="store_true")
     for flag in ("out","cas","board","formal","sources","links","observations","manifest"):
         parser.add_argument("--"+flag, type=Path, required=flag=="out")

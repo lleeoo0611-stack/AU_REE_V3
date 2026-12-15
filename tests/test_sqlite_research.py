@@ -102,7 +102,7 @@ main(['research','site','--database',sys.argv[1],'--out',sys.argv[2]])
         db.execute("DROP TABLE evidence_anchor")
         db.close()
         with Store(self.path) as upgraded:
-            self.assertEqual(upgraded.connection.execute("PRAGMA user_version").fetchone()[0],4)
+            self.assertEqual(upgraded.connection.execute("PRAGMA user_version").fetchone()[0],5)
 
     def test_sqlite_receipt_rejects_drift(self):
         from au_ree_v3.contracts.round_summary import validate_round_summary, round_summary_violations
@@ -116,3 +116,55 @@ main(['research','site','--database',sys.argv[1],'--out',sys.argv[2]])
         data["replay"]["fingerprint"]["tables"]["fact"]["rows"] += 1
         self.assertTrue(validate_round_summary(data))
         self.assertTrue(round_summary_violations({},{"docs/research/round_summary_r364.json":path.read_bytes()}))
+
+class MeasurementMigration(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.reference = self.root / "old.db"
+
+    def test_v4_collision_rolls_back_all_ddl(self):
+        from unittest.mock import patch
+        with patch("au_ree_v3.store.SCHEMA_VERSION",4), Store(self.reference) as store:
+            store.connection.execute("CREATE TABLE reference_work(unexpected TEXT)")
+        with self.assertRaisesRegex(ContractViolation,"schema collision"):
+            Store(self.reference)
+        from contextlib import closing
+        with closing(sqlite3.connect(self.reference)) as db:
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone(),(4,))
+            self.assertIsNone(db.execute("SELECT 1 FROM sqlite_schema WHERE name='fact_semantic'").fetchone())
+            db.execute("DROP TABLE reference_work")
+        with Store(self.reference) as store:
+            self.assertEqual(store.connection.execute("PRAGMA user_version").fetchone(),(5,))
+
+    def test_reference_mismatch_and_distinct_membership(self):
+        from au_ree_v3.research_coverage import report
+        with Store(self.reference) as store:
+            with store.transaction():
+                node(store.connection,"p","Project")
+                fact(store.connection,"p","research_material","ore",id="stable")
+            rebuild(store)
+            digest = fingerprint(store.connection)["sha256"]
+        with Store(":memory:") as store:
+            db = store.connection
+            with store.transaction():
+                node(db,"p","Project")
+                node(db,"q","Project")
+            before = fingerprint(db)
+            for checksum in ("0"*64,digest):
+                with self.assertRaises(ContractViolation):
+                    rebuild(store,reference=self.reference,reference_sha256=checksum)
+                self.assertEqual(before,fingerprint(db))
+            with store.transaction():
+                fact(db,"p","research_material","ore",id="stable")
+            rebuild(store,reference=self.reference,reference_sha256=digest)
+            fixed = report(db,cohort="fixed")
+            self.assertEqual(fixed["population"],["p"])
+            self.assertEqual(sum(fixed["tasks"].values()),12)
+            self.assertEqual(report(db,cohort="additional")["population"],["q"])
+            self.assertTrue(all(m["rate"] is None for m in
+                                report(db,dimension="carrier",label="unobserved")["metrics"]))
+            with self.assertRaises(ValueError):
+                report(db,dimension="carrier")
+            before = fingerprint(db)
+            rebuild(store,reference=self.reference,reference_sha256=digest)
+            self.assertEqual(before,fingerprint(db))

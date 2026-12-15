@@ -334,5 +334,6 @@ def build_decision(
 
 
 # Public adapters shared by the persisted and file-based decision consumers.
+criterion_utility = _utility
 criterion_rows = _criterion_rows
 comparison_panels = _panels

@@ -3,19 +3,23 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 from importlib.metadata import version
 import json
+from math import exp, fsum
 from pathlib import Path
 import re
 
 from .documents import DocumentError, pdf_pages
 from .evidence_learning import grouped_folds
 from .research_graph import insert, key
+from .resource_table_binding import (
+    candidate_header_role, candidate_header_unit, candidate_numeric_spans, layout_line_spans,
+)
 from .sources import ContentStore
 from .table_role_model import (
     FEATURE_VERSION, MODEL_VERSION, TRAINING_DEPENDENCIES, class_scores, features, fit_coefficients,
 )
 
 COVER = "cover-whitespace-first-500-v1"
-POLICY = "observation-features-v1"
+POLICY = "observation-features-v2"
 SCHEMA = (
     """CREATE TABLE report_family(
         sha256 TEXT NOT NULL REFERENCES document_version, version TEXT NOT NULL,
@@ -40,7 +44,7 @@ SCHEMA = (
         FOREIGN KEY(set_id,fact_id) REFERENCES feature_row(set_id,fact_id))""",
 )
 
-_ELIGIBLE = """SELECT f.id, f.project_id, f.sha256, f.quote, f.value, f.metadata, f.status, f.integrity, f.origin, d.document_id
+_ELIGIBLE = """SELECT f.id, f.project_id, f.sha256, f.quote, f.value, f.metadata, f.status, f.integrity, f.origin, d.document_id, f.statement_id
     FROM observation_evidence f JOIN document_version d ON d.sha256=f.sha256
     WHERE d.media_type='application/pdf' AND f.page IS NOT NULL AND length(trim(f.quote))>0"""
 
@@ -116,7 +120,16 @@ def _rows(db):
     aliases = defaultdict(set)
     for pid, keys in issuers.items():
         aliases[pid].update(keys)
-    for fid, pid, sha, quote, literal, meta, status, integrity, origin, doc in db.execute(_ELIGIBLE + " ORDER BY f.id"):
+    linked = defaultdict(set)
+    # A retrieval hint is not a document edition or a shared statement.
+    for report, original in db.execute("""SELECT report,original FROM edition_relation
+            WHERE relation='restatement' AND original IS NOT NULL"""):
+        linked[report].add("restatement:" + original)
+        linked[original].add("restatement:" + original)
+    for fid, pid, sha, quote, literal, meta, status, integrity, origin, doc, statement in db.execute(_ELIGIBLE + " ORDER BY f.id"):
+        if statement:
+            aliases[pid].add("statement:" + statement)
+        aliases[pid].update(linked[sha])
         if doc:
             aliases[pid].add("edition:" + doc)
         reason = next((why for test, why in [
@@ -142,13 +155,16 @@ def _rows(db):
 def overlap(db, set_id):
     """Audit disjointness from persisted memberships, including transitive aliases."""
     sql = """WITH members AS (
-        SELECT r.*, f.project_id,d.document_id FROM feature_row r JOIN fact f ON f.id=r.fact_id
+        SELECT r.*, f.project_id,d.document_id, f.statement_id FROM feature_row r JOIN fact f ON f.id=r.fact_id
         JOIN document_version d USING(sha256) WHERE set_id=? AND r.split!='quarantine'
     ), keys AS (
         SELECT split,'source' AS kind,sha256 AS token FROM members
         UNION SELECT split,'project',project_id FROM members
         UNION SELECT split,'cover',family FROM members
         UNION SELECT split,'edition',document_id FROM members WHERE length(document_id)>0
+        UNION SELECT split,'statement',statement_id FROM members WHERE length(statement_id)>0
+        UNION SELECT split,'restatement',e.original FROM members m JOIN edition_relation e
+          ON m.sha256 IN (e.original,e.report) WHERE e.relation='restatement' AND e.original IS NOT NULL
         UNION SELECT split,'issuer',i.value FROM members,json_each(issuers) i
     ) SELECT kind,token FROM keys GROUP BY kind,token HAVING count(DISTINCT split)>1"""
     return db.execute(sql, (set_id,)).fetchall()
@@ -196,3 +212,185 @@ def fit_shadow(db, set_id):
         insert(db, "shadow_prediction", model_id=model_id, set_id=set_id, fact_id=fid, label=label)
     return dict(model_id=model_id, labels=len(training), predictions=len(held),
                 direct_support=len(actual), direct_correct=correct)
+
+
+REVIEW_VERSION = "raw-anchor-role-review-v1"
+
+
+def _anchor_features(quote, literal):
+    """Read text and position only. Never encode assigned units, parsed headings or source identities."""
+    token = re.compile(r"(?<![\d.])" + re.escape(literal) + r"(?!\d|\.\d)")
+    hits = list(token.finditer(quote))
+    x = features(dict(geometry={}, adjacent_rows=[], header="", caption=quote, literal=literal))
+    if len(hits) != 1:
+        return x, {}
+    start, end = hits[0].span()
+    left, right = quote[:start], quote[end:].lstrip()
+    column = len(re.findall(r"(?<!\w)\d[\d,.]*", left))
+    x["fraction"] = start/max(len(quote), 1)
+    x["column:" + str(min(8, column))] = 1.0
+    cue = re.match(r"(%|ppm\b|million tonnes\b|tonnes\b|[kMB]?t\b)", right)
+    hints = {}
+    if cue:
+        raw = cue[0]
+        x["inline:" + raw] = 1.0
+        hints["unit"] = "t" if raw == "tonnes" else raw
+        if re.search("contained", left[-25:] + " " + right[:40], re.I):
+            hints["role"] = "contained"
+        elif raw in {"ppm", "%"} and re.search(r"\bTREO\b", left[-16:] + " " + right[:25], re.I):
+            hints["role"] = "grade"
+        elif raw in {"Mt", "Bt", "million tonnes"}:
+            hints["role"] = "ore"
+    if re.search(r"\b(?:all )?inferred\b", quote, re.I) and not re.search("indicated|measured", quote, re.I):
+        hints["classification"] = "INFERRED_ONLY"
+    if re.search(r"\bwhole ore\b", quote, re.I):
+        hints["material"] = "WHOLE_ORE"
+    return x, hints
+
+
+def _role(quantity):
+    if quantity.endswith("_ppm"):
+        return "component"
+    return {"ore_mt": "ore", "grade": "grade", "contained_treo_kt": "contained"}.get(quantity)
+
+
+def _aligned_heading(lines, quote, literal, page):
+    """Only accept unique physical rows. No target label or curated locator text is read."""
+    indices = [i for i, text in enumerate(lines) if text.strip() == quote.strip()]
+    if len(indices) != 1:
+        return ""
+    i = indices[0]
+    matches = [span for span in candidate_numeric_spans(lines[i], page, i+1) if span.text == literal]
+    if len(matches) != 1:
+        return ""
+    cell = matches[0]
+    words = []
+    for j in range(i-1, max(-1, i-16), -1):
+        if re.match(r"^\s*(table|figure)\b", lines[j], re.I):
+            break
+        if len(candidate_numeric_spans(lines[j], page, j+1)) > 1:
+            continue
+        aligned = [c.text for c in layout_line_spans(lines[j], page, j+1)
+                   if c.end_column >= cell.start_column-1 and c.start_column <= cell.end_column+1]
+        if len(aligned) == 1 and len(aligned[0]) < 48:
+            words.append(aligned[0])
+    return " ".join(reversed(words))
+
+
+def _add_headers(samples, cas):
+    groups = defaultdict(list)
+    for row in samples:
+        groups[row["sha"]].append(row)
+    counts = Counter(documents=len(groups), matched=0)
+    store = ContentStore(Path(cas))
+    for digest, cases in sorted(groups.items()):
+        try:
+            pages = pdf_pages(store.read(digest), max(r["page"] for r in cases))
+        except (DocumentError, FileNotFoundError):
+            counts["unavailable"] += 1
+            continue
+        for row in cases:
+            page = row["page"]
+            header = _aligned_heading(pages[page-1].splitlines(), row["quote"], row["literal"], page)
+            if not header:
+                continue
+            counts["matched"] += 1
+            vector = features(dict(geometry={}, adjacent_rows=[], header=header, caption="", literal=""))
+            row["vector"].update({k:v for k,v in vector.items() if k.startswith("heading:")})
+            unit = candidate_header_unit(header)
+            role = candidate_header_role(header, unit) if unit else None
+            if unit:
+                row["hints"].setdefault("unit", unit)
+            if role:
+                row["hints"].setdefault("role", _role(role[0]))
+    return dict(counts)
+
+
+def _review_samples(db, set_id):
+    """Use only exact, independently replayed raw source labels. Never use a display field as an answer."""
+    sql = """SELECT r.fact_id,r.split,r.sha256,f.project_id,f.quote,f.value,
+        f.quantity,f.unit,f.category,f.material,f.page
+        FROM feature_row r JOIN observation_evidence f ON f.id=r.fact_id
+        JOIN decision_binding b USING(fact_id)
+        WHERE r.set_id=? AND r.split!='quarantine' AND b.replay_status='PASS'
+        AND f.origin='archived-raw' AND f.integrity='EXACT_SHA' AND f.status='verified'
+        ORDER BY r.fact_id"""
+    for fid, split, sha, pid, quote, literal, quantity, unit, classification, material, page in db.execute(sql, (set_id,)):
+        vector, hints = _anchor_features(quote, literal)
+        role = _role(quantity)
+        yield dict(id=fid, split=split, sha=sha, pid=pid, page=page, quote=quote, literal=literal, vector=vector, hints=hints,
+                   truth=dict(role=role, unit=unit, classification=classification, material=material))
+
+
+def review_metrics(pairs):
+    """Micro classification rates, counting abstentions as misses and never as false positives."""
+    n = len(pairs)
+    labels = sorted({x for pair in pairs for x in pair if x is not None})
+    support = Counter(y for y, _ in pairs)
+    tp = sum(y == p for y, p in pairs)
+    called = sum(p is not None for _, p in pairs)
+    fp = called - tp
+    def rate(a, b):
+        return round(a/b, 6) if b else None
+    return dict(support=n, correct=tp, false_positive=fp, abstain=n-called, classes=dict(support),
+                precision=rate(tp, called), recall=rate(tp, n), f1=rate(2*tp, n+called),
+                coverage=rate(called, n), abstention_rate=rate(n-called, n),
+                false_positive_rate=rate(fp, n * (len(labels)-1)))
+
+
+def _compare(db, set_id, samples, task):
+    rows = [r for r in samples if r["truth"][task]]
+    train = [(r["vector"], r["truth"][task]) for r in rows if r["split"]=="train"]
+    test = [r for r in rows if r["split"]=="holdout"]
+    record = dict(train=len(train), holdout=len(test), classes=dict(Counter(y for _, y in train)),
+                  holdout_projects=len({r["pid"] for r in test}),
+                  holdout_documents=len({r["sha"] for r in test}))
+    if not test or len(record["classes"]) < 2:
+        return dict(record, status="BLOCKED", reason="need independent examples and two training classes")
+    coefs = fit_coefficients(train)
+    libraries = {k:version(k) for k in TRAINING_DEPENDENCIES}
+    policy = REVIEW_VERSION + "/" + task
+    coefs["anchors"] = {r["id"]:{"hints":r["hints"], "vector":r["vector"]} for r in rows}
+    model = key(set_id, policy, coefs, libraries, rows)
+    insert(db, "feature_model", id=model, set_id=set_id, version=policy, coefficients=coefs, libraries=libraries)
+    outputs = defaultdict(list)
+    for sample in test:
+        rule = sample["hints"].get(task)
+        scores = class_scores(coefs, sample["vector"])
+        best = max(scores)
+        guess = coefs["classes"][scores.index(best)]
+        probability = 1 / fsum(exp(s-best) for s in scores)
+        # Fixed before scoring. Always keep weak or overridden predictions out of official research.
+        hybrid = rule or (guess if probability >= 0.60 else None)
+        for method, label in [("rules", rule), ("logistic", guess), ("hybrid", hybrid)]:
+            outputs[method].append((sample["truth"][task], label))
+        insert(db, "shadow_prediction", model_id=model, set_id=set_id, fact_id=sample["id"],
+               label=guess)
+    methods = {k:review_metrics(v) for k,v in outputs.items()}
+    gain = {k:v["correct"]-methods["rules"]["correct"] for k,v in methods.items()}
+    return dict(record, status="PASS", model_id=model, metrics=methods, correct_delta_vs_rule=gain,
+                prediction_digest=key(outputs))
+
+
+def evaluate(db, set_id=None, *, cas=None):
+    """Compare independent raw anchor roles at a fixed membership. PASS means executed only."""
+    if set_id is None:
+        set_id = rebuild_features(db)["set_id"]
+    if overlap(db, set_id):
+        raise ValueError("overlapping train and holdout membership")
+    samples = list(_review_samples(db, set_id))
+    headings = _add_headers(samples, cas) if cas else None
+    blocked = {
+        "document_type": "no independently labelled contrasting document types",
+        "table_type": "no independent table-level labels attached to reviewed anchors",
+        "deposit": "deposit descriptions lack independently replayed source labels",
+        "entity": "no validated hard negative pairs",
+        "edition": "retrieval links are not labeled statement equivalence",
+        "conflict": "no resolved competing value outcomes",
+        "retrieval": "no randomized source success observations",
+        "formula_ranking": "no audited candidate rankings beyond selected inputs",
+    }
+    return dict(version=REVIEW_VERSION, headings=headings, feature_set=set_id, overlaps=0, trusted=len(samples),
+                eligible_labels="replayed raw anchors", models="shadow only", official_gain=0,
+                support_limits=blocked, sample_digest=key(samples),
+                tasks={t:_compare(db, set_id, samples, t) for t in ("role","unit","classification","material")})

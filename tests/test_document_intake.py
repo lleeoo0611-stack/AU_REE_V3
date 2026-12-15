@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from au_ree_v3.document_intake import ingest_document
+from au_ree_v3.document_intake import ingest_document, linked_pdf_proof
 from au_ree_v3.documents import DocumentCache, OCRPage, PDFDocument
 from au_ree_v3.knowledge import index_facts, query
 from au_ree_v3.research_features import rebuild_features
@@ -89,6 +89,30 @@ class DocumentIntakeTests(unittest.TestCase):
             "SELECT value,unit,status,page,json_extract(metadata,'$.method') FROM observation_evidence "
             "WHERE quantity='process_temperature'").fetchone(), ("93", "°C", "candidate", 2, "ocr"))
         self.assertEqual(result["candidates"], 4)
+
+    def test_publisher_path_requires_exact_batch_member(self):
+        pdf = b"%PDF-1.7 test"
+        sha = self.cas.put(pdf)
+        url = "https://announcements.asx.com.au/asxpdf/20241129/pdf/a01.pdf"
+        at = "2026-12-02T18:07:42+00:00"
+        response = dict(status="FETCHED",final_url=url,http_status=200,response_mime="application/pdf",
+                        sha256=sha,bytes=len(pdf),at=at)
+        row = dict(url=url,transport="http",status="FETCHED",resources={},browser=None,response=response)
+
+        def receipt(*entries):
+            return self.cas.put(json.dumps({"schema":"public-source-intake-receipt-v1","entries":entries}).encode())
+
+        ref = receipt(dict(row,url="https://example.org/another.pdf"),row)
+        proof = linked_pdf_proof(self.cas,ref,sha,url,at)
+        self.assertEqual((proof.public_on,proof.reference_sha256),("2024-11-29",ref))
+        with self.assertRaises(ValueError):
+            linked_pdf_proof(self.cas,receipt(row,row),sha,url,at)
+        with self.assertRaises(IntegrityError):
+            linked_pdf_proof(self.cas,ref,"a"*64,url,at)
+        with self.assertRaises(IntegrityError):
+            linked_pdf_proof(self.cas,ref,sha,url,"2026-12-03T12:00:00+00:00")
+        with self.assertRaises(ValueError):
+            linked_pdf_proof(self.cas,receipt(dict(row,response=dict(response,bytes=1))),sha,url,at)
 
     def test_only_numbered_continuation_carries_previous_header(self):
         first = ("Table 1: West Deposit Mineral Resource Estimate\n"
@@ -184,3 +208,18 @@ class OriginalIntakeTests(unittest.TestCase):
             first = self.replay(Path(a) / "one.sqlite")
             self.assertEqual(first, self.replay(Path(a) / "one.sqlite"))
             self.assertEqual(first, self.replay(Path(b) / "two.sqlite"))
+
+class BulkAxis(unittest.TestCase):
+    def test_classified_ore_axis_cannot_bind_a_mineral_subfraction(self):
+        from types import SimpleNamespace
+        from au_ree_v3.document_intake import _bulk_panel
+        header = "Classification         Tonnage (Mt)        TREO (ppm)"
+        line = "Measured               30                   1,200"
+        cell = SimpleNamespace(variable="ore_mt", unit="Mt", caption=["title"], to_dict=lambda: {
+            "header_anchor":{"text":"Tonnage (Mt)"}, "caption_anchors":[{"physical_page":1,"line":1}],
+            "value_anchor":{"physical_page":1,"line":3,"text":"30"}})
+        row = SimpleNamespace(cells=[cell], row_line=3)
+        for basis in ("whole ore", "HM", "concentrate", "heavy minerals", "tailings", "leachable", "reserve"):
+            doc = SimpleNamespace(pages=[f"Table 1 Mineral Resource Estimate {basis}\n{header}\n{line}"])
+            self.assertEqual(bool(_bulk_panel(doc,1,row,line)),basis=="whole ore")
+        self.assertIsNone(_bulk_panel(doc,1,row,""))
