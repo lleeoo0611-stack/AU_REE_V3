@@ -14,6 +14,14 @@
     "status": "PASS"
   },
   "audit_rows": {
+    "baseline_comparison": {
+      "moved": 0,
+      "prior": "R359",
+      "replayed_inferred_only": 1,
+      "replayed_known_restatement": 1,
+      "unchanged_held_project_ids": 48,
+      "unseen_link_accuracy": "UNMEASURED"
+    },
     "by_lane": {
       "layout": 24,
       "native": 1195,
@@ -575,6 +583,41 @@
     "diagnostic_run": "Two preliminary cold jobs were cancelled after a failed negation counterexample. D and F use the revised guard. E stopped when a 153 MiB document yielded an unavailable parse. F validates every index entry, retries an unavailable parse and rejects a persistent failure. A locked early resume and duplicate diagnostic output were rejected, then replayed separately.",
     "duplicate_function_groups": 4,
     "initial_display_seconds": 227.03631066600065,
+    "integration_base": "9c4dd720c5cdf6d80e019530b4e88b92ca8961fa",
+    "integration_controls": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.032271831998514244
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 3.6742761000023165
+        },
+        {
+          "stage": "test_census_incremental.py",
+          "status": "PASS",
+          "wall_seconds": 11.005154696998943
+        },
+        {
+          "stage": "test_census_estimate_editions.py",
+          "status": "PASS",
+          "wall_seconds": 0.4149209509996581
+        },
+        {
+          "stage": "test_census_scoped_restatements.py",
+          "status": "PASS",
+          "wall_seconds": 0.4149537519988371
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 15.541601239001466
+    },
+    "integration_controls_commit": "3dd4712c174a4a406d3733731996529182f41cc0",
     "local_discovery": {
       "failed": 0,
       "seconds": 30.547,
@@ -634,7 +677,7 @@
       "status": "PASS",
       "wall_seconds": 15.352982443997462
     },
-    "receipt_mb": 0.655621,
+    "receipt_mb": 0.656897,
     "repeat": {
       "candidate": "9093d3e7f24bc162acf768bfa70191def997a1c6cff655435f1e8c6e19331ea0",
       "checkpoints": {
@@ -904,7 +947,7 @@
       "modules": 231
     },
     "src_python_loc": 0,
-    "tests_python_loc": 206,
+    "tests_python_loc": 234,
     "tools_python_loc": 0,
     "workspace_dedup_bytes": 688746496
   },
@@ -1103,7 +1146,7 @@
     "fetch": 192.993816,
     "full": 1137.7404745109975,
     "parse": 630.7395756959995,
-    "quick": 15.352982443997462,
+    "quick": 30.894583682998928,
     "reporting": 42.99927948699951
   },
   "physical_review": {
