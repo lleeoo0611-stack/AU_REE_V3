@@ -528,3 +528,66 @@ sha256sum "$REPLAY/panels.json.gz"
 核對 `current.json` 的 candidate、inputs 與 `balance.json` 的 ledger。CSV、候選 JSON、證據 JSON 應逐位元相等。試算表比對全工作表的值，忽略 ZIP 時間戳。見 [R360 收據](../../docs/research/round_summary_r360.json) 的 `engineering.sheet_fingerprints`。冷讀 D 使用完整 CAS 副本，F 在同一故障域將獨立 SHA 依檔案大小排序後分片建立全新索引，兩次都重跑 2,009 格。快取未命中次數含同一原件的不同讀取用途，不能解讀成不同 PDF 的數量。
 
 `--refresh-links` 重新計算本版文件和專案的局部關聯、限定語及跨版重刊。相同文字只計一次重刊群，無法證明範圍、估算版次、材料與類別相符時不移用數字。`RESPONSES` 須有指定三份回覆的完整 CAS。確認重用 28 組、待處理 0 組、未發出模型請求，診斷 SHA-256 為 `e0e80688af98cb7e7bd58bf9593b35abc165e7c48c05dcdd8b656444bb16f1d9`。此步驟不寫入研究表。
+
+<a id="estimate-links"></a>
+## 查詢估算與公告的關係
+
+只查公開收據時，在專案根目錄即可操作。輸入整份收據的 SHA，查詢前會核對檔案及各關係的證據指紋。可將 `--project` 改為 `--source` 或 `--estimate`，同時給定時取交集。
+
+```sh
+export PYTHONPATH=.:src:research/census_recovery
+receipt=docs/research/round_summary_r361.json
+python -B -m research.census_recovery.estimate_links --lookup "$receipt" \
+  --sha256 "$(sha256sum "$receipt" | cut -d' ' -f1)" --project AU-2a3a86a4d971e9f9838d
+```
+
+重新判讀需已核對的 R360 工作區、既有 W 基準和原始 CAS，環境與本文件前段相同。R360_WORKSPACE 指向含 current.json、generations、cas 的目錄。輸出路徑須尚未存在。下例在獨立的暫存目錄重播，不修改來源或發布指標。
+
+```sh
+work=$(mktemp -d)
+for name in initial resumed
+do
+  python -B -m research.census_recovery.estimate_links \
+    --workspace "$R360_WORKSPACE" --snapshot docs/research/round_summary_r360.json \
+    --cache-root "$work/pages" --resume-root "$work/checkpoints" --out "$work/$name.gz" || exit 1
+done
+cmp "$work/initial.gz" "$work/resumed.gz"
+sha256sum "$work/initial.gz"
+```
+
+同版環境的 gzip SHA-256 為 `71f30f2109da38b64411df584be22c77e8bb06ab1d6acaba7bd56e7d69268342`。跨壓縮器版本比較解壓後的 JSON 與收據 `evidence`。移除 `--resume-root` 可重做全部相關判讀。日期及封面按文件 SHA、讀取器和規則重用，局部案名按案別、截日、別名、原件檢查點和歷史路由重用。候選配對與原報重算每次重新核對。調整語義規則須更版 RULE。
+
+`retrieval only` 僅供尋找原報，`archived citation` 僅證明既有引用及其原文。`restatement` 另有核准的原表重算。任何一類都不能由該索引寫入選值。`cohort` 記錄每一案的參照頁及失敗原因，`target_review` 記錄查過的配對和排除的鄰句日期。暫存 SQLite 在查詢結束時關閉。
+
+<a id="document-check"></a>
+## Stage 0 文件理解對照
+
+題目與正解分別在 [questions](../../tests/fixtures/document_questions_v1.json) 和 [answers](../../tests/fixtures/document_answers_v1.json)。作答只讀取題目與原件工作區。正解依據可查每題的 reference，部分來自獨立原件標註，另有版面字框與三個隱去表頭的負控制。比較發行人與文件分區，曾參與除錯的文件不可作獨立留出。
+
+只重算成績時可直接使用封存作答，不需下載原件。兩份結果分別與收據 stage0.before.grade、stage0.after.grade 相同。
+
+```sh
+export PYTHONPATH=.:src:research/census_recovery
+work=$(mktemp -d)
+receipt=docs/research/round_summary_r361.json
+for side in before after
+do
+  python -B -m research.census_recovery.document_benchmark --score "$receipt" \
+    --side "$side" --out "$work/$side.json" || exit 1
+done
+```
+
+重新作答需原件工作區。於儲存庫根目錄執行，W 沿用上方設定。兩次使用相同作答介面與題庫，基準版讀取未修改的主線模組。受評程式須能計算所有 SHA。若缺件，當題保持空答案並計入分母。
+
+```sh
+mkdir "$work/base"
+git archive 77f551943facdcb0accc2d87c8aea64f1271704b src research/census_recovery | tar -x -C "$work/base"
+for tree in "$work/base" "$PWD"
+do
+  PYTHONPATH="$tree/src:$tree:$tree/research/census_recovery" python -B \
+    research/census_recovery/document_benchmark.py --workspace "$R360_WORKSPACE" \
+    --out "$work/$(basename "$tree")-answers.json" || exit 1
+done
+```
+
+以 `--score <作答檔> --out <新評分檔>` 逐份評分，不加 `--side`。每題以正解欄目計分，數值全對要求原始數字字串、單位及列欄定位相同。未作答保留在分母，明確證據不足要和正解相符才得分。關係正類是引用同一原始估算，不能據此移植數值。科學用途題限定主表採納一個無衝突的分類、直接報告的正式含量及封存的 R1 直報政策標記，分開計分。未使用本輪判讀修改封存選值。

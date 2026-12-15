@@ -1,5 +1,6 @@
 """Verify date bounds for scoped first editions and publisher restatements."""
 
+from datetime import date
 from hashlib import sha256
 import re
 import unicodedata
@@ -502,3 +503,68 @@ def reviewed_partition_mass(entries, inputs, project, survey, cutoff):
         return _replayed_partition(date, pin, survey, cutoff)
     except (DocumentError, KeyError, OSError, ValueError):
         return None
+
+
+def edition_dates_valid(x):
+    """Upper-bound dates cannot replace or contradict an explicit effective date."""
+    if not x.get("project") or not x.get("sha256") or x.get("eligible") is not True or not x.get("published"):
+        return False
+    for field in ("published", "effective", "approved_upper_bound"):
+        value = x.get(field)
+        if value is not None:
+            try:
+                if date.fromisoformat(value).isoformat() != value:
+                    return False
+            except (TypeError, ValueError):
+                return False
+    bound = x.get("approved_upper_bound")
+    return bound is None or (not x.get("effective") and bound == x["published"])
+
+
+def edition_relation(original, report, *, direct_reference=False):
+    """Classify the evidence for a pair, never grant permission to transplant a value.
+
+    effective is the date of the underlying estimate, not the issue date of an
+    unchanged restatement. An upper bound is supplied only by a C-30 decision.
+    """
+    if not all(edition_dates_valid(x) for x in (original, report)):
+        return "insufficient"
+    if original["project"] != report["project"] or original["sha256"] == report["sha256"]:
+        return "unrelated"
+    if original["published"] >= report["published"] or not original.get("primary"):
+        return "insufficient"
+    if not original.get("scope") or not report.get("scope"):
+        return "insufficient"
+    if original["scope"] != report["scope"]:
+        return "different scope"
+    day = original.get("effective") or original.get("approved_upper_bound")
+    if not day or day > original["published"]:
+        return "insufficient"
+    later = report.get("effective")
+    if later and later != day:
+        if day < later <= report["published"] and report.get("primary"):
+            return "update"
+        return "conflict" if direct_reference and original.get("effective") else "insufficient"
+    keys = ("class_partition", "cutoff", "material", "chemistry", "denominator", "values")
+    if any(not x.get(k) for x in (original, report) for k in keys):
+        return "insufficient"
+    if any(original[k] != report[k] for k in keys[:-1]):
+        return "incompatible basis"
+    if not direct_reference:
+        return "insufficient"
+    return "restatement" if original["values"] == report["values"] else "conflict"
+
+
+def matches_edition_passage(survey, anchor):
+    """Verify a pinned single-column citation without mixing neighbouring columns."""
+    h, page = anchor["sha256"], anchor["page"]
+    match = re.fullmatch(r"PDF page (\d+), lines (\d+)-(\d+), column (\d+)", anchor["locator"])
+    if not match:
+        return bool(survey.witness(h, page, anchor["quote"]))
+    document = survey.document(h)
+    number, start, end, column = map(int, match.groups())
+    if (not document or number != page or not 1 <= page <= len(document.pages)
+            or not 1 <= start <= end <= len(document.pages[page-1].splitlines())):
+        return False
+    observed = _column_passage(document, dict(page=page, lines=(start,end), column=column))
+    return bool(observed and observed["quote"] == anchor["quote"])

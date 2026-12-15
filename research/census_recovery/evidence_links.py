@@ -582,3 +582,87 @@ def binding_trace(row, audit, operands, scope, history, conflict):
         gate = "no field cue"
     return dict(gate=gate, missing_inputs=missing, editions=len(scope), historical_gaps=gaps,
                 cue_sources=len({h for h, marks in signals if marks}), readers=len(audit["readings"]))
+
+
+REFERENCE = re.compile(r"(?i)\b(?:ASX|release[ds]?|announc\w+|unchanged|reported|refer to)\b")
+ESTIMATE = re.compile(r"(?i)\b(?:MRE|JORC|resources?|inferred|indicated|measured|TREO)\b")
+
+
+_BOUNDARY = re.compile(
+    r"(?i)(?<=[.!?;])\s+|\s+(?=(?:[¹²³⁴⁵⁶⁷⁸⁹]|\d{1,2})\s*(?:details|note|see|refer|ASX)\b)"
+)
+
+
+def citation_clause(quote, start, end):
+    """Keep dates joined by 'and' together, separate neighbouring footnotes and sentences."""
+    left = _BOUNDARY.split(quote[:start])[-1]
+    right = _BOUNDARY.split(quote[end:], maxsplit=1)[0]
+    return (left + quote[start:end] + right).strip()
+
+
+def dated_mentions(pages):
+    """Only a retrieval key. Neither a citation nor a date nearby establishes the effective day."""
+    mentions = {}
+    for pg, body in enumerate(pages, 1):
+        if not ESTIMATE.search(body):
+            continue
+        text = folded(body)
+        for hit in DAY.finditer(text):
+            quote = text[max(0, hit.start() - 165) : hit.end() + 165]
+            if not ESTIMATE.search(quote) or not REFERENCE.search(quote):
+                continue
+            try:
+                day = explicit_day(hit[0])
+            except ValueError:
+                continue
+            pos = min(165, hit.start())
+            clause = citation_clause(quote, pos, pos + len(hit[0]))
+            mentions.setdefault(
+                day, dict(page=pg, offset=hit.start(), literal=hit[0], quote=quote, clause=clause)
+            )
+    return mentions
+
+
+def financial_period(anchor):
+    """A year end in a report masthead is not an ASX release date."""
+    literal = anchor.get("literal")
+    if not literal:
+        return False
+    left = anchor["clause"].partition(literal)[0]
+    return bool(re.search(r"(?i)\b(?:year|quarter|period|months?) (?:ended|ending)\s*$", left))
+
+
+def titled_citation(original_pages, page, reference_page, alias, publication_day):
+    """Follow an explicitly titled ASX citation, without transferring the printed quantities."""
+    cover = printed_notice(original_pages[0])
+    if not cover or cover["day"] != publication_day:
+        return None
+    report = folded(reference_page)
+    primary = original_pages[page-1]
+    title = re.compile(r"(?i)\bMineral Resource Estimate\b")
+    if not title.search(folded(primary)):
+        return None
+    candidates = []
+    for match in re.finditer(r"(?i)\bASX\s+announcement\b", report):
+        span = report[match.start():match.start()+185]
+        label = re.search(r'[“"]([^”"]{4,115})[”"]', span)
+        if not label or not title.search(label[1]):
+            continue
+        deposits = {x[0].casefold() for x in alias.finditer(label[1])}
+        if len(deposits) != 1:
+            continue
+        deposit, = deposits
+        if deposit not in {x[0].casefold() for x in alias.finditer(primary)}:
+            continue
+        dates = [x for x in DAY.finditer(span) if x.end() <= label.start()
+                 or (x.start() >= label.end() and re.fullmatch(r"(?i)[, ]*(?:dated\s*)?", span[label.end():x.start()]))]
+        if len(dates) != 1 or len(DAY.findall(span[:label.start()])) > 1:
+            continue
+        try:
+            day = explicit_day(dates[0][0])
+        except ValueError:
+            continue
+        if day == publication_day:
+            candidates.append(dict(cover=cover, deposit=deposit, primary_page=page,
+                                   quote=span[:max(dates[0].end(),label.end())], transfer_allowed=False))
+    return candidates[0] if len(candidates) == 1 else None

@@ -225,3 +225,99 @@ def corroborate_rows(rows, signatures):
 
 def values(row):
     return [(t["role"], t["value"], t["unit"], t["chemical_basis"]) for t in row["tokens"] if t.get("role")]
+
+
+# These window labels describe where to search. They are never measurement or selection inputs.
+_SCOPE_HINT = re.compile(r"(?i)\b(?:mineral resources?|MRE|JORC|resource (?:estimate|statement|summary)|"
+                         r"measured|indicated|inferred|resources? at|\d+(?:\.\d+)?\s*Mt\b)")
+_CONTEXT = {
+    "estimate": r"\b(?:mineral resources?|MRE|resource (?:estimate|statement|summary))\b",
+    "classification": r"\b(?:Measured|Indicated|Inferred|M\s*&\s*I)\b",
+    "threshold": r"\bcut[ -]?off\b",
+    "chemical": r"\b(?:TREO|REO|MREO|TREYO|[a-z]{1,2}[2-6]O(?:3|7|11)|CeO2)\b",
+    "material": r"\b(?:in[ -]situ|whole[ -]ore|concentrate|heavy minerals?|ore tonnes|dry tonnes)\b",
+    "amount": r"\d\s*(?:Mt|kt|tonnes)\b",
+    "other commodity": r"\b(?:gold|copper|lithium|scandium|gallium|zinc|coal|uranium|HM|THM|nickel)\b",
+    "non resource": r"\b(?:exploration target|insufficient|has not|no mineral resource|"
+                    r"not established|uncertain|proximit[y]|adjacent|competent person|sampling techniques)\b",
+    "trial": r"(?i)\b(?:vesting|upon reporting|samples?|fractions?|metallurg\w+|recoveries|drill holes?)\b",
+    "update": r"\b(?:upgraded?|updated?|revised|increase[d]?)\b",
+}
+_CONTEXT = {k: re.compile(v, re.I) for k, v in _CONTEXT.items()}
+
+
+def context_markers(text):
+    return {role: m[0] for role, pattern in _CONTEXT.items() if (m := pattern.search(text))}
+
+
+def scope_passages(text, alias, page):
+    """Look in the same paragraph or neighbouring printed lines, preserving the physical positions."""
+    from research.census_recovery.announcement_registry import compact
+    lines = [compact(line) for line in text.splitlines()]
+    for i, line in enumerate(lines):
+        if not alias.search(line):
+            continue
+        nearby = [j for j in range(max(0, i-3), min(len(lines), i+4)) if _SCOPE_HINT.search(lines[j])]
+        if not nearby:
+            continue
+        closest = min(nearby, key=lambda j: (abs(j-i), j))
+        start, stop = min(i, closest), max(i, closest)
+        quote = " ".join(" ".join(lines[start:stop+1]).split())
+        yield dict(page=page, line=i+1, start=start+1, end=stop+1, quote=quote, roles=context_markers(quote))
+
+
+def search_need(reasons, *, physical_pages, unbound):
+    """Choose a document type, not a substitute source or an inferred scientific value."""
+    if not physical_pages:
+        return "publisher notice identifying the project or tenure"
+    if not reasons:
+        return "local estimate table and named deposit" if unbound else "issuer resource announcement"
+    if reasons.get("scope and REE lead"):
+        return "dated original with a named REE table, grade denominator and class partition"
+    if reasons.get("other commodity"):
+        return "separate REE disclosure for this deposit, not a co-product total"
+    if reasons.get("other issuer") or reasons.get("multiple projects"):
+        return "issuer or tenure match for the local section"
+    if reasons.get("non resource"):
+        return "published resource statement beyond exploration or sampling"
+    return "original deposit table with explicit rare-earth chemistry"
+
+
+def scope_inputs(case, index, records, owners, gaps, roster, reader, cutoff, rule):
+    """Only an edition read by this case should invalidate a cached local name review."""
+    pid = case["project_id"]
+    documents = {a["sha256"] for a in case["scope_search"]["cases"]}
+    documents.update(h for h, item in index.items() if pid in item["aliases"])
+    evidence = [(h, records[h]["checkpoint"], sorted(owners[h]), index[h]["pages"],
+                 index[h]["aliases"].get(pid, ())) for h in sorted(documents)]
+    return [pid, "mre_scope", rule, cutoff, reader, roster, case["gate"], case["scope_search"]["cases"],
+            evidence, gaps]
+
+
+def printed_class_conflict(quote, category):
+    """Warn when a printed total explicitly includes a class absent from the proposed label."""
+    if not category:
+        return False
+    match = re.search(r"(?i)\bM(?:easured)?\s*\+\s*Ind(?:icated)?\s*\+\s*Inf(?:erred)?\b", quote)
+    return bool(match and "INFERRED" not in category.upper())
+
+
+def percentage_role(line, column, width):
+    """Classify an anchored quantity in context. A relative change cannot supply a grade."""
+    from research.census_recovery.statement_panels import role
+    start = column-1
+    if not re.fullmatch(r"\d+(?:\.\d+)?", line[start:start+width]):
+        return None
+    following = line[start+width:]
+    if re.match(r"(?i)\s*%\s+(?:increase|decrease|growth|higher|lower)\b", following):
+        return "change"
+    prefix = line[:start]
+    if re.search(r"(?i)\b(?:increase|decrease|growth)\s+(?:of|by)\s*$",prefix):
+        return "change"
+    if re.search(r"(?i)\bcut[ –-]?off(?:\s+grade)?(?:\s+of)?\s*[=:>≥]*\s*$",prefix):
+        return "cutoff"
+    if re.match(r"(?i)\s*-?\s*(?:ppm|%)\s*(?:[a-z0-9–\-]+\s+){0,3}cut[ –-]?off\b",following):
+        return "cutoff"
+    if len(re.findall(r"\d+(?:\.\d+)?\s*(?:ppm|%)",line,re.I)) == 1:
+        return role(line)
+    return None

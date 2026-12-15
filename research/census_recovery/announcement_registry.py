@@ -393,3 +393,35 @@ def supplemental_rows(rows, registry, jobs, rules, batches):
             yield dict(row,project=pid,sha256=h,lane="announcement",ref=ref,id=identity(ref,n),
                        temporal_decision=row["association"]["temporal"],relation="scoped announcement",
                        locator=f"PDF page {row['page']}, line {row['line']}")
+
+
+def documentary_subjects(text, patterns, registrations, projects):
+    """Separate a registered project, an issuer's related project and a mere name hit."""
+    result = {}
+    owners = {projects[pid].listing_code for pid in registrations if pid in projects}
+    for pid in named_subject(text, patterns):
+        ticker = projects[pid].listing_code
+        if pid in registrations:
+            result[pid] = "registered"
+        elif ticker and ticker in owners:
+            result[pid] = "same issuer"
+        elif ticker and owners - {None, ""}:
+            result[pid] = "other issuer"
+        else:
+            result[pid] = "name only"
+    return result
+
+
+def search_aliases(projects, patterns):
+    """A unique leading alphanumeric deposit code is a discovery alias, never a scope claim."""
+    codes = defaultdict(list)
+    for pid, project in projects.items():
+        hit = re.match(r"([A-Z]{2,}[0-9]{2,})\b", project.name)
+        if hit:
+            codes[hit[1]].append(pid)
+    result = dict(patterns)
+    for code, ids in codes.items():
+        if len(ids) == 1:
+            pid, = ids
+            result[pid] = re.compile(patterns[pid].pattern + rf"|\b{re.escape(code)}\b", re.I)
+    return result
