@@ -997,7 +997,7 @@
       382444
     ],
     "private_references": 0,
-    "receipt_mb": 0.102678,
+    "receipt_mb": 0.103211,
     "src_python_loc": 1003,
     "tests_python_loc": 127,
     "timings": "Two controls including migration, two admissions including reopen checks (second includes withdrawal), v5 upgrade including shadow fitting. Independent roots executed concurrently. Browser measured separately.",
@@ -1215,6 +1215,14 @@
     ]
   },
   "parent_receipt_sha256": "040df6c515bc851c44ccca9312f97ffe3dd7ab8a65fdd8c5e9860c04d2abba7f",
+  "phase_timing": {
+    "development": 2831.378,
+    "fetch": 0,
+    "full": 166.769,
+    "parse": 84.993,
+    "quick": 15.638,
+    "reporting": 12.624
+  },
   "publication": "Private only. No public release or pointer change.",
   "ranking_probe": {
     "development": {
@@ -3203,6 +3211,7 @@
     }
   },
   "timezone": "Asia/Taipei",
+  "timing_scope": "Independent wall times. No new network acquisitions. Development includes profiling and interim runs. Parsing is the longer cold control including repeat import. Full is the concurrent integration window, including parsing, quick checks, fixture suites, withdrawals and browser. Reporting ends at the first tracked receipt. Do not sum overlapping phases.",
   "transfer": {
     "archive": {
       "acquisition_receipts": 2045,
