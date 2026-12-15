@@ -104,6 +104,37 @@ def deliver():
     print(result)
 
 
+def verify_gains(gains, survey, store, cutoff):
+    """Replay all supporting spans and any geographic derivation before materialisation."""
+    verified_registers = {}
+    for key, addition in gains.items():
+        if key != (addition["project_id"], addition["column_id"]):
+            raise ValueError("misplaced addition")
+        for e in entries(addition):
+            proof = e["evidence"]
+            if proof.get("metadata", {}).get("role") in {"HISTORICAL_TENEMENT_CENTROID", "REPRESENTATIVE_POINT_TENEMENT"}:
+                from reported_context import verify_point
+                if key[1] != "coordinates" or not verify_point(e, survey, store, cutoff, verified_registers):
+                    raise ValueError("historical geometry not reproducible", key)
+            elif not survey.witness(proof["sha256"], proof["page"], proof["quote"]):
+                raise ValueError("printed value not reproducible", key)
+            meta = proof.get("metadata", {})
+            witnesses = list(meta.get("column_fragments", []))
+            relation = meta.get("relation") or {}
+            if isinstance(relation, dict) and relation.get("pilot_intermediate"):
+                witnesses.append(dict(page=relation["heading_page"], quote=relation["heading"]))
+                if key[1] != "product" or meta["formal"] or meta["mcda_eligible"]:
+                    raise ValueError("pilot study cannot support a production quantity")
+            if "schedule_header" in meta:
+                witnesses.append(meta["schedule_header"])
+                if not store.read(meta["issuer_index"]["sha256"]):
+                    raise ValueError("unavailable issuer listing")
+            for rows in meta.get("originals", {}).values():
+                witnesses.extend(rows)
+            if any(not survey.witness(proof["sha256"], r["page"], r["quote"]) for r in witnesses):
+                raise ValueError("secondary witness not reproducible", key)
+
+
 def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, started):
     """Reconcile once at quiescence. Never point at a partial generation."""
     from archive_projection import publish
@@ -116,33 +147,7 @@ def finalize(root, number, parent, work, prior, gains, reviewed, jobs, inputs, s
         raise ValueError("missing decision")
     if any("trace" not in r["evidence"] for r in reviewed.values()):
         raise ValueError("unaccounted reader result")
-    verified_registers = {}
-    for key, addition in gains.items():
-        if key != (addition["project_id"], addition["column_id"]):
-            raise ValueError("misplaced addition")
-        for e in entries(addition):
-            proof = e["evidence"]
-            if proof.get("metadata", {}).get("role") == "HISTORICAL_TENEMENT_CENTROID":
-                from reported_context import verify_point
-                if key[1] != "coordinates" or not verify_point(e, z.survey, jobs.store, inputs["cutoff"], verified_registers):
-                    raise ValueError("historical geometry not reproducible", key)
-            elif not z.survey.witness(proof["sha256"], proof["page"], proof["quote"]):
-                raise ValueError("printed value not reproducible", key)
-            meta = proof.get("metadata", {})
-            witnesses = list(meta.get("column_fragments", []))
-            relation = meta.get("relation") or {}
-            if isinstance(relation, dict) and relation.get("pilot_intermediate"):
-                witnesses.append(dict(page=relation["heading_page"], quote=relation["heading"]))
-                if key[1] != "product" or meta["formal"] or meta["mcda_eligible"]:
-                    raise ValueError("pilot study cannot support a production quantity")
-            if "schedule_header" in meta:
-                witnesses.append(meta["schedule_header"])
-                if not jobs.store.read(meta["issuer_index"]["sha256"]):
-                    raise ValueError("unavailable issuer listing")
-            for rows in meta.get("originals", {}).values():
-                witnesses.extend(rows)
-            if any(not z.survey.witness(proof["sha256"], r["page"], r["quote"]) for r in witnesses):
-                raise ValueError("secondary witness not reproducible", key)
+    verify_gains(gains, z.survey, jobs.store, inputs["cutoff"])
     manifest = jobs.store.put(as_json(dict(inputs, checkpoints=jobs.used)))
     counts = {
         lane: dict(

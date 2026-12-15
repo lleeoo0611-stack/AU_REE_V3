@@ -32,6 +32,9 @@ class CensusIntakeTests(unittest.TestCase):
         self.assertFalse(topics(label_for("https://example.org/company-resources/", "Mineral Resources Ltd")))
         self.assertIn("estimate", topics(label_for("https://example.org/MaidenResource13Aug25.pdf", "")))
         self.assertIn("ree", topics(label_for("https://example.org/rare%20earth_assays.pdf", None)))
+        self.assertIn("ree", topics(label_for("https://example.org/ConfirmsREEsAtSite.pdf", None)))
+        self.assertIn("ree", topics(label_for("", "confirms REEs at a new deposit")))
+        self.assertIn("estimate", topics(label_for("", "REEResourceEstimate")))
         groups = {"a": dict(resource_window=True, affected=["x"] * 25, operands={}),
                   "b": dict(oxide_panel=True, affected=["x"], operands={"el_tb4o7": ["a", "b"]})}
         rows = {i: dict(url=f"https://{i}.example.org/report.pdf", projects=[i]) for i in groups}

@@ -125,7 +125,7 @@ def attach_comparisons(doc, comparisons):
             p["calculation_review"] = reports
 
 
-def rebuild(parent, proof):
+def project_delta(parent, proof):
     """Only display materialisation, independent from private CAS verification."""
     if parent["candidate_id"] != proof["parent_candidate_id"]:
         raise ValueError("wrong predecessor")
@@ -153,6 +153,11 @@ def rebuild(parent, proof):
         attach_comparisons(doc, proof["calculation_review"])
     doc["coverage"] = standard_coverage(doc["projects"], doc["columns"])
     doc["parent_candidate_id"] = doc.pop("candidate_id")
+    return doc
+
+
+def rebuild(parent, proof):
+    doc = project_delta(parent, proof)
     bound = proof.copy()
     expected = bound.pop("candidate_id")
     if digest(as_json(dict(display=doc, proof=bound))) != expected:

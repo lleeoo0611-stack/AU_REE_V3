@@ -167,6 +167,54 @@ def _quoted_title_ids(quote):
     return {f"{prefix} {serial}" for prefix, serial in _LICENCE_IN_QUOTE.findall(quote)}
 
 
+def quoted_application(title, quote):
+    """An application qualifier belongs to its list, never to another list in the same sentence."""
+    if _quoted_title_ids(quote) == {title}:
+        return bool(re.search(r"\b(?:application|pending|withdrawn)\b", quote, re.I)
+                    and not re.search(r"\b(?:not|granted|surrendered|approved|refused)\b", quote, re.I))
+    pending = re.findall(r"\bpending (?:exploration )?licen[cs]e applications?\s*\(([^()]+)\)", quote, re.I)
+    return len(pending) == 1 and title in _quoted_title_ids(pending[0])
+
+
+def historical_grants(rows):
+    """Partition a complete WA historical schedule before intersecting grant periods.
+
+    A withdrawn application has no grant period. The register's future sentinel alone
+    is insufficient. The caller must also confirm the application in the issuer schedule.
+    """
+    grants, applications = [], []
+    for row in rows:
+        attrs = row["attributes"]
+        if (attrs.get("tenstatus") == "Dead" and attrs.get("deathreason") == "Withdrawn"
+                and attrs.get("grantdate") == 32503593600000  # 2999-12-31 UTC
+                and 0 < (attrs.get("startdate") or 0) < attrs["enddate"] < attrs["grantdate"]):
+            applications.append(row)
+        else:
+            grants.append(row)
+    return grants, applications
+
+
+def quarterly_interests(page, subject):
+    """Read one complete block of unchanged interests. Do not inherit a neighbouring project's rows."""
+    lines = [" ".join(line.split()) for line in page.splitlines() if line.strip()]
+    start = [n for n, line in enumerate(lines) if re.fullmatch(r"Table \d+: " + re.escape(subject), line, re.I)]
+    if len(start) != 1 or len(lines) <= start[0] + 2:
+        return
+    first = start[0]
+    if lines[first + 1] != "Tenement ID Ownership at start of Quarter Ownership at end of Quarter Change during the Quarter":
+        return
+    interests = {}
+    for n, text in enumerate(lines[first + 2:], first + 2):
+        if re.match(r"Table \d+: ", text):
+            if interests and any(interests.values()):
+                return interests, " ".join(lines[first:n])
+            return
+        row = re.fullmatch(r"(EL\d+) (\d+)% \2% 0%", text)
+        if not row or row[1] in interests or int(row[2]) > 100:
+            return
+        interests[row[1]] = int(row[2])
+
+
 def _locations(binding, manifest, editions, content, cache, timezone, layer, *, government=None):
     government = government or linked_geography_edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
     proofs = validate_edition_proofs(content, government, timezone)

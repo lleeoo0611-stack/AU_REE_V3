@@ -326,7 +326,7 @@ def publish(
     return result
 
 from collections import defaultdict
-from itertools import product
+from research.census_recovery.derivation_review import accepted_links, alternative_fields, dependencies, evaluate, prerequisite, register
 from au_ree_v3.census_display_standard import entry, cell
 from au_ree_v3.census_recalculation import TARGETS, GROUPS
 from au_ree_v3.census_display_recovery import native_resource_facts, select_readback_items
@@ -514,11 +514,7 @@ def route_editions(editions, index, survey, projects, jobs):
     from archive_attributes import company
     from descriptive_evidence import proof_day
 
-    links = defaultdict(set)
-    for pid, pr in projects.items():
-        for c in pr["cells"].values():
-            for v in c["entries"]:
-                links[v["evidence"].get("sha256")].add(pid)
+    links = accepted_links(projects)
     # Evidence limited to a printed row never makes the document eligible for other readers.
     from archive_inventory import edition
     from research.census_recovery.announcement_registry import AnnouncementRegistry
@@ -545,22 +541,7 @@ def route_editions(editions, index, survey, projects, jobs):
         for pid in sorted(members | links[h]):
             if pid not in projects:
                 continue
-            existing = scopes[pid].get(h)
-
-            def preference(row):
-                td = row["temporal_decision"]
-                return (
-                    pid not in row["project_ids"],
-                    not td["publication_date"],
-                    td["cutoff"] != z.board["cutoff"],
-                    pid not in row.get("issuer_listing", {}),
-                    td["earliest_proven_public_date"] or "",
-                    row["receipt_sha256"],
-                )
-
-            scoped = ed if pid in ed["project_ids"] else dict(ed, project_ids=sorted(members | {pid}))
-            if not existing or preference(scoped) < preference(existing):
-                scopes[pid][h] = scoped
+            register(scopes, pid, ed, members, z.board["cutoff"])
     return scopes, leads
 
 
@@ -642,59 +623,8 @@ def read_project(pid, fields, scopes, index, rules, jobs, survey, cache):
     return options, signals, refs
 
 
-def prerequisite(f, cells):
-    if f == "elements_reported":
-        return sorted(k for k in cells if k.startswith("el_"))
-    if f in TARGETS:
-        return list(TARGETS[f])
-    if f in FIELDS:
-        return ["latest_study"] + ([] if f == "product" else ["product"])
-    if f.startswith(("el_", "mi_", "inf_", "mre_date", "mre_cutoff")):
-        return ["mre_scope"]
-    return []
-
-
 def calculated(pid, field, cells, scope, survey, conflict):
-    from au_ree_v3.census_display_statement_context import oxide_disclosure_counts
-    from oxide_reuse import group_measurement
-    from projection import fingerprint
-
-    items = {f: cells[f]["entries"] for f in prerequisite(field, cells)}
-    if field == "elements_reported":
-        from materialize import direct_oxides
-        items, counts = direct_oxides(items), []
-        for value, proof, extra in oxide_disclosure_counts(items):
-            components = [
-                v for vs in items.values() for v in vs if v["statement_id"] == extra["statement_id"]
-            ]
-            proof["metadata"].update(
-                input_ids=[fingerprint(v) for v in components],
-                time_and_scope=components[0]["evidence"]["metadata"],
-                rule="oxide_disclosure_counts",
-                formula="distinct published oxide fields / 15",
-                precision="INTEGER_COUNT",
-            )
-            counts.append(entry(value, "REVIEWED_ORIGINALS", proof, **extra))
-        return counts, {"statements": len(counts)}
-    audit = dict(missing=[k for k, v in items.items() if not v], rejected=[])
-    if any(v.get("material") == "INDICATIVE_MIX" for rows in items.values() for v in rows):
-        audit["rejected"].append("歷史礦床示意組成不能用於現行資源彙總。")
-        items = {k: [v for v in vals if v.get("material") != "INDICATIVE_MIX"] for k, vals in items.items()}
-        audit["missing"] = [k for k, v in items.items() if not v]
-    if conflict or audit["missing"]:
-        return [], dict(audit, conflict=conflict)
-    choices = []
-    for values in product(*items.values()):
-        try:
-            choices.append(group_measurement(pid, field, values, dict(cells=cells), scope, survey, audit))
-        except ValueError as exc:
-            audit["rejected"].append(str(exc))
-    audit["eligible"] = len(choices)
-    if len(choices) == 1 and cells[field]["entries"]:
-        from binding_review import compare_reported
-        if comparison := compare_reported(choices[0], cells[field]["entries"], items):
-            audit["display_comparison"] = comparison
-    return choices if len(choices) == 1 else [], audit
+    return evaluate(pid, field, cells, scope, survey, conflict, z.board["cutoff"])
 
 
 def direct(pid, f, options, cells, survey):
@@ -777,16 +707,6 @@ def decide(pid, f, values, cells, scope, survey, conflict, report=None):
     return dict(audit=detail, addition=addition)
 
 
-def dependencies(fields, cells):
-    pending = set(fields)
-    while pending:
-        ready = sorted(f for f in pending if not pending.intersection(prerequisite(f, cells)))
-        if not ready:
-            raise ValueError("circular prerequisites", pending)
-        yield from ready
-        pending.difference_update(ready)
-
-
 def linked_distributions(editions, index, view, jobs, rules):
     from oxide_distribution import historical_mixes
     from oxide_historical import annual_readings
@@ -865,6 +785,7 @@ def choose_fields(pid, batch, scope, index, rules, jobs, view, cache, work, gain
         refresh_options(field, changed, batch["readings"], cells, FIELDS,
                         lambda: read_project(pid, {field}, scope, index, rules, jobs, view, cache))
         operands = {k: cells[k]["entries"] for k in prerequisite(field, cells)}
+        controls = {k: cells[k]["entries"] for k in alternative_fields(field, cells)}
         relevant = {k: rules[k] for k in group_fields([field])}
         relevant["selection"] = rules["selection"]
         if field.startswith(("mre_", "inf_", "mi_", "el_")):
@@ -876,7 +797,7 @@ def choose_fields(pid, batch, scope, index, rules, jobs, view, cache, work, gain
             for item, ref in supplemental[key]:
                 options[field].append(item)
                 refs[field].append(ref)
-        sources = sorted({v["evidence"]["sha256"] for vs in operands.values() for v in vs})
+        sources = sorted({v["evidence"]["sha256"] for vs in (*operands.values(), *controls.values()) for v in vs})
         stamps = [scope[h]["temporal_decision"]["decision_id"] if h in scope else None for h in sources]
         inputs = [
             pid,
@@ -884,7 +805,7 @@ def choose_fields(pid, batch, scope, index, rules, jobs, view, cache, work, gain
             z.board["cutoff"],
             relevant,
             digest(as_json(options[field])),
-            digest(as_json(operands)),
+            digest(as_json({**operands, **controls})),
             stamps,
             conflicts.get(key),
             digest(as_json(context[field])) if field in context else None,

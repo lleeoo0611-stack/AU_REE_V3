@@ -675,7 +675,7 @@ def historical_row(title, matches, cas, cutoff):
     )
 
 
-def schedule_links(pid, group, view):
+def schedule_links(pid, group, view, *, applications=()):
     """One issuer document must witness the complete set, including each licence and project."""
     titles = set(group["titles"])
     by_doc = defaultdict(dict)
@@ -693,6 +693,8 @@ def schedule_links(pid, group, view):
         if found - titles:
             continue
         for title in sorted(found & titles):
+            if title in applications and not gis.quoted_application(title, text):
+                continue
             by_doc[h].setdefault(title, dict(
                 sha256=h, url=doc["final_url"], page=page, quote=text, scope_marker=marker,
                 temporal_decision=doc["temporal_decision"], receipt_sha256=doc["receipt_sha256"],
@@ -700,21 +702,28 @@ def schedule_links(pid, group, view):
     return next((by_doc[h] for h in sorted(by_doc) if set(by_doc[h]) == titles), None)
 
 
-def historical_point(pid, group, index, view, cutoff):
+def historical_point(pid, group, index, view, cutoff, *, output_cas=None):
     titles = sorted(set(group["titles"]))
     if not titles:
         return None, "NO_COMPLETE_SCHEDULE"
-    rows = [historical_row(t, index.get(native(t), []), view.cas, cutoff) for t in titles]
+    store = output_cas or view.cas
+    rows = [historical_row(t, index.get(native(t), []), store, cutoff) for t in titles]
     if not all(rows):
         return None, "INCOMPLETE_DATED_BOUNDARY"
+    if len({r["edition"]["dataset_version_date"] for r in rows}) != 1:
+        return None, "INCOMPLETE_DATED_BOUNDARY"
+    rows, excluded = gis.historical_grants(rows)
+    if not rows:
+        return None, "NO_COMMON_GRANT_PERIOD"
     start = max(day(r["attributes"]["grantdate"]) for r in rows)
     end = min(day(r["attributes"]["enddate"]) for r in rows)
     if start >= end:
         return None, "NO_COMMON_GRANT_PERIOD"
-    links = schedule_links(pid, group, view)
+    links = schedule_links(pid, group, view, applications={r["licence"] for r in excluded})
     if not links:
         return None, "NO_COMPLETE_SCHEDULE"
-    gain = representative(pid, dict(titles=titles, linked=links), rows, view.cas)
+    granted = [r["licence"] for r in rows]
+    gain = representative(pid, dict(titles=granted, linked=links), rows, store, issuer_view=view)
     e = gain["entry"]
     e["scope"] = "歷史礦權 " + start + " 至 " + end + " · " + e["scope"]
     # The original register remains in CAS. Contact addresses do not belong in the public delta.
@@ -725,5 +734,13 @@ def historical_point(pid, group, index, view, cutoff):
         historical_interval=[start, end], status_basis="PUBLISHER_EDITION_RECORD",
         subject_project=pid, role="HISTORICAL_TENEMENT_CENTROID",
     )
+    if excluded:
+        e["evidence"]["metadata"]["withdrawn_applications"] = [
+            dict(licence=r["licence"], locator=r["locator"], edition=r["edition"],
+                 attributes={k: r["attributes"][k] for k in
+                             ("tenstatus", "deathreason", "grantdate", "startdate", "enddate")})
+            for r in excluded
+        ]
+        e["scope"] += "（排除撤回且未獲核准的申請 " + ", ".join(r["licence"] for r in excluded) + "）"
     gain["note"] = e["scope"] + "。" + gain["note"]
     return gain, "HISTORICAL_TENEMENT_CENTROID"

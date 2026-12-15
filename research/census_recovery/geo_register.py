@@ -65,7 +65,7 @@ def sealed_records():
     return json.loads(store.read(sha)) | dict(sha256=sha)
 
 
-def edition(event, freeze, store=store):
+def edition(event, freeze, store=store, *, settings=settings):
     key = event["key"]
     digest = event["sha256"]
     if key.startswith("SA_"):
@@ -123,26 +123,34 @@ def titlelist(text):
     return sorted(ids)
 
 
-def nt_groups(payload, titles, day):
-    live = {t: g.live_holders(rows, day)[0] for t, rows in g.nt_groups(payload, titles).items()}
+def nt_groups(payload, titles, day, *, historical=False, active_titles=()):
+    groups = g.nt_groups(payload, titles)
+    live = {t: g.live_holders(rows, day)[0] for t, rows in groups.items()}
     with ZipFile(BytesIO(payload)) as archive, archive.open(g.NT_MEMBER) as handle:
         tag = g.NT_TAG
+        position = 0
         for _, node in ET.iterparse(handle, events=("end",)):
             if node.tag != tag + "Placemark":
                 continue
+            position += 1
             props = {v.attrib["name"]: v.text for v in node.iter(tag + "SimpleData")}
             title = props.get("TITLEID")
             match = next(
                 (e for e in live.get(title, ()) if e.locator.endswith("UNIQ_ID=" + props["UNIQ_ID"])), None
             )
-            if match and props["STATUS"] == "Current" and props["HLD_TYPE"] == "Holder":
+            closed = historical and title not in active_titles
+            if closed:
+                schema = next(node.iter(tag + "SchemaData")).attrib["schemaUrl"] if title in groups else ""
+                match = g.ceased_nt_title(props, schema, position, day) if len(groups.get(title, ())) == 1 else None
+            if match and (closed or (props["STATUS"] == "Current" and props["HLD_TYPE"] == "Holder")):
                 shapes = []
                 for polygon in node.iter(tag + "Polygon"):
                     rings = []
                     for coords in polygon.iter(tag + "coordinates"):
                         rings.append([list(map(float, w.split(",")[:2])) for w in coords.text.split()])
                     shapes.append(rings)
-                if shapes:
+                if shapes and (not historical or all(
+                        rings and all(len(ring) >= 4 and ring[0] == ring[-1] for ring in rings) for rings in shapes)):
                     yield (
                         title,
                         match.locator,
@@ -152,8 +160,9 @@ def nt_groups(payload, titles, day):
                             title=title,
                             status=props["STATUS"],
                             grant=match.grant.isoformat(),
-                            expiry=match.expiry.isoformat(),
+                            **{("ceased" if closed else "expiry"): match.expiry.isoformat()},
                             holder=match.party,
+                            **({"interest_pct": str(match.interest)} if title in active_titles else {}),
                             native_id=props["UNIQ_ID"],
                         ),
                     )

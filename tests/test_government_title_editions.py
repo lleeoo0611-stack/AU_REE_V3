@@ -11,7 +11,9 @@ from zoneinfo import ZoneInfo
 
 from au_ree_v3.contracts import canonical_json
 from au_ree_v3.documents import PDFDocument
-from au_ree_v3.government_title_editions import review_title_editions, title_identity, verify_native_title_scope
+from au_ree_v3.government_title_editions import (
+    ceased_nt_title, live_holders, review_title_editions, title_identity, verify_native_title_scope,
+)
 from au_ree_v3.registry import Project
 from au_ree_v3.sources import CAPTURE_SCHEMA, ContentStore
 from au_ree_v3.study_freeze import seal_acquisition
@@ -86,6 +88,22 @@ class GovernmentTitleEditionTests(TestCase):
         assert evidence["title_granted_on"] == "2022-05-16"
         assert holder["holder_role"] == "REGISTERED_TITLE_HOLDER"
         assert title_identity("EL 00123") == TITLE
+
+
+    def test_ceased_title_is_only_valid_for_historical_geometry(self):
+        schema = "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+        day = date(2026, 11, 30)
+        fields = dict(TITLEID=TITLE, STATUS="Historical", HLD_TYPE="Holder", PTY_NAME="Copper Ltd",
+                      UNIQ_ID="45", TS_TYPE_CD="CESS", TS_TYPE="Ceased", ACTIVE="N", PCT="100",
+                      DT_GRNT="20190101000000", DT_CEASED="20241021000000")
+        prior = ceased_nt_title(fields, schema, 4, day)
+        self.assertEqual((prior.grant, prior.expiry), (date(2019, 1, 1), date(2024, 10, 21)))
+        self.assertEqual(live_holders([prior], date(2020, 1, 1))[0], [])
+        self.assertIsNone(ceased_nt_title(fields, "#kml_schema_ft_MIN_TITLE_EXPL_GRNT", 4, day))
+        for patch in (dict(ACTIVE="Y"), dict(PCT="50"), dict(STATUS="Current"), dict(TS_TYPE="Pending"),
+                      dict(DT_CEASED="20301201000000"), dict(DT_GRNT=fields["DT_CEASED"]),
+                      dict(HLD_TYPE="Operator"), dict(DT_GRNT=None), dict(UNIQ_ID="")):
+            self.assertIsNone(ceased_nt_title(fields | patch, schema, 4, day))
 
 
     def test_native_publisher_dataset_edition_has_precedence(self):

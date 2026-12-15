@@ -689,3 +689,36 @@ PY
 首次盲測使用 `58db44f`，基準為 `b252fed`。要比較舊輸出時保留本輪的 SHA 清單與標註檔，分別簽出對應讀取器，將位置結果送回本輪的評分器與第二讀取器。120 題請沿用前節補件與評分方式，改用 R363 收據。原報逐版核對可將 `evidence.target_review.inventory` 按 SHA 去重，將各文件的 `pages` 與 `physical_units` 依 `discover` 格式轉為 `pages` 與 `values`，供 `--audit-readings` 重讀。
 
 位置只表示看見一個印刷數字及量綱。內含倍率的表頭保留 `printed_header`，不得把百萬噸按噸採納。核對器另以 PDF 點座標、分類文字、整列數字序列與原字串的列內次序定位，遇到不同表頭、重複或對不上的位置會保留原因。相同數字與文件日期不授予專案、估算版本或科學用途。
+
+<a id="recovery-audit"></a>
+## R364　缺格原件重查
+
+從根目錄使用同一套研究環境。公開差異檔重播只需要 R360 的候選檔。使用新目錄，避免覆寫。
+
+```bash
+set -eu
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH=".:src:research/census_recovery${PYTHONPATH:+:$PYTHONPATH}"
+work=$(mktemp -d)
+python -B research/census_recovery/materialize.py "$PARENT_R360" \
+  docs/research/census_evidence_r364.json.gz "$work/rebuilt.json.gz"
+```
+
+完整驗證另需 R360 工作區、當輪原件、既有歷史資料掛載與兩份補件路由。沿用 R360 的 D、R、W、T、U、V。補件目錄含 public 和 publisher，分別保存原始 routes.json、限制、版本與取得 CAS。僅用以重播索引回應，不將補件加入凍結母體。需要原生 Poppler、PyMuPDF、Tesseract 英文資料、既有地理及擷取依賴。截日、清冊和判讀規則固定，不連網。
+
+```bash
+export OMP_THREAD_LIMIT=1
+d=docs/research
+ref="$d/round_summary_r363.json"
+routing="$d/census_routing_r360.json.gz"
+commit=$(python -c "import json; print(json.load(open('$d/round_summary_r364.json'))['code_commit'])")
+python -B -m research.census_recovery.cue_review "$R360_WORKSPACE" "$routing" "$work/pages.gz"
+python -B -m research.census_recovery.recovery_audit --workspace "$R360_WORKSPACE" \
+  --reference "$ref" --routing "$routing" --pages "$work/pages.gz" \
+  --formal "$d/census_display_formal_lineage_v1.csv" --supplement "$R364_SUPPLEMENT" \
+  --cache "$work/cache" --out "$work/output" --code "$commit" --tag r364
+cmp "$work/output/audit.json.gz" "$d/census_gap_audit_r364.json.gz"
+cmp "$work/output/census_evidence_r364.json.gz" "$d/census_evidence_r364.json.gz"
+```
+
+按 project_id 和 column_id 連結 audit.cells 與 evidence.additions。checked 記實際查過的頁面，all 表示數字原本是命中數，故回查全件。best_cue 是定位線索，正式用途須核對原件、日期、聲明、分母與正式鍵。原件版本在 versions，估算調查在 history.cases，實際依賴在 dependencies.rows，遮值回測在 masked。停止條件不能用回歸對照替代。

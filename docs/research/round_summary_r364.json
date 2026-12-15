@@ -1,0 +1,2065 @@
+{
+ "assessment": {
+  "automatic_review": {
+   "linked_controls": {
+    "abstained": 19,
+    "different statement or document": 4,
+    "matched": 68
+   },
+   "operand_only": {
+    "abstained": 38,
+    "different statement or document": 3,
+    "matched": 50
+   }
+  },
+  "dependency_routes": {
+   "additions": 0,
+   "formula_gaps": 361,
+   "outcomes": {
+    "absent inputs": 333,
+    "direct addition": 3,
+    "incompatible inputs": 8,
+    "partial inputs": 20,
+    "plan evidence": 76
+   },
+   "routes": {
+    "access restricted": 54,
+    "calculation validation": 7,
+    "missing prerequisite": 378,
+    "statement or value conflict": 1
+   }
+  },
+  "external": {
+   "documents": 904,
+   "newly_scanned_citations": 59,
+   "notes": "One unrelated graphite exploration PDF. One HTML response to an issuer PDF request. Neither entered the frozen corpus.",
+   "requests": 2,
+   "technical_additions": 0
+  },
+  "fixed_questions": "Pinned Stage 0 and original split. No model calls. Layout generalization controls first frozen in R363, not a new unseen set. Stage 0 and five scans are byte-identical to baseline.",
+  "history": {
+   "4": 1,
+   "5": 1,
+   "6": 46
+  },
+  "oxide_status": {
+   "A": 1,
+   "I": 24,
+   "J": 192
+  },
+  "real": "5 of 354 with page cues recovered, 13 outside. No losses, changed existing values or unauthorized promotions. Actual false positives and undisclosed population remain unmeasured."
+ },
+ "audit": {
+  "completed": 56,
+  "miss_rate": 0,
+  "missed": 0,
+  "missed_cells": [],
+  "sample_size": 56,
+  "scope": "56 independently graded explicit continuations and breaks. No estimate of remaining errors in the full grid.",
+  "seed": 20261215,
+  "status": "PASS"
+ },
+ "base_commit": "9c4ff9111d7272c20321a4729f98c64e42b9d67d",
+ "baseline": "Same 93 projects, 45 columns, scientific inputs and parent as R362 and R363. The 51-column historical count, 1180, 67 and listing counts are inherited. CI field refers to receipt creation before push. See PR and main run IDs for actual conclusions.",
+ "branch": "feat/census-recovery-audit",
+ "by_column_gain": {
+  "coordinates": 7,
+  "deposit_type": 7,
+  "el_y2o3": 1,
+  "product": 3
+ },
+ "candidate_id": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+ "ceiling": {
+  "observed_lower": 2034,
+  "public_ceiling": "UNMEASURED",
+  "rates": {
+   "2016": {
+    "ex_na_pct": 50.0994,
+    "grid_pct": 48.17204
+   },
+   "2034": {
+    "ex_na_pct": 50.54672,
+    "grid_pct": 48.60215
+   },
+   "2144": {
+    "ex_na_pct": 53.28032,
+    "grid_pct": 51.23059
+   },
+   "2258": {
+    "ex_na_pct": 56.11332,
+    "grid_pct": 53.9546
+   }
+  },
+  "remaining_proven_unfilled": 0,
+  "scenarios": "2144 only if each E cell yields exactly one admitted display value. 2258 if all E and F yield one each. Neither scenario forecasts actual coverage or bounds unknown J.",
+  "verified_new_derivations": 0
+ },
+ "ci": {
+  "commit": null,
+  "jobs": {
+   "Browser interaction and release integrity": "NOT_RUN",
+   "Development governance": "NOT_RUN",
+   "Exact resource integration": "NOT_RUN",
+   "Frozen reference integrity": "NOT_RUN",
+   "Static and unit": "NOT_RUN",
+   "verify": "NOT_RUN"
+  },
+  "runs": []
+ },
+ "code_commit": "5f993fffba82a47d8a0df0efb9496dd4419837eb",
+ "comparison": {
+  "after": {
+   "by_column": {
+    "coordinates": 81,
+    "deposit_type": 91,
+    "developer": 93,
+    "development_stage": 82,
+    "el_ceo2": 25,
+    "el_dy2o3": 30,
+    "el_er2o3": 21,
+    "el_eu2o3": 23,
+    "el_gd2o3": 21,
+    "el_ho2o3": 20,
+    "el_la2o3": 23,
+    "el_lu2o3": 20,
+    "el_nd2o3": 29,
+    "el_pr6o11": 29,
+    "el_sm2o3": 23,
+    "el_tb4o7": 28,
+    "el_tm2o3": 21,
+    "el_y2o3": 25,
+    "el_yb2o3": 21,
+    "elements_reported": 44,
+    "forecast_annual_output": 25,
+    "hree_dytb": 26,
+    "inf_ore_mt": 43,
+    "inf_treo_grade": 35,
+    "inf_treo_kt": 35,
+    "issuer_website": 92,
+    "latest_announcement": 88,
+    "latest_study": 24,
+    "listing": 88,
+    "location": 93,
+    "magnet_reo": 26,
+    "mi_ore_mt": 31,
+    "mi_treo_grade": 23,
+    "mi_treo_kt": 23,
+    "mre_cutoff": 44,
+    "mre_date": 44,
+    "mre_scope": 45,
+    "mre_status": 52,
+    "ndpr": 30,
+    "notes": 93,
+    "planned_start": 17,
+    "product": 32,
+    "project_name": 93,
+    "state": 93,
+    "tenements": 89
+   },
+   "formal": 91,
+   "keys": 9,
+   "panel": 2,
+   "present": 2034
+  },
+  "before": {
+   "by_column": {
+    "coordinates": 74,
+    "deposit_type": 84,
+    "developer": 93,
+    "development_stage": 82,
+    "el_ceo2": 25,
+    "el_dy2o3": 30,
+    "el_er2o3": 21,
+    "el_eu2o3": 23,
+    "el_gd2o3": 21,
+    "el_ho2o3": 20,
+    "el_la2o3": 23,
+    "el_lu2o3": 20,
+    "el_nd2o3": 29,
+    "el_pr6o11": 29,
+    "el_sm2o3": 23,
+    "el_tb4o7": 28,
+    "el_tm2o3": 21,
+    "el_y2o3": 24,
+    "el_yb2o3": 21,
+    "elements_reported": 44,
+    "forecast_annual_output": 25,
+    "hree_dytb": 26,
+    "inf_ore_mt": 43,
+    "inf_treo_grade": 35,
+    "inf_treo_kt": 35,
+    "issuer_website": 92,
+    "latest_announcement": 88,
+    "latest_study": 24,
+    "listing": 88,
+    "location": 93,
+    "magnet_reo": 26,
+    "mi_ore_mt": 31,
+    "mi_treo_grade": 23,
+    "mi_treo_kt": 23,
+    "mre_cutoff": 44,
+    "mre_date": 44,
+    "mre_scope": 45,
+    "mre_status": 52,
+    "ndpr": 30,
+    "notes": 93,
+    "planned_start": 17,
+    "product": 29,
+    "project_name": 93,
+    "state": 93,
+    "tenements": 89
+   },
+   "formal": 91,
+   "keys": 9,
+   "panel": 2,
+   "present": 2016
+  }
+ },
+ "completion": {
+  "browser": {
+   "achieved": true,
+   "reason": "Previous and current candidate, desktop and mobile.",
+   "status": "PASS"
+  },
+  "cold": {
+   "achieved": true,
+   "reason": "Two cold original archives and repeated route-union audit. Separate end-to-end agreement and offline parent replay.",
+   "status": "PASS"
+  },
+  "coverage": {
+   "achieved": true,
+   "reason": "18 documented display additions across 17 projects. No other keys changed.",
+   "status": "PASS"
+  },
+  "formal_gain": {
+   "achieved": false,
+   "reason": "No new full scientific bindings. Verified all existing formal keys against the independent lineage CSV.",
+   "status": "BLOCKED"
+  },
+  "formula": {
+   "achieved": true,
+   "reason": "Rechecked all prerequisites to closure, including formulas outside the route. No new complete compatible set.",
+   "status": "PASS"
+  },
+  "historical": {
+   "achieved": false,
+   "reason": "R99 profile build failed on the unavailable fixed acquisition object. Both historical replays blocked.",
+   "status": "BLOCKED"
+  },
+  "physical": {
+   "achieved": true,
+   "reason": "All 354 routed cells re-opened, 5 accepted. Target data are not proven in the other 349.",
+   "status": "PASS"
+  },
+  "public_ceiling": {
+   "achieved": false,
+   "reason": "Insufficient evidence for a public disclosure upper bound.",
+   "status": "UNMEASURED"
+  },
+  "scope": {
+   "achieved": true,
+   "reason": "All 48 inspected, 46 unresolved, 2 limited findings about a single panel or date.",
+   "status": "PASS"
+  },
+  "scope_recovered": {
+   "achieved": false,
+   "reason": "No additional same-scope estimate could be established.",
+   "status": "BLOCKED"
+  }
+ },
+ "coverage": {
+  "census_present": 1464,
+  "comparable_project_criteria": 9,
+  "complete_r1_s1": 2,
+  "formal_scientific": 91,
+  "validated_descriptive": 313,
+  "website_present": 2034
+ },
+ "coverage_before": {
+  "census_present": 1464,
+  "comparable_project_criteria": 9,
+  "complete_r1_s1": 2,
+  "formal_scientific": 91,
+  "validated_descriptive": 313,
+  "website_present": 2016
+ },
+ "coverage_counting": "PRESENT counts once, across all 45 display columns. Current and historical scope, exploration models, representative points and conditional plans retain their restrictions. No formal write or new research release.",
+ "cutoff": "2026-12-15",
+ "decision_queue": [],
+ "decisions": {},
+ "display_states": {
+  "NEEDS_VERIFICATION": 1573,
+  "NOT_APPLICABLE": 161,
+  "NOT_REPORTED": 179,
+  "NO_MRE_IN_REVIEWED_SOURCES": 140,
+  "NO_SOURCE": 98,
+  "PRESENT": 2034
+ },
+ "engineering": {
+  "additional_model_calls": 0,
+  "api_cost_usd": 0,
+  "cycles": 0,
+  "duplicate_function_groups": 4,
+  "interruption": "Initial overlapping raw CAS copies exhausted memory. Excluded aborted processes from successful timings. Repeated tests and cold analyses with one independent replica at a time.",
+  "local_unit": {
+   "failed": 0,
+   "passed": 1446,
+   "rss_kib": 247172,
+   "run": 1580,
+   "seconds": 35.172,
+   "skip_reasons": {
+    "'Chromium integration entry point'": 2,
+    "'Exact Cowalinya original CAS is required'": 1,
+    "'Exact D30 source manifest and CAS are required'": 1,
+    "'Exact governed Splinter Rock CAS and manifest are required'": 1,
+    "'Exact government recapture CAS unavailable'": 1,
+    "'Exact public disclosure annex unavailable'": 3,
+    "'Exact publisher PDF fixture'": 1,
+    "'Exact resource method CAS is required'": 1,
+    "'Exact resource method manifest and CAS are required'": 1,
+    "'Exact state government source editions unavailable'": 2,
+    "'Live JORC extras'": 1,
+    "'Original Narraburra CAS required'": 1,
+    "'Pinned OCR runtime and language file are required'": 1,
+    "'Pinned Redlings PDF not supplied'": 1,
+    "'Pinned legacy statement corpus unavailable'": 1,
+    "'Requires the archived-publication exact CAS'": 1,
+    "'Requires the fixed original Lyons CAS'": 1,
+    "'Requires the fixed original Narraburra CAS'": 1,
+    "'Scrapling HTTP extra'": 1,
+    "'Scrapling source-discovery extra'": 9,
+    "'Separate exact ASX source CAS unavailable'": 1,
+    "'Stage 6 exact archive CAS is required'": 1,
+    "'candidate with the exact component profile required'": 2,
+    "'exact ASX originals and Poppler required'": 7,
+    "'exact Census original context source attachments required'": 2,
+    "'exact Charley Creek source required'": 1,
+    "'exact Mt Clere Tower PDF required'": 1,
+    "'exact Redlings PDF required'": 1,
+    "'exact Redlings and Koppamurra PDFs required'": 1,
+    "'exact Sandy Mitchell PDF required'": 1,
+    "'exact Wolverine source PDF is required'": 1,
+    "'exact Wudinna original and Poppler required'": 2,
+    "'exact before and after scientific builds required'": 1,
+    "'exact governed Stage 3 baseline SQLite required'": 4,
+    "'exact issuer PDF bytes and pdftotext required'": 3,
+    "'exact issuer PDF fixtures required'": 5,
+    "'exact public original and Poppler are required'": 1,
+    "'exact resource statement PDFs required'": 4,
+    "'fixed 144-SHA CAS required'": 1,
+    "'fixed 144-SHA manifest and source CAS are required'": 3,
+    "'fixed R79 bytes required'": 3,
+    "'fixed Stage 4 source corpus not configured'": 1,
+    "'fixed Stage 5 audit artifacts not configured'": 1,
+    "'fixed and expanded exact review corpora required'": 1,
+    "'fixed and separately expanded exact source assets required'": 4,
+    "'fixed archive and acquired CAS required'": 1,
+    "'fixed exact source corpus and native PDF/GDAL parsers required'": 2,
+    "'fixed exact source manifest and CAS required'": 4,
+    "'fixed expanded manifest and exact Charley Creek source are required'": 1,
+    "'fixed expanded manifest and exact Luni ASX original are required'": 1,
+    "'fixed real-source manifest and content store are required'": 1,
+    "'fixed replay and source corpus not configured'": 1,
+    "'fixed research originals and receipts not configured'": 1,
+    "'full immutable V3 research fixtures required'": 1,
+    "'locked GIS sources unavailable'": 1,
+    "'locked original issuer PDFs and Poppler required'": 3,
+    "'locked real PDF asset library required'": 1,
+    "'locked resource-yield issuer originals and Poppler required'": 4,
+    "'original Circle Valley PDF required'": 2,
+    "'original Tower report required'": 1,
+    "'original fixed cohort bytes required'": 2,
+    "'original governed research artifacts and exact locked CAS are required'": 5,
+    "'requires both the exact V2 archive and Stage 6 CAS replicas'": 2,
+    "'requires exact V2 exploration stage rules and proposals'": 1,
+    "'requires exact read-only V2 Git objects'": 1,
+    "'requires frozen government point and issuer proof objects'": 1,
+    "'requires original bound source manifest and content store'": 1,
+    "'requires the frozen R79 exact source manifest and CAS'": 1,
+    "'requires the frozen government sources, issuer anchors and tenement edition ZIPs'": 1,
+    "'sealed Census Fill candidate required'": 1,
+    "'sealed candidate and frozen V2 source locators required'": 1,
+    "'sealed historical cohort SQLite and evidence-fill candidate required'": 1,
+    "'separately captured original resources and fixed exact release required'": 1,
+    "'the exact 144-original manifest and CAS are needed'": 1,
+    "'the fixed 144-SHA manifest and content store must be supplied'": 2,
+    "'the pinned V2 Git reference is required'": 1,
+    "'verified local research build not supplied'": 1
+   },
+   "skipped": 134
+  },
+  "max_ast_branch_score": 49,
+  "measured": {
+   "first": {
+    "rss_kib": 840280,
+    "seconds": 407.879
+   },
+   "first-prime": {
+    "rss_kib": 500868,
+    "seconds": 318.046
+   },
+   "preunion": {
+    "rss_kib": 846680,
+    "seconds": 131.168
+   },
+   "raw-a": {
+    "rss_kib": 585252,
+    "seconds": 182.3
+   },
+   "raw-copy": {
+    "rss_kib": 568364,
+    "seconds": 186.09
+   },
+   "result": {
+    "rss_kib": 845296,
+    "seconds": 108.055
+   },
+   "second": {
+    "rss_kib": 843048,
+    "seconds": 418.128
+   },
+   "second-prime": {
+    "rss_kib": 500064,
+    "seconds": 300.959
+   }
+  },
+  "network_cost": "UNMEASURED",
+  "private_references": 0,
+  "quick": {
+   "mode": "quick",
+   "schema": "research-verification-execution-v1",
+   "stages": [
+    {
+     "stage": "diff",
+     "status": "PASS",
+     "wall_seconds": 0.032063103000837145
+    },
+    {
+     "stage": "reasons",
+     "status": "PASS",
+     "wall_seconds": 3.2260741449972556
+    },
+    {
+     "stage": "test_recovery_audit.py",
+     "status": "PASS",
+     "wall_seconds": 1.1491333910016692
+    },
+    {
+     "stage": "test_census_feedback.py",
+     "status": "PASS",
+     "wall_seconds": 0.8244568900008744
+    },
+    {
+     "stage": "test_census_intake.py",
+     "status": "PASS",
+     "wall_seconds": 0.822461020998162
+    },
+    {
+     "stage": "test_geography.py",
+     "status": "PASS",
+     "wall_seconds": 0.928110270997422
+    },
+    {
+     "stage": "test_government_title_editions.py",
+     "status": "PASS",
+     "wall_seconds": 0.2646404339975561
+    },
+    {
+     "stage": "test_passage_relations.py",
+     "status": "PASS",
+     "wall_seconds": 1.6972072490025312
+    },
+    {
+     "stage": "test_derivation_review.py",
+     "status": "PASS",
+     "wall_seconds": 0.9207914839971636
+    },
+    {
+     "stage": "test_historical_oxide_totals.py",
+     "status": "PASS",
+     "wall_seconds": 0.8203595630002383
+    },
+    {
+     "stage": "test_mre_reaffirmation.py",
+     "status": "PASS",
+     "wall_seconds": 0.8795978739981365
+    },
+    {
+     "stage": "test_scope_history.py",
+     "status": "PASS",
+     "wall_seconds": 0.8736962240000139
+    },
+    {
+     "stage": "test_census_scoped_restatements.py",
+     "status": "PASS",
+     "wall_seconds": 0.6000842890025524
+    },
+    {
+     "stage": "test_statement_review.py",
+     "status": "PASS",
+     "wall_seconds": 0.8183610129999579
+    },
+    {
+     "stage": "test_census_incremental.py",
+     "status": "PASS",
+     "wall_seconds": 10.977677585997299
+    }
+   ],
+   "status": "PASS",
+   "wall_seconds": 24.835160909999104
+  },
+  "receipt_mb": 0.741747,
+  "research_ast": {
+   "HEAD": {
+    "duplicates": 0,
+    "edges": 362,
+    "functions": 1159,
+    "modules": 116,
+    "p90": 21,
+    "peak": 49
+   },
+   "origin/main": {
+    "duplicates": 0,
+    "edges": 331,
+    "functions": 1050,
+    "modules": 111,
+    "p90": 21,
+    "peak": 49
+   }
+  },
+  "research_python_loc": 2713,
+  "src_architecture": {
+   "baseline": {
+    "branch_score_max": 49,
+    "branch_score_p90": 20,
+    "cross_module_duplicate_groups": 4,
+    "cycle_import_sites": 0,
+    "dynamic_module_imports": 0,
+    "functions": 3876,
+    "internal_static_edges": 1474,
+    "modules": 231,
+    "private_import_statements": 0,
+    "private_reference_sites": 0,
+    "private_references_by_kind": 0,
+    "static_cycles": 0
+   },
+   "candidate": {
+    "branch_score_max": 49,
+    "branch_score_p90": 20,
+    "cross_module_duplicate_groups": 4,
+    "cycle_import_sites": 0,
+    "dynamic_module_imports": 0,
+    "functions": 3881,
+    "internal_static_edges": 1474,
+    "modules": 231,
+    "private_import_statements": 0,
+    "private_reference_sites": 0,
+    "private_references_by_kind": 0,
+    "static_cycles": 0
+   }
+  },
+  "src_python_loc": 113,
+  "tests_python_loc": 665,
+  "tools_python_loc": 0
+ },
+ "evidence": {
+  "archive": "624daf7227341de1a5e97c1754bfd0ae0c8b9c0737925bd5f915db3ecf7e1004",
+  "audit": "b41b893afcb949aa04f0a24253b4519368051e3b192c4250fb7486bf628efd9c",
+  "formal": "1a0b77e974bdfd64e5551243326ac1ebb89a320684a5e184359ed2ab3670a477",
+  "ledger": "e6cc024c7956921c205ff35cec77ffc64471129631405bb29809a04762a95e00",
+  "links_ancestor": "8d070643b2c563a2069ff2c674fb6c44dd0fd9a30e8e7309941c8334797c4486",
+  "previous": "9093d3e7f24bc162acf768bfa70191def997a1c6cff655435f1e8c6e19331ea0",
+  "reread": "56cc7e94530c0416c6824a13477adc1f55638b16e4498d727df86a4ffefc7f80",
+  "routing": "1e064f7669743bd6c6bcfab68240c67d791214e92d0e8cb23516a8c670d070a7"
+ },
+ "evidence_sha256": "8b9409ffea6e1e55c32e9b2eea730230e3c9984e0c1f8c9a6109265b70717c38",
+ "file_lifecycle": {
+  "add": {
+   "docs/research/census_evidence_r364.json.gz": "Immutable public display delta",
+   "docs/research/census_gap_audit_r364.json.gz": "Per-key evidence, scope and masked formula outcomes",
+   "docs/research/round_summary_r364.json": "Measured results and gates",
+   "research/census_recovery/cue_review.py": "Source-backed gap replay and diagnostics for cue review",
+   "research/census_recovery/derivation_review.py": "Source-backed gap replay and diagnostics for derivation review",
+   "research/census_recovery/mre_reaffirmation.py": "Source-backed gap replay and diagnostics for mre reaffirmation",
+   "research/census_recovery/recovery_audit.py": "Source-backed gap replay and diagnostics for recovery audit",
+   "research/census_recovery/scope_history.py": "Source-backed gap replay and diagnostics for scope history",
+   "tests/test_derivation_review.py": "Regression controls for derivation review",
+   "tests/test_historical_oxide_totals.py": "Regression controls for historical oxide totals",
+   "tests/test_mre_reaffirmation.py": "Regression controls for mre reaffirmation",
+   "tests/test_recovery_audit.py": "Regression controls for recovery audit",
+   "tests/test_scope_history.py": "Regression controls for scope history"
+  },
+  "archive": [],
+  "merge": [],
+  "modify": {
+   "docs/development/CURRENT.md": "Actual results and limitations",
+   "docs/development/evidence_roadmap.md": "Next stage and gates",
+   "research/census_recovery/README.md": "Offline reconstruction procedure",
+   "research/census_recovery/archive_projection.py": "Source-backed gap replay and diagnostics for archive projection",
+   "research/census_recovery/archive_wa.py": "Source-backed gap replay and diagnostics for archive wa",
+   "research/census_recovery/deliver.py": "Source-backed gap replay and diagnostics for deliver",
+   "research/census_recovery/disclosure_targets.py": "Source-backed gap replay and diagnostics for disclosure targets",
+   "research/census_recovery/gap_diagnosis.py": "Source-backed gap replay and diagnostics for gap diagnosis",
+   "research/census_recovery/geo_project.py": "Source-backed gap replay and diagnostics for geo project",
+   "research/census_recovery/geo_register.py": "Source-backed gap replay and diagnostics for geo register",
+   "research/census_recovery/identity_reuse.py": "Source-backed gap replay and diagnostics for identity reuse",
+   "research/census_recovery/materialize.py": "Source-backed gap replay and diagnostics for materialize",
+   "research/census_recovery/oxide_historical.py": "Source-backed gap replay and diagnostics for oxide historical",
+   "research/census_recovery/oxide_reuse.py": "Source-backed gap replay and diagnostics for oxide reuse",
+   "research/census_recovery/oxide_settlement.py": "Source-backed gap replay and diagnostics for oxide settlement",
+   "research/census_recovery/passage_relations.py": "Source-backed gap replay and diagnostics for passage relations",
+   "research/census_recovery/reported_context.py": "Source-backed gap replay and diagnostics for reported context",
+   "research/census_recovery/resource_feedback.py": "Source-backed gap replay and diagnostics for resource feedback",
+   "research/census_recovery/resume.py": "Source-backed gap replay and diagnostics for resume",
+   "src/au_ree_v3/census_display_statement_context.py": "Reuse typed evidence, scoped captions and historical granted geometry",
+   "src/au_ree_v3/census_scoped_restatements.py": "Reuse typed evidence, scoped captions and historical granted geometry",
+   "src/au_ree_v3/geography.py": "Reuse typed evidence, scoped captions and historical granted geometry",
+   "src/au_ree_v3/government_title_editions.py": "Reuse typed evidence, scoped captions and historical granted geometry",
+   "tests/test_census_feedback.py": "Regression controls for census feedback",
+   "tests/test_census_intake.py": "Regression controls for census intake",
+   "tests/test_geography.py": "Regression controls for geography",
+   "tests/test_government_title_editions.py": "Regression controls for government title editions",
+   "tests/test_passage_relations.py": "Regression controls for passage relations",
+   "web/assets/census-standard.mjs": "Separate a formal lineage from an evidence badge in the drawer",
+   "web/tests/census-standard.mjs": "Separate a formal lineage from an evidence badge in the drawer"
+  },
+  "remove": []
+ },
+ "formal_verification": {
+  "O2": "FAIL",
+  "archived_replay": [
+   "BLOCKED",
+   "BLOCKED"
+  ],
+  "build": "Missing pinned R99 acquisition receipt 03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384. The alternative listing content 6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1 is also unavailable.",
+  "publication": "BLOCKED",
+  "seconds": 13.607925027001329,
+  "status": "FAIL"
+ },
+ "gaps_67": {
+  "A": 1,
+  "B": 43,
+  "C": 3,
+  "D": 0,
+  "E": 13,
+  "F": 0,
+  "RESOLVED": 7,
+  "UNRESOLVED": 0
+ },
+ "gates": {
+  "F0": "NOT_RUN",
+  "F1": "NOT_RUN",
+  "F2": "BLOCKED",
+  "F3": "NOT_RUN",
+  "F4": "BLOCKED",
+  "F5": "BLOCKED"
+ },
+ "governance_stop": false,
+ "increment": {
+  "fully_comparable_six": 0,
+  "mcda_keys": 0,
+  "new_selected_estimates": 0,
+  "official": 0,
+  "other_display": 17,
+  "target_display": 1,
+  "withdrawn": 0
+ },
+ "independent_primary_sha": 12,
+ "inventory": {
+  "documents": 1797,
+  "pages": 64790
+ },
+ "listing_status": {
+  "DELISTED": 2,
+  "LISTED": 25,
+  "UNKNOWN": 66
+ },
+ "net_comparable_keys": 0,
+ "net_complete_panels": 0,
+ "net_formal_science": 0,
+ "net_gain": 18,
+ "next": "Recover issuer class schedules and dated first releases with explicit deposit identity. Expand new issuer controls for split denominators before modifying the reader. Do not promote a mere reference, an older polygon or a historical aggregate.",
+ "numeric_history": [
+  25,
+  10,
+  5,
+  15,
+  8,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "objective": "Measure verified recovery on the original missing set, including physical reread, scope, dependencies and non-overlapping upper-bound scenarios.",
+ "parent_receipt_sha256": "381edafe560fdfbf18afd84dadcb372443daf6cd6a7bfe663d5a9be8d8618100",
+ "phase_timing": {
+  "development": 2180.69,
+  "fetch": 0,
+  "full": 48.779925027001326,
+  "parse": 368.39,
+  "quick": 24.835160909999104,
+  "reporting": 380.49
+ },
+ "physical": {
+  "all_routes": {
+   "files": 694,
+   "ocr_with_text": 108,
+   "pages": 9089,
+   "with_neighbors": 11770
+  },
+  "cue_routes": {
+   "files": 602,
+   "ocr_with_text": 40,
+   "pages": 3847,
+   "with_neighbors": 7193
+  },
+  "note": "A hit does not establish the expected quantity. Reread original PDF bytes. Scalar hit counts require scanning the entire document.",
+  "target_signal": 354
+ },
+ "prior_formal_gates": {
+  "F0": "NOT_RUN",
+  "F1": "NOT_RUN",
+  "F2": "BLOCKED",
+  "F3": "NOT_RUN",
+  "F4": "BLOCKED",
+  "F5": "BLOCKED"
+ },
+ "progress_numeric_present": 1,
+ "projection_allowed": true,
+ "projects_gaining": 17,
+ "publication": "Local preview only. No change to the release pointer, official observations, SQL selection, weights or MCDA.",
+ "reader_commit": "00ca86219c92ee36438770f0512486a091e67c3e",
+ "remaining": 1990,
+ "replay": {
+  "annotation_updated": 27,
+  "base_run": {
+   "audit.json.gz": "3ac9a3c7f9ac2c182b892252da74e112c713f4c82eae5af514211aab0d988af8",
+   "census_candidate_r364.json.gz": "13482ec75886dcdad64ead0d96fb9d307ffd30b5f6205d07da1c212f23655ba1",
+   "census_evidence_r364.json.gz": "2e8d67cffa3005ade0a8c98839f70ae2606d3ae00d792b2f35344e849affc16f",
+   "census_fill_r364.csv": "f3ead01d6221a9df4f61cb72530b2667a65af290f3ee5763377ed5eca00d8f3d",
+   "census_fill_r364.xlsx": "1600995439596b1ac005be2980ace2b3191cdef984b787b6bf633d67422008f2"
+  },
+  "baseline": "9093d3e7f24bc162acf768bfa70191def997a1c6cff655435f1e8c6e19331ea0",
+  "candidate": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+  "inventory": "fd33bb4576e793b92c625a0ed373837aee95a4224cabed25a53781c36ddd4b2d",
+  "legs": [
+   "first",
+   "second"
+  ],
+  "outputs": {
+   "audit.json.gz": "b41b893afcb949aa04f0a24253b4519368051e3b192c4250fb7486bf628efd9c",
+   "census_candidate_r364.json.gz": "fd6e53b22f9dd5a106b66f7cf748870583d22224c4539d2bc280407179ce33ba",
+   "census_evidence_r364.json.gz": "8b9409ffea6e1e55c32e9b2eea730230e3c9984e0c1f8c9a6109265b70717c38",
+   "census_fill_r364.csv": "f3ead01d6221a9df4f61cb72530b2667a65af290f3ee5763377ed5eca00d8f3d",
+   "census_fill_r364.xlsx": "009ed32a3a5f1f51d304daf30ac659c907b2f2cbdd6e92a6e84863da5193dcec"
+  },
+  "page_sets_changed": 23,
+  "scope": "Dual original CAS at science revision. Replay of route union against each cold result must reproduce signed candidate, audit and evidence, and match separate end-to-end output. XLSX embeds revision-specific metadata and is checked by export validator.",
+  "status": "PASS"
+ },
+ "round": "R364",
+ "rules": {
+  "code": "5f993fffba82a47d8a0df0efb9496dd4419837eb",
+  "diagnostic": "physical-page-route-union-v1",
+  "edition": "resource-edition-retrieval-v1",
+  "inherited": "R360 approved rules unchanged, C-24 and C-30. Publication evidence and date upper bounds do not establish a new effective day.",
+  "panel_reader": "dense-physical-unit-search-v2",
+  "panel_search": "physical-unit-search-v1",
+  "periods": "registered-table-periods-v1",
+  "section_review": "peer-dates-v1"
+ },
+ "schema": "round-summary-v1",
+ "screens": {
+  "all_gaps": {
+   "added": 18,
+   "diagnosis": {
+    "A": 18,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 110,
+    "F": 114,
+    "G": 0,
+    "H": 0,
+    "I": 67,
+    "J": 1699
+   },
+   "n": 2008,
+   "remaining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 110,
+    "F": 114,
+    "G": 0,
+    "H": 0,
+    "I": 67,
+    "J": 1699
+   }
+  },
+  "overlap": "Do not sum subsets. Only the original 2008 unique keys form the denominator.",
+  "page_cues": {
+   "added": 5,
+   "diagnosis": {
+    "A": 5,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 48,
+    "F": 0,
+    "G": 0,
+    "H": 0,
+    "I": 40,
+    "J": 261
+   },
+   "n": 354,
+   "remaining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 48,
+    "F": 0,
+    "G": 0,
+    "H": 0,
+    "I": 40,
+    "J": 261
+   }
+  },
+  "prerequisites": {
+   "added": 3,
+   "diagnosis": {
+    "A": 3,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 9,
+    "F": 0,
+    "G": 0,
+    "H": 0,
+    "I": 16,
+    "J": 350
+   },
+   "n": 378,
+   "remaining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 9,
+    "F": 0,
+    "G": 0,
+    "H": 0,
+    "I": 16,
+    "J": 350
+   }
+  },
+  "unbound_projects": {
+   "added": 12,
+   "diagnosis": {
+    "A": 12,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 52,
+    "F": 114,
+    "G": 0,
+    "H": 0,
+    "I": 3,
+    "J": 1333
+   },
+   "n": 1514,
+   "remaining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 52,
+    "F": 114,
+    "G": 0,
+    "H": 0,
+    "I": 3,
+    "J": 1333
+   }
+  }
+ },
+ "stage0": {
+  "boundary": {
+   "after": {
+    "rss_kib": 296320,
+    "seconds": 24.368
+   },
+   "before": {
+    "rss_kib": 296188,
+    "seconds": 20.358
+   },
+   "digest": "d0f225f9a79cb5583b5c504603f9235f56ac8c1490c683e241d051f6e14de659",
+   "key_sha256": "11fd963a09661d8a177010e3a894de97be46d905da0c85a19b6289ddfae200a5",
+   "n": 56,
+   "scores": {
+    "tn": 16,
+    "tp": 40
+   },
+   "uncovered_predictions": null
+  },
+  "development": {
+   "after": {
+    "rss_kib": 182988,
+    "seconds": 7.37
+   },
+   "before": {
+    "rss_kib": 185780,
+    "seconds": 4.473
+   },
+   "digest": "af99627c45771dc6509709e4d72aa9a2d76d85e10d598d8dca39b49d582dc6c6",
+   "key_sha256": "eda9e48d45844d98264ab3326f3da87d9f686261c49b641661bda3b90e01ca0d",
+   "n": 69,
+   "scores": {
+    "correct": 69
+   },
+   "uncovered_predictions": 1018
+  },
+  "general": {
+   "after": {
+    "rss_kib": 182996,
+    "seconds": 3.29
+   },
+   "before": {
+    "rss_kib": 185792,
+    "seconds": 2.09
+   },
+   "digest": "cd1daa7bfff13ffbcf3bb94179a2094e2bfe7e2777131b5a007ada4304951dff",
+   "key_sha256": "03a50e185d583a3a3ae6c06ceb9421b9effd41dfac06c94e489f56605b9884b6",
+   "n": 25,
+   "scores": {
+    "correct": 12,
+    "missed": 13
+   },
+   "uncovered_predictions": 6
+  },
+  "holdout": {
+   "after": {
+    "rss_kib": 182908,
+    "seconds": 7.62
+   },
+   "before": {
+    "rss_kib": 185660,
+    "seconds": 6.292
+   },
+   "digest": "74d17f7ee34823a838f0910a73f5a19255827c430c5c60bd54126571a8c8b053",
+   "key_sha256": "1d30047183d20d41b7014df46552c33cfb32fdd4a2965b6d32e19b97d1a3ef48",
+   "n": 66,
+   "scores": {
+    "correct": 66
+   },
+   "uncovered_predictions": 395
+  },
+  "stage0": {
+   "after": {
+    "rss_kib": 220980,
+    "seconds": 21.64
+   },
+   "before": {
+    "rss_kib": 220112,
+    "seconds": 16.7
+   },
+   "digest": "c0d77301787d45f2a1bb531109c4bfd22eabdaaafa61733ee7172c230949e1b5",
+   "key_sha256": "6eff08b082b8a82960eae3137e38aa55dd5ed879b8de8eeae04b04743d5f2aa0",
+   "n": 120,
+   "scores": {
+    "all.display": {
+     "accuracy": 1.0,
+     "correct": 8,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 0,
+     "n": 8,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 4,
+     "unanswered": 0
+    },
+    "all.edition": {
+     "accuracy": 1.0,
+     "correct": 10,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 2,
+     "n": 10,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3,
+     "unanswered": 0
+    },
+    "all.entity": {
+     "accuracy": 1.0,
+     "correct": 58,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 58,
+     "unanswered": 0
+    },
+    "all.formal": {
+     "accuracy": 1.0,
+     "correct": 9,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 0,
+     "n": 9,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 4,
+     "unanswered": 0
+    },
+    "all.mcda": {
+     "accuracy": 1.0,
+     "correct": 7,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 0,
+     "n": 7,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3,
+     "unanswered": 0
+    },
+    "all.number": {
+     "accuracy": 1.0,
+     "correct": 73,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 73,
+     "unanswered": 0
+    },
+    "all.precise": {
+     "accuracy": 1.0,
+     "correct": 70,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 70,
+     "unanswered": 0
+    },
+    "all.semantic": {
+     "accuracy": 1.0,
+     "correct": 86,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 86,
+     "unanswered": 0
+    },
+    "all.structure": {
+     "accuracy": 1.0,
+     "correct": 58,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 58,
+     "unanswered": 0
+    },
+    "development.entity": {
+     "accuracy": 1.0,
+     "correct": 12,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 12,
+     "unanswered": 0
+    },
+    "development.number": {
+     "accuracy": 1.0,
+     "correct": 12,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 12,
+     "unanswered": 0
+    },
+    "development.precise": {
+     "accuracy": 1.0,
+     "correct": 12,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 12,
+     "unanswered": 0
+    },
+    "development.semantic": {
+     "accuracy": 1.0,
+     "correct": 13,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 13,
+     "unanswered": 0
+    },
+    "development.structure": {
+     "accuracy": 1.0,
+     "correct": 12,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 12,
+     "unanswered": 0
+    },
+    "disclosed.number": {
+     "accuracy": 1.0,
+     "correct": 70,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 70,
+     "unanswered": 0
+    },
+    "historical holdout.formal": {
+     "accuracy": 1.0,
+     "correct": 1,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 0,
+     "n": 1,
+     "precision": null,
+     "recall": null,
+     "tp": 0,
+     "unanswered": 0
+    },
+    "historical holdout.mcda": {
+     "accuracy": 1.0,
+     "correct": 1,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 0,
+     "n": 1,
+     "precision": null,
+     "recall": null,
+     "tp": 0,
+     "unanswered": 0
+    },
+    "native.entity": {
+     "accuracy": 1.0,
+     "correct": 55,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 55,
+     "unanswered": 0
+    },
+    "native.number": {
+     "accuracy": 1.0,
+     "correct": 70,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 70,
+     "unanswered": 0
+    },
+    "native.precise": {
+     "accuracy": 1.0,
+     "correct": 70,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 70,
+     "unanswered": 0
+    },
+    "native.semantic": {
+     "accuracy": 1.0,
+     "correct": 70,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 70,
+     "unanswered": 0
+    },
+    "native.structure": {
+     "accuracy": 1.0,
+     "correct": 55,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 55,
+     "unanswered": 0
+    },
+    "regression.display": {
+     "accuracy": 1.0,
+     "correct": 8,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 0,
+     "n": 8,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 4,
+     "unanswered": 0
+    },
+    "regression.edition": {
+     "accuracy": 1.0,
+     "correct": 10,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 2,
+     "n": 10,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3,
+     "unanswered": 0
+    },
+    "regression.entity": {
+     "accuracy": 1.0,
+     "correct": 46,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 46,
+     "unanswered": 0
+    },
+    "regression.formal": {
+     "accuracy": 1.0,
+     "correct": 8,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 0,
+     "n": 8,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 4,
+     "unanswered": 0
+    },
+    "regression.mcda": {
+     "accuracy": 1.0,
+     "correct": 6,
+     "error_rate": 0.0,
+     "fn": 0,
+     "fp": 0,
+     "insufficient": 0,
+     "n": 6,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3,
+     "unanswered": 0
+    },
+    "regression.number": {
+     "accuracy": 1.0,
+     "correct": 61,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 61,
+     "unanswered": 0
+    },
+    "regression.precise": {
+     "accuracy": 1.0,
+     "correct": 58,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 58,
+     "unanswered": 0
+    },
+    "regression.semantic": {
+     "accuracy": 1.0,
+     "correct": 73,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 73,
+     "unanswered": 0
+    },
+    "regression.structure": {
+     "accuracy": 1.0,
+     "correct": 46,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 46,
+     "unanswered": 0
+    },
+    "role ceo2_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 3,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 3,
+     "unanswered": 0
+    },
+    "role change.semantic": {
+     "accuracy": 1.0,
+     "correct": 2,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 2,
+     "unanswered": 0
+    },
+    "role contained_treo_kt.semantic": {
+     "accuracy": 1.0,
+     "correct": 2,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 2,
+     "unanswered": 0
+    },
+    "role cutoff.semantic": {
+     "accuracy": 1.0,
+     "correct": 11,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 11,
+     "unanswered": 0
+    },
+    "role dy2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 3,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 3,
+     "unanswered": 0
+    },
+    "role er2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 2,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 2,
+     "unanswered": 0
+    },
+    "role eu2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 3,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 3,
+     "unanswered": 0
+    },
+    "role gd2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 3,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 3,
+     "unanswered": 0
+    },
+    "role grade.semantic": {
+     "accuracy": 1.0,
+     "correct": 6,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 6,
+     "unanswered": 0
+    },
+    "role ho2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 2,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 2,
+     "unanswered": 0
+    },
+    "role insufficient.semantic": {
+     "accuracy": 1.0,
+     "correct": 3,
+     "error_rate": 0.0,
+     "insufficient": 3,
+     "n": 3,
+     "unanswered": 0
+    },
+    "role la2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 3,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 3,
+     "unanswered": 0
+    },
+    "role lu2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 2,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 2,
+     "unanswered": 0
+    },
+    "role nd2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 4,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 4,
+     "unanswered": 0
+    },
+    "role ore_mt.semantic": {
+     "accuracy": 1.0,
+     "correct": 21,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 21,
+     "unanswered": 0
+    },
+    "role pr6o11_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 5,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 5,
+     "unanswered": 0
+    },
+    "role sm2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 4,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 4,
+     "unanswered": 0
+    },
+    "role tb4o7_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 2,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 2,
+     "unanswered": 0
+    },
+    "role tm2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 1,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 1,
+     "unanswered": 0
+    },
+    "role y2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 3,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 3,
+     "unanswered": 0
+    },
+    "role yb2o3_ppm.semantic": {
+     "accuracy": 1.0,
+     "correct": 1,
+     "error_rate": 0.0,
+     "insufficient": 0,
+     "n": 1,
+     "unanswered": 0
+    }
+   },
+   "uncovered_predictions": null
+  },
+  "unseen": {
+   "after": {
+    "rss_kib": 185764,
+    "seconds": 4.493
+   },
+   "before": {
+    "rss_kib": 185720,
+    "seconds": 5.018
+   },
+   "digest": "ab7ff719eeef28cb70d421fffb82178ec5a2568ae416b655344d8832ec2294df",
+   "key_sha256": "f06fc687954f91f9becddc13cd5b37d7f875bb80305df4c1773109c87ea96572",
+   "n": 150,
+   "scores": {
+    "correct": 150
+   },
+   "uncovered_predictions": 274
+  }
+ },
+ "stop_check": {
+  "all_cells_settled": false,
+  "final_audit_at_most_five_percent": false,
+  "last_audit_at_most_five_percent": true,
+  "last_two_rounds_zero_numeric": false
+ },
+ "terminal_states": {
+  "by_column": {
+   "coordinates": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 81,
+    "UNRESOLVED": 12
+   },
+   "deposit_type": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 91,
+    "UNRESOLVED": 2
+   },
+   "developer": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 93,
+    "UNRESOLVED": 0
+   },
+   "development_stage": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 82,
+    "UNRESOLVED": 11
+   },
+   "el_ceo2": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 25,
+    "UNRESOLVED": 68
+   },
+   "el_dy2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 30,
+    "UNRESOLVED": 63
+   },
+   "el_er2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 21,
+    "UNRESOLVED": 72
+   },
+   "el_eu2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 23,
+    "UNRESOLVED": 70
+   },
+   "el_gd2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 21,
+    "UNRESOLVED": 72
+   },
+   "el_ho2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 20,
+    "UNRESOLVED": 73
+   },
+   "el_la2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 23,
+    "UNRESOLVED": 70
+   },
+   "el_lu2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 20,
+    "UNRESOLVED": 73
+   },
+   "el_nd2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 29,
+    "UNRESOLVED": 64
+   },
+   "el_pr6o11": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 29,
+    "UNRESOLVED": 64
+   },
+   "el_sm2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 23,
+    "UNRESOLVED": 70
+   },
+   "el_tb4o7": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 28,
+    "UNRESOLVED": 65
+   },
+   "el_tm2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 21,
+    "UNRESOLVED": 72
+   },
+   "el_y2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 25,
+    "UNRESOLVED": 68
+   },
+   "el_yb2o3": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 21,
+    "UNRESOLVED": 72
+   },
+   "elements_reported": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 44,
+    "UNRESOLVED": 49
+   },
+   "forecast_annual_output": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 40,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 25,
+    "UNRESOLVED": 28
+   },
+   "hree_dytb": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 26,
+    "UNRESOLVED": 67
+   },
+   "inf_ore_mt": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 43,
+    "UNRESOLVED": 50
+   },
+   "inf_treo_grade": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 35,
+    "UNRESOLVED": 58
+   },
+   "inf_treo_kt": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 35,
+    "UNRESOLVED": 58
+   },
+   "issuer_website": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 92,
+    "UNRESOLVED": 1
+   },
+   "latest_announcement": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 88,
+    "UNRESOLVED": 5
+   },
+   "latest_study": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 24,
+    "UNRESOLVED": 69
+   },
+   "listing": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 88,
+    "UNRESOLVED": 5
+   },
+   "location": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 93,
+    "UNRESOLVED": 0
+   },
+   "magnet_reo": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 26,
+    "UNRESOLVED": 67
+   },
+   "mi_ore_mt": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 13,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 31,
+    "UNRESOLVED": 49
+   },
+   "mi_treo_grade": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 13,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 23,
+    "UNRESOLVED": 57
+   },
+   "mi_treo_kt": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 13,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 23,
+    "UNRESOLVED": 57
+   },
+   "mre_cutoff": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 44,
+    "UNRESOLVED": 49
+   },
+   "mre_date": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 44,
+    "UNRESOLVED": 49
+   },
+   "mre_scope": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 45,
+    "UNRESOLVED": 48
+   },
+   "mre_status": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 52,
+    "UNRESOLVED": 41
+   },
+   "ndpr": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 30,
+    "UNRESOLVED": 63
+   },
+   "notes": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 93,
+    "UNRESOLVED": 0
+   },
+   "planned_start": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 41,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 17,
+    "UNRESOLVED": 35
+   },
+   "product": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 41,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 32,
+    "UNRESOLVED": 20
+   },
+   "project_name": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 93,
+    "UNRESOLVED": 0
+   },
+   "state": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 93,
+    "UNRESOLVED": 0
+   },
+   "tenements": {
+    "NEEDS_RESEARCHER_DECISION": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_IN_SOURCES": 0,
+    "PRESENT": 89,
+    "UNRESOLVED": 4
+   }
+  },
+  "counts": {
+   "NEEDS_RESEARCHER_DECISION": 0,
+   "NOT_APPLICABLE": 161,
+   "NOT_IN_SOURCES": 0,
+   "PRESENT": 2034,
+   "UNRESOLVED": 1990
+  },
+  "total": 4185
+ },
+ "timezone": "Asia/Taipei",
+ "timing_scope": "Wall seconds. Parallel intervals overlap. Public calls were embedded in development with no separately timed fetch phase. Full includes the failed formal build and independent unit discovery. See engineering.measured for independent replay times.",
+ "verification": {
+  "browser": {
+   "candidate": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+   "cases": [
+    {
+     "additions": [
+      [
+       "AU-203b4d90e5c23a323610",
+       "coordinates"
+      ],
+      [
+       "AU-41ee0148c804293cfc39",
+       "deposit_type"
+      ],
+      [
+       "AU-4286ab9c245effb445ff",
+       "product"
+      ],
+      [
+       "AU-430f216ca620b69af5f9",
+       "coordinates"
+      ],
+      [
+       "AU-574465211976ec57b1ef",
+       "deposit_type"
+      ],
+      [
+       "AU-70cc41e3a7106f983f73",
+       "coordinates"
+      ],
+      [
+       "AU-70cc41e3a7106f983f73",
+       "deposit_type"
+      ],
+      [
+       "AU-97137ef07af49e3607b2",
+       "coordinates"
+      ],
+      [
+       "AU-b31d00e2272ffa6ccbd3",
+       "coordinates"
+      ],
+      [
+       "AU-b3ae34ac85d16018bd4b",
+       "deposit_type"
+      ],
+      [
+       "AU-b50a5b57669586191c33",
+       "deposit_type"
+      ],
+      [
+       "AU-cefbde90dc34312547d3",
+       "deposit_type"
+      ],
+      [
+       "AU-d0ce731e1d8198ffaf58",
+       "product"
+      ],
+      [
+       "AU-d1e3e2803f3c4287f6db",
+       "coordinates"
+      ],
+      [
+       "AU-ee34781b030807146e64",
+       "coordinates"
+      ],
+      [
+       "AU-ee5ca893d12883df35f1",
+       "product"
+      ],
+      [
+       "AU-efff91a06cf344122d88",
+       "el_y2o3"
+      ],
+      [
+       "AU-fb4e914f86102baa414a",
+       "deposit_type"
+      ]
+     ],
+     "browser": "156.0.8078.79",
+     "comparisons": 6,
+     "concentrate_rows": 15,
+     "errors": [],
+     "panel_rows": 15,
+     "projects": 93,
+     "width": 1366
+    },
+    {
+     "additions": [
+      [
+       "AU-203b4d90e5c23a323610",
+       "coordinates"
+      ],
+      [
+       "AU-41ee0148c804293cfc39",
+       "deposit_type"
+      ],
+      [
+       "AU-4286ab9c245effb445ff",
+       "product"
+      ],
+      [
+       "AU-430f216ca620b69af5f9",
+       "coordinates"
+      ],
+      [
+       "AU-574465211976ec57b1ef",
+       "deposit_type"
+      ],
+      [
+       "AU-70cc41e3a7106f983f73",
+       "coordinates"
+      ],
+      [
+       "AU-70cc41e3a7106f983f73",
+       "deposit_type"
+      ],
+      [
+       "AU-97137ef07af49e3607b2",
+       "coordinates"
+      ],
+      [
+       "AU-b31d00e2272ffa6ccbd3",
+       "coordinates"
+      ],
+      [
+       "AU-b3ae34ac85d16018bd4b",
+       "deposit_type"
+      ],
+      [
+       "AU-b50a5b57669586191c33",
+       "deposit_type"
+      ],
+      [
+       "AU-cefbde90dc34312547d3",
+       "deposit_type"
+      ],
+      [
+       "AU-d0ce731e1d8198ffaf58",
+       "product"
+      ],
+      [
+       "AU-d1e3e2803f3c4287f6db",
+       "coordinates"
+      ],
+      [
+       "AU-ee34781b030807146e64",
+       "coordinates"
+      ],
+      [
+       "AU-ee5ca893d12883df35f1",
+       "product"
+      ],
+      [
+       "AU-efff91a06cf344122d88",
+       "el_y2o3"
+      ],
+      [
+       "AU-fb4e914f86102baa414a",
+       "deposit_type"
+      ]
+     ],
+     "browser": "156.0.8078.79",
+     "comparisons": 6,
+     "concentrate_rows": 15,
+     "errors": [],
+     "panel_rows": 15,
+     "projects": 93,
+     "width": 390
+    }
+   ],
+   "seconds": 17.283008004000294,
+   "status": "PASS"
+  },
+  "old-browser": {
+   "candidate": "9093d3e7f24bc162acf768bfa70191def997a1c6cff655435f1e8c6e19331ea0",
+   "cases": [
+    {
+     "additions": [
+      [
+       "AU-0098e17a63e7c05c213f",
+       "product"
+      ]
+     ],
+     "browser": "156.0.8078.79",
+     "comparisons": 6,
+     "concentrate_rows": 15,
+     "errors": [],
+     "panel_rows": 15,
+     "projects": 93,
+     "width": 1366
+    },
+    {
+     "additions": [
+      [
+       "AU-0098e17a63e7c05c213f",
+       "product"
+      ]
+     ],
+     "browser": "156.0.8078.79",
+     "comparisons": 6,
+     "concentrate_rows": 15,
+     "errors": [],
+     "panel_rows": 15,
+     "projects": 93,
+     "width": 390
+    }
+   ],
+   "seconds": 12.4029660160013,
+   "status": "PASS"
+  },
+  "oracle": {
+   "additions": 18,
+   "candidate": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+   "compared": 4185,
+   "formal_keys": 91,
+   "old_present_unchanged": 2016,
+   "science_fingerprints_equal": true,
+   "scope": "frozen candidate and independent formal csv, no reapproval",
+   "status": "PASS"
+  }
+ },
+ "worklist_1180": {
+  "BLOCKED": 997,
+  "FAIL": 10,
+  "NOT_RUN": 0,
+  "PASS": 173,
+  "blocking_reason_counts": {
+   "CHEMICAL_BASIS_MISMATCH": 27,
+   "CHEMICAL_BASIS_UNBOUND": 50,
+   "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+   "CUTOFF_CONFLICT": 9,
+   "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+   "ESTIMATE_DATE_UNBOUND": 68,
+   "EVENT_DATE_UNBOUND": 10,
+   "EVIDENCE_UNBOUND": 31,
+   "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+   "FORECAST_PRODUCT_MISMATCH": 10,
+   "FORMAL_SCOPE_MISMATCH": 16,
+   "JORC_CLASSIFICATION_UNBOUND": 4,
+   "MATERIAL_BASIS_UNBOUND": 16,
+   "MISSING_REQUIRED_INPUT": 147,
+   "NO_APPROVED_SELECTION": 15,
+   "NO_ISSUER_ANNOUNCEMENT": 13,
+   "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+   "PROJECT_SCOPE_UNBOUND": 144,
+   "RESOURCE_SCOPE_CONFLICT": 16,
+   "RESOURCE_STATEMENT_CONFLICT": 16,
+   "ROUNDING_CONFLICT": 8,
+   "RULE_USE_UNSUPPORTED": 3,
+   "SOURCE_INDEX_UNBOUND": 13,
+   "SOURCE_NOT_ACQUIRED": 32,
+   "SOURCE_RESTATES_ESTIMATE": 107,
+   "SOURCE_SERVICE_ERROR": 9,
+   "SOURCE_UNAVAILABLE": 35,
+   "UNSUPPORTED_CUTOFF_BASIS": 56,
+   "VALUE_NOT_REPORTED": 27
+  }
+ }
+}

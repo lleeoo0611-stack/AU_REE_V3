@@ -338,7 +338,8 @@ def policies(overrides):
         if k == "table":
             paths.append(code / "resource_statement_qualifiers.py")
         if k == "context":
-            paths.extend([root / "study_reuse.py", root / "passage_relations.py"])
+            paths.extend([root / "study_reuse.py", root / "passage_relations.py",
+                          root / "resource_feedback.py", root / "statement_review.py"])
         for path in tuple(paths):
             if path.parent == policy:
                 for record in json.loads(path.read_bytes()).get("effective_inputs", []):
@@ -425,6 +426,11 @@ def policies(overrides):
             "derived_quantities_v2",
             code / "census_recalculation.py",
             root / "oxide_reuse.py",
+            root / "derivation_review.py",
+            code / "census_class_section_resources.py",
+            root.parents[1] / "config/research_profiles/census_reported_group_lanes_v1.json",
+            code / "census_balance.py", code / "census_class_lanes.py",
+            code / "census_binding_resources.py", code / "census_display_statement_context.py",
             root / "materialize.py",
             root / "oxide_exclusions.py",
         ),

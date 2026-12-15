@@ -21,14 +21,13 @@ from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
 from au_ree_v3.sources import ContentStore
 from au_ree_v3.normalization import reported_interval
 from oxide_distribution import one, single, spans
-from oxide_settlement import lineage
+from research.census_recovery.derivation_review import RULE, lineage, measure, supplemental
 from au_ree_v3.census_binding_resources import OXIDE_GROUPS
-from au_ree_v3.census_recalculation import GROUPS, calculate
+from au_ree_v3.census_recalculation import GROUPS
 import inputs as z
 
 ROOT = Path(os.environ["T"])
 OUT = ROOT / "oxide"
-RULE = "annual-resource-oxide-grid-v1"
 
 
 def typed_grid(lines, page, start, stop):
@@ -257,34 +256,6 @@ def extract(pid, ed, clock, pg, item):
             yield field, lineage(value)
 
 
-def supplemental(panel, ledger, td, survey, cutoff):
-    # Cross-cell controls only. Keep all arithmetic out of the newer project's aggregate fields.
-    (pid,) = ledger["project_ids"]
-    context = pid, {ledger["sha256"]: ledger}, survey, {ledger["receipt_sha256"]: td}, cutoff
-    first = next(iter(panel.values()))
-    meta = first["evidence"]["metadata"]
-    terms = [reported_interval(item["raw_value"]) for item in panel.values()]
-    total = [sum(row) for row in zip(*terms, strict=True)]
-    control = reported_interval(meta["reported_total"])
-    audit = dict(
-        project_id=pid,
-        statement_id=first["statement_id"],
-        published_total=meta["reported_total"],
-        individual_sum=list(map(str, total)),
-        published_interval=list(map(str, control[1:])),
-        intervals_overlap=max(total[1], control[1]) <= min(total[2], control[2]),
-        input_ids=[x["lineage_id"] for x in panel.values()],
-        unit="ppm",
-        note="按原報逐位精度計，總品位與各項加總區間未交疊時，不採用重算總品位。下列同列合計均僅作算術檢查。",
-    )
-    for field, names in GROUPS.items():
-        if not all(k in panel for k in names):
-            continue
-        value, proof, extra = calculate(field, [panel[k] for k in names], context)
-        audit[field] = lineage(entry(value, "DISPLAY_DERIVATION", proof, **extra))
-    return audit
-
-
 def run():
     begin = time.monotonic()
     cas = ContentStore(ROOT / "cas")
@@ -377,35 +348,7 @@ if __name__ == "__main__":
 
 
 def group_measurement(i, field, items, project, scope, survey, proof):
-    """A historical distribution is not an ore grade, even when every species is printed."""
-    from au_ree_v3.contracts.temporal import TemporalDecision
-    from au_ree_v3.census_recalculation import resolved_calculation
-
-    if any(v["evidence"].get("metadata", {}).get("disclosure_count_eligible") is False for v in items):
-        raise ValueError("歷史展示限定值不得作為合計輸入。")
-    if any(v.get("material") == "REPORTED_TREO_VALUATION_BASKET" for v in items):
-        raise ValueError("估值樣本涉及未估區，僅展示原報組成。")
-    if len({v["statement_id"] for v in items}) != 1:
-        raise ValueError("各項不屬同一聲明。")
-    edition = scope.get(items[0]["evidence"]["sha256"])
-    if not edition:
-        raise ValueError("缺同案原件版本。")
-    td = TemporalDecision(**edition["temporal_decision"])
-    if items[0]["evidence"]["metadata"].get("rule") == RULE:
-        panel = {
-            k: v
-            for k, c in project["cells"].items()
-            if k.startswith("el_")
-            for v in c["entries"]
-            if v["statement_id"] == items[0]["statement_id"]
-        }
-        audit = supplemental(panel, edition, td, survey, z.board["cutoff"])
-        proof["closure"] = {k: v for k, v in audit.items() if k not in GROUPS}
-        if not audit["intervals_overlap"]:
-            raise ValueError("同版分項合計與原報總品位的捨入區間未交疊。")
-    key = edition.get("display_temporal_key", edition["receipt_sha256"])
-    value, ev, detail = resolved_calculation(field, items, (i, scope, survey, {key: td}, z.board["cutoff"]))
-    return lineage(entry(value, "DISPLAY_DERIVATION", ev, **detail))
+    return measure(i, field, items, project, scope, survey, proof, z.board["cutoff"])
 
 
 def group_reviews(projects, required, gains, store):
