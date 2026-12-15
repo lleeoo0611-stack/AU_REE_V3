@@ -146,7 +146,7 @@ def checkpoint_rows(jobs, reviewed, projects, view):
 
 def field_rows(field, records):
     for r in records:
-        if r["lane"] == "table":
+        if r["lane"] in {"table","announcement"}:
             if field.startswith("el_") and not any((t["chemical_basis"] or "").lower() == field[3:]
                                                    for t in r["tokens"]):
                 continue
@@ -213,6 +213,7 @@ def prepare_routes(jobs, projects, batches, view, scoped, rules, index, read_tab
     rows.extend(view.caption_rows)
     redirect(rows, scoped)
     view.restatements = corroborate_rows(rows, view.corroboration)
+    return rows
 
 
 def annotate(jobs, projects, reviewed, view, pack, scoped):

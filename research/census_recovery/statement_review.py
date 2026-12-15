@@ -291,7 +291,89 @@ def review(workspace, layouts, packets, connection, *, cache_root=None):
                 documents=documents, evidence=rows, options=entries, indexed=len(indexed), projection_allowed=False), statistics
 
 
+def compare_registrations(report, survey, board, db):
+    """Reopen qualifying rows, never convert a model response or old source binding to a value."""
+    from archive_projection import direct
+    from research.census_recovery.announcement_registry import grouped, read_located, registration_audit
+
+    register = survey.announcements
+    registration_audit(report["evidence"],report["layouts"],register)
+    projects = {p["project_id"]:p for p in board["projects"]}
+    pool, checks = defaultdict(list), {}
+    for group in grouped(register.by_row.values()):
+        pid = group[0]["project"]
+        result = read_located(register,group)
+        for row in result["review"]:
+            link = row["association"]
+            checks[link["evidence"]] = dict(
+                issue=row["issue"],statement=row.get("statement_id"),row=row["keys"]["row"],
+                fields=[t["role"] for t in row["tokens"] if t["role"]])
+        for field, values in result["options"].items():
+            pool[pid,field].extend(values)
+    evidence = []
+    for original in report["evidence"]:
+        link = original["registration"]
+        if not link:
+            continue
+        item = dict(original,project=link["project"],ref=link["id"])
+        if link["lane"]=="native":
+            item["readback"] = checks.get(link["evidence"])
+        evidence.append(item)
+    bindings.sqlite_review(db,evidence)
+    count = db.execute("SELECT count(*) FROM bindings").fetchone()[0]
+    if count!=len(evidence):
+        raise ValueError("missing statement links in SQLite")
+    options = []
+    for (pid,f),values in sorted(pool.items()):
+        cells = projects[pid]["cells"]
+        status = cells[f]["status"]
+        missing = status in {"NO_SOURCE","NEEDS_VERIFICATION","NOT_REPORTED"}
+        chosen = direct(pid,f,values,cells,survey) if missing else []
+        options.append(dict(project=pid,field=f,status=status,options=len(values),selected=chosen))
+    return dict(checks=checks,indexed=count,options=options,
+                multiple=sorted(h for h,links in register.by_source.items()
+                                if len({pid for e in survey.editions[h] for pid in e["project_ids"]}
+                                       | {link["project"] for link in links.values()})>1))
+
+
+def receipt_inventory(survey):
+    """A replay with missing proof objects is incomplete, not a negative reading."""
+    refs = sorted({ed["receipt_sha256"] for group in survey.editions.values() for ed in group})
+    for ref in refs:
+        survey.cas.read(ref)
+    return dict(count=len(refs), sha256=digest(as_json(refs)))
+
+
+def extend(report, workspace, *, cache_root=None):
+    from descriptive_evidence import PROJECTS, names
+    from archive_inventory import edition
+    from research.census_recovery.announcement_registry import AnnouncementRegistry
+
+    with (using_pdf_parse_cache(cache_root) if cache_root else nullcontext()):
+        state, board, index, _, survey = verified_inventory(workspace)
+    if (any(state[k]!=report[k] for k in ("inputs","candidate")) or report["cutoff"]!=board["cutoff"]
+            or set(index)!=set(report["documents"]) or report["projection_allowed"] is not False):
+        raise ValueError("unbound reading archive")
+    receipts = receipt_inventory(survey)
+    survey.announcements = AnnouncementRegistry(survey,PROJECTS,{pid:names(pid) for pid in PROJECTS},
+                                                 board["cutoff"],edition)
+    with closing(sqlite3.connect(":memory:")) as db:
+        report["registrations"] = compare_registrations(report,survey,board,db)
+        report["registrations"]["proof_inventory"] = receipts
+    return report
+
+
 def collect(args):
+    if args.readings:
+        raw = args.readings.read_bytes()
+        if digest(raw)!=args.sha256:
+            raise ValueError("reading archive digest differs")
+        result = json.loads(gzip.decompress(raw))
+        if "registrations" in result:
+            raise ValueError("expected the original reading set")
+        return result, None
+    if not args.baseline:
+        raise ValueError("layout bundle requires its baseline")
     manifest, archive = alignment.read_bundle(args.bundle.read_bytes(),args.sha256)
     layouts = list(layout_inventory(args.baseline,args.bundle.parent,manifest,archive))
     with closing(sqlite3.connect(":memory:")) as db:
@@ -300,19 +382,53 @@ def collect(args):
     return report, counts
 
 
+def annotate_columns(result):
+    """Join by the exact sealed panel. Never share advice across a page or alter its options."""
+    hints = defaultdict(list)
+    columns = result["columns"]
+    for key,role in columns.get("advisory",{}).items():
+        if not role:
+            continue
+        for c in columns["occurrences"][columns["labels"][key]]:
+            hints[c["sha256"],c["page"],c["panel"]].append(dict(
+                column=c["col"],cells=c["cells"],label=key,role=role,receipt=columns["receipt"]))
+    for row in result["evidence"]:
+        if row.get("panel"):
+            row["column_hints"] = hints[row["sha256"],row["page"],row["panel"]]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("baseline","workspace","bundle","out"):
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--readings",type=Path,help="Reuse an exact original reading archive")
+    mode.add_argument("--bundle",type=Path)
+    parser.add_argument("--baseline",type=Path)
+    parser.add_argument("--responses",type=Path)
+    nano = parser.add_mutually_exclusive_group()
+    nano.add_argument("--nano-receipt")
+    nano.add_argument("--approve-nano",help="Opt in to one billable request with this exact digest")
+    for name in ("workspace","out"):
         parser.add_argument("--"+name, type=Path, required=True)
     parser.add_argument("--sha256",required=True)
     parser.add_argument("--cache-root",type=Path,help="Separate disposable PDF views, omitted for a cold read")
     args = parser.parse_args()
+    if args.out.exists() or args.out.is_symlink():
+        parser.error("output already exists")
+    from research.census_recovery.column_review import advise
+    from au_ree_v3.sources import ContentStore
+    if (args.nano_receipt or args.approve_nano) and not args.responses:
+        parser.error("private response CAS required")
     result, counts = collect(args)
+    extend(result,args.workspace,cache_root=args.cache_root)
+    cache = ContentStore(args.responses) if args.responses else None
+    result["columns"] = advise(result["layouts"],cache,approval=args.approve_nano,receipt=args.nano_receipt)
+    annotate_columns(result)
     raw = gzip.compress(as_json(result),mtime=0)
     with args.out.open("xb") as f:
         f.write(raw)
     print(json.dumps(dict(sha256=digest(raw), documents=len(result["documents"]),cache=counts,
-                          rows=len(result["evidence"]),options=len(result["options"]))))
+                          rows=len(result["evidence"]),registered=result["registrations"]["indexed"],
+                          nano_request=result["columns"].get("request"),options=len(result["registrations"]["options"]))))
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ from .normalization import exact_unit_exponent, reported_interval
 from .resource_statement_qualifiers import DISPLAY_MASS, DISPLAY_OXIDES, measurement_items
 from .resource_statement_qualifiers import bind_statement_qualifiers, qualify_table_class, reported_cutoff_values, resource_area_caption_cutoff, whole_project_resource_basis
 from .resource_statement_text import (
-    explicitly_unapplied_cutoff, is_mineral_resource_statement, original_resource_quote, registered_resource_scope,
+    explicitly_unapplied_cutoff, is_mineral_resource_statement, original_resource_quote, registered_resource_scope, registered_summary_scope,
 )
 from .resource_table_binding import candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans
 from .sources import validate_edition_proofs
@@ -712,10 +712,8 @@ def archived_rns_indicated_facts(edition, temporal):
 
 def scoped_resource_layout(document, row, caption, project):
     scope = native_statement_scope(document, row, caption, project)
-    if scope:
-        return scope, None
-    area_scope = stacked_inferred_area(document, row, caption, project)
-    return area_scope, area_scope
+    area = None if scope else stacked_inferred_area(document, row, caption, project)
+    return scope or area, area
 
 
 def record_resource_rule_row(records, document, row, binding, scope, proof, statement, category,
@@ -778,11 +776,10 @@ def _qualified_panel(document, row, line, classification, survey, witnesses, che
     return category, tag, class_metadata, binding
 
 
-def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None, discovered_rows=None, row_checks=None):
+def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None, discovered_rows=None, row_checks=None, registrations=None):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     yield from archived_rns_indicated_facts(edition, temporal)
-    digest = edition["sha256"]
-    document = survey.document(digest)
+    digest, document = edition["sha256"], survey.document(edition["sha256"])
     yield from heavy_mineral_context(project, edition, temporal, document)
     for row in survey.native_rows(digest, include_classified=True) if discovered_rows is None else discovered_rows:
         check = dict(page=row.physical_page, line=row.row_line, caption=row.caption_line, issue=None, tokens=[])
@@ -790,6 +787,9 @@ def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=
             row_checks.append(check)
         caption = row.cells[0].caption
         scope, area_scope = scoped_resource_layout(document, row, caption, project)
+        if not scope and registrations:
+            link = registrations.get((row.physical_page, row.caption_line, row.row_line))
+            scope = registered_summary_scope(document, project, row, edition, temporal, link)
         if not scope:
             check["issue"] = "PROJECT_SCOPE_UNBOUND"
             continue

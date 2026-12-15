@@ -33,19 +33,21 @@ def questions(layouts):
     return {f"C{i:02}":label for i,label in enumerate(sorted(labels,key=lambda x:digest(x.encode())),1)}
 
 
-def body(task, model):
+def body(task, model, *, auxiliary=False):
     if model not in MODELS or not 0 < len(task) <= 96 or any(
-            not re.fullmatch("C[0-9]{2}",key) or not transfer_allowed(label) for key,label in task.items()):
+            not re.fullmatch("C[0-9]{2}",key) or not (safe_technical(label) if auxiliary else transfer_allowed(label)) for key,label in task.items()):
         raise ValueError("outside approved header scope")
-    fields = {key:dict(type="string",enum=list(ROLES)) for key in task}
+    if auxiliary and (model!=NANO or len(task)>64):
+        raise ValueError("unexpected auxiliary batch")
+    fields = {key:dict(type="string",enum=list(AUX_ROLES if auxiliary else ROLES)) for key in task}
     schema = dict(type="object", additionalProperties=False, required=list(fields), properties=fields)
     args = {"temperature":0} if model==page_review.MODEL else {"reasoning":{"effort":"low"}}
-    return as_json(dict(model=model, instructions=INSTRUCTION, input=as_json(task).decode(),
+    return as_json(dict(model=model, instructions=AUX_INSTRUCTION if auxiliary else INSTRUCTION, input=as_json(task).decode(),
                         text=dict(format=dict(type="json_schema",name="roles",strict=True,schema=schema)),
                         store=False, max_output_tokens=1800, **args))
 
 
-def response(task, model, raw):
+def response(task, model, raw, *, auxiliary=False):
     doc = json.loads(raw)
     if doc["status"] != "completed" or doc.get("error") or not re.fullmatch(
             re.escape(model)+r"(?:-\d{4}-\d{2}-\d{2})?", doc["model"]):
@@ -59,17 +61,104 @@ def response(task, model, raw):
     pairs = json.loads(part["text"],object_pairs_hook=list)
     if not isinstance(pairs,list) or len(pairs)!=len(task) or dict(pairs).keys()!=task.keys():
         raise ValueError("unbound column IDs")
-    if any(value not in ROLES for key,value in pairs):
+    if any(value not in (AUX_ROLES if auxiliary else ROLES) for key,value in pairs):
         raise ValueError("unknown role")
     return dict(model=doc["model"], labels=dict(pairs),
                 tokens={k:doc["usage"][k] for k in ("input_tokens","output_tokens")})
 
 
-def replay(task, model, store, receipt):
+def replay(task, model, store, receipt, *, auxiliary=False):
     link = json.loads(store.read(receipt))
-    if link["request"] != digest(body(task,model)):
+    if link["request"] != digest(body(task,model,auxiliary=auxiliary)):
         raise ValueError("reviewed headings or rules changed")
-    return response(task,model,store.read(link["response"]))
+    return response(task,model,store.read(link["response"]),auxiliary=auxiliary)
+
+
+NANO = "gpt-5.4-nano"
+AUX_ROLES = ("ore_mass","treo_mass","treo_assay","species_mass","species_assay","ratio",
+             "modified_total","cutoff","unknown")
+AUX_INSTRUCTION = """Review ambiguous mineral resource headings. Return just one role per ID.
+Use ore_mass for ore tonnage. Whole TREO and individual oxides or subsets must stay distinct.
+Mass and concentration have different roles. Use ratio for a proportion relative to another
+analyte, modified_total for an excluded oxide and cutoff for thresholds. Never infer missing
+units or combine columns. If the heading admits more than one reading choose unknown."""
+TECHNICAL = VOCABULARY | set("""
+average creo kg sm2o3 eu2o3 gd2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 u3o8 tho2 ga2o5 dy2o5
+""".split())
+
+
+def safe_technical(label):
+    tokens = re.sub(r"[()/+:–-]", " ", label.replace("%"," % ")).lower().split()
+    return bool(tokens) and len(label)<=44 and set(tokens)<=TECHNICAL
+
+
+def unresolved(label):
+    """Keep unambiguous local readings and excluded cut-offs out of the paid path."""
+    if not safe_technical(label) or statement_panels.CUTOFF.search(label):
+        return False
+    title = " ".join(re.sub(r"[()\[\]]"," ",label).split())
+    unit = statement_panels.candidate_header_unit(label)
+    if unit and statement_panels.candidate_header_role(label,unit):
+        return False
+    return (not statement_panels.CLASS_HEADER.fullmatch(label)
+            and statement_panels.align.header(title) is None)
+
+
+def ambiguity_task(layouts):
+    occurrences = {}
+    for page in layouts:
+        for panel in page["panels"]:
+            for col in panel["columns"]:
+                if unresolved(col["label"]):
+                    occurrences.setdefault(col["label"],[]).append(dict(
+                        sha256=page["source"],page=page["page"],panel=panel["panel"],
+                        col=col["col"],cells=col["cells"],local=col["role"]))
+    labels = sorted(occurrences,key=lambda x:digest(x.encode()))
+    return {f"C{i:02}":label for i,label in enumerate(labels,1)}, occurrences
+
+
+def advisory_role(label, proposed):
+    """A suggestion can only label a queue. Enforce literal units and species first."""
+    title = label.casefold()
+    if not unresolved(label) or proposed=="unknown":
+        return None
+    ratio = re.search(r"ratio|(?:/|:)\s*treo",title)
+    adjusted = re.search(r"treo\s*[-–]",title)
+    assay = re.search(r"ppm|%|kg/t",title)
+    mass = re.search(r"(?<!/)\b(?:t|mt|kt|tonnes?)\b",title)
+    whole = re.search(r"\btreo\b",title)
+    species = re.search(r"\b(?:[a-z]{1,2}\d*o\d+|[hmlc]reo|ndpr|u|th)\b",title)
+    if re.search(r"\bppm\b",title) and "%" in title:
+        return None
+    if ratio or adjusted:
+        valid = "ratio" if ratio else "modified_total"
+    elif bool(mass)==bool(assay) or (whole and species):
+        return None
+    elif whole or species:
+        valid = ("treo" if whole else "species") + ("_mass" if mass else "_assay")
+    elif mass and re.search(r"tonnage|resource|ore",title):
+        valid = "ore_mass"
+    else:
+        return None
+    return valid if proposed==valid else None
+
+
+def advise(layouts, store, *, approval=None, receipt=None):
+    """Offline by default. Compute the exact request digest before an opt-in single call."""
+    task, links = ambiguity_task(layouts)
+    if approval and receipt:
+        raise ValueError("capture and replay are mutually exclusive")
+    if not task:
+        return dict(labels={},occurrences={},projection_allowed=False)
+    request = body(task,NANO,auxiliary=True)
+    result = dict(request=digest(request),labels=task,occurrences=links,projection_allowed=False)
+    if approval:
+        receipt = page_review.capture(store,request,approval)
+    if receipt:
+        data = replay(task,NANO,store,receipt,auxiliary=True)
+        accepted = {k:advisory_role(label,data["labels"][k]) for k,label in task.items()}
+        result.update(receipt=receipt,response=data,advisory=accepted)
+    return result
 
 
 def evaluate(task, expected, replies):

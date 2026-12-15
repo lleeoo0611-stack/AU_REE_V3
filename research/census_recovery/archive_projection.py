@@ -519,6 +519,11 @@ def route_editions(editions, index, survey, projects, jobs):
         for c in pr["cells"].values():
             for v in c["entries"]:
                 links[v["evidence"].get("sha256")].add(pid)
+    # Evidence limited to a printed row never makes the document eligible for other readers.
+    from archive_inventory import edition
+    from research.census_recovery.announcement_registry import AnnouncementRegistry
+    survey.announcements = AnnouncementRegistry(
+        survey, z.registry, {pid:names(pid) for pid in z.registry}, z.board["cutoff"], edition)
     scopes, leads = defaultdict(dict), defaultdict(set)
     for ed in editions:
         h = ed["sha256"]
@@ -837,7 +842,10 @@ def prepare_readings(parent, work, scoped, index, rules, jobs, view, cache):
         report = statement_feedback(z.registry[pid], scope, index, view, jobs, rules, parent["cutoff"], cols, readings)
         batches[pid] = dict(fields=cols, window=window, context=context, readings=readings, report=report)
     if hasattr(view, "reconstruction"):
-        prepare_routes(jobs, z.pr, batches, view, scoped, rules, index, read_table)
+        rows = prepare_routes(jobs, z.pr, batches, view, scoped, rules, index, read_table)
+        if hasattr(view,"announcements"):
+            from research.census_recovery.announcement_registry import supplemental_rows
+            view.caption_rows.extend(supplemental_rows(rows,view.announcements,jobs,rules,batches))
     return batches
 
 
