@@ -1,0 +1,83 @@
+# 研究資料庫操作手冊
+
+## 使用邊界
+
+由同一個 `Store` 管理一個研究檔案。CAS 保存不可變的原件與取得收據，路徑以 CAS 根目錄為基準。SQLite 4 版結構保存版本、錨點、事件、觀測、准入、血緣及研究結果。既有正式契約仍由 Store 驗證。研究者決定與固定公式規則是版本化設定。網站、特徵及報表均可重建。請在儲存庫根目錄執行下列命令。
+
+正式發布仍需原有授權和全部發布條件。此處產生的 SQLite 與網站供私人研究，可能含授權受限資訊。請勿提交資料庫、原件、密鑰、私人快照或將其複製到 Pages。
+
+## 一次性重建
+
+需要本地受控的 R364 候選、CAS 與原始來源清冊。從 [R364 收據](../research/round_summary_r364.json) 取得預期指紋。環境變數 `ROOT` 指向含 `cas/objects` 的輸入工作區，`BOARD` 為候選 gzip，`MANIFEST` 為歷史正式來源清冊，`WORK` 為全新私有目錄。設定腳本與測試使用 Python 3.12、Poppler 與 SQLite JSON 函式。
+
+```bash
+export PYTHONPATH=.:src
+umask 077
+mkdir -p "$WORK"
+OBS="$ROOT/cas/objects/7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+DB="$WORK/research.sqlite"
+inputs=(--board "$BOARD" --manifest "$MANIFEST" --observations "$OBS"
+        --sources "$ROOT" --formal docs/research/census_display_formal_lineage_v1.csv
+        --links docs/research/round_summary_r363.json)
+python -B -m au_ree_v3 research migrate --database "$DB" "${inputs[@]}"
+python -B -m au_ree_v3 research build --database "$DB" --cas "$ROOT/cas"
+python -B -m au_ree_v3 research check --database "$DB"
+```
+
+清冊 SHA-256 為 `e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f`。遷移會核對每份 PDF 和取得收據、重新擷取正式原件、驗證 153 條關係、還原原始候選內容後逐位比對。建立結構和批次匯入各有交易。任一資料衝突即回滾該批次，修正輸入後可原樣重跑。舊資料庫須先使用 SQLite 備份 API 保存原始版本。Store 在開啟時自動升版，拒絕異質檔案、未支援版本和同名異構資料表。
+
+## 日常操作
+
+```bash
+python -B -m au_ree_v3 research --help
+# 全新研究可由 init 開始，無須執行 migrate
+python -B -m au_ree_v3 research init --database "$DB"
+python -B -m au_ree_v3 research project --database "$DB" "$PROJECT_ID" "$NAME"
+python -B -m au_ree_v3 research ingest --database "$DB" --cas "$ROOT/cas" \
+  --project-id "$PROJECT_ID" --sha256 "$SHA" --cutoff 2026-12-15
+python -B -m au_ree_v3 research build --database "$DB"
+python -B -m au_ree_v3 research work --database "$DB" native-v1 study-v1
+python -B -m au_ree_v3 research query --database "$DB" history "$PROJECT_ID"
+python -B -m au_ree_v3 research query --database "$DB" evidence "$OBSERVATION_ID"
+python -B -m au_ree_v3 research derive --database "$DB" contained_treo "$ORE_ID" "$GRADE_ID"
+python -B -m au_ree_v3 research build --database "$DB"
+python -B -m au_ree_v3 research site --database "$DB" --out "$WORK/private-preview"
+```
+
+僅在原件具有版本證據時提供 `--published-at` 和 `--acquired-at`。可限制物理頁 `--pages 2 3` 或加 `--ocr-model` 指向固定的 traineddata。CSV 使用 `--dataset csv`，可包含尚無研究指標的任意標頭及括號單位。政府 WFS 使用 `--dataset VIC_MINSITE` 或 `NSW_METINDEX` 並提供 `--identity`。新讀取器以 `document_intake.Reading` 表達值與定位，依 SHA 核驗後在同一交易寫入。僅路由命中時保留文件主體，不計入專案指標、空間位置或訓練。
+
+建置會按目前內容重建查詢用的指標、分群、特徵與矩陣。指定 `--cas` 另驗算六案礦砂原報，日常重建可省略。無 `--release-id` 時，有已遷移快照的資料庫重現凍結研究，空庫不產生排名。新研究請明確傳入 `--release-id` 及已在同一 Store 按原有科學規則核准的 ResearchRelease。候選、衝突、模型、實驗計算均沒有選值資格。凍結數字重現也不授予新版本資格。
+
+## 查詢與維護
+
+| research query 操作 | 輸入識別碼 | 用途 |
+|---|---|---|
+| history、eligibility | 專案 | 歷史估算與證據，或準則、排除原因、可參與的模型 |
+| deposit | 礦床節點 | 該礦床原始觀測 |
+| evidence、upstream、downstream | 觀測 | 原件及位置、遞迴上游、相依指標與準則 |
+| projects | SHA-256 | 受文件影響的專案，含搜尋路由 |
+| versions | 估算、聲明或 SHA | 引用、重述、更新及驗證資格 |
+| conflicts | 專案、節點或 SHA | 衝突與證據 |
+| missing | 專案、指標或任務 | 同一脈絡下仍缺少的物理量 |
+
+使用 `graph_node` 查詢實體識別碼。`observation_evidence`、`relationship_proof`、`research_results`、`project_group`、`spatial_observation` 是同庫檢視或重建資料表。關係須經過用途核驗。不得僅憑引用或名稱把估算合併。按 `formula_version.requirements` 輸入有錨點、聲明、分類、範圍、材料、單位、化學基準的觀測。檢查 `flow_input` 與 `flow_result` 的精度區間。以新觀測 ID 保存修訂，再由 `downstream` 確認需重新驗算的歷史輸出。實驗計算採顯式輸入，禁止從多筆候選自選一組。
+
+`indicators.ready(db, method, rule)` 依工程缺口、可計算性及可解鎖指標列出工作。執行器在交易內呼叫 `indicators.attempt(db, task, fingerprint, method, rule, milliseconds, outcome)`。無新證據、方法或規則就停止重試，歷史嘗試保留。研究者可透過 `research_features.fit_shadow(db, set_id)` 以現有特徵組建立可追溯的模型及隔離預測。不得將推論當成科學輸入。
+
+## 重播與驗收
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -B tools/verify_sqlite_study.py "${inputs[@]}" --out "$WORK/a" --train
+python -B tools/verify_sqlite_study.py "${inputs[@]}" --out "$WORK/b" --train --repeat
+python -B - "$WORK" <<'PY'
+from pathlib import Path
+import sys, json
+a,b = [json.loads((Path(sys.argv[1])/p/'native.json').read_bytes()) for p in ('a','b')]
+assert all(a[k] == b[k] for k in a if k not in {'elapsed','peak_kib'})
+print(a['resume'])
+PY
+node web/tests/explorer.mjs "$WORK/a/site"
+```
+
+`--train` 使用 scikit-learn。瀏覽器測試需依 [Web 說明](../../web/README.md) 配置 Playwright 與 Chromium。檢查 `transfer.json`、`native.json`。輸入快照不可寫入正式發布指標。相容入口 `python -m au_ree_v3 legacy --help` 僅供原設定與凍結結果重播。已簽署的舊公式收據繼續由原驗證器核驗。參閱[逐檔處置](sqlite_retirement.md)。
