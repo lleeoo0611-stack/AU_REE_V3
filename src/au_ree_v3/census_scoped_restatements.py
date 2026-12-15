@@ -312,8 +312,8 @@ def read_jorc_panel(document, page, heading):
     if len(notes) != 1 or len(cutoffs := reported_cutoff_values(notes[0][1])) != 1:
         return None
     note_line, _ = notes[0]
-    stem = re.split(r"\s+Mineral Resource Estimate\b", " ".join(caption.text.split()), flags=re.I)[0]
-    same = re.compile(rf"\b{re.escape(stem)}\s+MRE\b", re.I)
+    stem = re.split(r"\s+(?:REE )?Mineral Resource Estimate\b", " ".join(caption.text.split()), flags=re.I)[0]
+    same = re.compile(rf"\b{re.escape(stem)}\s+(?:REE )?MRE\b", re.I)
     if any(is_numbered_table_caption(t) and not same.search(" ".join(t.split())) for t in lines[end:note_line]):
         return None
     locator = f"PDF page {page}, line {heading}"

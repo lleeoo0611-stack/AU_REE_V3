@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.documents import PDFDocument
-from research.census_recovery.mre_reaffirmation import read_jorc_panel, review
+from research.census_recovery.mre_reaffirmation import grade_conflict, material_checks, read_jorc_panel, review
 
 COVER = """Annual Report
 ABN 12 222 333 444"""
@@ -56,11 +56,49 @@ def replay(*, table=TABLE, source=NOTICE, note=NOTE, cutoff="2024-06-01"):
 
 
 class ReaffirmedDateTests(unittest.TestCase):
+    def test_material_diagnosis_requires_a_unique_physical_ore_row(self):
+        sha = "b" * 64
+        quote = "Inferred 45 20 3"
+        src = dict(sha256=sha, page=1, quote=quote, metadata={})
+        ore = dict(entries=[dict(statement_id="s", evidence=src)])
+        cells = dict(mre_scope=ore, inf_ore_mt=ore, inf_treo_grade=dict(entries=[]))
+        board = dict(projects=[dict(project_id="p", cells=cells)])
+        routing = dict(cells=[dict(project_id="p", column_id="inf_treo_grade")])
+
+        def review_row(page):
+            doc = PDFDocument(sha, (page,), "fixture")
+            return material_checks(board, routing, SimpleNamespace(document={sha:doc}.get))
+
+        data = "Category Tonnes HM Zircon\n" + quote
+        issue, = review_row(data)
+        self.assertEqual((issue["primary"], issue["line"]), ("I", 2))
+        self.assertFalse(review_row(data + "\n" + quote))
+        self.assertFalse(review_row(data.replace("HM", "TREO")))
+        self.assertFalse(review_row(data.replace("45", "46")))
+
+    def test_class_conflict_is_scoped_to_the_printed_unit_and_rounding_interval(self):
+        def problem(total, unit="ppm"):
+            lines = ["Measured 10.0 100", "Indicated 10.0 200", "Inferred 10.0 300", f"Total 30.0 {total}"]
+            rows = []
+            for n, line in enumerate(lines, 1):
+                role, ore, grade = line.split()
+                rows.append(dict(line=n, role=role, ore=dict(text=ore), grade=dict(text=grade), quote=line))
+            panel = dict(rows=rows, ore=dict(unit="Mt"), assay=dict(unit=unit))
+            return grade_conflict(panel, lines)
+        self.assertIsNone(problem(200))
+        self.assertIsNone(problem(201))
+        self.assertIsNone(problem(300, "%"))
+        self.assertEqual(problem(300)["primary"], "I")
+
     def test_displaced_unit_and_number_align_with_the_same_heading(self):
         doc = PDFDocument("a"*64, (TABLE,), "fixture")
         panel = read_jorc_panel(doc, 1, 1)
         self.assertEqual(panel.rows[1], (("inferred",), ("7.0", "330", "42")))
         self.assertEqual(panel.columns[-1], "nd2o3 (ppm)")
+        for caption, allowed in (("Copperfield REE MRE", True), ("Copperfield North MRE", False)):
+            other = TABLE.replace("Rare Earth Mineral", f"Table 1: {caption}\nRare Earth Mineral")
+            changed = PDFDocument("a"*64, (other,), "fixture")
+            self.assertEqual(bool(read_jorc_panel(changed, 1, 1)), allowed)
         for before, after in (("150 ppm", "grade missing"), ("Inferred", "Probable"),
                               ("330          42", "330                 42"), ("ppm", "kt")):
             other = PDFDocument("a"*64, (TABLE.replace(before, after),), "fixture")
