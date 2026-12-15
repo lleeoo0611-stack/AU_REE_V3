@@ -21,7 +21,7 @@
 
 ## 執行入口
 
-- 開發資料理解、跨文件關聯或缺格搜尋能力時，可依[資料理解開發提示詞與階段目標](docs/development/evidence_roadmap.md)選定本輪工作，從最新驗收紀錄接續。研究者指定的任務範圍優先。
+- 開發資料理解、跨文件關聯或缺格搜尋能力時，先依[資料理解開發提示詞與階段目標](docs/development/evidence_roadmap.md)建立或核對 Stage 0 評測基準。第 1–7 階段沿用固定文件、問題、正解和計分規則，分開回報理解能力與補值增量。研究者指定的任務範圍優先。
 - `src/au_ree_v3/` 放研究與資料契約，`config/research_profiles/` 放版本化輸入，`web/` 放候選網站。[現行研究入口](docs/development/CURRENT.md) 記錄有效設定與研究版本。
 - `docs/research/` 保存不可變候選清冊、逐格稽核及輪次摘要。CAS 管理原件及重播資料。`tools/` 提供驗證入口，`tests/` 保存測試及固定夾具。
 - 受影響範圍使用 `python -B tools/research_check.py quick --test 'test_<受影響範圍>.py' --out <收據路徑>`，可重複指定 `--test`。
