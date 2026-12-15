@@ -102,6 +102,34 @@ class CensusIncrementalTest(unittest.TestCase):
         total=sum(Decimal(x[0]) for x in meta["oxide_rows"].values())
         self.assertLessEqual(abs(total-Decimal(meta["total_in_concentrate"])), Decimal("0.080"))
         self.assertEqual(0,ledger["joint"]["pending"])
+        self.check_estimate_cohort(board, ledger)
+
+    def check_estimate_cohort(self, board, ledger):
+        def scopes(receipt):
+            cells = [c for c in receipt["cells"] if c["column_id"] == "mre_scope"]
+            self.assertEqual(48, len(cells))
+            return {c["project_id"]: c["gate"] for c in cells}
+
+        before = scopes(load(ROOT / "census_routing_r359.json.gz"))
+        self.assertEqual(Counter({"page cue without bound value": 23,
+                                  "no field cue": 16, "access restricted": 9}), Counter(before.values()))
+        self.assertEqual(before, scopes(ledger))
+        projects = {p["project_id"]: p["cells"] for p in board["projects"]}
+        nolans, = projects["AU-1345edd8165c10930e94"]["mi_treo_kt"]["entries"]
+        report = nolans["evidence"]
+        original = report["metadata"]["original_resource_release"]
+        self.assertNotEqual(report["sha256"], original["sha256"])
+        self.assertEqual(("2017-06-07", "2015-10-30"), (report["published_at"], original["published_at"]))
+        self.assertIn("30 October 2015", report["metadata"]["restatement_citation"]["quote"])
+        self.assertIn("974,000 tonnes", original["metadata"]["reported_subtotal"]["quote"])
+        self.assertEqual(("974", "MEASURED_INDICATED_TOTAL"), (nolans["value"], nolans["category"]))
+        brockman = projects["AU-2a3a86a4d971e9f9838d"]
+        inferred, = brockman["inf_treo_grade"]["entries"]
+        excluded = brockman["mi_treo_grade"]
+        self.assertEqual(("0.20", "INFERRED_ONLY"), (inferred["value"], inferred["category"]))
+        self.assertEqual(("NOT_APPLICABLE", []), (excluded["status"], excluded["entries"]))
+        self.assertEqual(inferred["evidence"]["sha256"], excluded["applicability_evidence"]["sha256"])
+        self.assertEqual("INFERRED_ONLY", excluded["applicability_evidence"]["category"])
 
     def check_alignment(self, summary, proof):
         path = ROOT / "census_routing_r359.json.gz"
