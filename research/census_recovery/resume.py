@@ -85,7 +85,7 @@ class Checkpoints:
         self.stats = defaultdict(Counter)
         self.used = defaultdict(dict)
 
-    def run(self, kind, parameters, fn):
+    def run(self, kind, parameters, fn, *, valid=None):
         import inputs as z
 
         key = fingerprint([kind, parameters])
@@ -95,15 +95,19 @@ class Checkpoints:
             item = json.loads(self.store.read(link["object"]))
             if item["key"] != key or item["kind"] != kind:
                 raise ValueError("stale or displaced checkpoint", path)
-            self.stats[kind]["reused"] += 1
             result = item["result"]
-        else:
-            result = fn()
-            payload = as_json(dict(key=key, kind=kind, inputs=parameters, result=result))
-            link = {"object": self.store.put(payload)}
-            z.save(path, link)
-            result = json.loads(payload)["result"]
-            self.stats[kind]["executed"] += 1
+            if valid is None or valid(result):
+                self.stats[kind]["reused"] += 1
+                self.used[kind][key] = link["object"]
+                return result, link["object"]
+        result = fn()
+        if valid is not None and not valid(result):
+            raise ValueError("cannot checkpoint an incomplete read", kind, key)
+        payload = as_json(dict(key=key, kind=kind, inputs=parameters, result=result))
+        link = {"object": self.store.put(payload)}
+        z.save(path, link)
+        result = json.loads(payload)["result"]
+        self.stats[kind]["executed"] += 1
         self.used[kind][key] = link["object"]
         return result, link["object"]
 
@@ -267,6 +271,21 @@ def possible_projects(text):
     words = set(re.findall("[a-z0-9]+", text))
     index = possible_projects.tokens
     return sorted(set().union(*(index[w] for w in words & index.keys())))
+
+
+def physical_index(jobs, view, h, revision):
+    """An unavailable native parse cannot become a persistent zero-page success."""
+    def read():
+        if view.document(h) is None:
+            # Retry once with the original bytes. Surface the exception on failure.
+            view.cache.pdf(view.cas.read(h), h)
+            view.document.cache_clear()
+        return document_index(h, view)
+
+    def valid(item):
+        return item["sha256"] == h and item["pages"] > 0
+
+    return jobs.run("index", [h, revision], read, valid=valid)[0]
 
 
 def index_version():
@@ -568,7 +587,7 @@ def fill(args):
             z.board = dict(z.board, cutoff=target["cutoff"])
             revision = index_version()
             index = {
-                h: jobs.run("index", [h, revision], lambda: document_index(h, view))[0]
+                h: physical_index(jobs, view, h, revision)
                 for h in sorted(view.editions)
             }
             reconstruction = None

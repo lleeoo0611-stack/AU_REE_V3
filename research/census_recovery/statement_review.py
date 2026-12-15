@@ -169,6 +169,42 @@ def version_review(records):
                 matching_contexts=repeated(comparable), transfer_allowed=False)
 
 
+def panel_qualifiers(rows, survey):
+    """Localize the reason an edition match fails, without licensing use of any value."""
+    from au_ree_v3.documents import DocumentError
+    from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers
+
+    pages, results = defaultdict(list), {}
+    for row in rows:
+        if row["lane"] == "native":
+            pages[row["sha256"],row["page"]].append(row)
+    for (h, pg), group in sorted(pages.items()):
+        document = replace(survey.document(h), parse_cache=None)
+        raw = discover_page_rows(document, page=pg, include_classified=True)
+        source = document.pages[pg-1].splitlines()
+        for row in group:
+            options = [r for r in raw if r.row_line == row["line"]
+                       and row["locator"].endswith(f", caption {r.caption_line}")
+                       and source[r.caption_line-1] == row["title"] and source[r.row_line-1] == row["quote"]]
+            if len(options) != 1:
+                results[row["id"]] = {"reason":"unresolved physical row"}
+                continue
+            panel, = options
+            headers = ()
+            if panel.strategy == "RESOURCE_CAPTION_BELOW_GRID":
+                headers = tuple(c.header for c in panel.cells if c.variable and c.header)
+            try:
+                proof = bind_statement_qualifiers(document, panel.cells[0].caption, physical_page=pg,
+                    row_line=panel.row_line, row_text=row["quote"], trailing_headers=headers)
+            except (ValueError, DocumentError):
+                results[row["id"]] = {"reason":"no bounded qualifier range"}
+                continue
+            roles = proof["roles"]
+            results[row["id"]] = dict(roles={k:v["status"] for k,v in roles.items()},
+                                      witnesses=digest(as_json(roles)))
+    return dict(rows=results, transfer_allowed=False)
+
+
 def existing_checks(corpus,store):
     """Use SHA-verified readbacks only at their own subject, page and original row."""
     result = defaultdict(list)
@@ -405,6 +441,7 @@ def extend(report, workspace, *, cache_root=None, joint=False, refresh_links=Fal
     if refresh_links:
         report.pop("registrations", None)
         report["version_review"] = version_review(checked_rows(corpus, survey.cas))
+        report["qualifier_review"] = panel_qualifiers(report["evidence"],survey)
     if "registrations" not in report:
         with closing(sqlite3.connect(":memory:")) as db:
             report["registrations"] = compare_registrations(report,survey,board,db)
