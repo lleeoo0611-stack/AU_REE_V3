@@ -489,3 +489,42 @@ cmp "$PRIVATE/joint-a.gz" "$PRIVATE/joint-b.gz" && sha256sum "$PRIVATE/joint-a.g
 - 每次指定新的輸出路徑。預設僅產生本地計畫。新批次核對 `joint.panels` 與 `joint.batch` 後，才以 `--approve-nano "$APPROVED_DIGEST"` 核准一次付費請求。每批最多 48 組。只有 `--nano-receipt` 會要求整份請求完全一致。重複指定 `--reuse-nano` 會由原請求及回應重新建立快取。舊提示僅重用本地四項檢查都符合的回答。回應衝突會中止。完整重用時 `nano_request` 為空，判讀與整批重播相同，執行紀錄不同。
 - `joint.ledger` 按讀值 ID 記錄分流。限已登錄的表格及未解決的相關欄位，依同頁、同版、異版及未選定順序處理。分欄以實際量綱區別品位與含量。表題、表頭各層、欄位組合、單位、分類列、附註和目標欄共同決定快取鍵。僅傳送技術詞彙和遮罩。相同語境的原件與案別各自保有位置，禁止移用數值。
 - `joint.advice` 比對涵義、單位、類別及限定條件。Nano 無法輸入數值或改寫選值。標題、列、單位或附註無法定位的證據仍受既有資料契約限制。僅有合計或扣除值時，不得拆成個別氧化物填入 Census。
+
+## 公開引用取件與全量離線回讀
+
+本節沿用前述 D、R、W、T、U、V 工作區及歷史提交。工作區含來源原件、取得收據與私有模型回覆，均須留在受控儲存。Git 公開收據只提供展示重建、差異與指紋，無法還原缺失的原件。
+
+### 來源更新
+
+新批次以相符的上版候選及其 CAS 為起點。R360 的上版為 R359。先在**空的**新工作區準備上版的 `cas`、`history.json` 與 `baseline.json`（`{"parent_round":359}`）。沿用歷次 URL 嘗試與限制紀錄。以下命令用於線上取得，實際凍結時間依取得收據決定。已完成的輪次應使用下方離線方式。
+
+```bash
+export PYTHONPATH=".:src:research/census_recovery" OMP_THREAD_LIMIT=1
+python -B research/census_recovery/resume.py --fill --workspace "${NEXT:?}" --round 360 --follow-citations
+```
+
+入口只追查既有公開文件直接引用的原件。先核對發行人網域與路徑，不擴張至任意主機。重啟時復用已完成請求，封存後驗證清單及物件，不重抓失敗網址。取件線索不會授予專案歸屬，仍須在原件內定位專案、表題與局部範圍。試驗中間產品須有同案標題及實際製成的原文。精礦化驗另列材質與計量單位，核對總和捨入區間，不混入全礦品位或年產量。未成功解碼的 PDF 不得當成已讀完的空頁。
+
+### 凍結批次與聯合判讀
+
+`SEALED` 指完成封存的 R360 工作區。使用空白的 `REPLAY`，並在其中掛載該版經核驗的 `cas`。不要複製 `views`、`resume` 或 `current.json`。取件批次 SHA-256 為 `61298c61bb21fc47add1e292d399c95b7f946934fe8ad135fa62c64bacaff73c`。不得用重新下載的文件覆寫它。
+
+```bash
+export PYTHONPATH=".:src:research/census_recovery" OMP_THREAD_LIMIT=1
+cp -a "${SEALED:?}"/{baseline.json,history.json,time-pin.json,intake} "${REPLAY:?}/"
+python -B research/census_recovery/resume.py --fill --workspace "$REPLAY" --round 360 --reconstruct
+python -B -m research.census_recovery.statement_review \
+  --baseline "${R358:?}/a" --bundle "${R359:?}/tableformer.json.gz" \
+  --sha256 15108768b0fb8660b3ecdd08ba8257abb4fd73e6dfc2a48a463e6f01c8df3b58 \
+  --workspace "$REPLAY" --joint --refresh-links --cache-root "$REPLAY/views" \
+  --responses "${RESPONSES:?}" \
+  --reuse-nano 3534ca1652060e58588964ce386832f973a0ce18c6d612ec0e6ad5e2067e612f \
+  --reuse-nano 52bb73cc94e97ab305c00ba33246457378b74bf5ce03a4c656f3eebc5cd27f63 \
+  --reuse-nano 367d0c60cebc684950900d79446ca6f26cba2b89b055706767a47d1722479c2c \
+  --out "$REPLAY/panels.json.gz"
+sha256sum "$REPLAY/panels.json.gz"
+```
+
+核對 `current.json` 的 candidate、inputs 與 `balance.json` 的 ledger。CSV、候選 JSON、證據 JSON 應逐位元相等。試算表比對全工作表的值，忽略 ZIP 時間戳。見 [R360 收據](../../docs/research/round_summary_r360.json) 的 `engineering.sheet_fingerprints`。冷讀 D 使用完整 CAS 副本，F 在同一故障域將獨立 SHA 依檔案大小排序後分片建立全新索引，兩次都重跑 2,009 格。快取未命中次數含同一原件的不同讀取用途，不能解讀成不同 PDF 的數量。
+
+`--refresh-links` 重新計算本版文件和專案的局部關聯、限定語及跨版重刊。相同文字只計一次重刊群，無法證明範圍、估算版次、材料與類別相符時不移用數字。`RESPONSES` 須有指定三份回覆的完整 CAS。確認重用 28 組、待處理 0 組、未發出模型請求，診斷 SHA-256 為 `e0e80688af98cb7e7bd58bf9593b35abc165e7c48c05dcdd8b656444bb16f1d9`。此步驟不寫入研究表。
