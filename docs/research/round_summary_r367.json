@@ -1,0 +1,3397 @@
+{
+  "admission": {
+    "admission_s": [
+      15.4302,
+      16.0373,
+      42.008
+    ],
+    "before": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a",
+    "candidate_panels": {
+      "issuer_resource_composition": 2,
+      "issuer_resource_infrastructure": 0,
+      "issuer_resource_study": 2,
+      "resource_infrastructure_pilot": 0,
+      "six_domain": 0
+    },
+    "decision": {
+      "comparable": 14,
+      "criteria": {
+        "D1": 6,
+        "R1": 6,
+        "S1": 2
+      },
+      "inventory": 0,
+      "joint": 2,
+      "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "rankings": 36,
+      "sensitivities": 48,
+      "source": "2d03fde4210bb42f56dd6544a06714511a08d6cdec31de64867611cb43e0eecd"
+    },
+    "derivations": 20,
+    "event_outcomes": {
+      "issuer or dated cover missing": 1,
+      "issuer role or project capture not verified": 7,
+      "no explicit completed or attained event with its own date": 6,
+      "selected": 6,
+      "superseded": 1,
+      "tenement outside registered project": 1
+    },
+    "evidence_count": 20,
+    "features": {
+      "holdout": 388,
+      "overlaps": 0,
+      "quarantine": 162,
+      "rows": 2091,
+      "set_id": "6fa62b1cff63481a01c89cc54bd0ef9c35b82c9c0d7bce9c1e030d274f6eb8e3",
+      "train": 1541
+    },
+    "funnel": [
+      {
+        "applicable": 3237,
+        "not run": 0,
+        "outside": 0,
+        "pass": 3123,
+        "rejected": 0,
+        "stage": "source lineage",
+        "total": 3237,
+        "unknown": 114
+      },
+      {
+        "applicable": 3237,
+        "not run": 0,
+        "outside": 0,
+        "pass": 2931,
+        "rejected": 0,
+        "stage": "meaning",
+        "total": 3237,
+        "unknown": 306
+      },
+      {
+        "applicable": 1436,
+        "not run": 0,
+        "outside": 1801,
+        "pass": 1073,
+        "rejected": 0,
+        "stage": "normalization",
+        "total": 3237,
+        "unknown": 363
+      },
+      {
+        "applicable": 2933,
+        "not run": 0,
+        "outside": 304,
+        "pass": 2041,
+        "rejected": 0,
+        "stage": "temporal evidence",
+        "total": 3237,
+        "unknown": 892
+      },
+      {
+        "applicable": 1645,
+        "not run": 1551,
+        "outside": 1592,
+        "pass": 74,
+        "rejected": 20,
+        "stage": "Store validation",
+        "total": 3237,
+        "unknown": 0
+      },
+      {
+        "applicable": 74,
+        "not run": 6,
+        "outside": 3163,
+        "pass": 68,
+        "rejected": 0,
+        "stage": "release selection",
+        "total": 3237,
+        "unknown": 0
+      },
+      {
+        "applicable": 29,
+        "not run": 0,
+        "outside": 3208,
+        "pass": 29,
+        "rejected": 0,
+        "stage": "matrix input",
+        "total": 3237,
+        "unknown": 0
+      }
+    ],
+    "graph": {
+      "candidate": 15644,
+      "conflict": 62,
+      "verified": 1225
+    },
+    "incremental_s": [
+      [
+        2.7173,
+        2.6321,
+        2.4124
+      ],
+      [
+        2.4422,
+        2.5836,
+        2.5122
+      ],
+      [
+        3.9515,
+        2.9071,
+        2.5764
+      ]
+    ],
+    "indicators": [
+      {
+        "code": "ore_mass",
+        "complete": 42,
+        "definition": "Ore tonnage",
+        "denominator": 93,
+        "numerator": 45
+      },
+      {
+        "code": "treo_grade",
+        "complete": 31,
+        "definition": "TREO grade",
+        "denominator": 93,
+        "numerator": 35
+      },
+      {
+        "code": "contained_treo",
+        "complete": 32,
+        "definition": "Contained TREO",
+        "denominator": 93,
+        "numerator": 35
+      },
+      {
+        "code": "ndpr",
+        "complete": 8,
+        "definition": "NdPr oxide mass",
+        "denominator": 93,
+        "numerator": 8
+      },
+      {
+        "code": "dytb",
+        "complete": 6,
+        "definition": "DyTb oxide mass",
+        "denominator": 93,
+        "numerator": 6
+      },
+      {
+        "code": "magnet_share",
+        "complete": 9,
+        "definition": "Declared magnet oxides / TREO",
+        "denominator": 93,
+        "numerator": 9
+      },
+      {
+        "code": "reo_per_tonne",
+        "complete": 23,
+        "definition": "REO per tonne of ore",
+        "denominator": 93,
+        "numerator": 23
+      },
+      {
+        "code": "recoverable_reo",
+        "complete": 0,
+        "definition": "Recoverable REO",
+        "denominator": 93,
+        "numerator": 0
+      },
+      {
+        "code": "annual_supply",
+        "complete": 10,
+        "definition": "Annual supply by product and period",
+        "denominator": 93,
+        "numerator": 10
+      },
+      {
+        "code": "development_stage",
+        "complete": 82,
+        "definition": "Development maturity",
+        "denominator": 93,
+        "numerator": 82
+      },
+      {
+        "code": "infrastructure_distance",
+        "complete": 0,
+        "definition": "Distance by point role and infrastructure",
+        "denominator": 93,
+        "numerator": 0
+      },
+      {
+        "code": "economics",
+        "complete": 0,
+        "definition": "Economic measures by currency, period and scenario",
+        "denominator": 93,
+        "numerator": 0
+      }
+    ],
+    "metrics": [
+      {
+        "code": "observations",
+        "definition": "Projects with a target quantity",
+        "denominator": 93,
+        "numerator": 83
+      },
+      {
+        "code": "semantics",
+        "definition": "Observations with role-specific context",
+        "denominator": 3237,
+        "numerator": 2931
+      },
+      {
+        "code": "traceability",
+        "definition": "Facts traceable to exact source leaves",
+        "denominator": 3237,
+        "numerator": 3123
+      },
+      {
+        "code": "standardization",
+        "definition": "Projects with a normalized measurement",
+        "denominator": 93,
+        "numerator": 45
+      },
+      {
+        "code": "derivation",
+        "definition": "Compatible formula contexts",
+        "denominator": 212,
+        "numerator": 212
+      },
+      {
+        "code": "formal",
+        "definition": "Projects with formal science",
+        "denominator": 93,
+        "numerator": 12
+      },
+      {
+        "code": "comparable",
+        "definition": "Eligible for R1",
+        "denominator": 93,
+        "numerator": 6
+      },
+      {
+        "code": "model",
+        "definition": "Eligible for R1, S1",
+        "denominator": 93,
+        "numerator": 2
+      }
+    ],
+    "original_facts": {
+      "A": 153,
+      "E": 299,
+      "F": 372,
+      "G": 7,
+      "H": 376,
+      "J": 1898,
+      "K": 126
+    },
+    "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+    "provenance": {
+      "historical_table_differences": [
+        "document_provenance",
+        "document_read",
+        "feature_model",
+        "read_fact",
+        "read_page",
+        "shadow_prediction"
+      ],
+      "initial": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95",
+      "retained_history": "Parser receipts and older model outputs retained",
+      "snapshot_matches": true,
+      "upgraded": "f6809e20a81425c063f74dfb299542f7f62c47a60c95c96083dd677169cacb5a"
+    },
+    "reasons": {
+      "A": {
+        "admitted in selected version": 68,
+        "retained formal science": 91
+      },
+      "E": {
+        "TREO species or inclusion basis differs or unknown": 4,
+        "a separate material fraction is not bulk ore": 2,
+        "check statement and mineral fraction basis": 1,
+        "interval excludes reported value": 1,
+        "material basis not specified": 185,
+        "one-sided bound, not a point estimate": 3,
+        "one-sided bound, not a point estimate / material basis not specified": 1,
+        "one-sided bound, not a point estimate / statement, classification or scope incomplete / material basis not specified": 8,
+        "production period or scenario missing": 1,
+        "statement, classification or scope incomplete": 17,
+        "statement, classification or scope incomplete / material basis not specified": 74,
+        "statement, classification or scope incomplete / material basis not specified / TREO species or inclusion basis differs or unknown": 2
+      },
+      "F": {
+        "edition lacks unambiguous eligible project capture": 23,
+        "missing publisher evidence": 3,
+        "no bound cutoff": 180,
+        "no bound estimate date or validated upper-bound proof": 144,
+        "raw evidence check failed": 9,
+        "source edition, locator or upstream chain not verified": 7,
+        "whole-ore basis or approved conversion required": 6
+      },
+      "G": {
+        "incompatible alternatives": 7
+      },
+      "H": {
+        "no selection for this scope and research purpose": 6,
+        "point alone cannot establish qualified distance": 80,
+        "replayed experiment has no approved selection rule": 290
+      },
+      "J": {
+        "auxiliary fact outside approved comparison quantities": 1399,
+        "evidence lead only, no direct criterion mapping": 292,
+        "stage description requires separate dated issuer event": 207
+      },
+      "K": {
+        "display copy requires original inputs": 126
+      }
+    },
+    "receipt_sha256": "8886b5522eece8ccfc97e276a3513e8f024c8add338bbd3d89e4e69688fc9cc2",
+    "release": "2d03fde4210bb42f56dd6544a06714511a08d6cdec31de64867611cb43e0eecd",
+    "repeated_result": "74d1b74af66fc821ee691817f6501ca360b8be32b31be338cd1461b8841db038",
+    "result": {
+      "sha256": "74d1b74af66fc821ee691817f6501ca360b8be32b31be338cd1461b8841db038",
+      "tables": {
+        "accepted_values": {
+          "rows": 68,
+          "sha256": "ba04cc10e083d2f44966e07db4d2aaa912f4d724dc9b1e301fdb0b69baee178e"
+        },
+        "anchors": {
+          "rows": 111,
+          "sha256": "bb6062867043484869dcc26ae1fc53d69ed027a29be90024d560c8cf879f5ed3"
+        },
+        "archive_batch": {
+          "rows": 1,
+          "sha256": "6a34b47becad0cca19b15ee2e4b1ae4c6fe242611a182354ae4969444c11dbc6"
+        },
+        "archive_capture": {
+          "rows": 2195,
+          "sha256": "c859aa744f247c98eb6514af639a55ee6749bbfefe74edf1d7598cfb40a42318"
+        },
+        "archive_disposition": {
+          "rows": 4185,
+          "sha256": "aecdd0baf0a1305b6ed3348f9640fb8b398281b509cb0174471585f096692a7f"
+        },
+        "archive_entry": {
+          "rows": 2670,
+          "sha256": "b2cc8a6a15f34389bb99d7b90be2d3655c054280fc95984205edf46561b81885"
+        },
+        "archive_operand": {
+          "rows": 440,
+          "sha256": "e240811be2d8053f6c8cbbe0dd44edf1c401832db18a26f2bde7ebf913a2a8bb"
+        },
+        "archive_project": {
+          "rows": 93,
+          "sha256": "2755ca10434449223f2117d69206c7d7a38874901ed19045d168d7fc500789e2"
+        },
+        "archive_review": {
+          "rows": 770,
+          "sha256": "d2158d4c600888f9b9d0962ebed936438a939a6bede6d9a07863cf5cd5866dd3"
+        },
+        "candidates": {
+          "rows": 94,
+          "sha256": "9de765fa94e812b305033e00db80459ca80f40e852aebf68a2360e5797b3ff7d"
+        },
+        "decision_binding": {
+          "rows": 88,
+          "sha256": "de48514297f7ea2645fc92e2886b2833110c50e9f4b134ae8795505a49a5db61"
+        },
+        "decision_criterion": {
+          "rows": 9,
+          "sha256": "56b8f1efe11f324b8db3835f4ba6714b4568f2ee46641a750fbb28ac54ef26fc"
+        },
+        "decision_inventory": {
+          "rows": 0,
+          "sha256": "cc7f308934e5538e3a469ac0d3d311507b0c4c9880a591b13a77955635fdabea"
+        },
+        "decision_lineage": {
+          "rows": 35,
+          "sha256": "f2eb4a06ebcc297ec2c93ee8ac67baf83eb2f3fd4aac55e387107d218de5ed03"
+        },
+        "decision_matrix": {
+          "rows": 837,
+          "sha256": "4b1a574488f0e10108b14544b64b3ddca448f2fc0ab56960f6fa651295d1e36d"
+        },
+        "decision_panel": {
+          "rows": 15,
+          "sha256": "6ef20dc89d3be87ad218fa9d692ba4d4c77fc19dc1057957b5581d3d9847860b"
+        },
+        "decision_reference": {
+          "rows": 12,
+          "sha256": "42cc03ba2bea195003d215cd7c5416eb37b4107e3cbbe51b8dc88b39099c9bb0"
+        },
+        "decision_snapshot": {
+          "rows": 1,
+          "sha256": "f35362fa1279c22a8d1606e91b3816b14c5413ac3590698e02285bd4fd08003c"
+        },
+        "decision_weight": {
+          "rows": 51,
+          "sha256": "fbf74cd2bd1cbf9f3c8a4a144897934d68eb3beaf8a690fed362a16b7f448a90"
+        },
+        "derived_inputs": {
+          "rows": 56,
+          "sha256": "e3b5551d5fb341536c3145fe26c15afafbcae86b5d2fd79071833aaec20153ab"
+        },
+        "derived_values": {
+          "rows": 20,
+          "sha256": "6fd5a007a727b4b350e6f39207bd35c4cca664b811374a3ba56488b331f9629d"
+        },
+        "document_provenance": {
+          "rows": 2757,
+          "sha256": "ea53e00406515188f3805a492b3b21506a9d62997b30ff2615d355d68a87cb86"
+        },
+        "document_read": {
+          "rows": 58,
+          "sha256": "3abaa3b96199610d32a34a209c89e1f05366b697cb07e48390241fe948262c34"
+        },
+        "document_version": {
+          "rows": 1843,
+          "sha256": "edf3c63bbcab2732dbaaaaca16521245663f02f88c4f99d5374dc7f57912968d"
+        },
+        "edge_evidence": {
+          "rows": 16638,
+          "sha256": "b9f2f455ec1136d331338afd74e8a94de2b35cc192f7e4270c0d6cd05674422b"
+        },
+        "edge_validation": {
+          "rows": 34015,
+          "sha256": "92efc1e5178227657c7c6101bf187a98bc26978c0c8c2d6134d11f3ac6647603"
+        },
+        "edition_relation": {
+          "rows": 153,
+          "sha256": "0056ab21fece8e8cbe06d2b18235e9000071976b0c543921f5f41851a3590bdf"
+        },
+        "entities": {
+          "rows": 93,
+          "sha256": "86ff8a73faf290e77eac46647a58626d17be1ee993cc7f00e8c0960ad326498c"
+        },
+        "event_review": {
+          "rows": 22,
+          "sha256": "c5bd40570c58d41a780787b06906f8201aa4821dda33707b3b2289bc9a5903c6"
+        },
+        "evidence_anchor": {
+          "rows": 2520,
+          "sha256": "d9b750ca2bf1f5cf4d7b7cb58f1f0288ef69b2b40222a8d43e7afdbb39177416"
+        },
+        "fact": {
+          "rows": 3237,
+          "sha256": "c04b905fee73277e6746885340d04f25ca896af2841710b1707e02105410772a"
+        },
+        "fact_semantic": {
+          "rows": 3237,
+          "sha256": "dbbf7116d96da335157c0ff6f6959a3efed4c53871e439c01cd5740aa702cb3a"
+        },
+        "fact_validation": {
+          "rows": 3290,
+          "sha256": "0f31886b07fc8bacd53120b16a0bace89af0c114f197ad95350ce4469bb3fea1"
+        },
+        "feature_model": {
+          "rows": 4,
+          "sha256": "cee07f5eae4089d15968ff890fd4d3a5ff03fb9fe92c5c4bd7b9e48a211f3bcf"
+        },
+        "feature_row": {
+          "rows": 4176,
+          "sha256": "b187da5ff64f3fe410b62ae5e021c78a59c5eef14fd8ff806e94757040c03b1b"
+        },
+        "feature_set": {
+          "rows": 2,
+          "sha256": "30c72aba143cb85f4c15af990f4feae3a9e0e2e1bd3c3bf00308ccfcf1984454"
+        },
+        "flow_applicability": {
+          "rows": 3976,
+          "sha256": "a8cb98d69c184e9c5b279240c29278401006d71d1b5d417cd9a5baab28615d96"
+        },
+        "flow_check": {
+          "rows": 6,
+          "sha256": "02da1c729cfd113f422cf60ceec666ea93623ddc1550afb2b935121f4888f6bc"
+        },
+        "flow_chemistry": {
+          "rows": 11,
+          "sha256": "a5ccdc48d002bcb9c7e430c1a6ded4f48252ac1626aa71f787d8efb8d562ba4e"
+        },
+        "flow_input": {
+          "rows": 498,
+          "sha256": "8672a711179262bf893b05b9098b81384659132b29737e406293ed1344e03987"
+        },
+        "flow_result": {
+          "rows": 290,
+          "sha256": "a60e4f52d76943a1906a969122d65c784db8c64fa0ce24993745d9168b14947e"
+        },
+        "formula_version": {
+          "rows": 28,
+          "sha256": "d5782ab726952f4bf3c99853011b5a4f555dfce2f2e3f51ecdc0564355df0717"
+        },
+        "graph_edge": {
+          "rows": 16931,
+          "sha256": "45e0932d42f1c6fe70f9741029dbbb3540c9bbf32339fa2ca7cee2a03142ad89"
+        },
+        "graph_node": {
+          "rows": 6281,
+          "sha256": "f5d342edf868dfa15407935b28a67dcaa7940dac9b07a3c61d989468a39e3361"
+        },
+        "indicator_definition": {
+          "rows": 12,
+          "sha256": "975bc2ac0ddb463be81bb59bc7b3df210fc92312109e5dd440998252f6949b88"
+        },
+        "indicator_result": {
+          "rows": 1531,
+          "sha256": "4ab2191791f22efaf8c14e61c1b965f605052ebab08c12150a2df127dbd9c21c"
+        },
+        "node_alias": {
+          "rows": 2,
+          "sha256": "5323da6a851c9daf04529d0a8423d9116c9eecfd05cac7bbc0d2e0ebe78c8f37"
+        },
+        "node_version": {
+          "rows": 167,
+          "sha256": "5c645afd327c4948c3a2422deb657f131f7c197faf12af47155ef763ce0c7184"
+        },
+        "project_group": {
+          "rows": 1660,
+          "sha256": "90988972b11e5e580ed03118dd422b201868bb3575e203625b8622d108a32d48"
+        },
+        "ranking_result": {
+          "rows": 36,
+          "sha256": "e717db9c63d9c5ab487cb559b90cb12574936e60f7a473c6b0cb832e5604bb2d"
+        },
+        "raw_observations": {
+          "rows": 94,
+          "sha256": "a99832a27152d689c53be5f1f2ecc6224827bde54194ac8803cc829884fb1a0c"
+        },
+        "read_fact": {
+          "rows": 122,
+          "sha256": "09121920196ebe17e20c6f1b3ec3a04806a79abdc416ccfc635b79bd405c440b"
+        },
+        "read_page": {
+          "rows": 186,
+          "sha256": "550301e8aa2ecca2812e644d56a2348bd537030df3aa930e536fa3e96aded1ee"
+        },
+        "reference_observation": {
+          "rows": 2801,
+          "sha256": "f1d338807d4098e9c4144fd0fe94f462d2f8a36040a79218edb430c40b8c9a1e"
+        },
+        "reference_project": {
+          "rows": 93,
+          "sha256": "6188954d17ff25a2aea77511d37457b518fd86a431e3e60e9c7a42cf46fe46f2"
+        },
+        "reference_split": {
+          "rows": 1771,
+          "sha256": "5f4a9975395c8dfd68b87d2f1d5e8e1ec0106908768d0b8737c7ee456b7a591b"
+        },
+        "reference_work": {
+          "rows": 1077,
+          "sha256": "4529cefc42afb4121cbe4601128f39fedb23cdeb464edecc156c121b7da2d86d"
+        },
+        "relationships": {
+          "rows": 0,
+          "sha256": "912c734ee03a419dbf78b9eb52c3f483b04cc9cc04d772b9e50039154fa10313"
+        },
+        "release_projects": {
+          "rows": 93,
+          "sha256": "efa9445fc11ae9ed1312ac20228df21c95af18ba5f87d9eb545b4498e5337992"
+        },
+        "releases": {
+          "rows": 1,
+          "sha256": "9e380c80a750d21e7ab2844236c933e93de0a7da6023d3e800ab8542bec58593"
+        },
+        "report_family": {
+          "rows": 309,
+          "sha256": "a64c3af5e4ce2be80fdb9287198dfc91ab674395bc6ca814f198c14140782225"
+        },
+        "research_task": {
+          "rows": 1077,
+          "sha256": "8b6dc2ab68d0e1495b8aafcd393ad214b5340054b6830df42f056ccdd28df5db"
+        },
+        "scopes": {
+          "rows": 25,
+          "sha256": "19f0efa7e1ffa9574888236bcd03fb3f0f569fe5586535c31a2c737614e9450c"
+        },
+        "semantic_assessment_anchors": {
+          "rows": 0,
+          "sha256": "10e5ad6eeb1a4d59da4bd195903d2f7b1adbaf5382e0765392fc2b76d8a0b36b"
+        },
+        "semantic_assessment_inputs": {
+          "rows": 0,
+          "sha256": "080df186ebab0c81ff881692aab75a45db56d072f0904fc8245561f52b26c0d8"
+        },
+        "semantic_assessments": {
+          "rows": 0,
+          "sha256": "2ec55aff08aaaa46f3ae82dbfde78ccd8eb40922e64ca6ce86ca37c083b130fa"
+        },
+        "sensitivity_result": {
+          "rows": 48,
+          "sha256": "d6bf80255e910d4f65e4e704ddc6e2172fb18c488cf116a3ec2a3f5c7322b514"
+        },
+        "shadow_prediction": {
+          "rows": 462,
+          "sha256": "6f3c66bb76ca6c61b31a457578ad80639714df393b6cfbd0493f8e706409768b"
+        },
+        "sources": {
+          "rows": 21,
+          "sha256": "f620733c7ceac66ed08d6c150abcbcc6e17f6eb70503538313053caf9b3bc280"
+        },
+        "study_context": {
+          "rows": 1,
+          "sha256": "b1f15ce8c6829b6a44cdebd5aca2a9341efe9a422f68e7b056a4fd1fb9ca39e5"
+        },
+        "study_reference": {
+          "rows": 1,
+          "sha256": "38c2a4cae1bbd2db7213ec5a8441375bbb5221fa4d1f175358f336a7e034800c"
+        },
+        "task_attempt": {
+          "rows": 0,
+          "sha256": "4be52eca204123f4696de7cea5166bc93ac966847692f4a89ba01cf117c81dd1"
+        },
+        "temporal_decisions": {
+          "rows": 182,
+          "sha256": "59b97719086d98edfd988f37783e89423b4a72f837a625b8eed1a9479f559944"
+        },
+        "validation_anchors": {
+          "rows": 199,
+          "sha256": "20d06c004314428c754bdf4b2f9c1cd0a7ce35107e1eb8830ac06ac88553efb5"
+        },
+        "validations": {
+          "rows": 182,
+          "sha256": "61e604ad162b748b2a49807cfa8abbd72e3b0653fc7057d7a5ac0f59854f9244"
+        },
+        "verified_sources": {
+          "rows": 21,
+          "sha256": "4775d3f3f8598f1db2c9dcf3b248843f5b6b083859e8b4992d65ddf43a0d2abe"
+        }
+      }
+    },
+    "rollback": {
+      "decision": {
+        "comparable": 13,
+        "criteria": {
+          "D1": 5,
+          "R1": 6,
+          "S1": 2
+        },
+        "inventory": 0,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 36,
+        "sensitivities": 48,
+        "source": "fd84074edb2e3e8ea62ba3a61266da440e79a8d52f413e73c89267d038a0df50"
+      },
+      "frozen": {
+        "comparable": 9,
+        "criteria": {
+          "R1": 7,
+          "S1": 2
+        },
+        "inventory": 12,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 18,
+        "sensitivities": 24,
+        "source": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "release": "fd84074edb2e3e8ea62ba3a61266da440e79a8d52f413e73c89267d038a0df50",
+      "restored": {
+        "comparable": 14,
+        "criteria": {
+          "D1": 6,
+          "R1": 6,
+          "S1": 2
+        },
+        "inventory": 0,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 36,
+        "sensitivities": 48,
+        "source": "2d03fde4210bb42f56dd6544a06714511a08d6cdec31de64867611cb43e0eecd"
+      },
+      "withdrawn": [
+        "e807a34f3e48e043587964df77532adf206a72c2fb3414a51881f607dac85f3f"
+      ]
+    },
+    "selections": 68,
+    "selections_by_origin": {
+      "archived-raw": 62,
+      "store-selection": 6
+    },
+    "semantics": {
+      "complete": 2931,
+      "normalized": 1378,
+      "total": 3237
+    },
+    "support": [
+      {
+        "admitted": 0,
+        "code": "C1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 0,
+        "meaning": 0,
+        "normalized": 0,
+        "raw": 0
+      },
+      {
+        "admitted": 6,
+        "code": "D1",
+        "comparable": 6,
+        "computable": 6,
+        "evidence": 80,
+        "meaning": 82,
+        "normalized": 6,
+        "raw": 82
+      },
+      {
+        "admitted": 0,
+        "code": "I1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I2",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I3",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I4",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 6,
+        "code": "R1",
+        "comparable": 6,
+        "computable": 32,
+        "evidence": 45,
+        "meaning": 42,
+        "normalized": 32,
+        "raw": 45
+      },
+      {
+        "admitted": 2,
+        "code": "S1",
+        "comparable": 2,
+        "computable": 9,
+        "evidence": 34,
+        "meaning": 30,
+        "normalized": 9,
+        "raw": 34
+      },
+      {
+        "admitted": 0,
+        "code": "T1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 52,
+        "meaning": 52,
+        "normalized": 0,
+        "raw": 52
+      }
+    ]
+  },
+  "base_commit": "d98a5aa8294fdb0e72b985d3145c4d13c38563e4",
+  "baseline": "eb4165f5e7894243db6b01e2ad27e738894c0f463ff215bf542d76fc89467c95",
+  "branch": "feat/study-admission-20261215",
+  "candidate_id": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a",
+  "candidate_kind": "Frozen-model control in schema 6 before live admission. Current database fingerprint is under admission.result.",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "ci_scope": "Pre-push. Check runs on PR head and merge commit independently.",
+  "cli": {
+    "decision": true,
+    "diagnosis": true,
+    "sha256": "74d1b74af66fc821ee691817f6501ca360b8be32b31be338cd1461b8841db038",
+    "unchanged": true
+  },
+  "code_commit": "038fc49c368c89efd9780c99d4a83056dc59265a",
+  "completion": {
+    "A": {
+      "achieved": true,
+      "reason": "3231 inherited dispositions. Six D1 records freshly bound. Withdrawal, reissue and restored matrix verified.",
+      "status": "PASS"
+    },
+    "B": {
+      "achieved": true,
+      "reason": "837 criterion results, 511 subsets, 16 S1 policy trials. Two qualified projects per active two-criterion model.",
+      "status": "PASS"
+    },
+    "C": {
+      "achieved": true,
+      "reason": "All 906 prior gaps indexed. Retested positions and graph conflicts. No claim of generalization.",
+      "status": "PASS"
+    },
+    "D": {
+      "achieved": true,
+      "reason": "All 879 input tasks reconciled, six standardized, dependencies with estimate context retained.",
+      "status": "PASS"
+    },
+    "E": {
+      "achieved": false,
+      "reason": "Native testing succeeded. Full legacy verification requires missing originals.",
+      "status": "BLOCKED"
+    },
+    "Gate1": {
+      "achieved": true,
+      "reason": "All inherited facts retained with unchanged payloads. Both database checks clean.",
+      "status": "PASS"
+    },
+    "Gate2": {
+      "achieved": true,
+      "reason": "Legacy runtime and presentation inputs denied after migration. Receipt pinned on reopen.",
+      "status": "PASS"
+    },
+    "Gate3": {
+      "achieved": true,
+      "reason": "91 historical witnesses, 12 resource inventories, original 9 keys and 18 rankings in frozen mode. Fresh qualification separate.",
+      "status": "PASS"
+    },
+    "Gate4": {
+      "achieved": true,
+      "reason": "All six material streams and applicable paths reviewed. No eligible output left pending.",
+      "status": "PASS"
+    },
+    "Gate5": {
+      "achieved": true,
+      "reason": "Persistent typed edges and ten reopened graph queries. No substitution inferred from connectivity.",
+      "status": "PASS"
+    },
+    "Gate6": {
+      "achieved": true,
+      "reason": "Desktop and phone Chromium with both frozen and selected snapshots, CSV, workbook and tamper checks.",
+      "status": "PASS"
+    },
+    "Gate7": {
+      "achieved": false,
+      "reason": "Exact WA location, Yttria edition, historical capture receipt and publisher attestation missing.",
+      "status": "BLOCKED"
+    },
+    "O2": {
+      "achieved": false,
+      "reason": "Prior FAIL preserved. No new ontology ablation.",
+      "status": "NOT_RUN"
+    },
+    "legacy_exact_suite": {
+      "achieved": false,
+      "reason": "Two geography assertion failures and one issuer file exception. No substitute accepted.",
+      "status": "FAIL"
+    },
+    "third_joint": {
+      "achieved": false,
+      "reason": "Two current R1 + D1, two R1 + S1. No third case with compatible evidence under current rules.",
+      "status": "BLOCKED"
+    }
+  },
+  "controls": {
+    "boundary": {
+      "key_sha256": "11fd963a09661d8a177010e3a894de97be46d905da0c85a19b6289ddfae200a5",
+      "scores": {
+        "tn": 16,
+        "tp": 40
+      }
+    },
+    "development": {
+      "key_sha256": "eda9e48d45844d98264ab3326f3da87d9f686261c49b641661bda3b90e01ca0d",
+      "n": 69,
+      "recall": 1.0,
+      "scores": {
+        "correct": 69
+      },
+      "uncovered_predictions": 1018
+    },
+    "general": {
+      "key_sha256": "03a50e185d583a3a3ae6c06ceb9421b9effd41dfac06c94e489f56605b9884b6",
+      "n": 25,
+      "recall": 1.0,
+      "scores": {
+        "correct": 25
+      },
+      "uncovered_predictions": 11
+    },
+    "holdout": {
+      "key_sha256": "1d30047183d20d41b7014df46552c33cfb32fdd4a2965b6d32e19b97d1a3ef48",
+      "n": 66,
+      "recall": 1.0,
+      "scores": {
+        "correct": 66
+      },
+      "uncovered_predictions": 395
+    },
+    "stage0": "c0d77301787d45f2a1bb531109c4bfd22eabdaaafa61733ee7172c230949e1b5",
+    "unseen": {
+      "key_sha256": "f06fc687954f91f9becddc13cd5b37d7f875bb80305df4c1773109c87ea96572",
+      "n": 150,
+      "recall": 1.0,
+      "scores": {
+        "correct": 150
+      },
+      "uncovered_predictions": 274
+    }
+  },
+  "cutoff": "2026-12-15",
+  "decisions": {},
+  "engineering": {
+    "after": {
+      "branch_score_max": 49,
+      "branch_score_p90": 19,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4211,
+      "internal_static_edges": 1647,
+      "modules": 261,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "api_cost_usd": 0,
+    "before": {
+      "branch_score_max": 49,
+      "branch_score_p90": 19,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4172,
+      "internal_static_edges": 1615,
+      "modules": 257,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "cold_control_median": 79.7845,
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "incremental_median": 2.5836,
+    "max_ast_branch_score": 49,
+    "peak_kib": [
+      290812,
+      290980,
+      245960,
+      257740,
+      382444
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.102678,
+    "src_python_loc": 1003,
+    "tests_python_loc": 127,
+    "timings": "Two controls including migration, two admissions including reopen checks (second includes withdrawal), v5 upgrade including shadow fitting. Independent roots executed concurrently. Browser measured separately.",
+    "tools_python_loc": 128,
+    "wall_seconds": [
+      74.576,
+      84.993,
+      30.451,
+      72.096,
+      61.242
+    ]
+  },
+  "evidence_files": {
+    "admission.json": "8886b5522eece8ccfc97e276a3513e8f024c8add338bbd3d89e4e69688fc9cc2",
+    "diagnosis.json": "e8ad4aa17722266e4195c2d026e210760a18f1bae666884b3c3123f3bba95263",
+    "initial.json": "e11b2e8190efc21e488a49112f821619db8295ba3e4eb9aafc95cecd578cd4f4",
+    "research.sqlite": "0ae316afe999f047d85bbc644e0309468a7f13cd894a04579628efd85d14b0a4"
+  },
+  "file_lifecycle": [
+    "A\tconfig/research_profiles/milestone_locators_v1.json",
+    "M\tdocs/development/CURRENT.md",
+    "M\tdocs/development/evidence_roadmap.md",
+    "M\tdocs/development/sqlite_study.md",
+    "M\tresearch/census_recovery/statement_panels.py",
+    "M\tsrc/au_ree_v3/comparability.py",
+    "A\tsrc/au_ree_v3/contracts/milestone.py",
+    "M\tsrc/au_ree_v3/decision_audit.py",
+    "M\tsrc/au_ree_v3/document_intake.py",
+    "M\tsrc/au_ree_v3/explorer.py",
+    "M\tsrc/au_ree_v3/fact_semantics.py",
+    "M\tsrc/au_ree_v3/fresh_observations.py",
+    "M\tsrc/au_ree_v3/indicators.py",
+    "M\tsrc/au_ree_v3/research_cli.py",
+    "M\tsrc/au_ree_v3/research_coverage.py",
+    "M\tsrc/au_ree_v3/research_decision.py",
+    "M\tsrc/au_ree_v3/research_features.py",
+    "M\tsrc/au_ree_v3/research_graph.py",
+    "M\tsrc/au_ree_v3/research_runtime.py",
+    "M\tsrc/au_ree_v3/research_schema.py",
+    "A\tsrc/au_ree_v3/research_support.py",
+    "A\tsrc/au_ree_v3/sand_layout.py",
+    "M\tsrc/au_ree_v3/store.py",
+    "A\tsrc/au_ree_v3/study_admission.py",
+    "M\ttests/test_document_intake.py",
+    "M\ttests/test_sqlite_research.py",
+    "A\ttests/test_study_admission.py",
+    "A\ttools/verify_study_admission.py",
+    "M\tweb/assets/explorer.mjs",
+    "M\tweb/index.html",
+    "M\tweb/tests/explorer.mjs",
+    "A\tdocs/research/round_summary_r367.json"
+  ],
+  "formal_verification": {
+    "O2_history": "FAIL",
+    "historical_replays": [
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree367/controls/replay_a",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      },
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree367/controls/replay_b",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      }
+    ],
+    "legacy_full_runner": "FAIL",
+    "release": "ASX receipt 03a60bc4 absent. No independent remote backup approval. Restored 06a30483 still verified."
+  },
+  "gaps": {
+    "earlier_incomplete": 328,
+    "editions": 129,
+    "joint": 0,
+    "missing_digest": 14,
+    "missing_file": 7,
+    "new": 0,
+    "new_incomplete": 0,
+    "recovered_registry_fields": 464,
+    "reread": 1417,
+    "retained_composite_sources": 93,
+    "solved": 22,
+    "trace": 578,
+    "unique": 906,
+    "unknown": 328
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "graph": {
+    "edges": {
+      "candidate": 15644,
+      "conflict": 62,
+      "verified": 1207
+    },
+    "editions": {
+      "archived citation": 7,
+      "incompatible classification": 6,
+      "named panel": 32,
+      "restatement": 1,
+      "retrieval only": 107
+    },
+    "queries": {
+      "conflicts": {
+        "key": "AU-2a3a86a4d971e9f9838d",
+        "rows": 6
+      },
+      "deposit": {
+        "key": "1cf91ddc2b27290d9a2693e29a2d2762c0dbdfa17acd07c785db1bbfe34e70c4",
+        "rows": 1
+      },
+      "downstream": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 3
+      },
+      "eligibility": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 9
+      },
+      "evidence": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 1
+      },
+      "history": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 3
+      },
+      "missing": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 7
+      },
+      "projects": {
+        "key": "038a9ab0a96a4ec326fddad310e0111e200a123423557afb1797c0e831ba7a62",
+        "rows": 1
+      },
+      "upstream": {
+        "key": "01eff64a2072571f61d9317861a95f01ad04f0fcaaf127c416b43c7ea1a82b90",
+        "rows": 5
+      },
+      "versions": {
+        "key": "f31b03a1cc21d92678c55afa7ff6bef56244432d67b16bc4b96334f48c97285d",
+        "rows": 1
+      }
+    }
+  },
+  "increment": {
+    "external_documents": 0,
+    "net_keys": 5,
+    "new_R1_D1_participants": 2,
+    "new_R1_S1_participants": 0,
+    "new_event_selections": 6,
+    "new_experimental_results": 0,
+    "new_formulas": 0,
+    "new_resource_science": 0,
+    "withheld_frozen_R1": 1
+  },
+  "objective": "Requalify source-backed observations and issue a model-ready private study, keeping the frozen matrix independent.",
+  "original_fact_review": {
+    "loss": 0,
+    "normalized": 1073,
+    "original_count": 3231,
+    "qualified_criteria_projects": 10,
+    "review_leads": 1370,
+    "structural_roles": {
+      "conflict": 62,
+      "derivation": 883,
+      "edition": 115,
+      "entity": 45,
+      "estimate": 2240,
+      "source": 7601,
+      "structure": 5985
+    },
+    "trace_and_complete": 2811,
+    "validated": [
+      [
+        "0546a008ea5dddc3af79a44d44769aba3a0cc5da8cd02d6a99917cb2054b08ca",
+        "EVIDENCE_INSUFFICIENT",
+        10
+      ],
+      [
+        "0546a008ea5dddc3af79a44d44769aba3a0cc5da8cd02d6a99917cb2054b08ca",
+        "SCIENTIFIC_CONFLICT",
+        7
+      ],
+      [
+        "0546a008ea5dddc3af79a44d44769aba3a0cc5da8cd02d6a99917cb2054b08ca",
+        "VALIDATED",
+        71
+      ],
+      [
+        "728b1d837465b1f36f8d11ebde500f163d2e053af5a5361c25d05484976e8a3c",
+        "EVIDENCE_INSUFFICIENT",
+        13
+      ],
+      [
+        "728b1d837465b1f36f8d11ebde500f163d2e053af5a5361c25d05484976e8a3c",
+        "SCIENTIFIC_CONFLICT",
+        7
+      ],
+      [
+        "728b1d837465b1f36f8d11ebde500f163d2e053af5a5361c25d05484976e8a3c",
+        "VALIDATED",
+        74
+      ]
+    ]
+  },
+  "parent_receipt_sha256": "040df6c515bc851c44ccca9312f97ffe3dd7ab8a65fdd8c5e9860c04d2abba7f",
+  "publication": "Private only. No public release or pointer change.",
+  "ranking_probe": {
+    "development": {
+      "after": {
+        "hits": {
+          "abstain": 24,
+          "cell": 41,
+          "document": 45,
+          "non_unique": 45,
+          "page": 43,
+          "recall@1": 6,
+          "recall@3": 12,
+          "recall@5": 16,
+          "row": 41
+        },
+        "mrr": 0.15601719748358528,
+        "n": 69
+      },
+      "before": {
+        "hits": {
+          "abstain": 24,
+          "cell": 41,
+          "document": 45,
+          "non_unique": 45,
+          "page": 43,
+          "recall@1": 6,
+          "recall@3": 12,
+          "recall@5": 16,
+          "row": 41
+        },
+        "mrr": 0.15601719748358528,
+        "n": 69
+      },
+      "exact": {
+        "category": 41,
+        "joint": 41,
+        "raw": 69,
+        "unit": 69
+      },
+      "overlap": {
+        "issuer": [
+          "AR3",
+          "HAS",
+          "NTU",
+          "REE"
+        ],
+        "source": [
+          "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+          "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+          "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+          "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+          "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+          "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979",
+          "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+          "f2a53d14faab017cef233de94f5ba3b9f5974619d0c2df3d432ce2d1a2002e39"
+        ]
+      },
+      "source_count": 8
+    },
+    "general": {
+      "after": {
+        "hits": {
+          "abstain": 0,
+          "cell": 25,
+          "document": 25,
+          "non_unique": 25,
+          "page": 25,
+          "recall@1": 4,
+          "recall@3": 9,
+          "recall@5": 13,
+          "row": 25
+        },
+        "mrr": 0.34541558441558445,
+        "n": 25
+      },
+      "before": {
+        "hits": {
+          "abstain": 0,
+          "cell": 12,
+          "document": 24,
+          "non_unique": 25,
+          "page": 24,
+          "recall@1": 3,
+          "recall@3": 9,
+          "recall@5": 12,
+          "row": 24
+        },
+        "mrr": 0.27,
+        "n": 25
+      },
+      "exact": {
+        "category": 25,
+        "joint": 25,
+        "raw": 25,
+        "unit": 25
+      },
+      "overlap": {
+        "issuer": [
+          "AU-329908ab8d4c1d1d3e03",
+          "AU-fe65cb1bd28eacb7a67f"
+        ],
+        "source": [
+          "5ce82459e6d59d1f929d2fe59519970d072a0a2475435a978ffdb7e9780c0584",
+          "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+          "e4674c634480962c6333c0bddf17988f822ba4730041b829cc86d795568b481c"
+        ]
+      },
+      "source_count": 3
+    },
+    "holdout": {
+      "after": {
+        "hits": {
+          "abstain": 0,
+          "cell": 66,
+          "document": 66,
+          "non_unique": 55,
+          "page": 66,
+          "recall@1": 26,
+          "recall@3": 37,
+          "recall@5": 41,
+          "row": 66
+        },
+        "mrr": 0.5094976922033566,
+        "n": 66
+      },
+      "before": {
+        "hits": {
+          "abstain": 0,
+          "cell": 66,
+          "document": 66,
+          "non_unique": 55,
+          "page": 66,
+          "recall@1": 26,
+          "recall@3": 37,
+          "recall@5": 41,
+          "row": 66
+        },
+        "mrr": 0.5094976922033566,
+        "n": 66
+      },
+      "exact": {
+        "category": 66,
+        "joint": 66,
+        "raw": 66,
+        "unit": 66
+      },
+      "overlap": {
+        "issuer": [],
+        "source": []
+      },
+      "source_count": 10
+    },
+    "unseen": {
+      "after": {
+        "hits": {
+          "abstain": 0,
+          "cell": 149,
+          "document": 150,
+          "non_unique": 149,
+          "page": 150,
+          "recall@1": 4,
+          "recall@3": 16,
+          "recall@5": 24,
+          "row": 149
+        },
+        "mrr": 0.10389168637861916,
+        "n": 150
+      },
+      "before": {
+        "hits": {
+          "abstain": 0,
+          "cell": 149,
+          "document": 150,
+          "non_unique": 149,
+          "page": 150,
+          "recall@1": 4,
+          "recall@3": 16,
+          "recall@5": 24,
+          "row": 149
+        },
+        "mrr": 0.10389168637861916,
+        "n": 150
+      },
+      "exact": {
+        "category": 149,
+        "joint": 149,
+        "raw": 150,
+        "unit": 150
+      },
+      "overlap": {
+        "issuer": [],
+        "source": []
+      },
+      "source_count": 5
+    }
+  },
+  "replay": {
+    "fingerprint": {
+      "sha256": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a",
+      "tables": {
+        "accepted_values": {
+          "rows": 0,
+          "sha256": "6bf8aca2b4db3e5c5852deb63fd1dc41be099c6d642bddbf3ae31c092f170e59"
+        },
+        "anchors": {
+          "rows": 88,
+          "sha256": "2af988ccbf603651efaf18b3cb8e24e4c283affc4c1bf107241b19ba65c9061d"
+        },
+        "archive_batch": {
+          "rows": 1,
+          "sha256": "6a34b47becad0cca19b15ee2e4b1ae4c6fe242611a182354ae4969444c11dbc6"
+        },
+        "archive_capture": {
+          "rows": 2195,
+          "sha256": "c859aa744f247c98eb6514af639a55ee6749bbfefe74edf1d7598cfb40a42318"
+        },
+        "archive_disposition": {
+          "rows": 4185,
+          "sha256": "aecdd0baf0a1305b6ed3348f9640fb8b398281b509cb0174471585f096692a7f"
+        },
+        "archive_entry": {
+          "rows": 2670,
+          "sha256": "b2cc8a6a15f34389bb99d7b90be2d3655c054280fc95984205edf46561b81885"
+        },
+        "archive_operand": {
+          "rows": 440,
+          "sha256": "e240811be2d8053f6c8cbbe0dd44edf1c401832db18a26f2bde7ebf913a2a8bb"
+        },
+        "archive_project": {
+          "rows": 93,
+          "sha256": "2755ca10434449223f2117d69206c7d7a38874901ed19045d168d7fc500789e2"
+        },
+        "archive_review": {
+          "rows": 770,
+          "sha256": "d2158d4c600888f9b9d0962ebed936438a939a6bede6d9a07863cf5cd5866dd3"
+        },
+        "candidates": {
+          "rows": 88,
+          "sha256": "e3f7faf5ed175cd4e9a2a6c0c5adec433678c4c5cd4f8f37cf8122279b8a51e7"
+        },
+        "decision_binding": {
+          "rows": 88,
+          "sha256": "de48514297f7ea2645fc92e2886b2833110c50e9f4b134ae8795505a49a5db61"
+        },
+        "decision_criterion": {
+          "rows": 9,
+          "sha256": "56b8f1efe11f324b8db3835f4ba6714b4568f2ee46641a750fbb28ac54ef26fc"
+        },
+        "decision_inventory": {
+          "rows": 12,
+          "sha256": "5d1db3646040e5afdd14d0fd2ea43b7a2e04c65acf60017e37e9a38b6fb58119"
+        },
+        "decision_lineage": {
+          "rows": 32,
+          "sha256": "631d3f8fc7be2adc5bd7f10d8224242a60d40d21a7fc428b073c8444158c440e"
+        },
+        "decision_matrix": {
+          "rows": 837,
+          "sha256": "d3fe996530e987dc2d9b263ed01d32522aaf91b86be1268640193ea4d6cf3f57"
+        },
+        "decision_panel": {
+          "rows": 15,
+          "sha256": "fa88ca00c7fc9549aaf0d127df3167dc6eb26301e99eacc85b1578d6da98c84a"
+        },
+        "decision_reference": {
+          "rows": 12,
+          "sha256": "42cc03ba2bea195003d215cd7c5416eb37b4107e3cbbe51b8dc88b39099c9bb0"
+        },
+        "decision_snapshot": {
+          "rows": 1,
+          "sha256": "f35362fa1279c22a8d1606e91b3816b14c5413ac3590698e02285bd4fd08003c"
+        },
+        "decision_weight": {
+          "rows": 51,
+          "sha256": "fbf74cd2bd1cbf9f3c8a4a144897934d68eb3beaf8a690fed362a16b7f448a90"
+        },
+        "derived_inputs": {
+          "rows": 0,
+          "sha256": "d8fef1494b4754a5c5fc880100af156ee52d51549b5c93847d10827c618f5370"
+        },
+        "derived_values": {
+          "rows": 0,
+          "sha256": "b2b116d2427e3aebf664e6b01edcfcd7d5b508c34c15ba250807e169ba6f8540"
+        },
+        "document_provenance": {
+          "rows": 2757,
+          "sha256": "ea53e00406515188f3805a492b3b21506a9d62997b30ff2615d355d68a87cb86"
+        },
+        "document_read": {
+          "rows": 58,
+          "sha256": "3abaa3b96199610d32a34a209c89e1f05366b697cb07e48390241fe948262c34"
+        },
+        "document_version": {
+          "rows": 1843,
+          "sha256": "edf3c63bbcab2732dbaaaaca16521245663f02f88c4f99d5374dc7f57912968d"
+        },
+        "edge_evidence": {
+          "rows": 16620,
+          "sha256": "26600f0695d87351811e95e39b08ee2537d934ae9e02f718e6153b3b7b102483"
+        },
+        "edge_validation": {
+          "rows": 33979,
+          "sha256": "64e37d4bc6dd4ae0994035a650b80de12aed138cb83e118927abdf11a24474b4"
+        },
+        "edition_relation": {
+          "rows": 153,
+          "sha256": "0056ab21fece8e8cbe06d2b18235e9000071976b0c543921f5f41851a3590bdf"
+        },
+        "entities": {
+          "rows": 15,
+          "sha256": "81edeb2eda6c00c61efe9024143626cbe555733be0f9432e458fdc2288313017"
+        },
+        "event_review": {
+          "rows": 0,
+          "sha256": "123dde692c71a73be11b02ac4173028e58bb365a024876eb1676ddc5439d5d0e"
+        },
+        "evidence_anchor": {
+          "rows": 2514,
+          "sha256": "d28b7197ad6c0b10877831b45c110e964e6e6b9510c01a968dcfb63cdb0cece5"
+        },
+        "fact": {
+          "rows": 3231,
+          "sha256": "2b2ed391d94f495c7ea3eb0ab7ea6a4484360ef98d48de0c66065e4b40c34ac9"
+        },
+        "fact_semantic": {
+          "rows": 3231,
+          "sha256": "f7caed7b2eef1d600f0937ed2a92cf436f535aac50bad5a76f309fcb734656c6"
+        },
+        "fact_validation": {
+          "rows": 3251,
+          "sha256": "0aa639426b7913cc39de0be7dfdfe48d0c4b1d7b5e8ada4f196bdd584be067ac"
+        },
+        "feature_model": {
+          "rows": 4,
+          "sha256": "cee07f5eae4089d15968ff890fd4d3a5ff03fb9fe92c5c4bd7b9e48a211f3bcf"
+        },
+        "feature_row": {
+          "rows": 2085,
+          "sha256": "d3fff9e526d07e04567c8e8c15a7fa51a197dccfa9bb2ba1ed9d181209587054"
+        },
+        "feature_set": {
+          "rows": 1,
+          "sha256": "6288ec43eb34705dae4a4031bee52fa11f107d89a062b08c92b9fa392316d14e"
+        },
+        "flow_applicability": {
+          "rows": 3976,
+          "sha256": "a8cb98d69c184e9c5b279240c29278401006d71d1b5d417cd9a5baab28615d96"
+        },
+        "flow_check": {
+          "rows": 6,
+          "sha256": "02da1c729cfd113f422cf60ceec666ea93623ddc1550afb2b935121f4888f6bc"
+        },
+        "flow_chemistry": {
+          "rows": 11,
+          "sha256": "a5ccdc48d002bcb9c7e430c1a6ded4f48252ac1626aa71f787d8efb8d562ba4e"
+        },
+        "flow_input": {
+          "rows": 498,
+          "sha256": "8672a711179262bf893b05b9098b81384659132b29737e406293ed1344e03987"
+        },
+        "flow_result": {
+          "rows": 290,
+          "sha256": "a60e4f52d76943a1906a969122d65c784db8c64fa0ce24993745d9168b14947e"
+        },
+        "formula_version": {
+          "rows": 28,
+          "sha256": "d5782ab726952f4bf3c99853011b5a4f555dfce2f2e3f51ecdc0564355df0717"
+        },
+        "graph_edge": {
+          "rows": 16913,
+          "sha256": "fd50a39cf22b1170dc055d3963383fc6592b47ba74fd8c83f7dd0efdde255748"
+        },
+        "graph_node": {
+          "rows": 6275,
+          "sha256": "91535827ed94734ed57fda1ad46f689beb73c49effc03d97bf07c395b8cc35ed"
+        },
+        "indicator_definition": {
+          "rows": 12,
+          "sha256": "975bc2ac0ddb463be81bb59bc7b3df210fc92312109e5dd440998252f6949b88"
+        },
+        "indicator_result": {
+          "rows": 1525,
+          "sha256": "be4537c2bcf32bbe16774670c26e10dc25373bcf97cbb4d5a45f727c33a85a18"
+        },
+        "node_alias": {
+          "rows": 2,
+          "sha256": "5323da6a851c9daf04529d0a8423d9116c9eecfd05cac7bbc0d2e0ebe78c8f37"
+        },
+        "node_version": {
+          "rows": 167,
+          "sha256": "5c645afd327c4948c3a2422deb657f131f7c197faf12af47155ef763ce0c7184"
+        },
+        "project_group": {
+          "rows": 1654,
+          "sha256": "832fe9f056d5fe64dde5443ef1285207d2fae2b3a1e9ab9add28d4e7ee1d9296"
+        },
+        "ranking_result": {
+          "rows": 18,
+          "sha256": "e66579df70f4d8ec7845bf415796c481eb4193fb9dcfe262c4d337b7ac2f17b1"
+        },
+        "raw_observations": {
+          "rows": 88,
+          "sha256": "5ba808bbe24305b25bb48b31259e6eabc60dcebd6e1026f952f5b283c9a86862"
+        },
+        "read_fact": {
+          "rows": 122,
+          "sha256": "09121920196ebe17e20c6f1b3ec3a04806a79abdc416ccfc635b79bd405c440b"
+        },
+        "read_page": {
+          "rows": 186,
+          "sha256": "550301e8aa2ecca2812e644d56a2348bd537030df3aa930e536fa3e96aded1ee"
+        },
+        "reference_observation": {
+          "rows": 2801,
+          "sha256": "f1d338807d4098e9c4144fd0fe94f462d2f8a36040a79218edb430c40b8c9a1e"
+        },
+        "reference_project": {
+          "rows": 93,
+          "sha256": "6188954d17ff25a2aea77511d37457b518fd86a431e3e60e9c7a42cf46fe46f2"
+        },
+        "reference_split": {
+          "rows": 1771,
+          "sha256": "5f4a9975395c8dfd68b87d2f1d5e8e1ec0106908768d0b8737c7ee456b7a591b"
+        },
+        "reference_work": {
+          "rows": 1077,
+          "sha256": "4529cefc42afb4121cbe4601128f39fedb23cdeb464edecc156c121b7da2d86d"
+        },
+        "relationships": {
+          "rows": 0,
+          "sha256": "912c734ee03a419dbf78b9eb52c3f483b04cc9cc04d772b9e50039154fa10313"
+        },
+        "release_projects": {
+          "rows": 0,
+          "sha256": "338f4068fbda4d4410010fb03f62e45b4a8d5cd478993025f04a16bad28f9334"
+        },
+        "releases": {
+          "rows": 0,
+          "sha256": "6ed32e9734c3a72bff697efa42d2eb253452a4902601a0f8797d1e80dde96823"
+        },
+        "report_family": {
+          "rows": 309,
+          "sha256": "a64c3af5e4ce2be80fdb9287198dfc91ab674395bc6ca814f198c14140782225"
+        },
+        "research_task": {
+          "rows": 1077,
+          "sha256": "a6ec9dc81f44926a482fbacca0a6ff4fb8eec8d8f3e151e10288c0c6565f0988"
+        },
+        "scopes": {
+          "rows": 19,
+          "sha256": "19bb488031bdcbd823238ad0bc8fdc466a49b1a93051283d8db157dc9fe56a50"
+        },
+        "semantic_assessment_anchors": {
+          "rows": 0,
+          "sha256": "10e5ad6eeb1a4d59da4bd195903d2f7b1adbaf5382e0765392fc2b76d8a0b36b"
+        },
+        "semantic_assessment_inputs": {
+          "rows": 0,
+          "sha256": "080df186ebab0c81ff881692aab75a45db56d072f0904fc8245561f52b26c0d8"
+        },
+        "semantic_assessments": {
+          "rows": 0,
+          "sha256": "2ec55aff08aaaa46f3ae82dbfde78ccd8eb40922e64ca6ce86ca37c083b130fa"
+        },
+        "sensitivity_result": {
+          "rows": 24,
+          "sha256": "0e5a86bbb2335782f79a2665bc18b221ba2c40ad6542640de23af265a0867276"
+        },
+        "shadow_prediction": {
+          "rows": 462,
+          "sha256": "6f3c66bb76ca6c61b31a457578ad80639714df393b6cfbd0493f8e706409768b"
+        },
+        "sources": {
+          "rows": 15,
+          "sha256": "6d1850a68fe7ff381d8f59a69fece29845082b46678bf77527ec1e0bf2909ff0"
+        },
+        "study_context": {
+          "rows": 1,
+          "sha256": "b1f15ce8c6829b6a44cdebd5aca2a9341efe9a422f68e7b056a4fd1fb9ca39e5"
+        },
+        "study_reference": {
+          "rows": 1,
+          "sha256": "38c2a4cae1bbd2db7213ec5a8441375bbb5221fa4d1f175358f336a7e034800c"
+        },
+        "task_attempt": {
+          "rows": 0,
+          "sha256": "4be52eca204123f4696de7cea5166bc93ac966847692f4a89ba01cf117c81dd1"
+        },
+        "temporal_decisions": {
+          "rows": 88,
+          "sha256": "547d4f4357dd3947b56ac948de23618562dd9ac6101a4301f77aa7551204c640"
+        },
+        "validation_anchors": {
+          "rows": 88,
+          "sha256": "c1c395a512094258ed40560d3087100407e02677b1d323485610501285745fa9"
+        },
+        "validations": {
+          "rows": 88,
+          "sha256": "266255f698511642b9fc5b98eefda1348dd59ff897439a433db5215ad5455218"
+        },
+        "verified_sources": {
+          "rows": 15,
+          "sha256": "0585e07ee55b600a9e49d5e2b8d2cbb3cbc64d1022511264cdf049003e5e2f86"
+        }
+      }
+    },
+    "guard": true,
+    "resume": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a",
+    "runs": [
+      {
+        "elapsed": 48.696414315003494,
+        "peak_kib": 290812,
+        "resume": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a"
+      },
+      {
+        "elapsed": 46.31275144399842,
+        "peak_kib": 290980,
+        "resume": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a"
+      }
+    ],
+    "same_logical_data": true,
+    "site": {
+      "edges": 16913,
+      "facts": 3231,
+      "files": {
+        "assets/australia.geojson": "45e9b60001a6bbf856a289871de87ca79955038cf53fe7900bf8889dee1da643",
+        "assets/explorer.css": "cdfd634a02d842410cc94532168c4641457194a4fdc2edca44f27a1f5c26d737",
+        "assets/explorer.mjs": "dfb9a336c9ad249c2236eb9c0c51e2ca4002d78b479e253799f4a740dad4f8f5",
+        "data/47881029fac319b7437e24820782f8dbcc62ccf956872d68f6b60c2f376bb960/observations.xlsx": "ac3382d667c3ab1e2fc6457f2cc0038d746f233fa67f2374c293e584e71485a8",
+        "data/47881029fac319b7437e24820782f8dbcc62ccf956872d68f6b60c2f376bb960/research.json": "47881029fac319b7437e24820782f8dbcc62ccf956872d68f6b60c2f376bb960",
+        "data/snapshot.json": "a58a1ac0da40eec2fcf6c81271c40d6313f2d717259374c623ba5041f6426cc8",
+        "index.html": "78a38e3ed31e6efec34350bffe9f2e0bfc8070d916e33137bc6a544913edbff7"
+      },
+      "gis_points": 81,
+      "mode": "local-review-only",
+      "projects": 93,
+      "ranked_rows": 18,
+      "schema": "research-browser-v1",
+      "snapshot_sha256": "47881029fac319b7437e24820782f8dbcc62ccf956872d68f6b60c2f376bb960",
+      "workbook_sha256": "ac3382d667c3ab1e2fc6457f2cc0038d746f233fa67f2374c293e584e71485a8"
+    },
+    "with_duplicate_import": true
+  },
+  "research_contract": "sqlite-study-v1",
+  "retrieval_protocol": "Within issuer files, query given unit and category, source and natural page/line/column order. Exact location regression separately. Negatives not exhaustive.",
+  "round": "R367",
+  "schema": "round-summary-v1",
+  "study": {
+    "comparison_ml": {
+      "eligible_labels": "replayed raw anchors",
+      "feature_set": "b90e360ed644aea8f94a3950a95a7cf01fef036ff97de1ab52c9fad35f40d83f",
+      "headings": {
+        "documents": 11,
+        "matched": 38
+      },
+      "models": "shadow only",
+      "official_gain": 0,
+      "overlaps": 0,
+      "sample_digest": "5ba54421ba0426a20bc89ed1ba10da9a30af8549af3b9fe4ed514a245437b680",
+      "support_limits": {
+        "conflict": "no resolved competing value outcomes",
+        "deposit": "deposit descriptions lack independently replayed source labels",
+        "document_type": "no independently labelled contrasting document types",
+        "edition": "retrieval links are not labeled statement equivalence",
+        "entity": "no validated hard negative pairs",
+        "formula_ranking": "no audited candidate rankings beyond selected inputs",
+        "retrieval": "no randomized source success observations",
+        "table_type": "no independent table-level labels attached to reviewed anchors"
+      },
+      "tasks": {
+        "classification": {
+          "classes": {
+            "INDICATED_INFERRED_TOTAL": 6,
+            "INFERRED_ONLY": 23,
+            "MEASURED_INDICATED_INFERRED_TOTAL": 5,
+            "MEASURED_INDICATED_TOTAL": 3
+          },
+          "confidence_brier": 0.239267,
+          "correct_delta_vs_rule": {
+            "conflict_abstain": 6,
+            "corroborated": 0,
+            "hybrid": 0,
+            "logistic": 6,
+            "low_confidence": 0,
+            "model_first": 0,
+            "rule_first": 6,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "conflict_abstain": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 6,
+              "coverage": 1.0,
+              "f1": 0.24,
+              "false_positive": 19,
+              "false_positive_rate": 0.38,
+              "per_class": {
+                "INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.444444,
+                  "false_accept": 8,
+                  "precision": 0.333333,
+                  "recall": 0.666667,
+                  "support": 6
+                },
+                "INFERRED_ONLY": {
+                  "f1": 0.0,
+                  "false_accept": 9,
+                  "precision": 0.0,
+                  "recall": null,
+                  "support": 0
+                },
+                "MEASURED_INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.173913,
+                  "false_accept": 2,
+                  "precision": 0.5,
+                  "recall": 0.105263,
+                  "support": 19
+                }
+              },
+              "precision": 0.24,
+              "recall": 0.24,
+              "support": 25
+            },
+            "corroborated": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "per_class": {
+                "INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 6
+                },
+                "MEASURED_INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 19
+                }
+              },
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            },
+            "hybrid": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "per_class": {
+                "INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 6
+                },
+                "MEASURED_INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 19
+                }
+              },
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 6,
+              "coverage": 1.0,
+              "f1": 0.24,
+              "false_positive": 19,
+              "false_positive_rate": 0.38,
+              "per_class": {
+                "INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.444444,
+                  "false_accept": 8,
+                  "precision": 0.333333,
+                  "recall": 0.666667,
+                  "support": 6
+                },
+                "INFERRED_ONLY": {
+                  "f1": 0.0,
+                  "false_accept": 9,
+                  "precision": 0.0,
+                  "recall": null,
+                  "support": 0
+                },
+                "MEASURED_INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.173913,
+                  "false_accept": 2,
+                  "precision": 0.5,
+                  "recall": 0.105263,
+                  "support": 19
+                }
+              },
+              "precision": 0.24,
+              "recall": 0.24,
+              "support": 25
+            },
+            "low_confidence": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "per_class": {
+                "INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 6
+                },
+                "MEASURED_INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 19
+                }
+              },
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            },
+            "model_first": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "per_class": {
+                "INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 6
+                },
+                "MEASURED_INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 19
+                }
+              },
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            },
+            "rule_first": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 6,
+              "coverage": 1.0,
+              "f1": 0.24,
+              "false_positive": 19,
+              "false_positive_rate": 0.38,
+              "per_class": {
+                "INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.444444,
+                  "false_accept": 8,
+                  "precision": 0.333333,
+                  "recall": 0.666667,
+                  "support": 6
+                },
+                "INFERRED_ONLY": {
+                  "f1": 0.0,
+                  "false_accept": 9,
+                  "precision": 0.0,
+                  "recall": null,
+                  "support": 0
+                },
+                "MEASURED_INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.173913,
+                  "false_accept": 2,
+                  "precision": 0.5,
+                  "recall": 0.105263,
+                  "support": 19
+                }
+              },
+              "precision": 0.24,
+              "recall": 0.24,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "INDICATED_INFERRED_TOTAL": 6,
+                "MEASURED_INDICATED_INFERRED_TOTAL": 19
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "per_class": {
+                "INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 6
+                },
+                "MEASURED_INDICATED_INFERRED_TOTAL": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 19
+                }
+              },
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            }
+          },
+          "model_id": "945720f01d83ce29ede654df102c0e4b74679eb4a973889b5b7adca892e6fe1a",
+          "prediction_digest": "2ccffaa39c92c1322e4441dba5a37cbb986d8d3526855b6630a54822252adb44",
+          "status": "PASS",
+          "train": 37,
+          "training_threshold": null,
+          "validation_n": 37
+        },
+        "material": {
+          "classes": {
+            "WHOLE_ORE": 37
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "reason": "need independent examples and two training classes",
+          "status": "BLOCKED",
+          "train": 37
+        },
+        "role": {
+          "classes": {
+            "component": 16,
+            "contained": 5,
+            "grade": 8,
+            "ore": 8
+          },
+          "confidence_brier": 0.28172,
+          "correct_delta_vs_rule": {
+            "conflict_abstain": 2,
+            "corroborated": -9,
+            "hybrid": 0,
+            "logistic": 2,
+            "low_confidence": 0,
+            "model_first": -2,
+            "rule_first": 5,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "conflict_abstain": {
+              "abstain": 3,
+              "abstention_rate": 0.12,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 15,
+              "coverage": 0.88,
+              "f1": 0.638298,
+              "false_positive": 7,
+              "false_positive_rate": 0.093333,
+              "per_class": {
+                "component": {
+                  "f1": 0.615385,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.444444,
+                  "support": 18
+                },
+                "contained": {
+                  "f1": 1.0,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "support": 1
+                },
+                "grade": {
+                  "f1": 0.545455,
+                  "false_accept": 5,
+                  "precision": 0.375,
+                  "recall": 1.0,
+                  "support": 3
+                },
+                "ore": {
+                  "f1": 0.75,
+                  "false_accept": 2,
+                  "precision": 0.6,
+                  "recall": 1.0,
+                  "support": 3
+                }
+              },
+              "precision": 0.681818,
+              "recall": 0.6,
+              "support": 25
+            },
+            "corroborated": {
+              "abstain": 21,
+              "abstention_rate": 0.84,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 4,
+              "coverage": 0.16,
+              "f1": 0.275862,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "per_class": {
+                "component": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 18
+                },
+                "contained": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 1
+                },
+                "grade": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                },
+                "ore": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                }
+              },
+              "precision": 1.0,
+              "recall": 0.16,
+              "support": 25
+            },
+            "hybrid": {
+              "abstain": 7,
+              "abstention_rate": 0.28,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 13,
+              "coverage": 0.72,
+              "f1": 0.604651,
+              "false_positive": 5,
+              "false_positive_rate": 0.066667,
+              "per_class": {
+                "component": {
+                  "f1": 0.666667,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "support": 18
+                },
+                "contained": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 1
+                },
+                "grade": {
+                  "f1": 0.4,
+                  "false_accept": 5,
+                  "precision": 0.285714,
+                  "recall": 0.666667,
+                  "support": 3
+                },
+                "ore": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                }
+              },
+              "precision": 0.722222,
+              "recall": 0.52,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 15,
+              "coverage": 1.0,
+              "f1": 0.6,
+              "false_positive": 10,
+              "false_positive_rate": 0.133333,
+              "per_class": {
+                "component": {
+                  "f1": 0.615385,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.444444,
+                  "support": 18
+                },
+                "contained": {
+                  "f1": 1.0,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "support": 1
+                },
+                "grade": {
+                  "f1": 0.428571,
+                  "false_accept": 8,
+                  "precision": 0.272727,
+                  "recall": 1.0,
+                  "support": 3
+                },
+                "ore": {
+                  "f1": 0.75,
+                  "false_accept": 2,
+                  "precision": 0.6,
+                  "recall": 1.0,
+                  "support": 3
+                }
+              },
+              "precision": 0.6,
+              "recall": 0.6,
+              "support": 25
+            },
+            "low_confidence": {
+              "abstain": 7,
+              "abstention_rate": 0.28,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 13,
+              "coverage": 0.72,
+              "f1": 0.604651,
+              "false_positive": 5,
+              "false_positive_rate": 0.066667,
+              "per_class": {
+                "component": {
+                  "f1": 0.666667,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "support": 18
+                },
+                "contained": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 1
+                },
+                "grade": {
+                  "f1": 0.4,
+                  "false_accept": 5,
+                  "precision": 0.285714,
+                  "recall": 0.666667,
+                  "support": 3
+                },
+                "ore": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                }
+              },
+              "precision": 0.722222,
+              "recall": 0.52,
+              "support": 25
+            },
+            "model_first": {
+              "abstain": 7,
+              "abstention_rate": 0.28,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 11,
+              "coverage": 0.72,
+              "f1": 0.511628,
+              "false_positive": 7,
+              "false_positive_rate": 0.093333,
+              "per_class": {
+                "component": {
+                  "f1": 0.56,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.388889,
+                  "support": 18
+                },
+                "contained": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 1
+                },
+                "grade": {
+                  "f1": 0.333333,
+                  "false_accept": 7,
+                  "precision": 0.222222,
+                  "recall": 0.666667,
+                  "support": 3
+                },
+                "ore": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                }
+              },
+              "precision": 0.611111,
+              "recall": 0.44,
+              "support": 25
+            },
+            "rule_first": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 18,
+              "coverage": 1.0,
+              "f1": 0.72,
+              "false_positive": 7,
+              "false_positive_rate": 0.093333,
+              "per_class": {
+                "component": {
+                  "f1": 0.758621,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.611111,
+                  "support": 18
+                },
+                "contained": {
+                  "f1": 1.0,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "support": 1
+                },
+                "grade": {
+                  "f1": 0.545455,
+                  "false_accept": 5,
+                  "precision": 0.375,
+                  "recall": 1.0,
+                  "support": 3
+                },
+                "ore": {
+                  "f1": 0.75,
+                  "false_accept": 2,
+                  "precision": 0.6,
+                  "recall": 1.0,
+                  "support": 3
+                }
+              },
+              "precision": 0.72,
+              "recall": 0.72,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "component": 18,
+                "contained": 1,
+                "grade": 3,
+                "ore": 3
+              },
+              "correct": 13,
+              "coverage": 0.52,
+              "f1": 0.684211,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "per_class": {
+                "component": {
+                  "f1": 0.666667,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "support": 18
+                },
+                "contained": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 1
+                },
+                "grade": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                },
+                "ore": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                }
+              },
+              "precision": 1.0,
+              "recall": 0.52,
+              "support": 25
+            }
+          },
+          "model_id": "e6e756bd2984b5400a85965a29f9cd7666da76c94642310b03fd360c6af79c04",
+          "prediction_digest": "f16327a475b77631043c4f7603c75bb9f434a97def7977f7004a5f7030e5699a",
+          "status": "PASS",
+          "train": 37,
+          "training_threshold": 0.6,
+          "validation_n": 37
+        },
+        "unit": {
+          "classes": {
+            "%": 2,
+            "Bt": 1,
+            "Mt": 5,
+            "million tonnes": 1,
+            "ppm": 22,
+            "t": 5,
+            "‘000 tonnes": 1
+          },
+          "confidence_brier": 0.205255,
+          "correct_delta_vs_rule": {
+            "conflict_abstain": 9,
+            "corroborated": -12,
+            "hybrid": 0,
+            "logistic": 10,
+            "low_confidence": 0,
+            "model_first": 0,
+            "rule_first": 10,
+            "rules": 0
+          },
+          "holdout": 25,
+          "holdout_documents": 3,
+          "holdout_projects": 3,
+          "metrics": {
+            "conflict_abstain": {
+              "abstain": 2,
+              "abstention_rate": 0.08,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 21,
+              "coverage": 0.92,
+              "f1": 0.875,
+              "false_positive": 2,
+              "false_positive_rate": 0.026667,
+              "per_class": {
+                "%": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 2
+                },
+                "Mt": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                },
+                "ppm": {
+                  "f1": 0.95,
+                  "false_accept": 2,
+                  "precision": 0.904762,
+                  "recall": 1.0,
+                  "support": 19
+                },
+                "t": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 1
+                }
+              },
+              "precision": 0.913043,
+              "recall": 0.84,
+              "support": 25
+            },
+            "corroborated": {
+              "abstain": 25,
+              "abstention_rate": 1.0,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 0,
+              "coverage": 0.0,
+              "f1": 0.0,
+              "false_positive": 0,
+              "false_positive_rate": 0.0,
+              "per_class": {
+                "%": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 2
+                },
+                "Mt": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 3
+                },
+                "ppm": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 19
+                },
+                "t": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 1
+                }
+              },
+              "precision": null,
+              "recall": 0.0,
+              "support": 25
+            },
+            "hybrid": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 12,
+              "coverage": 0.52,
+              "f1": 0.631579,
+              "false_positive": 1,
+              "false_positive_rate": 0.013333,
+              "per_class": {
+                "%": {
+                  "f1": 0.666667,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "support": 2
+                },
+                "Mt": {
+                  "f1": 0.5,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.333333,
+                  "support": 3
+                },
+                "ppm": {
+                  "f1": 0.689655,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.526316,
+                  "support": 19
+                },
+                "t": {
+                  "f1": 0.0,
+                  "false_accept": 1,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "support": 1
+                }
+              },
+              "precision": 0.923077,
+              "recall": 0.48,
+              "support": 25
+            },
+            "logistic": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 22,
+              "coverage": 1.0,
+              "f1": 0.88,
+              "false_positive": 3,
+              "false_positive_rate": 0.04,
+              "per_class": {
+                "%": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 2
+                },
+                "Mt": {
+                  "f1": 1.0,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "support": 3
+                },
+                "ppm": {
+                  "f1": 0.926829,
+                  "false_accept": 3,
+                  "precision": 0.863636,
+                  "recall": 1.0,
+                  "support": 19
+                },
+                "t": {
+                  "f1": 0.0,
+                  "false_accept": 0,
+                  "precision": null,
+                  "recall": 0.0,
+                  "support": 1
+                }
+              },
+              "precision": 0.88,
+              "recall": 0.88,
+              "support": 25
+            },
+            "low_confidence": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 12,
+              "coverage": 0.52,
+              "f1": 0.631579,
+              "false_positive": 1,
+              "false_positive_rate": 0.013333,
+              "per_class": {
+                "%": {
+                  "f1": 0.666667,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "support": 2
+                },
+                "Mt": {
+                  "f1": 0.5,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.333333,
+                  "support": 3
+                },
+                "ppm": {
+                  "f1": 0.689655,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.526316,
+                  "support": 19
+                },
+                "t": {
+                  "f1": 0.0,
+                  "false_accept": 1,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "support": 1
+                }
+              },
+              "precision": 0.923077,
+              "recall": 0.48,
+              "support": 25
+            },
+            "model_first": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 12,
+              "coverage": 0.52,
+              "f1": 0.631579,
+              "false_positive": 1,
+              "false_positive_rate": 0.013333,
+              "per_class": {
+                "%": {
+                  "f1": 0.666667,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "support": 2
+                },
+                "Mt": {
+                  "f1": 0.5,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.333333,
+                  "support": 3
+                },
+                "ppm": {
+                  "f1": 0.689655,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.526316,
+                  "support": 19
+                },
+                "t": {
+                  "f1": 0.0,
+                  "false_accept": 1,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "support": 1
+                }
+              },
+              "precision": 0.923077,
+              "recall": 0.48,
+              "support": 25
+            },
+            "rule_first": {
+              "abstain": 0,
+              "abstention_rate": 0.0,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 22,
+              "coverage": 1.0,
+              "f1": 0.88,
+              "false_positive": 3,
+              "false_positive_rate": 0.04,
+              "per_class": {
+                "%": {
+                  "f1": 0.666667,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "support": 2
+                },
+                "Mt": {
+                  "f1": 0.8,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.666667,
+                  "support": 3
+                },
+                "ppm": {
+                  "f1": 0.95,
+                  "false_accept": 2,
+                  "precision": 0.904762,
+                  "recall": 1.0,
+                  "support": 19
+                },
+                "t": {
+                  "f1": 0.0,
+                  "false_accept": 1,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "support": 1
+                }
+              },
+              "precision": 0.88,
+              "recall": 0.88,
+              "support": 25
+            },
+            "rules": {
+              "abstain": 12,
+              "abstention_rate": 0.48,
+              "classes": {
+                "%": 2,
+                "Mt": 3,
+                "ppm": 19,
+                "t": 1
+              },
+              "correct": 12,
+              "coverage": 0.52,
+              "f1": 0.631579,
+              "false_positive": 1,
+              "false_positive_rate": 0.013333,
+              "per_class": {
+                "%": {
+                  "f1": 0.666667,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "support": 2
+                },
+                "Mt": {
+                  "f1": 0.5,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.333333,
+                  "support": 3
+                },
+                "ppm": {
+                  "f1": 0.689655,
+                  "false_accept": 0,
+                  "precision": 1.0,
+                  "recall": 0.526316,
+                  "support": 19
+                },
+                "t": {
+                  "f1": 0.0,
+                  "false_accept": 1,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "support": 1
+                }
+              },
+              "precision": 0.923077,
+              "recall": 0.48,
+              "support": 25
+            }
+          },
+          "model_id": "5ec4e56fa092ca12580bc7d9bded54d8bc1354df5b9f2a9b431aa35068d4c601",
+          "prediction_digest": "62e60909a98304b9a3a4f78f0cb1347328bac74250aa4f55c24debbaa536e367",
+          "status": "PASS",
+          "train": 37,
+          "training_threshold": null,
+          "validation_n": 37
+        }
+      },
+      "trusted": 62,
+      "version": "raw-anchor-role-review-v2"
+    },
+    "conflicts": 4,
+    "cross_document": {
+      "pairs": 21,
+      "qualified": 0
+    },
+    "decision": {
+      "comparable": 9,
+      "criteria": {
+        "R1": 7,
+        "S1": 2
+      },
+      "inventory": 12,
+      "joint": 2,
+      "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "rankings": 18,
+      "sensitivities": 24,
+      "source": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+    },
+    "features": {
+      "holdout": 387,
+      "overlaps": 0,
+      "quarantine": 161,
+      "rows": 2085,
+      "set_id": "b90e360ed644aea8f94a3950a95a7cf01fef036ff97de1ab52c9fad35f40d83f",
+      "train": 1537
+    },
+    "foreign_key_check": 0,
+    "indicators": {
+      "candidate": 493,
+      "experimental": 99,
+      "formal-derived": 8,
+      "formal-direct": 31,
+      "unknown": 863,
+      "verified": 31
+    },
+    "integrity_check": "ok",
+    "inventory": {
+      "group_sizes": [
+        1,
+        1,
+        1
+      ],
+      "mode": "experimental only",
+      "trials": [
+        {
+          "axes": [],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "inferred"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "publication upper bound"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "cutoff"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "chemical definition"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "inferred",
+            "publication upper bound"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "inferred",
+            "cutoff"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "inferred",
+            "chemical definition"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "publication upper bound",
+            "cutoff"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "publication upper bound",
+            "chemical definition"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "cutoff",
+            "chemical definition"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "inferred",
+            "publication upper bound",
+            "cutoff"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "inferred",
+            "publication upper bound",
+            "chemical definition"
+          ],
+          "eligible": 3,
+          "excluded": 4
+        },
+        {
+          "axes": [
+            "inferred",
+            "cutoff",
+            "chemical definition"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "publication upper bound",
+            "cutoff",
+            "chemical definition"
+          ],
+          "eligible": 2,
+          "excluded": 5
+        },
+        {
+          "axes": [
+            "inferred",
+            "publication upper bound",
+            "cutoff",
+            "chemical definition"
+          ],
+          "eligible": 3,
+          "excluded": 4
+        }
+      ]
+    },
+    "masked": {
+      "arithmetic": {
+        "matched": 91
+      },
+      "blind": {
+        "matched": 91
+      }
+    },
+    "semantics": {
+      "complete": 2925,
+      "normalized": 1378,
+      "total": 3231
+    },
+    "training": {
+      "direct_correct": 4,
+      "direct_support": 7,
+      "labels": 24,
+      "model_id": "488f38fd794c076db5c60c940c9eb5d8dee5dab25fa4fc936bd9f7e12d496a7d",
+      "predictions": 387
+    }
+  },
+  "subsets": {
+    "pareto": [
+      "D1+R1"
+    ],
+    "positive": [
+      {
+        "codes": "D1",
+        "n": 6,
+        "rank_range": null,
+        "shared": 0
+      },
+      {
+        "codes": "R1",
+        "n": 6,
+        "rank_range": null,
+        "shared": 0
+      },
+      {
+        "codes": "S1",
+        "n": 2,
+        "rank_range": null,
+        "shared": 0
+      },
+      {
+        "codes": "D1+R1",
+        "n": 2,
+        "rank_range": 0.0,
+        "shared": 0
+      },
+      {
+        "codes": "R1+S1",
+        "n": 2,
+        "rank_range": 0.0,
+        "shared": 2
+      }
+    ],
+    "total": 511
+  },
+  "tasks": {
+    "after": {
+      "active": 873,
+      "arcs": 1294,
+      "deduplicated": 947,
+      "max_fanout": 4,
+      "missing_tasks": 847,
+      "role_pairs": 928,
+      "shared": 245,
+      "sufficient_input_pending": 0,
+      "unique_missing": 920
+    },
+    "before": {
+      "active": 879,
+      "arcs": 1300,
+      "deduplicated": 953,
+      "max_fanout": 4,
+      "missing_tasks": 847,
+      "role_pairs": 934,
+      "shared": 245,
+      "sufficient_input_pending": 0,
+      "unique_missing": 920
+    },
+    "transitions": {
+      "context incomplete": 10,
+      "missing compatible input": 847,
+      "ore denominator required": 7,
+      "quantity or basis unconfirmed": 7,
+      "raw input requires scope and source verification": 2,
+      "standardized": 6
+    }
+  },
+  "timezone": "Asia/Taipei",
+  "transfer": {
+    "archive": {
+      "acquisition_receipts": 2045,
+      "batch_id": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+      "captures": 2195,
+      "details": 222,
+      "dispositions": 4185,
+      "entries": 2448,
+      "formal": 91,
+      "missing_auxiliary": [
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73"
+      ],
+      "original_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894",
+      "pages": 64790,
+      "pdfs": 1797,
+      "present": 2034,
+      "projects": 93,
+      "reconstructed_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894"
+    },
+    "covers": {
+      "blank": 1,
+      "indexed": 309
+    },
+    "elapsed": 25.190054327002144,
+    "foreign_key_check": 0,
+    "integrity_check": "ok",
+    "operands": {
+      "references": 440,
+      "resolved": 440,
+      "selected_sources": 31,
+      "unresolved": 0
+    },
+    "raw": {
+      "blocked_live_selection": [
+        "212aa2b6e433fccb9e741bfc8a6314319baf22c17605816b75ce0bcb5e690f4e",
+        "454b48d7d1c03347bb039f2bea0d167e11f3efa8b641c55ae7da9eca130f47e9",
+        "ab4884e1d2659f77047ff5250f49d5b0b5f85a8a571af589d7840497daade76a"
+      ],
+      "frozen_selections": 65,
+      "independently_rechecked": 62,
+      "manifest": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+      "missing_publisher_receipts": {
+        "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6": "5c25aa33febdc263ee66e032be1cb0d1bde6e1ca1781086d609231ab951cbb3d"
+      },
+      "observations": 88,
+      "pdfs": 15,
+      "snapshot": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+    },
+    "relations": 153,
+    "repeat": false
+  },
+  "verification": {
+    "browser": {
+      "browser": "156.0.8078.79",
+      "snapshot": "47881029fac319b7437e24820782f8dbcc62ccf956872d68f6b60c2f376bb960",
+      "source": "sqlite",
+      "viewports": [
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 950,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 18,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 1440
+        },
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 844,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 18,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 390
+        }
+      ]
+    },
+    "live": {
+      "browser": "156.0.8078.79",
+      "snapshot": "9e0ab3a06638b9035a565b8a0bff7a5325584d180dedfbd85d7973ff1d4279c5",
+      "source": "sqlite",
+      "viewports": [
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 950,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 36,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 1440
+        },
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 844,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 36,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 390
+        }
+      ]
+    },
+    "oracle": {
+      "fingerprint": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a",
+      "status": "PASS"
+    },
+    "quick": "PASS",
+    "tests": {
+      "extended": {
+        "errors": [
+          "test_live_issuer_regions_and_report_results"
+        ],
+        "failed": [
+          "test_real_fixed_project_coordinates_and_candidate_isolation",
+          "test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+        ],
+        "n": 1667,
+        "skipped": 107,
+        "wall_seconds": 56.227
+      },
+      "general": {
+        "errors": [],
+        "failed": [],
+        "n": 1667,
+        "skipped": 134,
+        "wall_seconds": 43.457
+      }
+    },
+    "upgrade": {
+      "browser": "156.0.8078.79",
+      "snapshot": "9e0ab3a06638b9035a565b8a0bff7a5325584d180dedfbd85d7973ff1d4279c5",
+      "source": "sqlite",
+      "viewports": [
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 950,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 36,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 1440
+        },
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 844,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 36,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 390
+        }
+      ]
+    }
+  }
+}
