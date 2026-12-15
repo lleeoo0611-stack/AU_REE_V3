@@ -26,7 +26,7 @@ from research.census_recovery import announcement_registry as registry
 from research.census_recovery import binding_review as bindings
 from research.census_recovery import evidence_links as evidence
 from research.census_recovery import resource_feedback as feedback
-from research.census_recovery.statement_review import verified_document_records, verified_inventory
+from research.census_recovery.statement_review import original_inventory, verified_document_records, verified_inventory
 
 RULE = "resource-edition-retrieval-v1"
 ROOT = Path(__file__).resolve().parents[2]
@@ -400,7 +400,6 @@ def compare(runs, board, records):
 
 
 def physical_proof(survey, evidence_row):
-    h = evidence_row["sha256"]
     if not matches_edition_passage(survey, evidence_row):
         raise ValueError("edition proof lost its physical witness")
     return {k: evidence_row[k] for k in ("sha256", "page", "locator", "quote", "published_at")}
@@ -643,6 +642,37 @@ def subject_control(board, index, records, owners, patterns, projects, survey):
                             yield dict(source=h, registered=pid, excluded=other, page=pos, line=row["line"])
 
 
+def period_conflicts(pairs, survey, patterns, cutoff):
+    """Search entire registered documents. A single incompatible period can veto a proposed transfer."""
+    from research.census_recovery.statement_panels import period_anchors
+    from research.census_recovery.statement_review import distinct_periods, eligibility
+
+    @lru_cache(maxsize=None)
+    def numbered(pid, h):
+        pages = survey.pages(h)
+        if not any(eligibility(e, pid, h, cutoff) for e in survey.editions[h]):
+            return []
+        return [dict(sha256=h, **anchor) for n, text in enumerate(pages, 1) if patterns[pid].search(text)
+                for anchor in period_anchors(pages, n, patterns, pid, cutoff)]
+
+    for pid, report, original in sorted(set(pairs)):
+        found = [numbered(pid, h) for h in (original, report)]
+        if not all(found):
+            continue
+        if all(len(rows) == 1 for rows in found):
+            proof = distinct_periods(
+                survey, patterns, pid, (original, found[0][0]["page"]), (report, found[1][0]["page"]), cutoff
+            )
+        elif {x["period"] for x in found[0]}.isdisjoint(x["period"] for x in found[1]):
+            # Summary and detailed tables can repeat a month. Preserve all witnesses,
+            # and never choose one of them as the owner of another table's quantities.
+            proof = dict(tables=found[0] + found[1], transfer_allowed=False)
+        else:
+            continue
+        if proof:
+            yield relationship(pid, report, original, "different table periods", proof)
+
+
 def review_edges(board, records, pairs, survey, patterns):
     verified = list(recover_links(board, survey, pairs))
     exclusions = list(panel_conflicts(board, survey, records, patterns))
@@ -650,6 +680,9 @@ def review_edges(board, records, pairs, survey, patterns):
     yield from verified
     yield from exclusions
     yield from panel_subjects(board, survey, patterns)
+    for blocked in period_conflicts(set(pairs) - confirmed, survey, patterns, board["cutoff"]):
+        confirmed.add((blocked["project"], blocked["report"], blocked["original"]))
+        yield blocked
     for key, clue in sorted(pairs.items()):
         if key not in confirmed:
             yield relationship(*key, "retrieval only", clue)
@@ -693,7 +726,17 @@ def verified_search(root, receipt_path, cache_root=None, jobs=None):
         c["references"] = sum(k[0] == c["project"] for k in after)
         c["rejected"] = Counter(reason for k, reason in rejected.items() if k[0] == c["project"])
     targets = audit_targets(cases, after, survey, records, patterns, corpus)
+    by_url = defaultdict(set)
+    for h, editions in survey.editions.items():
+        for e in editions:
+            by_url[e["url"]].add(h)
+    archives = {(c["project"], url): by_url[url] for c in cohort
+                for gap in c["historical_gaps"].values() for url in gap["routes"]}
+    targets["inventory"] = list(original_inventory(survey, patterns, board["cutoff"], targets["checked"], archives, cases))
     for c in cohort:
+        c["source_followup"] = Counter(
+            row["excluded"] or row["next_search"] for row in targets["inventory"] if row["project"] == c["project"]
+        )
         decisions = [item for item in targets["checked"] if item["project"] == c["project"]]
         c["reference_checks"] = Counter(item["clause_reason"] for item in decisions)
         if not decisions:

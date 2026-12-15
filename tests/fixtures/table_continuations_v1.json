@@ -1,0 +1,506 @@
+{
+  "0c5758d974e92a001c83": {
+    "caption": "Table 12 (Cont’d)",
+    "expected": true,
+    "following": "table 12 (cont’d) mandatory matters fo",
+    "line": 6,
+    "next_line": 6,
+    "page": 70,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "0f75db10bba5ef25fe60": {
+    "caption": "Table 2.1",
+    "expected": true,
+    "following": "table 2.1 (cont’d) wentworth dcp – dev",
+    "line": 43,
+    "next_line": 6,
+    "page": 13,
+    "source": "cde99012e1ccc218d60e9850fae47b46261b194a2f97a9cb4787a5eb43e276c7"
+  },
+  "152d986d5033315e34ee": {
+    "caption": "Table 5 continued",
+    "expected": true,
+    "following": "table 5 continued table 5 concluded sg",
+    "line": 8,
+    "next_line": 8,
+    "page": 15,
+    "source": "6be36ef030a632130b2376f9683fc597fc4d2d1ecf8d681b0540fb03a50b0d90"
+  },
+  "15a596f02f8298c87060": {
+    "caption": "Table 1: Mineral Resource estimate for Goschen South reporte",
+    "expected": false,
+    "following": "table 2: reo content in the hm for gos",
+    "line": 1,
+    "next_line": 4,
+    "page": 3,
+    "source": "f5bbb5e4f6af26791544d83c5a3d913409dd068690db616cd4f36935550bd111"
+  },
+  "1d1f7ba763279cf58dbf": {
+    "caption": "Table 1: Updated Mineral Resource estimate for WIM100 report",
+    "expected": false,
+    "following": "table 2: reo content in the hm for wim",
+    "line": 1,
+    "next_line": 7,
+    "page": 3,
+    "source": "20fa3a7b40b2022081ccc585e00cb51d3809affa161bbbe4ae4ceb158d45eb5b"
+  },
+  "1f3dd1ff8e5394cfda98": {
+    "caption": "Table 2",
+    "expected": true,
+    "following": "table 2 (cont’d) overview of the propo",
+    "line": 1,
+    "next_line": 1,
+    "page": 35,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "1fdf3e5d9b6cd0a321da": {
+    "caption": "Table 12 (Cont’d)",
+    "expected": true,
+    "following": "table 12 (cont’d) mandatory matters fo",
+    "line": 6,
+    "next_line": 6,
+    "page": 72,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "220519602543d0618e61": {
+    "caption": "Table 5 – Intercepts used for this Mineral Resource estimati",
+    "expected": true,
+    "following": "table 5 continued sg= 1.9 range 80 met",
+    "line": 8,
+    "next_line": 8,
+    "page": 14,
+    "source": "6be36ef030a632130b2376f9683fc597fc4d2d1ecf8d681b0540fb03a50b0d90"
+  },
+  "23884e7407fd537f2008": {
+    "caption": "Table 1: Annual Review Information",
+    "expected": false,
+    "following": "table of contents table of contents ..",
+    "line": 1,
+    "next_line": 2,
+    "page": 2,
+    "source": "739fb4afb677bc1b05a8e510ab5d8c7a1c2ea30cd1b36df73472789cc4d8b4f9"
+  },
+  "289acf07050c9a069f0b": {
+    "caption": "Table 2 continued: Full REE results from new holes at Deep L",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 14,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "2b49bbd955d982f893aa": {
+    "caption": "Table 2: Full REE results from new holes at Deep Leads & Rub",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 7,
+    "next_line": 7,
+    "page": 6,
+    "source": "a296522f873dd603f5697856307ce1be9ac86285aadb33de2446bbb81b4bfe1c"
+  },
+  "2ce796dc402573a23d92": {
+    "caption": "Table 2: Consolidation of new assay results from Wind Break ",
+    "expected": true,
+    "following": "table 2 continued permanent magnet ree",
+    "line": 7,
+    "next_line": 7,
+    "page": 9,
+    "source": "370769dfb32633697f515af3d3e4896b1fef449d054dc0995583aee6695101a5"
+  },
+  "2ebbd00ce1c65c1263d3": {
+    "caption": "Table 1: Significant Intersections >0.3% TREO with >1% TREO ",
+    "expected": true,
+    "following": "table 1 continued: significant interse",
+    "line": 1,
+    "next_line": 1,
+    "page": 11,
+    "source": "74274f5a20bd481c31558ff896d13736fd7b4f6fde0bd83a5b9479a240886249"
+  },
+  "3705f59a65fad2745cc4": {
+    "caption": "Table 2: Full REE results from new holes at Deep Leads & Rub",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 6,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "3836a479d335472d70f5": {
+    "caption": "Table 2 (Cont’d)",
+    "expected": true,
+    "following": "table 2 (cont’d) overview of the propo",
+    "line": 1,
+    "next_line": 1,
+    "page": 36,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "3cf2784eb083bc19f2cc": {
+    "caption": "Table 3.1.1 (Cont’d)",
+    "expected": true,
+    "following": "table 3.1.1 (cont’d) project overview ",
+    "line": 6,
+    "next_line": 6,
+    "page": 4,
+    "source": "0b5535be9840ed6661c035a342279d7632f16b51d98c7ec3d41ec95ca8036a15"
+  },
+  "46d6e08f707233b2dfd3": {
+    "caption": "Table 1: Annual Review Information",
+    "expected": false,
+    "following": "table of contents table of contents ..",
+    "line": 1,
+    "next_line": 1,
+    "page": 2,
+    "source": "739fb4afb677bc1b05a8e510ab5d8c7a1c2ea30cd1b36df73472789cc4d8b4f9"
+  },
+  "4f3273480a7c49d63d2b": {
+    "caption": "Table 2 Cont’d",
+    "expected": true,
+    "following": "table 2: cont’d for personal use only",
+    "line": 2,
+    "next_line": 2,
+    "page": 13,
+    "source": "925896685aa11690469190a4595788a90f5dd68004c0aa722de8df2e309428ee"
+  },
+  "5292ea313615f3fe9e0f": {
+    "caption": "Table 1: Previous (2024) and updated (2026) Mineral Resource",
+    "expected": false,
+    "following": "table 2: reo content in the hm for wim",
+    "line": 1,
+    "next_line": 9,
+    "page": 3,
+    "source": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732"
+  },
+  "596b6af2e312f7fb77ab": {
+    "caption": "Table 2",
+    "expected": true,
+    "following": "table 2 (cont’d) sensitive receivers –",
+    "line": 33,
+    "next_line": 6,
+    "page": 25,
+    "source": "6f21163317a98cc38868964c3a57ef35c113ceab411721a8beef7fdbb3c376fc"
+  },
+  "5ad7baa07eb9c713d90e": {
+    "caption": "Table 2: Significant Intersections >3%P2O5, >5% TiO2, >0.10%",
+    "expected": true,
+    "following": "table 2 continued: significant interse",
+    "line": 1,
+    "next_line": 1,
+    "page": 13,
+    "source": "74274f5a20bd481c31558ff896d13736fd7b4f6fde0bd83a5b9479a240886249"
+  },
+  "601dad62fc6f2e9bb255": {
+    "caption": "Table 2 continued: Full REE results from new holes at Deep L",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 12,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "6315af7c7d0018119cd4": {
+    "caption": "Table 2 continued: Full REE results from new holes at Dep Le",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 15,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "66adc22e7b0df2c8434f": {
+    "caption": "Table 10: Minister for Planning’s additional primary recomme",
+    "expected": false,
+    "following": "table a1 contains the proponent’s ‘day",
+    "line": 21,
+    "next_line": 7,
+    "page": 92,
+    "source": "049db8d0d387e170f1e3f99e2233991e6688138f18d86e8c6413c50290bb2711"
+  },
+  "6cffd6a44f85e3ecbbe1": {
+    "caption": "Table 1: Summary of expanded diagnostic leaching program (pr",
+    "expected": false,
+    "following": "table contained in the company’s ipo p",
+    "line": 1,
+    "next_line": 8,
+    "page": 3,
+    "source": "71261424f2a6771d1539379f5ee36a69139695e9fcad1a5879fe54bcbb203e0a"
+  },
+  "78b3c3a0e731e285d5bb": {
+    "caption": "Table 3.1.1",
+    "expected": true,
+    "following": "table 3.1.1 (cont’d) project overview ",
+    "line": 12,
+    "next_line": 6,
+    "page": 2,
+    "source": "0b5535be9840ed6661c035a342279d7632f16b51d98c7ec3d41ec95ca8036a15"
+  },
+  "7d7a7451dd614e138452": {
+    "caption": "Table 2 continued: Full REE results from new holes at Deep L",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 10,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "7df8425f36f999608269": {
+    "caption": "Table 6 – Project Contractor Summary",
+    "expected": false,
+    "following": "table 7 – project contractor summary r",
+    "line": 43,
+    "next_line": 5,
+    "page": 11,
+    "source": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b"
+  },
+  "7e6eccdc393aeb9622bc": {
+    "caption": "Table 12 (Cont’d)",
+    "expected": true,
+    "following": "table 12 (cont’d) mandatory matters fo",
+    "line": 6,
+    "next_line": 6,
+    "page": 73,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "82949b5dc59ce66a0d44": {
+    "caption": "Table 30",
+    "expected": true,
+    "following": "table 30 (cont’d) vegetation ecosystem",
+    "line": 29,
+    "next_line": 7,
+    "page": 128,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "88673f17676d8ea56650": {
+    "caption": "Table 3: Wolverine Open Pit Mineral Resource estimate at 15 ",
+    "expected": false,
+    "following": "notes: • rounding may have caused comp",
+    "line": 50,
+    "next_line": 10,
+    "page": 5,
+    "source": "d61c1e92313ddb90b798823681dd83d38bb254ddbd15089c983a596d55d26c77"
+  },
+  "8af937f4158c61b3deb4": {
+    "caption": "Table 4",
+    "expected": true,
+    "following": "table 4 (cont’d) wm act approvals and ",
+    "line": 41,
+    "next_line": 5,
+    "page": 224,
+    "source": "5108a85274069bd54edf2f0c15e8974adf4d4e4b595d91a528f6e5afe975ad13"
+  },
+  "93eb7035f16986d8c25d": {
+    "caption": "Table 3: Wolverine Open Pit Mineral Resource estimate at 15 ",
+    "expected": false,
+    "following": "notes: • rounding may have caused comp",
+    "line": 54,
+    "next_line": 10,
+    "page": 5,
+    "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+  },
+  "93f0978e4465a53a1741": {
+    "caption": "Table 5-21 Contact Methodology – REE Extraction (Extraction ",
+    "expected": false,
+    "following": "table 5-22 contact methodology - resid",
+    "line": 20,
+    "next_line": 4,
+    "page": 142,
+    "source": "e243689b580448b5fcf17cd449ca06e7b798057a83763d05daa7dd559e74d42b"
+  },
+  "9f629a4ff30d43cf6d52": {
+    "caption": "Table 1: ABx results",
+    "expected": true,
+    "following": "table 1 continued rare earth elements ",
+    "line": 7,
+    "next_line": 7,
+    "page": 6,
+    "source": "a561c9ef13f8795df99c0a08bf2099c8cb5b95b3ae4a1e213b0d1e5c77917ab9"
+  },
+  "a8b33c4faff4798df7e4": {
+    "caption": "Table 3.1.1 (Cont’d)",
+    "expected": true,
+    "following": "table 3.1.1 (cont’d) project overview ",
+    "line": 6,
+    "next_line": 6,
+    "page": 3,
+    "source": "0b5535be9840ed6661c035a342279d7632f16b51d98c7ec3d41ec95ca8036a15"
+  },
+  "a9ef644efbfdb321e0f3": {
+    "caption": "Table 1: ABx results",
+    "expected": true,
+    "following": "table 1 continued rare earth elements ",
+    "line": 7,
+    "next_line": 7,
+    "page": 6,
+    "source": "9ec1a6e117525e1ac4540857a5a9811c3f51185f96ebe1510c5813be4c93836a"
+  },
+  "aa2e0481d0afdde95b3b": {
+    "caption": "Table 5: Short term criterion for particulate matter",
+    "expected": false,
+    "following": "notes to tables 4 to 5: • a total impa",
+    "line": 63,
+    "next_line": 8,
+    "page": 11,
+    "source": "d069e88ad412cc1331320990920a96a11391286987399b6e4eb4503bcf05651a"
+  },
+  "aadbd5e61604b2057fff": {
+    "caption": "Table 1: Significant (>0.2% TREO) ironstone rock chip result",
+    "expected": true,
+    "following": "table 1 continued: significant (>0.2% ",
+    "line": 1,
+    "next_line": 1,
+    "page": 9,
+    "source": "7b4fff59f404d4dcf8f94cac9d84883db64827fe73ba79267f9105e7da842979"
+  },
+  "ace0998f81acc7fa46a2": {
+    "caption": "Table 2 continued: Full REE results from new holes at Deep L",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 8,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "b19505303181dda61942": {
+    "caption": "Table 12 (Cont’d)",
+    "expected": true,
+    "following": "table 12 (cont’d) mandatory matters fo",
+    "line": 6,
+    "next_line": 6,
+    "page": 71,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "b6f10a94101f26aff38e": {
+    "caption": "Table 3.8.3",
+    "expected": true,
+    "following": "table 3.8.3 (cont’d) indicative annual",
+    "line": 27,
+    "next_line": 6,
+    "page": 80,
+    "source": "0b5535be9840ed6661c035a342279d7632f16b51d98c7ec3d41ec95ca8036a15"
+  },
+  "ba53696e979cac32024f": {
+    "caption": "Table 1 - Rounded estimates by TREO cut-off. The figures in ",
+    "expected": false,
+    "following": "table 2 - contained tonnes of mreo and",
+    "line": 27,
+    "next_line": 1,
+    "page": 2,
+    "source": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+  },
+  "bdd89ae88fd2ddb90f45": {
+    "caption": "Table 2: Assay intercepts >0.3g/t Au",
+    "expected": true,
+    "following": "table 2 cont’d for personal use only",
+    "line": 1,
+    "next_line": 2,
+    "page": 12,
+    "source": "925896685aa11690469190a4595788a90f5dd68004c0aa722de8df2e309428ee"
+  },
+  "bff66cc8e66781ad65de": {
+    "caption": "Table 2: All ironstone rock chip results (GDA94 MGAz50)",
+    "expected": true,
+    "following": "table 2 continued: all ironstone rock ",
+    "line": 1,
+    "next_line": 1,
+    "page": 10,
+    "source": "907f94f9fd58db4324be65e96e2d6c83de5864353c0d03c4352363962487e836"
+  },
+  "c53d1fdc06b6615fac94": {
+    "caption": "Table 2 continued: Full REE results from new holes at Deep L",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 7,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "caff83078f497b565acd": {
+    "caption": "Table 9",
+    "expected": true,
+    "following": "table 9 (cont’d) current consents, aut",
+    "line": 12,
+    "next_line": 6,
+    "page": 65,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "cdd993bfc21d71f80b82": {
+    "caption": "Table 12",
+    "expected": true,
+    "following": "table 12 (cont’d) mandatory matters fo",
+    "line": 12,
+    "next_line": 6,
+    "page": 69,
+    "source": "d6b8be1521c8d2a3742eee618b285bde5a07bdd3cdda4137f00504e2d57138a1"
+  },
+  "cf2611f3d5b26787e428": {
+    "caption": "Table 11: Rehabilitation status ............................",
+    "expected": false,
+    "following": "table 12: community contributions made",
+    "line": 39,
+    "next_line": 1,
+    "page": 4,
+    "source": "739fb4afb677bc1b05a8e510ab5d8c7a1c2ea30cd1b36df73472789cc4d8b4f9"
+  },
+  "d455d75abe06cd6afd65": {
+    "caption": "Table 2 continued: Full REE results from new holes at Deep L",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 11,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "d50b4d9766f57db4f378": {
+    "caption": "Table 1: Barkly Inferred Mineral Resource, 26 November 2026.",
+    "expected": false,
+    "following": "notes: 1. inferred blocks reported abo",
+    "line": 16,
+    "next_line": 10,
+    "page": 5,
+    "source": "cb4ca4798cf29cd8a31953c96ca99269be7365ab83f729d8c08dd5d84138c006"
+  },
+  "ee3e2ba7f0d2cb3710ea": {
+    "caption": "Table 3. Carina Project Mineral Resource Estimate (Effective",
+    "expected": false,
+    "following": "notes: 1. the ree prices assumed are: ",
+    "line": 21,
+    "next_line": 7,
+    "page": 6,
+    "source": "b3c719c460c00c7aea138310372103c5e294a523c85b6820f849ef7a03e43400"
+  },
+  "f20ef5cb9ad23c8271df": {
+    "caption": "Table 2 continued: Full REE results from new holes at Deep L",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 9,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  },
+  "f698e4aae149a3824bc0": {
+    "caption": "Table 2: Full REE results from 20 holes at Deep Leads",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 7,
+    "next_line": 7,
+    "page": 4,
+    "source": "306b334faf4ca7cd4b26257d86e1e01f6132ddc5e0ebcf1488a784e67b8ca866"
+  },
+  "fc2006e91cfb8864b369": {
+    "caption": "Table 2",
+    "expected": true,
+    "following": "table 2 (cont’d) nsw government agency",
+    "line": 12,
+    "next_line": 5,
+    "page": 222,
+    "source": "5108a85274069bd54edf2f0c15e8974adf4d4e4b595d91a528f6e5afe975ad13"
+  },
+  "fe8777c5b4c16dfc068d": {
+    "caption": "Table 2 continued: Full REE results from new holes at Deep L",
+    "expected": true,
+    "following": "table 2 continued: full ree results fr",
+    "line": 6,
+    "next_line": 6,
+    "page": 13,
+    "source": "ca78d6f90fcf7d34f8257777b7ea1faf06ba6c3be7749db9bdb20c7a4bad13fd"
+  }
+}

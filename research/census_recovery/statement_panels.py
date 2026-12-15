@@ -7,6 +7,7 @@ from au_ree_v3.resource_table_binding import (
     candidate_header_role, candidate_header_unit, has_non_resource_material_header,
     column_spans_overlap, layout_line_spans,
 )
+from research.census_recovery import evidence_links as evidence
 from research.census_recovery import table_alignment as align
 from research.census_recovery.binding_review import named_subject
 from research.census_recovery.page_review import line_ranges
@@ -330,3 +331,316 @@ def tier_columns(lines, pg, band):
                 col.setdefault("inline",{}).setdefault(m[1].lower(),[]).append(
                     [n,value.start_column+m.start(1),value.end_column])
     return result
+
+
+# A table date identifies a reporting period, never an effective day inferred from a cover.
+_ESTIMATE = re.compile(r"\b(?:mineral resources?(?: estimat(?:ion|e))?|MRE)\b", re.I)
+_CHEMISTRY = re.compile(r"\b(?:TREO|REO|MREO|NdPr|rare earth oxides?)\b", re.I)
+_BOUNDARY = re.compile(r"^(?:table\s+\d+|figure\s+\d+|appendix\b|ore reserves?\b)", re.I)
+_PERIOD = re.compile(rf"\b({evidence.MONTH}) (20\d\d)\b", re.I)
+_NOTE = re.compile(r"\b(?:as of|as at|effective(?: date)?(?: is| of)?)\s*:?\s*$", re.I)
+_AMBIGUOUS = re.compile(r"\b(?:previous|compar(?:is|ed)|historical|prior|forecast|planned|superseded)\b", re.I)
+
+
+def _period_on_title(title):
+    """A bare year, publication date or comparative caption is not a dated estimate."""
+    if _AMBIGUOUS.search(title) or re.search(
+        r"(?i)\b(?:published|announced|reporting|ended|released)\b", title
+    ):
+        return None
+    months = list(_PERIOD.finditer(title))
+    if len(months) != 1 or len(re.findall(r"\b20\d\d\b", title)) != 1:
+        return None
+    days = evidence.DAY.findall(title)
+    try:
+        return evidence.explicit_day(days[0] if days else "1 " + months[0][0])[:7]
+    except ValueError:
+        return None
+
+
+def continuation_line(text, number):
+    """Require the whole printed identifier and a continuation word, not 'content' or 'contained'."""
+    key = re.escape(number)
+    ref = re.compile(
+        rf"^(?:notes? (?:for|to) table {key}(?![.\-]\d)\b|"
+        rf"table {key}[ .:–()-]+cont(?:inued|['’]d)\b)",
+        re.I,
+    )
+    for line, raw in enumerate(text.splitlines()[:10], 1):
+        label = evidence.folded(raw)
+        if ref.search(label):
+            return line
+        if _BOUNDARY.search(label):
+            break
+    return None
+
+
+def page_links(pages):
+    """Report adjacency only, not permission to inherit numbers, substance, or units."""
+    for page, (first, following) in enumerate(zip(pages, pages[1:]), 1):
+        candidates = [(n, m[1]) for n, t in enumerate(first.splitlines(), 1) if (m := evidence.TABLE.match(t))]
+        if candidates:
+            n, number = candidates[-1]
+            next_line = continuation_line(following, number)
+            if next_line:
+                yield dict(page=page, line=n, next_line=next_line, number=number)
+
+
+def _numbered_panel(pages, page, line, number):
+    lines = pages[page - 1].splitlines()
+    for n, text in enumerate(lines[line:], line + 1):
+        text = evidence.folded(text)
+        if _BOUNDARY.search(text):
+            return
+        if text:
+            yield page, n, text
+    if page >= len(pages):
+        return
+    # Carry notes only when the following page explicitly identifies this same table.
+    linked = continuation_line(pages[page], number)
+    if not linked:
+        return
+    for n, raw in enumerate(pages[page].splitlines()[linked - 1 :], linked):
+        text = evidence.folded(raw)
+        if n != linked and _BOUNDARY.search(text):
+            break
+        if text:
+            yield page + 1, n, text
+
+
+def _note_date(text, patterns, pid):
+    if not _ESTIMATE.search(text) or _AMBIGUOUS.search(text):
+        return None
+    days = list(evidence.DAY.finditer(text))
+    if len(days) != 1 or not _NOTE.search(text[: days[0].start()]):
+        return None
+    if named_subject(text, patterns) != [pid] or evidence.EXCLUDE.search(text):
+        return None
+    try:
+        return evidence.explicit_day(days[0][0])
+    except ValueError:
+        return None
+
+
+def _dated_panel(title, panel, patterns, pid, cutoff):
+    classes = [
+        i
+        for i, (_, _, t) in enumerate(panel)
+        if evidence.CLASS.search(t) and len(evidence.NUMBER.findall(t)) >= 2
+    ]
+    if not classes:
+        return
+    heading = " ".join(t for _, _, t in panel[: classes[0]])
+    if (
+        not re.search(r"(?i)\b(?:tonnes?|Mt|kt)\b", heading)
+        or not re.search(r"(?i)\bTREO\b", heading)
+        or evidence.EXCLUDE.search(heading)
+    ):
+        return
+    days = []
+    for pg, line, text in panel[classes[-1] + 1 :]:
+        if day := _note_date(text, patterns, pid):
+            days.append(dict(page=pg, line=line, quote=text, day=day))
+    period = _period_on_title(title)
+    if len({v["day"] for v in days}) > 1:
+        return
+    title_days = evidence.DAY.findall(title)
+    if title_days:
+        if not period or len(title_days) != 1:
+            return
+        printed = evidence.explicit_day(title_days[0])
+        if printed > cutoff or (days and printed != days[0]["day"]):
+            return
+    if days:
+        day = days[0]["day"]
+        years = set(re.findall(r"\b20\d\d\b", title))
+        if years and years != {day[:4]}:
+            return
+        if (period and period != day[:7]) or day > cutoff:
+            return
+        period = day[:7]
+    from au_ree_v3.resource_statement_qualifiers import resource_effective_by_cutoff
+
+    if period and (
+        days or title_days or resource_effective_by_cutoff({"date": period, "precision": "MONTH"}, cutoff)
+    ):
+        return dict(period=period, notes=days, class_rows=len(classes))
+
+
+def period_anchors(pages, page, patterns, pid, cutoff):
+    """Return local, sourced month witnesses, without inferring same edition or projecting cells."""
+    if not 1 <= page <= len(pages):
+        raise ValueError("table page outside document")
+    for line, raw in enumerate(pages[page - 1].splitlines(), 1):
+        title = evidence.folded(raw)
+        match = evidence.TABLE.match(title)
+        if (
+            not match
+            or not _ESTIMATE.search(title)
+            or evidence.EXCLUDE.search(title)
+            or _AMBIGUOUS.search(title)
+        ):
+            continue
+        if named_subject(title, patterns) != [pid]:
+            continue
+        panel = list(_numbered_panel(pages, page, line, match[1]))
+        anchor = _dated_panel(title, panel, patterns, pid, cutoff)
+        if anchor:
+            yield dict(project=pid, page=page, line=line, caption=title, **anchor)
+
+
+def passage_issue(text, patterns, pid):
+    """Route a page-level coincidence back to its printed caption or section. No inference of ownership."""
+    for n, line in enumerate(text.splitlines(), 1):
+        label = evidence.folded(line)
+        if re.search(r"(?i)\b(?:vesting upon|performance rights?|fair value|performance milestones)\b", label):
+            return dict(line=n, quote=label, reason="financial context")
+        table = evidence.TABLE.search(label) and _ESTIMATE.search(label)
+        if not table and not re.match(r"(?i)^.{1,40}(?:rare earths? |REE )project\b", label):
+            continue
+        owners = named_subject(label, patterns)
+        if owners and pid not in owners:
+            return dict(
+                line=n,
+                quote=label,
+                projects=owners,
+                reason="another table subject" if table else "another project section",
+            )
+    return None
+
+
+def inspect_original(pages, patterns, pid, cutoff):
+    """Locate the missing evidence in an entire PDF, even when no numeric row was parsed."""
+    titles, periods = [], []
+    chemistry, classification, subject = [], [], []
+    for pg, text in enumerate(pages, 1):
+        if _CHEMISTRY.search(text):
+            chemistry.append(pg)
+        if patterns[pid].search(text):
+            subject.append(pg)
+        for line, raw in enumerate(text.splitlines(), 1):
+            if evidence.CLASS.match(raw) and len(evidence.NUMBER.findall(raw)) >= 2:
+                if not classification or classification[-1] != pg:
+                    classification.append(pg)
+            if not evidence.TABLE.match(raw) or not _ESTIMATE.search(raw):
+                continue
+            caption = evidence.folded(raw)
+            titles.append(
+                dict(page=pg, line=line, title=caption, assigned=named_subject(caption, patterns) == [pid])
+            )
+        if titles and titles[-1]["page"] == pg:
+            periods.extend(period_anchors(pages, pg, patterns, pid, cutoff))
+    tokens = list(classified_tokens(pages))
+    classification = sorted(set(classification) | {r["page"] for r in tokens})
+    joined = sorted(set(chemistry).intersection(classification, subject))
+    joined = [pg for pg in joined if _ESTIMATE.search(pages[pg - 1])]
+    cautions = [
+        dict(page=pg, **issue) for pg in joined if (issue := passage_issue(pages[pg - 1], patterns, pid))
+    ]
+    route = next(
+        label
+        for ok, label in (
+            (not pages, "unreadable"),
+            (not chemistry, "seek REE oxide basis"),
+            (not classification, "seek classified quantities"),
+            (not joined, "seek co-located name, estimate, oxide and class"),
+            (len(cautions) == len(joined), "check other sections or sources"),
+            (not any(t["assigned"] for t in titles), "resolve table subject"),
+            (not periods, "resolve table period"),
+            (True, "recheck original basis and scope"),
+        )
+        if ok
+    )
+    return dict(
+        pages=len(pages),
+        continuations=list(page_links(pages)),
+        chemistry=chemistry,
+        classifications=classification,
+        subject=subject,
+        joined=joined,
+        cautions=cautions,
+        titles=titles,
+        periods=periods,
+        physical_units=tokens,
+        next_search=route,
+        projection_allowed=False,
+    )
+
+
+# Physical labels only. An Mt or % occurrence carries no ore/grade interpretation.
+_ROW_NAME = re.compile(r"\b(?:inferred|indicated|measured|total)\b", re.I)
+_RAIL_UNIT = re.compile(r"\(?(Mt|kt|ppm|%)\)?")
+
+
+def _unit_stripe(lines, page, n):
+    stripe = []
+    for k in range(n - 1, max(0, n - 16), -1):
+        line = lines[k - 1]
+        if _BOUNDARY.search(line.strip()) or (
+            not _ROW_NAME.search(line) and len(line.split()) > 10 and line.rstrip().endswith(".")
+        ):
+            break
+        spans = layout_line_spans(line, page, k, disjoint=True)
+        units = [(s, m[1]) for s in spans if (m := _RAIL_UNIT.fullmatch(s.text))]
+        if units and not any(align.VALUE.fullmatch(s.text) for s in spans):
+            stripe.extend(units)
+        elif stripe and line.strip():
+            break
+    return stripe
+
+
+def _aligned_units(values, rail):
+    # Two centred fields can differ by a few print columns in a proportional font.
+    # Require a unique mutual nearest neighbour, even if an adjacent value is missing.
+    def nearest(span, others):
+        center = span.start_column + span.end_column
+        scores = [(abs(s.start_column + s.end_column - center), s) for s in others]
+        best = min((delta for delta, _ in scores), default=9)
+        choices = [s for delta, s in scores if delta == best and delta <= 8]
+        return choices[0] if len(choices) == 1 else None
+
+    headers = [s for s, _ in rail]
+    for header, unit in rail:
+        value = nearest(header, values)
+        if value and nearest(value, headers) == header:
+            yield value, header, unit
+
+
+def classified_tokens(pages):
+    """Search without page hints. Return page-local unit witnesses, never approved observations."""
+    from au_ree_v3.resource_table_binding import candidate_numeric_spans
+
+    for page, body in enumerate(pages, 1):
+        if not _CHEMISTRY.search(body):
+            continue
+        lines = body.splitlines()
+        for n, row in enumerate(lines, 1):
+            category = _ROW_NAME.search(row)
+            if not category or len(category.string[: category.start()].split()) > 4:
+                continue
+            values = [
+                v
+                for v in candidate_numeric_spans(row, page, n)
+                if v.start_column > category.end() and align.VALUE.fullmatch(v.text)
+            ]
+            if len(values) < 2 or len(row[category.end() : values[0].start_column - 1].split()) > 1:
+                continue
+            for value, header, unit in _aligned_units(values, _unit_stripe(lines, page, n)):
+                yield dict(
+                    page=page,
+                    line=n,
+                    column=value.start_column,
+                    raw=value.text,
+                    unit=unit,
+                    header=[header.line, header.start_column, header.end_column],
+                    category_token=category[0],
+                    method="aligned unit only",
+                    projection_allowed=False,
+                )
+
+
+def supplement_values(pages, rows):
+    known = {(v["page"], v["line"], v["column"]) for v in rows}
+    for v in classified_tokens(pages):
+        if (v["page"], v["line"], v["column"]) not in known:
+            yield v

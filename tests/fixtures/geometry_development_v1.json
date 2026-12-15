@@ -1,0 +1,1942 @@
+{
+  "expected": {
+    "04e22ff140d48cb9077502f808c866f20079fe85a04e904ee43790a7c2c7bed6": {
+      "category": "Indicated",
+      "class_box": [
+        39.6,
+        202.96,
+        81.21,
+        216.18
+      ],
+      "column": 46,
+      "issuer": "REE",
+      "line": 4,
+      "page": 2,
+      "raw": "44.4",
+      "source": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+      "unit": "Mt",
+      "unit_box": [
+        127.56,
+        190.48,
+        146.65,
+        203.7
+      ],
+      "word_box": [
+        127.44,
+        202.96,
+        146.95,
+        216.18
+      ]
+    },
+    "10c07162abd0a2c2ea403f4a5117d3bb1614e20b061a5cdcb6b3dafe45ef36b8": {
+      "category": "Inferred",
+      "class_box": [
+        62.52,
+        193.34,
+        93.54,
+        205.63
+      ],
+      "column": 86,
+      "issuer": "HAS",
+      "line": 11,
+      "page": 29,
+      "raw": "2100",
+      "source": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "unit": "ppm",
+      "unit_box": [
+        387.43,
+        145.94,
+        404.99,
+        158.22
+      ],
+      "word_box": [
+        387.43,
+        193.34,
+        407.55,
+        205.63
+      ]
+    },
+    "12fce7d984d660a97df1d11befa0364d7d5828cca0906943b7c562e849e918c4": {
+      "category": "Inferred",
+      "class_box": [
+        96.98,
+        139.2,
+        134.75,
+        151.58
+      ],
+      "column": 55,
+      "issuer": "NTU",
+      "line": 8,
+      "page": 55,
+      "raw": "2.4",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        174.75,
+        87.17,
+        187.96,
+        99.92
+      ],
+      "word_box": [
+        174.52,
+        139.2,
+        188.18,
+        151.58
+      ]
+    },
+    "134ca10b5931c1d77a332377a49e41504c04ec6ac22f0a70584c21d63c6e651d": {
+      "category": "Total",
+      "class_box": [
+        39.6,
+        308.44,
+        62.76,
+        321.66
+      ],
+      "column": 45,
+      "issuer": "REE",
+      "line": 18,
+      "page": 2,
+      "raw": "116.2",
+      "source": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+      "unit": "Mt",
+      "unit_box": [
+        127.56,
+        271.0,
+        146.65,
+        284.22
+      ],
+      "word_box": [
+        124.56,
+        308.44,
+        149.71,
+        321.66
+      ]
+    },
+    "1720c5b95805f810b13a0acb9518f186a9738c4ca1217c010fe488bb24e9b811": {
+      "category": "Measured",
+      "class_box": [
+        129.84,
+        465.77,
+        179.44,
+        478.77
+      ],
+      "column": 79,
+      "issuer": "NTU",
+      "line": 34,
+      "page": 13,
+      "raw": "0.1",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        220.68,
+        431.24,
+        234.49,
+        444.61
+      ],
+      "word_box": [
+        220.69,
+        465.77,
+        232.8,
+        478.77
+      ]
+    },
+    "1debfbc27a275867f86080ad63c26aaafe5a04f57641d78759d7cb4abcef9e57": {
+      "category": "Indicated",
+      "class_box": [
+        122.52,
+        235.55,
+        162.4,
+        246.34
+      ],
+      "column": 70,
+      "issuer": "NTU",
+      "line": 14,
+      "page": 7,
+      "raw": "4.2",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "Mt",
+      "unit_box": [
+        194.04,
+        164.39,
+        205.22,
+        175.18
+      ],
+      "word_box": [
+        193.8,
+        235.81,
+        205.33,
+        246.31
+      ]
+    },
+    "1e27eaebb5bdbc8a48aa193f5ebd44c9b5a20f3be44164ccdb776d233c939813": {
+      "category": "Total",
+      "class_box": [
+        80.16,
+        565.89,
+        101.33,
+        579.72
+      ],
+      "column": 46,
+      "issuer": "AR3",
+      "line": 40,
+      "page": 28,
+      "raw": "243",
+      "source": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "unit": "Mt",
+      "unit_box": [
+        124.32,
+        499.05,
+        136.54,
+        512.88
+      ],
+      "word_box": [
+        122.89,
+        565.89,
+        138.02,
+        579.72
+      ]
+    },
+    "2103d3f0b0e4ce7403b87e05576d1f9dd65baa8d0eae5a3dfbd68f2b88646df6": {
+      "category": "Total",
+      "class_box": [
+        80.88,
+        205.11,
+        101.43,
+        216.68
+      ],
+      "column": 45,
+      "issuer": "AR3",
+      "line": 9,
+      "page": 8,
+      "raw": "243",
+      "source": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "unit": "Mt",
+      "unit_box": [
+        125.28,
+        142.47,
+        135.92,
+        154.04
+      ],
+      "word_box": [
+        123.36,
+        205.11,
+        137.76,
+        216.68
+      ]
+    },
+    "2a721f30ff7da4928afc58f5e19af4cd63574312153bfb8fb85640eff38ed9f4": {
+      "category": "Total",
+      "class_box": [
+        39.6,
+        227.92,
+        62.76,
+        241.14
+      ],
+      "column": 45,
+      "issuer": "REE",
+      "line": 6,
+      "page": 2,
+      "raw": "408.2",
+      "source": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+      "unit": "Mt",
+      "unit_box": [
+        127.56,
+        190.48,
+        146.65,
+        203.7
+      ],
+      "word_box": [
+        124.56,
+        227.92,
+        149.71,
+        241.14
+      ]
+    },
+    "2f0a5633ccd4955eee7c3cb9b4eccb86dcaf0041640f9c065a71e75f7211c1f8": {
+      "category": "Indicated",
+      "class_box": [
+        122.52,
+        191.99,
+        162.4,
+        202.78
+      ],
+      "column": 85,
+      "issuer": "NTU",
+      "line": 10,
+      "page": 7,
+      "raw": "0.76",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        243.96,
+        170.03,
+        251.01,
+        180.82
+      ],
+      "word_box": [
+        239.16,
+        192.25,
+        255.82,
+        202.75
+      ]
+    },
+    "3394db7042038ba45edc7ea0c4960c33669630207be15d29aef740c996d707a3": {
+      "category": "Total",
+      "class_box": [
+        25.56,
+        293.95,
+        43.86,
+        303.29
+      ],
+      "column": 26,
+      "issuer": "NTU",
+      "line": 29,
+      "page": 6,
+      "raw": "7,300",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "kt",
+      "unit_box": [
+        62.04,
+        257.83,
+        74.61,
+        267.17
+      ],
+      "word_box": [
+        58.56,
+        293.95,
+        78.29,
+        303.29
+      ]
+    },
+    "34170ab0389b565d45e2d426d1a226be94b45e0ded73ac5356bd4e2c52146a90": {
+      "category": "Total",
+      "class_box": [
+        39.6,
+        388.96,
+        62.76,
+        402.18
+      ],
+      "column": 45,
+      "issuer": "REE",
+      "line": 25,
+      "page": 2,
+      "raw": "524.3",
+      "source": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+      "unit": "Mt",
+      "unit_box": [
+        127.56,
+        351.52,
+        146.65,
+        364.74
+      ],
+      "word_box": [
+        124.56,
+        388.96,
+        149.71,
+        402.18
+      ]
+    },
+    "3b7f90a82971fde9cb9d806c3ce3f8c5359d2ce8ead5b22dfbdd80276b86a4ea": {
+      "category": "TOTAL",
+      "class_box": [
+        292.01,
+        300.81,
+        321.87,
+        310.84
+      ],
+      "column": 106,
+      "issuer": "HAS",
+      "line": 17,
+      "page": 23,
+      "raw": "2200",
+      "source": "f2a53d14faab017cef233de94f5ba3b9f5974619d0c2df3d432ce2d1a2002e39",
+      "unit": "ppm",
+      "unit_box": [
+        481.75,
+        256.75,
+        500.79,
+        266.78
+      ],
+      "word_box": [
+        481.75,
+        300.81,
+        501.87,
+        310.84
+      ]
+    },
+    "3dcd62613201931a6a2ed2790e58802ea4983815f4d736501b851e1dd2b1391b": {
+      "category": "Measured",
+      "class_box": [
+        60.12,
+        515.86,
+        101.23,
+        529.19
+      ],
+      "column": 46,
+      "issuer": "AR3",
+      "line": 37,
+      "page": 28,
+      "raw": "0.9",
+      "source": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "unit": "Mt",
+      "unit_box": [
+        124.32,
+        499.05,
+        136.54,
+        512.88
+      ],
+      "word_box": [
+        124.08,
+        515.86,
+        136.69,
+        529.19
+      ]
+    },
+    "4711002e9a2c93b536800317dca663a60ab38e3a0e842f7daa94f963b533b4f3": {
+      "category": "Inferred",
+      "class_box": [
+        57.0,
+        390.93,
+        88.02,
+        400.96
+      ],
+      "column": 83,
+      "issuer": "HAS",
+      "line": 28,
+      "page": 26,
+      "raw": "2100",
+      "source": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "unit": "ppm",
+      "unit_box": [
+        381.91,
+        343.51,
+        400.95,
+        353.54
+      ],
+      "word_box": [
+        381.91,
+        390.93,
+        402.03,
+        400.96
+      ]
+    },
+    "49b7032cf976e5540d323c217a0a3eb77e9057d83994dddd4676e7af0ef16b0c": {
+      "category": "Inferred",
+      "class_box": [
+        39.6,
+        295.96,
+        75.32,
+        309.18
+      ],
+      "column": 46,
+      "issuer": "REE",
+      "line": 17,
+      "page": 2,
+      "raw": "83.1",
+      "source": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+      "unit": "Mt",
+      "unit_box": [
+        127.56,
+        271.0,
+        146.65,
+        284.22
+      ],
+      "word_box": [
+        127.44,
+        295.96,
+        146.95,
+        309.18
+      ]
+    },
+    "4ae1cba6eb060320c4ba86f5ab0003c37744f8ed7f6e06d3ed0bfa8c9a62f374": {
+      "category": "Inferred",
+      "class_box": [
+        96.98,
+        139.2,
+        134.75,
+        151.58
+      ],
+      "column": 69,
+      "issuer": "NTU",
+      "line": 8,
+      "page": 55,
+      "raw": "0.63",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "%",
+      "unit_box": [
+        235.32,
+        87.17,
+        243.65,
+        99.92
+      ],
+      "word_box": [
+        229.88,
+        139.2,
+        249.12,
+        151.58
+      ]
+    },
+    "4c25def568003c203f64bca9f2670bc0f2411d75a74afb0bb147a47488595425": {
+      "category": "Indicated",
+      "class_box": [
+        96.98,
+        121.21,
+        142.11,
+        133.6
+      ],
+      "column": 55,
+      "issuer": "NTU",
+      "line": 6,
+      "page": 55,
+      "raw": "4.9",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        174.75,
+        87.17,
+        187.96,
+        99.92
+      ],
+      "word_box": [
+        174.23,
+        121.21,
+        188.5,
+        133.6
+      ]
+    },
+    "5bdcd04f23744826b56d02d6f2025a7792e33fb7e82ad0867612286460d5ea88": {
+      "category": "Indicated",
+      "class_box": [
+        129.84,
+        482.81,
+        177.27,
+        495.81
+      ],
+      "column": 79,
+      "issuer": "NTU",
+      "line": 35,
+      "page": 13,
+      "raw": "4.9",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        220.68,
+        431.24,
+        234.49,
+        444.61
+      ],
+      "word_box": [
+        220.68,
+        482.81,
+        235.75,
+        495.81
+      ]
+    },
+    "5dea2ea5b9821790210b6353b19aaaa1ff37352c6e22af3bec388ca6f37a237e": {
+      "category": "Inferred",
+      "class_box": [
+        39.6,
+        215.44,
+        75.32,
+        228.66
+      ],
+      "column": 45,
+      "issuer": "REE",
+      "line": 5,
+      "page": 2,
+      "raw": "363.7",
+      "source": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+      "unit": "Mt",
+      "unit_box": [
+        127.56,
+        190.48,
+        146.65,
+        203.7
+      ],
+      "word_box": [
+        124.56,
+        215.44,
+        149.71,
+        228.66
+      ]
+    },
+    "5e2d95ead368c2c257e5eb2bea5a0b19d20cadf176096634472e2e0737bec292": {
+      "category": "Measured",
+      "class_box": [
+        62.52,
+        158.19,
+        101.41,
+        169.75
+      ],
+      "column": 49,
+      "issuer": "AR3",
+      "line": 6,
+      "page": 8,
+      "raw": "0.9",
+      "source": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "unit": "Mt",
+      "unit_box": [
+        125.28,
+        142.47,
+        135.92,
+        154.04
+      ],
+      "word_box": [
+        124.44,
+        158.19,
+        136.57,
+        169.75
+      ]
+    },
+    "617641de9ccf3def942d17c0ef7188c4cb60eae2c21b65409343400af15b62fe": {
+      "category": "Total",
+      "class_box": [
+        27.36,
+        586.39,
+        45.66,
+        595.73
+      ],
+      "column": 26,
+      "issuer": "NTU",
+      "line": 62,
+      "page": 5,
+      "raw": "900",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "kt",
+      "unit_box": [
+        63.84,
+        550.27,
+        76.41,
+        559.61
+      ],
+      "word_box": [
+        63.24,
+        586.39,
+        77.08,
+        595.73
+      ]
+    },
+    "65749b149cbee73273692b45d4ccd004f26832265c54ff5bba3eff06045e6574": {
+      "category": "Indicated",
+      "class_box": [
+        122.44,
+        223.7,
+        169.62,
+        236.45
+      ],
+      "column": 66,
+      "issuer": "NTU",
+      "line": 10,
+      "page": 128,
+      "raw": "0.76",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "%",
+      "unit_box": [
+        258.15,
+        190.95,
+        266.49,
+        203.7
+      ],
+      "word_box": [
+        252.67,
+        224.02,
+        271.95,
+        236.41
+      ]
+    },
+    "65cdb87f19d80da8bed845884f06fd3cad48af516ad94e9d4df9a36a6ecb3502": {
+      "category": "Indicated",
+      "class_box": [
+        64.68,
+        173.79,
+        101.41,
+        185.36
+      ],
+      "column": 23,
+      "issuer": "AR3",
+      "line": 7,
+      "page": 8,
+      "raw": "113",
+      "source": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979",
+      "unit": "Mt",
+      "unit_box": [
+        125.28,
+        142.47,
+        135.92,
+        154.04
+      ],
+      "word_box": [
+        123.36,
+        173.79,
+        137.76,
+        185.36
+      ]
+    },
+    "663f51eb15d6f382841e6293467bad9d1a146c3762b5497bb19bd3a232fc6fcf": {
+      "category": "Measured",
+      "class_box": [
+        60.12,
+        515.86,
+        101.23,
+        529.19
+      ],
+      "column": 26,
+      "issuer": "AR3",
+      "line": 32,
+      "page": 28,
+      "raw": "0.9",
+      "source": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979",
+      "unit": "Mt",
+      "unit_box": [
+        124.32,
+        499.05,
+        136.54,
+        512.88
+      ],
+      "word_box": [
+        124.08,
+        515.86,
+        136.69,
+        529.19
+      ]
+    },
+    "6713bbacff072d7e00c77edbb7f8258039c86b84dd4704b83436cf8eecdff544": {
+      "category": "Indicated",
+      "class_box": [
+        63.36,
+        532.54,
+        101.23,
+        545.87
+      ],
+      "column": 46,
+      "issuer": "AR3",
+      "line": 38,
+      "page": 28,
+      "raw": "113",
+      "source": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "unit": "Mt",
+      "unit_box": [
+        124.32,
+        499.05,
+        136.54,
+        512.88
+      ],
+      "word_box": [
+        122.88,
+        532.54,
+        138.01,
+        545.87
+      ]
+    },
+    "67b927a418501deb6f7514eaa79db3d8a225e130c1a244dda3a1f2d6c4184582": {
+      "category": "Inferred",
+      "class_box": [
+        125.52,
+        246.23,
+        159.41,
+        257.02
+      ],
+      "column": 85,
+      "issuer": "NTU",
+      "line": 15,
+      "page": 7,
+      "raw": "0.64",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        243.96,
+        170.03,
+        251.01,
+        180.82
+      ],
+      "word_box": [
+        238.92,
+        246.49,
+        256.12,
+        256.99
+      ]
+    },
+    "6949ae8a3cd22fcd677d1defb2c69ca58126f8e51bbd091c494ebf1b06628914": {
+      "category": "Inferred",
+      "class_box": [
+        125.52,
+        202.79,
+        159.41,
+        213.58
+      ],
+      "column": 70,
+      "issuer": "NTU",
+      "line": 11,
+      "page": 7,
+      "raw": "0.1",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "Mt",
+      "unit_box": [
+        194.04,
+        164.39,
+        205.22,
+        175.18
+      ],
+      "word_box": [
+        194.64,
+        203.05,
+        204.51,
+        213.55
+      ]
+    },
+    "695358032aa3f932f2e41d6bc1ccc9401dfad8a708caa70378cdecd6989a4679": {
+      "category": "Inferred",
+      "class_box": [
+        126.08,
+        240.7,
+        166.0,
+        253.45
+      ],
+      "column": 56,
+      "issuer": "NTU",
+      "line": 11,
+      "page": 128,
+      "raw": "0.1",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        201.73,
+        190.95,
+        214.94,
+        203.7
+      ],
+      "word_box": [
+        202.63,
+        241.03,
+        214.14,
+        253.42
+      ]
+    },
+    "729d1bad12e1165b5ad5c9175a1415d2e33b90f0e5e1b4d2d39a716831076a16": {
+      "category": "Inferred",
+      "class_box": [
+        125.52,
+        246.23,
+        159.41,
+        257.02
+      ],
+      "column": 153,
+      "issuer": "NTU",
+      "line": 15,
+      "page": 7,
+      "raw": "87",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        441.24,
+        170.03,
+        448.29,
+        180.82
+      ],
+      "word_box": [
+        439.8,
+        246.49,
+        449.7,
+        256.99
+      ]
+    },
+    "73b36f31d71224396a211a45b7d3126983f238546af153ff16ae23d5d8d42a08": {
+      "category": "Indicated",
+      "class_box": [
+        72.0,
+        215.15,
+        111.88,
+        225.94
+      ],
+      "column": 55,
+      "issuer": "NTU",
+      "line": 14,
+      "page": 5,
+      "raw": "0.7",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "Mt",
+      "unit_box": [
+        149.28,
+        158.03,
+        160.46,
+        168.82
+      ],
+      "word_box": [
+        149.04,
+        215.41,
+        160.74,
+        225.91
+      ]
+    },
+    "746ef78d86f724a847a0973bca926f21d54ce1b75ff7fe3c2fd24b6ee2d4a0e8": {
+      "category": "Inferred",
+      "class_box": [
+        75.0,
+        231.95,
+        108.89,
+        242.74
+      ],
+      "column": 55,
+      "issuer": "NTU",
+      "line": 16,
+      "page": 5,
+      "raw": "0.1",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "Mt",
+      "unit_box": [
+        149.28,
+        158.03,
+        160.46,
+        168.82
+      ],
+      "word_box": [
+        150.0,
+        232.21,
+        159.86,
+        242.71
+      ]
+    },
+    "74e4575378911af6273a5f251ed93f24c3652c5bb65a5605becd8c77c92c13e3": {
+      "category": "Total",
+      "class_box": [
+        25.56,
+        171.31,
+        43.86,
+        180.65
+      ],
+      "column": 26,
+      "issuer": "NTU",
+      "line": 9,
+      "page": 6,
+      "raw": "6,500",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "kt",
+      "unit_box": [
+        62.04,
+        135.19,
+        74.61,
+        144.53
+      ],
+      "word_box": [
+        58.44,
+        171.31,
+        78.29,
+        180.65
+      ]
+    },
+    "78d15bb09f49e2bd9e1e240bab63749616020e22cf80dc444603c841377ad969": {
+      "category": "Indicated",
+      "class_box": [
+        38.84,
+        139.33,
+        83.96,
+        151.72
+      ],
+      "column": 63,
+      "issuer": "NTU",
+      "line": 7,
+      "page": 54,
+      "raw": "0.76",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "%",
+      "unit_box": [
+        209.75,
+        87.17,
+        218.08,
+        99.92
+      ],
+      "word_box": [
+        204.28,
+        139.33,
+        223.55,
+        151.72
+      ]
+    },
+    "7edf9c4ce9d71bbb0f46c40be0ef9d1ac96a5ae6363dd6a1832e4b28fd6c573c": {
+      "category": "Inferred",
+      "class_box": [
+        125.52,
+        202.79,
+        159.41,
+        213.58
+      ],
+      "column": 153,
+      "issuer": "NTU",
+      "line": 11,
+      "page": 7,
+      "raw": "69",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        441.24,
+        170.03,
+        448.29,
+        180.82
+      ],
+      "word_box": [
+        439.8,
+        203.05,
+        449.62,
+        213.55
+      ]
+    },
+    "807795ae08624391743a9a646db0bc53b7153fd578f218ecb9ce9feaa26e3f43": {
+      "category": "Inferred",
+      "class_box": [
+        126.06,
+        113.56,
+        165.98,
+        126.31
+      ],
+      "column": 56,
+      "issuer": "NTU",
+      "line": 5,
+      "page": 129,
+      "raw": "0.33",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        201.73,
+        63.8,
+        214.94,
+        76.55
+      ],
+      "word_box": [
+        198.85,
+        113.88,
+        217.81,
+        126.27
+      ]
+    },
+    "886e991af89888e453db47807746ecfdec2d43076f9224589e8eaa9600c6bf4b": {
+      "category": "Indicated",
+      "class_box": [
+        63.36,
+        532.54,
+        101.23,
+        545.87
+      ],
+      "column": 26,
+      "issuer": "AR3",
+      "line": 33,
+      "page": 28,
+      "raw": "113",
+      "source": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979",
+      "unit": "Mt",
+      "unit_box": [
+        124.32,
+        499.05,
+        136.54,
+        512.88
+      ],
+      "word_box": [
+        122.88,
+        532.54,
+        138.01,
+        545.87
+      ]
+    },
+    "8a6408ce4a47c80b7218acbc5782834df146e1a91556c99ad0976caae9a52d42": {
+      "category": "Indicated",
+      "class_box": [
+        62.52,
+        174.98,
+        99.05,
+        187.27
+      ],
+      "column": 86,
+      "issuer": "HAS",
+      "line": 9,
+      "page": 29,
+      "raw": "2103",
+      "source": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "unit": "ppm",
+      "unit_box": [
+        387.43,
+        145.94,
+        404.99,
+        158.22
+      ],
+      "word_box": [
+        387.43,
+        174.98,
+        407.55,
+        187.27
+      ]
+    },
+    "8e01adfd8d08110e0ac3eef94cf1fed314a99368e93ef91f6c19f6474ebfb595": {
+      "category": "TOTAL",
+      "class_box": [
+        187.37,
+        533.03,
+        217.23,
+        543.07
+      ],
+      "column": 83,
+      "issuer": "HAS",
+      "line": 40,
+      "page": 26,
+      "raw": "2200",
+      "source": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "unit": "ppm",
+      "unit_box": [
+        381.31,
+        483.09,
+        400.35,
+        493.12
+      ],
+      "word_box": [
+        381.31,
+        533.03,
+        401.43,
+        543.07
+      ]
+    },
+    "8f7c5212c36295ccc03f046a8b22d6286f0c435757842210bd6d9e171f00fee0": {
+      "category": "Inferred",
+      "class_box": [
+        38.84,
+        157.31,
+        76.61,
+        169.7
+      ],
+      "column": 48,
+      "issuer": "NTU",
+      "line": 8,
+      "page": 54,
+      "raw": "0.1",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        144.52,
+        87.17,
+        157.73,
+        99.92
+      ],
+      "word_box": [
+        145.37,
+        157.31,
+        156.88,
+        169.7
+      ]
+    },
+    "923ebf80237f462e8da4fbc4675ce4e8f62762e21749f1ddea8ad03b91ad80d9": {
+      "category": "Inferred",
+      "class_box": [
+        126.06,
+        113.56,
+        165.98,
+        126.31
+      ],
+      "column": 67,
+      "issuer": "NTU",
+      "line": 5,
+      "page": 129,
+      "raw": "0.27",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "%",
+      "unit_box": [
+        258.15,
+        63.8,
+        266.49,
+        76.55
+      ],
+      "word_box": [
+        252.9,
+        113.88,
+        272.15,
+        126.27
+      ]
+    },
+    "950a3ee38c24cf737fa45c38e6577755c9b91974a92944c1e3fa06966a28c511": {
+      "category": "Inferred",
+      "class_box": [
+        125.52,
+        202.79,
+        159.41,
+        213.58
+      ],
+      "column": 86,
+      "issuer": "NTU",
+      "line": 11,
+      "page": 7,
+      "raw": "0.3",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        243.96,
+        170.03,
+        251.01,
+        180.82
+      ],
+      "word_box": [
+        241.68,
+        203.05,
+        253.18,
+        213.55
+      ]
+    },
+    "97a438408301e87c51c28e2493dba1934b2b3376438caa75fe9671708d1c67d9": {
+      "category": "Total",
+      "class_box": [
+        25.56,
+        293.95,
+        43.86,
+        303.29
+      ],
+      "column": 74,
+      "issuer": "NTU",
+      "line": 29,
+      "page": 6,
+      "raw": "200",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "ppm",
+      "unit_box": [
+        222.48,
+        257.83,
+        239.39,
+        267.17
+      ],
+      "word_box": [
+        224.16,
+        293.95,
+        237.76,
+        303.29
+      ]
+    },
+    "a1f5471062619ef8a2322d67dbc3aed876a87db508640e452351ce12fbf987f0": {
+      "category": "Inferred",
+      "class_box": [
+        39.6,
+        376.48,
+        75.32,
+        389.7
+      ],
+      "column": 45,
+      "issuer": "REE",
+      "line": 24,
+      "page": 2,
+      "raw": "446.9",
+      "source": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+      "unit": "Mt",
+      "unit_box": [
+        127.56,
+        351.52,
+        146.65,
+        364.74
+      ],
+      "word_box": [
+        124.56,
+        376.48,
+        149.71,
+        389.7
+      ]
+    },
+    "aab734db0507c42ca79160a6c3af4e046a02e4d675035e4044d004bde7d1b094": {
+      "category": "Indicated",
+      "class_box": [
+        122.52,
+        191.99,
+        162.4,
+        202.78
+      ],
+      "column": 69,
+      "issuer": "NTU",
+      "line": 10,
+      "page": 7,
+      "raw": "0.7",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "Mt",
+      "unit_box": [
+        194.04,
+        164.39,
+        205.22,
+        175.18
+      ],
+      "word_box": [
+        193.68,
+        192.25,
+        205.38,
+        202.75
+      ]
+    },
+    "b8b2781762de3fd7913020a6a2267a89772ff53d582f15c57c423d562c5948d1": {
+      "category": "Inferred",
+      "class_box": [
+        125.52,
+        246.23,
+        159.41,
+        257.02
+      ],
+      "column": 70,
+      "issuer": "NTU",
+      "line": 15,
+      "page": 7,
+      "raw": "2.3",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "Mt",
+      "unit_box": [
+        194.04,
+        164.39,
+        205.22,
+        175.18
+      ],
+      "word_box": [
+        194.16,
+        246.49,
+        204.94,
+        256.99
+      ]
+    },
+    "bbe54130bcb10b0f921a0313f0931415736a33460ed8e3c2b7dea2e2db606032": {
+      "category": "Inferred",
+      "class_box": [
+        38.84,
+        157.31,
+        76.61,
+        169.7
+      ],
+      "column": 63,
+      "issuer": "NTU",
+      "line": 8,
+      "page": 54,
+      "raw": "0.3",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "%",
+      "unit_box": [
+        209.75,
+        87.17,
+        218.08,
+        99.92
+      ],
+      "word_box": [
+        207.09,
+        157.31,
+        220.74,
+        169.7
+      ]
+    },
+    "c04f3af56c6e7f9309eb8bcdff47c436a1866c88098219aa506a0933d83a4767": {
+      "category": "Total",
+      "class_box": [
+        80.16,
+        565.89,
+        101.33,
+        579.72
+      ],
+      "column": 26,
+      "issuer": "AR3",
+      "line": 35,
+      "page": 28,
+      "raw": "243",
+      "source": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979",
+      "unit": "Mt",
+      "unit_box": [
+        124.32,
+        499.05,
+        136.54,
+        512.88
+      ],
+      "word_box": [
+        122.89,
+        565.89,
+        138.02,
+        579.72
+      ]
+    },
+    "c51039e851b700f8522d8a35f9dde84ac204625c021102cc176e8429ff8bf741": {
+      "category": "Inferred",
+      "class_box": [
+        126.08,
+        240.7,
+        166.0,
+        253.45
+      ],
+      "column": 67,
+      "issuer": "NTU",
+      "line": 11,
+      "page": 128,
+      "raw": "0.3",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "%",
+      "unit_box": [
+        258.15,
+        190.95,
+        266.49,
+        203.7
+      ],
+      "word_box": [
+        255.5,
+        241.03,
+        269.16,
+        253.42
+      ]
+    },
+    "cacfe8d6b1498441347a32469c54b10484e29cfeaf8efadbc16d65f422467ffb": {
+      "category": "Indicated",
+      "class_box": [
+        72.0,
+        215.15,
+        111.88,
+        225.94
+      ],
+      "column": 157,
+      "issuer": "NTU",
+      "line": 14,
+      "page": 5,
+      "raw": "90",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        446.88,
+        163.67,
+        453.93,
+        174.46
+      ],
+      "word_box": [
+        445.34,
+        215.41,
+        455.58,
+        225.91
+      ]
+    },
+    "cb6f2b5185af3559a13699ee42e6d8ee45aa860906e5557fd42deac697adb214": {
+      "category": "Indicated",
+      "class_box": [
+        122.52,
+        235.55,
+        162.4,
+        246.34
+      ],
+      "column": 153,
+      "issuer": "NTU",
+      "line": 14,
+      "page": 7,
+      "raw": "91",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        441.24,
+        170.03,
+        448.29,
+        180.82
+      ],
+      "word_box": [
+        440.76,
+        235.81,
+        448.58,
+        246.31
+      ]
+    },
+    "cc7aaa86ebc49ee31c06524ddd1916379118898b72bbf4236359e253b4590f18": {
+      "category": "Indicated",
+      "class_box": [
+        292.01,
+        283.89,
+        328.54,
+        293.92
+      ],
+      "column": 106,
+      "issuer": "HAS",
+      "line": 16,
+      "page": 23,
+      "raw": "2200",
+      "source": "f2a53d14faab017cef233de94f5ba3b9f5974619d0c2df3d432ce2d1a2002e39",
+      "unit": "ppm",
+      "unit_box": [
+        481.75,
+        256.75,
+        500.79,
+        266.78
+      ],
+      "word_box": [
+        481.75,
+        283.89,
+        501.87,
+        293.92
+      ]
+    },
+    "cf8f72fa5456e61bac122ac45bb4d2204055a13521b1f559c6167bfa6c40f830": {
+      "category": "TOTAL",
+      "class_box": [
+        62.52,
+        323.33,
+        91.53,
+        335.61
+      ],
+      "column": 52,
+      "issuer": "HAS",
+      "line": 23,
+      "page": 29,
+      "raw": "2200",
+      "source": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "unit": "ppm",
+      "unit_box": [
+        261.29,
+        273.29,
+        278.85,
+        285.57
+      ],
+      "word_box": [
+        256.61,
+        323.33,
+        276.73,
+        335.61
+      ]
+    },
+    "d418986bd0ab46963f38da07fa2592791b34bff132f15b6ca0a3ccb2bbc58478": {
+      "category": "Indicated",
+      "class_box": [
+        64.68,
+        173.79,
+        101.41,
+        185.36
+      ],
+      "column": 45,
+      "issuer": "AR3",
+      "line": 7,
+      "page": 8,
+      "raw": "113",
+      "source": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "unit": "Mt",
+      "unit_box": [
+        125.28,
+        142.47,
+        135.92,
+        154.04
+      ],
+      "word_box": [
+        123.36,
+        173.79,
+        137.76,
+        185.36
+      ]
+    },
+    "d41f72a9bde789e16eb3c008a614e8d910aa9f4f0c1c87e56c0e32bf7041d015": {
+      "category": "Indicated",
+      "class_box": [
+        187.37,
+        513.71,
+        223.9,
+        523.75
+      ],
+      "column": 83,
+      "issuer": "HAS",
+      "line": 38,
+      "page": 26,
+      "raw": "2200",
+      "source": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "unit": "ppm",
+      "unit_box": [
+        381.31,
+        483.09,
+        400.35,
+        493.12
+      ],
+      "word_box": [
+        381.31,
+        513.71,
+        401.43,
+        523.75
+      ]
+    },
+    "dacd43b77a31095afeaef7fc7fd247479d9ad18d0c30387d5b7594694160523c": {
+      "category": "Total",
+      "class_box": [
+        80.88,
+        205.11,
+        101.43,
+        216.68
+      ],
+      "column": 23,
+      "issuer": "AR3",
+      "line": 9,
+      "page": 8,
+      "raw": "243",
+      "source": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979",
+      "unit": "Mt",
+      "unit_box": [
+        125.28,
+        142.47,
+        135.92,
+        154.04
+      ],
+      "word_box": [
+        123.36,
+        205.11,
+        137.76,
+        216.68
+      ]
+    },
+    "dce73afe83f16825b7b24b600401b2c61f5834c89b428ff88f8e48d7598bb2cc": {
+      "category": "Indicated",
+      "class_box": [
+        122.52,
+        191.99,
+        162.4,
+        202.78
+      ],
+      "column": 153,
+      "issuer": "NTU",
+      "line": 10,
+      "page": 7,
+      "raw": "90",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        441.24,
+        170.03,
+        448.29,
+        180.82
+      ],
+      "word_box": [
+        439.56,
+        192.25,
+        449.8,
+        202.75
+      ]
+    },
+    "de5163d445fb22cc6ab8a65159757bdc9e41d9bcc057690f205629ffdbe94422": {
+      "category": "Inferred",
+      "class_box": [
+        129.84,
+        499.73,
+        169.47,
+        512.73
+      ],
+      "column": 79,
+      "issuer": "NTU",
+      "line": 36,
+      "page": 13,
+      "raw": "2.4",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        220.68,
+        431.24,
+        234.49,
+        444.61
+      ],
+      "word_box": [
+        220.69,
+        499.73,
+        235.07,
+        512.73
+      ]
+    },
+    "de61598d1bbb580933a441ffd4ba35825b8e6ccc0e82d356b01054cff641fca0": {
+      "category": "TOTAL",
+      "class_box": [
+        57.0,
+        408.57,
+        86.86,
+        418.6
+      ],
+      "column": 83,
+      "issuer": "HAS",
+      "line": 29,
+      "page": 26,
+      "raw": "2102",
+      "source": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "unit": "ppm",
+      "unit_box": [
+        381.91,
+        343.51,
+        400.95,
+        353.54
+      ],
+      "word_box": [
+        381.91,
+        408.57,
+        402.03,
+        418.6
+      ]
+    },
+    "de82d54298c7bed0bef4f7255c9fd1d936ae0f67aa42190d0f25c4e0357b26ae": {
+      "category": "Indicated",
+      "class_box": [
+        62.52,
+        303.89,
+        99.05,
+        316.17
+      ],
+      "column": 52,
+      "issuer": "HAS",
+      "line": 21,
+      "page": 29,
+      "raw": "2200",
+      "source": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "unit": "ppm",
+      "unit_box": [
+        261.29,
+        273.29,
+        278.85,
+        285.57
+      ],
+      "word_box": [
+        256.61,
+        303.89,
+        276.73,
+        316.17
+      ]
+    },
+    "e186d0a16aa03f413a2f7ec7519d2b0df10bb4344e1c035fe4290a62364eb764": {
+      "category": "Indicated",
+      "class_box": [
+        38.84,
+        139.33,
+        83.96,
+        151.72
+      ],
+      "column": 48,
+      "issuer": "NTU",
+      "line": 7,
+      "page": 54,
+      "raw": "0.7",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        144.52,
+        87.17,
+        157.73,
+        99.92
+      ],
+      "word_box": [
+        144.29,
+        139.33,
+        157.97,
+        151.72
+      ]
+    },
+    "e39661c82037ed5147f9d7e4875e3e1566bad0dfcee656dbe6e5b9ace2686bc4": {
+      "category": "Inferred",
+      "class_box": [
+        75.0,
+        231.95,
+        108.89,
+        242.74
+      ],
+      "column": 157,
+      "issuer": "NTU",
+      "line": 16,
+      "page": 5,
+      "raw": "69",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        446.88,
+        163.67,
+        453.93,
+        174.46
+      ],
+      "word_box": [
+        445.56,
+        232.21,
+        455.37,
+        242.71
+      ]
+    },
+    "e78c25e0c07f364325d6cb916275e634798882dc11ec37340865c1f667d98059": {
+      "category": "Total",
+      "class_box": [
+        27.36,
+        586.39,
+        45.66,
+        595.73
+      ],
+      "column": 126,
+      "issuer": "NTU",
+      "line": 62,
+      "page": 5,
+      "raw": "630",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "ppm",
+      "unit_box": [
+        353.52,
+        550.27,
+        370.43,
+        559.61
+      ],
+      "word_box": [
+        355.32,
+        586.39,
+        368.56,
+        595.73
+      ]
+    },
+    "ee26e1b1f0e7f34a2401126ebc5f982c8c5c63cf6e676db00073f5aaefc61b1d": {
+      "category": "Indicated",
+      "class_box": [
+        122.44,
+        223.7,
+        169.62,
+        236.45
+      ],
+      "column": 56,
+      "issuer": "NTU",
+      "line": 10,
+      "page": 128,
+      "raw": "0.7",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "Mt",
+      "unit_box": [
+        201.73,
+        190.95,
+        214.94,
+        203.7
+      ],
+      "word_box": [
+        201.71,
+        224.02,
+        215.39,
+        236.41
+      ]
+    },
+    "eeb0c0d90d65f5d0ab49371a01070ec36fbc00b411844eb8912b1b7ef3cfa8fb": {
+      "category": "TOTAL",
+      "class_box": [
+        62.52,
+        210.98,
+        91.53,
+        223.27
+      ],
+      "column": 86,
+      "issuer": "HAS",
+      "line": 12,
+      "page": 29,
+      "raw": "2102",
+      "source": "08f89b1b6a81a7627f1666f5a0b53a5becfd6021bdabdc5d07fb4ec1d529fa7a",
+      "unit": "ppm",
+      "unit_box": [
+        387.43,
+        145.94,
+        404.99,
+        158.22
+      ],
+      "word_box": [
+        387.43,
+        210.98,
+        407.55,
+        223.27
+      ]
+    },
+    "f63aed3aac1ae79d5ff874e07845e3f84f1d96a7c5cd46d94e9673f5b4d21a24": {
+      "category": "Indicated",
+      "class_box": [
+        122.52,
+        235.55,
+        162.4,
+        246.34
+      ],
+      "column": 85,
+      "issuer": "NTU",
+      "line": 14,
+      "page": 7,
+      "raw": "1.19",
+      "source": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "unit": "%",
+      "unit_box": [
+        243.96,
+        170.03,
+        251.01,
+        180.82
+      ],
+      "word_box": [
+        241.32,
+        235.81,
+        253.65,
+        246.31
+      ]
+    },
+    "f711d174629ddc88707c5fa62e986f5fb614feea92e40cba8797badde1cbe0a4": {
+      "category": "Measured",
+      "class_box": [
+        62.52,
+        158.19,
+        101.41,
+        169.75
+      ],
+      "column": 27,
+      "issuer": "AR3",
+      "line": 6,
+      "page": 8,
+      "raw": "0.9",
+      "source": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979",
+      "unit": "Mt",
+      "unit_box": [
+        125.28,
+        142.47,
+        135.92,
+        154.04
+      ],
+      "word_box": [
+        124.44,
+        158.19,
+        136.57,
+        169.75
+      ]
+    },
+    "fe442055cd221cfd1f9e294b75c8731650cf573b25c0daebdebfe0dda3bb3ffc": {
+      "category": "Indicated",
+      "class_box": [
+        96.98,
+        121.21,
+        142.11,
+        133.6
+      ],
+      "column": 70,
+      "issuer": "NTU",
+      "line": 6,
+      "page": 55,
+      "raw": "1.13",
+      "source": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "unit": "%",
+      "unit_box": [
+        235.32,
+        87.17,
+        243.65,
+        99.92
+      ],
+      "word_box": [
+        232.45,
+        121.21,
+        246.56,
+        133.6
+      ]
+    },
+    "fecae7e6c2d502554584b3c3ecf433f79b4f869a8057152dbbf339a8cc6214da": {
+      "category": "Indicated",
+      "class_box": [
+        57.0,
+        372.57,
+        93.58,
+        382.6
+      ],
+      "column": 83,
+      "issuer": "HAS",
+      "line": 26,
+      "page": 26,
+      "raw": "2103",
+      "source": "0b5dec3bc93871cd532041138e2748f9ba8196428cf9ddffe657aa660ea6d227",
+      "unit": "ppm",
+      "unit_box": [
+        381.91,
+        343.51,
+        400.95,
+        353.54
+      ],
+      "word_box": [
+        381.91,
+        372.57,
+        402.03,
+        382.6
+      ]
+    }
+  },
+  "method": "Independent PyMuPDF category row and header boxes, paired with unique Poppler locations. Physical unit only.",
+  "rejected": {
+    "multiple": 25
+  },
+  "schema": "physical-unit-labels-v1",
+  "split": "development"
+}

@@ -1,0 +1,1859 @@
+{
+  "expected": {
+    "00d3e7609884785359cce44802fefb7ea41ff216be9b4ffdf8af4b5f4f8f43d9": {
+      "category": "Indicated",
+      "class_box": [
+        56.16,
+        365.31,
+        91.68,
+        374.22
+      ],
+      "column": 84,
+      "issuer": "AHK",
+      "line": 36,
+      "page": 6,
+      "raw": "296.4",
+      "source": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+      "unit": "Mt",
+      "unit_box": [
+        265.23,
+        337.07,
+        279.97,
+        346.14
+      ],
+      "word_box": [
+        261.17,
+        365.31,
+        279.99,
+        374.22
+      ]
+    },
+    "04a9dfb9300fcae606ad1c7214013cdcf33f56bd19cd37e3ba36652243f94842": {
+      "category": "Total",
+      "class_box": [
+        61.57,
+        520.95,
+        79.91,
+        531.45
+      ],
+      "column": 20,
+      "issuer": "GA8",
+      "line": 38,
+      "page": 16,
+      "raw": "15.0",
+      "source": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+      "unit": "Mt",
+      "unit_box": [
+        115.93,
+        475.83,
+        124.66,
+        486.33
+      ],
+      "word_box": [
+        113.38,
+        520.95,
+        127.19,
+        531.45
+      ]
+    },
+    "0e78918da7f152c248aced73ed3ddf666a2b3f1a078710cd578686a39c463bd4": {
+      "category": "Measured",
+      "class_box": [
+        56.64,
+        226.01,
+        86.71,
+        234.95
+      ],
+      "column": 29,
+      "issuer": "ATR",
+      "line": 9,
+      "page": 6,
+      "raw": "400",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        135.72,
+        207.29,
+        143.95,
+        216.23
+      ],
+      "word_box": [
+        128.64,
+        226.01,
+        139.79,
+        234.95
+      ]
+    },
+    "1229c4d832aa5e090508d9431a80a30ce8e94ba48891c9281af1ef8852840387": {
+      "category": "Total",
+      "class_box": [
+        60.26,
+        368.54,
+        81.4,
+        378.5
+      ],
+      "column": 20,
+      "issuer": "ASR",
+      "line": 20,
+      "page": 2,
+      "raw": "15.0",
+      "source": "339bb9ebcf737b2c5b30e0970aca49f31bf462a4384353ca1743f1ca85f6b811",
+      "unit": "Mt",
+      "unit_box": [
+        114.98,
+        325.1,
+        126.02,
+        334.1
+      ],
+      "word_box": [
+        111.62,
+        368.54,
+        129.4,
+        378.5
+      ]
+    },
+    "140c6386134ca57d403bddf96ddb14d9d0056f5e0fd43580eae2ec35796955fe": {
+      "category": "Total",
+      "class_box": [
+        42.84,
+        367.32,
+        57.58,
+        375.1
+      ],
+      "column": 174,
+      "issuer": "AHK",
+      "line": 52,
+      "page": 55,
+      "raw": "404",
+      "source": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+      "unit": "ppm",
+      "unit_box": [
+        485.59,
+        283.66,
+        505.33,
+        291.44
+      ],
+      "word_box": [
+        493.39,
+        367.32,
+        504.22,
+        375.1
+      ]
+    },
+    "18ebb9321b527958953f84651bcee5300ba73321229919d26db5697a19eaabff": {
+      "category": "Indicated",
+      "class_box": [
+        60.96,
+        153.59,
+        95.53,
+        163.09
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 14,
+      "page": 151,
+      "raw": "26",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.14,
+        118.43,
+        147.8,
+        127.93
+      ],
+      "word_box": [
+        135.14,
+        153.59,
+        144.68,
+        163.09
+      ]
+    },
+    "210712b6c2cc5f34175d0d229e59f1f5554063e885848129a6c485e5f7c9cb9f": {
+      "category": "Indicated",
+      "class_box": [
+        60.96,
+        261.26,
+        95.53,
+        270.76
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 26,
+      "page": 63,
+      "raw": "26",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.5,
+        226.1,
+        148.16,
+        235.6
+      ],
+      "word_box": [
+        135.62,
+        261.26,
+        145.16,
+        270.76
+      ]
+    },
+    "248fd81afbb2c85e3231d499e10320a0d23b8256ed0a194a0c0aa18bfcde8751": {
+      "category": "Inferred",
+      "class_box": [
+        56.41,
+        259.48,
+        83.24,
+        269.81
+      ],
+      "column": 30,
+      "issuer": "ATR",
+      "line": 20,
+      "page": 2,
+      "raw": "20",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        150.24,
+        211.72,
+        159.7,
+        222.05
+      ],
+      "word_box": [
+        150.6,
+        259.48,
+        159.22,
+        269.81
+      ]
+    },
+    "25941afc869671a0ee86319cf3a32b283a6d3b4d398528875e203d7a246f7967": {
+      "category": "Measured",
+      "class_box": [
+        60.96,
+        247.46,
+        98.78,
+        256.96
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 25,
+      "page": 63,
+      "raw": "71",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.5,
+        226.1,
+        148.16,
+        235.6
+      ],
+      "word_box": [
+        135.62,
+        247.46,
+        145.16,
+        256.96
+      ]
+    },
+    "37d48c1d96dfcf9fef8eba3bd8833ee1e583bd663189b5524d05a75ba52006dd": {
+      "category": "Measured",
+      "class_box": [
+        60.96,
+        139.79,
+        98.78,
+        149.29
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 13,
+      "page": 151,
+      "raw": "71",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.14,
+        118.43,
+        147.8,
+        127.93
+      ],
+      "word_box": [
+        135.14,
+        139.79,
+        144.68,
+        149.29
+      ]
+    },
+    "3d65048d321df4bc093db34bdf2cff60532993cd359b1e78e793604521cdb123": {
+      "category": "Inferred",
+      "class_box": [
+        55.02,
+        709.89,
+        80.91,
+        718.91
+      ],
+      "column": 31,
+      "issuer": "ATR",
+      "line": 115,
+      "page": 59,
+      "raw": "20",
+      "source": "82a6e2dec040e9d1be5bdb3a8c523481cf27fb36691db750fbb3c8b19148d5ee",
+      "unit": "Mt",
+      "unit_box": [
+        114.12,
+        626.46,
+        123.27,
+        641.11
+      ],
+      "word_box": [
+        119.28,
+        709.89,
+        128.27,
+        718.91
+      ]
+    },
+    "44acc98bb0f5ca3c6c856aec85129f6a68d6b0ec3b08d2fc47af1c318ab94678": {
+      "category": "Total",
+      "class_box": [
+        60.26,
+        368.54,
+        81.4,
+        378.5
+      ],
+      "column": 34,
+      "issuer": "ASR",
+      "line": 21,
+      "page": 2,
+      "raw": "15.0",
+      "source": "d308505e09f815f2e132ae1e0d4b2a730367b048e846c7c6f533195263661176",
+      "unit": "Mt",
+      "unit_box": [
+        114.98,
+        325.1,
+        126.02,
+        334.1
+      ],
+      "word_box": [
+        111.62,
+        368.54,
+        129.4,
+        378.5
+      ]
+    },
+    "45e3afc76444ed9917977429129ae758a86edb953c4bfd3ab2128754fd3ba266": {
+      "category": "Inferred",
+      "class_box": [
+        56.77,
+        506.2,
+        84.69,
+        516.44
+      ],
+      "column": 30,
+      "issuer": "GA8",
+      "line": 37,
+      "page": 16,
+      "raw": "500",
+      "source": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+      "unit": "ppm",
+      "unit_box": [
+        151.36,
+        475.83,
+        167.06,
+        486.33
+      ],
+      "word_box": [
+        152.67,
+        506.2,
+        165.78,
+        516.44
+      ]
+    },
+    "4650a663b3ba43bf8e7b8ad4a87ae303cbc2ab221bb5f2e06f04dc5a5a183e6a": {
+      "category": "Measured",
+      "class_box": [
+        72.0,
+        122.92,
+        106.39,
+        133.25
+      ],
+      "column": 50,
+      "issuer": "ATR",
+      "line": 6,
+      "page": 35,
+      "raw": "400",
+      "source": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+      "unit": "Mt",
+      "unit_box": [
+        149.28,
+        104.68,
+        163.63,
+        115.01
+      ],
+      "word_box": [
+        158.16,
+        122.92,
+        171.09,
+        133.25
+      ]
+    },
+    "55deb8b0be7c7bfc7d40684660e4224d4c6bea21e13c3c42b52fca8f3b22f8b5": {
+      "category": "Indicated",
+      "class_box": [
+        51.96,
+        339.26,
+        89.82,
+        349.22
+      ],
+      "column": 28,
+      "issuer": "ASR",
+      "line": 18,
+      "page": 2,
+      "raw": "480",
+      "source": "339bb9ebcf737b2c5b30e0970aca49f31bf462a4384353ca1743f1ca85f6b811",
+      "unit": "ppm",
+      "unit_box": [
+        150.98,
+        325.1,
+        167.9,
+        334.1
+      ],
+      "word_box": [
+        151.94,
+        339.26,
+        167.07,
+        349.22
+      ]
+    },
+    "56af1d38b9644f6ad059dd4811f0f2563bbea75a7c41fb82a07150d5a46f3eb8": {
+      "category": "Inferred",
+      "class_box": [
+        56.16,
+        379.23,
+        84.35,
+        388.14
+      ],
+      "column": 86,
+      "issuer": "AHK",
+      "line": 37,
+      "page": 6,
+      "raw": "9.8",
+      "source": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+      "unit": "Mt",
+      "unit_box": [
+        265.23,
+        337.07,
+        279.97,
+        346.14
+      ],
+      "word_box": [
+        269.45,
+        379.23,
+        279.88,
+        388.14
+      ]
+    },
+    "5d025efd533c71cafb4b45150027a48f9fb308f289075148d612e9fe9048f6a8": {
+      "category": "Indicated",
+      "class_box": [
+        56.4,
+        243.76,
+        88.99,
+        254.09
+      ],
+      "column": 30,
+      "issuer": "ATR",
+      "line": 19,
+      "page": 2,
+      "raw": "110",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        150.24,
+        211.72,
+        159.7,
+        222.05
+      ],
+      "word_box": [
+        148.44,
+        243.76,
+        161.37,
+        254.09
+      ]
+    },
+    "5d535b9043044002d98455bd3aca14162107b7134b2c77720b1b1d8d419d5dc1": {
+      "category": "Total",
+      "class_box": [
+        55.02,
+        146.87,
+        73.1,
+        156.41
+      ],
+      "column": 52,
+      "issuer": "ATR",
+      "line": 13,
+      "page": 59,
+      "raw": "435",
+      "source": "82a6e2dec040e9d1be5bdb3a8c523481cf27fb36691db750fbb3c8b19148d5ee",
+      "unit": "Mt",
+      "unit_box": [
+        143.29,
+        84.99,
+        157.57,
+        94.15
+      ],
+      "word_box": [
+        143.17,
+        146.87,
+        157.58,
+        156.41
+      ]
+    },
+    "66d73389881559a2bfbcac6a6b3f128864c796e7da555d2ecb7f7ac77c4b553f": {
+      "category": "Measured",
+      "class_box": [
+        60.96,
+        249.62,
+        98.78,
+        259.12
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 25,
+      "page": 151,
+      "raw": "71",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.74,
+        228.26,
+        148.4,
+        237.76
+      ],
+      "word_box": [
+        135.86,
+        249.62,
+        145.4,
+        259.12
+      ]
+    },
+    "68102f1bdc6954dcfd67539945d205bdbf964ff34f3e58484bae4060c518cb4f": {
+      "category": "Total",
+      "class_box": [
+        60.96,
+        162.47,
+        81.31,
+        171.97
+      ],
+      "column": 165,
+      "issuer": "ATR",
+      "line": 14,
+      "page": 65,
+      "raw": "1.4",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "%",
+      "unit_box": [
+        694.2,
+        115.19,
+        707.35,
+        124.69
+      ],
+      "word_box": [
+        694.92,
+        162.47,
+        706.73,
+        171.97
+      ]
+    },
+    "6976ad03639aff58b08c45db7759eaa4b2f832c660dbfc3b7a519edf388d32d6": {
+      "category": "Indicated",
+      "class_box": [
+        54.46,
+        491.8,
+        87.01,
+        502.04
+      ],
+      "column": 20,
+      "issuer": "GA8",
+      "line": 36,
+      "page": 16,
+      "raw": "7.7",
+      "source": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+      "unit": "Mt",
+      "unit_box": [
+        115.93,
+        475.83,
+        124.66,
+        486.33
+      ],
+      "word_box": [
+        115.42,
+        491.8,
+        125.17,
+        502.04
+      ]
+    },
+    "6ab40f73d482cb5ba914321f3710b8988fd9b6788da52ee65a61554328629690": {
+      "category": "Indicated",
+      "class_box": [
+        54.46,
+        491.8,
+        87.01,
+        502.04
+      ],
+      "column": 30,
+      "issuer": "GA8",
+      "line": 36,
+      "page": 16,
+      "raw": "480",
+      "source": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+      "unit": "ppm",
+      "unit_box": [
+        151.36,
+        475.83,
+        167.06,
+        486.33
+      ],
+      "word_box": [
+        152.69,
+        491.8,
+        165.75,
+        502.04
+      ]
+    },
+    "71baacf1dcfab0147ec2f78322f6f1c6b3f1971f492e857107baee2962cf44eb": {
+      "category": "Total",
+      "class_box": [
+        56.41,
+        325.24,
+        74.03,
+        335.57
+      ],
+      "column": 30,
+      "issuer": "ATR",
+      "line": 25,
+      "page": 3,
+      "raw": "293",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        152.16,
+        261.16,
+        161.62,
+        271.49
+      ],
+      "word_box": [
+        150.37,
+        325.24,
+        163.3,
+        335.57
+      ]
+    },
+    "756b69588c5788d20aab64187ad0422ae3a005d08569d8a182b9b2351d5ec649": {
+      "category": "Inferred",
+      "class_box": [
+        54.36,
+        353.66,
+        87.18,
+        363.62
+      ],
+      "column": 21,
+      "issuer": "ASR",
+      "line": 19,
+      "page": 2,
+      "raw": "7.3",
+      "source": "339bb9ebcf737b2c5b30e0970aca49f31bf462a4384353ca1743f1ca85f6b811",
+      "unit": "Mt",
+      "unit_box": [
+        114.98,
+        325.1,
+        126.02,
+        334.1
+      ],
+      "word_box": [
+        114.14,
+        353.66,
+        126.75,
+        363.62
+      ]
+    },
+    "7681918461b7a1effe4637d8aba6ce7dcc217e2155d0d24ca82eaadcc99f1167": {
+      "category": "Inferred",
+      "class_box": [
+        54.36,
+        353.66,
+        87.18,
+        363.62
+      ],
+      "column": 43,
+      "issuer": "ASR",
+      "line": 20,
+      "page": 2,
+      "raw": "500",
+      "source": "d308505e09f815f2e132ae1e0d4b2a730367b048e846c7c6f533195263661176",
+      "unit": "ppm",
+      "unit_box": [
+        150.98,
+        325.1,
+        167.9,
+        334.1
+      ],
+      "word_box": [
+        151.94,
+        353.66,
+        167.07,
+        363.62
+      ]
+    },
+    "79acc3f3f770db36e2149e887ce75d56233c60c9ae17c8ca88eeb78b48213c89": {
+      "category": "Indicated",
+      "class_box": [
+        51.96,
+        339.26,
+        89.82,
+        349.22
+      ],
+      "column": 35,
+      "issuer": "ASR",
+      "line": 19,
+      "page": 2,
+      "raw": "7.7",
+      "source": "d308505e09f815f2e132ae1e0d4b2a730367b048e846c7c6f533195263661176",
+      "unit": "Mt",
+      "unit_box": [
+        114.98,
+        325.1,
+        126.02,
+        334.1
+      ],
+      "word_box": [
+        114.14,
+        339.26,
+        126.75,
+        349.22
+      ]
+    },
+    "79c9134fc1a9b05ab4712712dc6aa58bf22cc6d86314995eeff61154f13b471e": {
+      "category": "Indicated",
+      "class_box": [
+        60.96,
+        153.59,
+        95.53,
+        163.09
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 14,
+      "page": 63,
+      "raw": "26",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.14,
+        118.43,
+        147.8,
+        127.93
+      ],
+      "word_box": [
+        135.14,
+        153.59,
+        144.68,
+        163.09
+      ]
+    },
+    "7dbc78869fec7b0cdeff6ebb52af77c62acc7e6cfecd1b3f2fedccc4a1663038": {
+      "category": "Total",
+      "class_box": [
+        60.26,
+        368.54,
+        81.4,
+        378.5
+      ],
+      "column": 43,
+      "issuer": "ASR",
+      "line": 21,
+      "page": 2,
+      "raw": "490",
+      "source": "d308505e09f815f2e132ae1e0d4b2a730367b048e846c7c6f533195263661176",
+      "unit": "ppm",
+      "unit_box": [
+        150.98,
+        325.1,
+        167.9,
+        334.1
+      ],
+      "word_box": [
+        151.94,
+        368.54,
+        167.07,
+        378.5
+      ]
+    },
+    "8630186f025c5f5d7ef7a7ec1ececfbb97f18d914b08f30c640b1d11a4a57a27": {
+      "category": "Inferred",
+      "class_box": [
+        38.88,
+        165.86,
+        74.38,
+        175.34
+      ],
+      "column": 39,
+      "issuer": "ADC",
+      "line": 10,
+      "page": 10,
+      "raw": "410",
+      "source": "bcb0308c322a3da4296997cabc57700c2db8273c0d2bcf30fb0094dbd9ab6616",
+      "unit": "Mt",
+      "unit_box": [
+        143.09,
+        127.07,
+        162.33,
+        136.55
+      ],
+      "word_box": [
+        144.65,
+        165.86,
+        160.5,
+        175.34
+      ]
+    },
+    "865c73da9fbc6ff77749d0f8b3fb4460779f847ca2be9339389e307d2ecd364b": {
+      "category": "Inferred",
+      "class_box": [
+        54.36,
+        353.66,
+        87.18,
+        363.62
+      ],
+      "column": 28,
+      "issuer": "ASR",
+      "line": 19,
+      "page": 2,
+      "raw": "500",
+      "source": "339bb9ebcf737b2c5b30e0970aca49f31bf462a4384353ca1743f1ca85f6b811",
+      "unit": "ppm",
+      "unit_box": [
+        150.98,
+        325.1,
+        167.9,
+        334.1
+      ],
+      "word_box": [
+        151.94,
+        353.66,
+        167.07,
+        363.62
+      ]
+    },
+    "8c28aaa9aa8f40d0cca51a3f216fe8d622fce04b527c68b82fc146bb7df23d29": {
+      "category": "Total",
+      "class_box": [
+        60.96,
+        162.47,
+        81.31,
+        171.97
+      ],
+      "column": 171,
+      "issuer": "ATR",
+      "line": 14,
+      "page": 160,
+      "raw": "1.4",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "%",
+      "unit_box": [
+        694.2,
+        115.19,
+        707.35,
+        124.69
+      ],
+      "word_box": [
+        694.92,
+        162.47,
+        706.73,
+        171.97
+      ]
+    },
+    "901a42a68c9e006116786dd69175ca4089d328d468935311fa9b7c96dfd84b6f": {
+      "category": "Measured",
+      "class_box": [
+        56.16,
+        351.39,
+        92.89,
+        360.3
+      ],
+      "column": 85,
+      "issuer": "AHK",
+      "line": 35,
+      "page": 6,
+      "raw": "73.2",
+      "source": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+      "unit": "Mt",
+      "unit_box": [
+        265.23,
+        337.07,
+        279.97,
+        346.14
+      ],
+      "word_box": [
+        265.37,
+        351.39,
+        279.99,
+        360.3
+      ]
+    },
+    "965c1340252523e7fd53ba2b93df48c2485d097f4653d418b4b3cdf10bb4651c": {
+      "category": "Indicated",
+      "class_box": [
+        56.64,
+        246.53,
+        84.9,
+        255.47
+      ],
+      "column": 29,
+      "issuer": "ATR",
+      "line": 11,
+      "page": 6,
+      "raw": "110",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        135.72,
+        207.29,
+        143.95,
+        216.23
+      ],
+      "word_box": [
+        128.64,
+        246.53,
+        139.79,
+        255.47
+      ]
+    },
+    "96884a787c1278cb699c74d73c01d415b04b71bed5197084955d192fd8c4eaa7": {
+      "category": "Total",
+      "class_box": [
+        60.96,
+        162.47,
+        81.31,
+        171.97
+      ],
+      "column": 18,
+      "issuer": "ATR",
+      "line": 14,
+      "page": 65,
+      "raw": "293",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        113.9,
+        115.19,
+        129.56,
+        124.69
+      ],
+      "word_box": [
+        114.62,
+        162.47,
+        128.82,
+        171.97
+      ]
+    },
+    "9963527c1fa85b53606cae294157294a9af1d8be2779e785e4ba9ec6a9f98203": {
+      "category": "Indicated",
+      "class_box": [
+        72.0,
+        141.16,
+        104.59,
+        151.49
+      ],
+      "column": 50,
+      "issuer": "ATR",
+      "line": 8,
+      "page": 35,
+      "raw": "110",
+      "source": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+      "unit": "Mt",
+      "unit_box": [
+        149.28,
+        104.68,
+        163.63,
+        115.01
+      ],
+      "word_box": [
+        158.16,
+        141.16,
+        171.09,
+        151.49
+      ]
+    },
+    "99f978ef33695ec04b7c149338572dfa6a8fa5d8a454312294c0703fd97b2f75": {
+      "category": "Total",
+      "class_box": [
+        167.82,
+        207.39,
+        199.45,
+        225.91
+      ],
+      "column": 61,
+      "issuer": "ASM",
+      "line": 8,
+      "page": 30,
+      "raw": "75.18",
+      "source": "778e1c5ef9aa62ab47cec6c62b3ee67c248a214e543ccbd253d3e8bb2480b2bd",
+      "unit": "Mt",
+      "unit_box": [
+        294.9,
+        124.69,
+        323.77,
+        143.81
+      ],
+      "word_box": [
+        293.38,
+        208.97,
+        325.32,
+        227.76
+      ]
+    },
+    "9acb3729ee7836a714b1a3afd09cf9518d6360f5e5a99b4e1a1ea0e0eee52381": {
+      "category": "Indicated",
+      "class_box": [
+        55.08,
+        416.66,
+        86.03,
+        424.7
+      ],
+      "column": 17,
+      "issuer": "ADC",
+      "line": 29,
+      "page": 9,
+      "raw": "210",
+      "source": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+      "unit": "Mt",
+      "unit_box": [
+        105.38,
+        398.54,
+        120.24,
+        406.58
+      ],
+      "word_box": [
+        106.7,
+        416.66,
+        118.94,
+        424.7
+      ]
+    },
+    "9e1fb43b54c01e0b619639eb6d27636c5e2ea7267c651b70eeee559b9fc2265d": {
+      "category": "Inferred",
+      "class_box": [
+        60.96,
+        191.99,
+        90.26,
+        201.49
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 18,
+      "page": 151,
+      "raw": "21",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.14,
+        118.43,
+        147.8,
+        127.93
+      ],
+      "word_box": [
+        135.14,
+        191.99,
+        144.68,
+        201.49
+      ]
+    },
+    "a32cc294f2cfba9b83c1b8c4054af1c2b97b55d03ec9409c531ab74b48ed8707": {
+      "category": "Total",
+      "class_box": [
+        72.0,
+        177.76,
+        89.62,
+        188.09
+      ],
+      "column": 50,
+      "issuer": "ATR",
+      "line": 12,
+      "page": 35,
+      "raw": "530",
+      "source": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+      "unit": "Mt",
+      "unit_box": [
+        149.28,
+        104.68,
+        163.63,
+        115.01
+      ],
+      "word_box": [
+        158.16,
+        177.76,
+        171.09,
+        188.09
+      ]
+    },
+    "a356f708b7ce4c5ae3e1b66b588dd370bf5ea0eb0467bf8b60f907ecc89a02a1": {
+      "category": "Measured",
+      "class_box": [
+        55.02,
+        675.87,
+        89.03,
+        684.89
+      ],
+      "column": 25,
+      "issuer": "ATR",
+      "line": 111,
+      "page": 59,
+      "raw": "400",
+      "source": "82a6e2dec040e9d1be5bdb3a8c523481cf27fb36691db750fbb3c8b19148d5ee",
+      "unit": "Mt",
+      "unit_box": [
+        114.12,
+        626.46,
+        123.27,
+        641.11
+      ],
+      "word_box": [
+        114.17,
+        675.87,
+        128.27,
+        684.89
+      ]
+    },
+    "a392b1b5dcda1e80fafa8fb260f9bc8305b8aa1cf4462c2afd9244733537be47": {
+      "category": "Inferred",
+      "class_box": [
+        56.77,
+        506.2,
+        84.69,
+        516.44
+      ],
+      "column": 20,
+      "issuer": "GA8",
+      "line": 37,
+      "page": 16,
+      "raw": "7.3",
+      "source": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+      "unit": "Mt",
+      "unit_box": [
+        115.93,
+        475.83,
+        124.66,
+        486.33
+      ],
+      "word_box": [
+        115.25,
+        506.2,
+        125.33,
+        516.44
+      ]
+    },
+    "a3fed7edc37cd21d14417f2b3645fa5417198990fa0d54c31e9993214331278d": {
+      "category": "Measured",
+      "class_box": [
+        167.82,
+        148.98,
+        233.66,
+        167.5
+      ],
+      "column": 61,
+      "issuer": "ASM",
+      "line": 6,
+      "page": 30,
+      "raw": "42.81",
+      "source": "778e1c5ef9aa62ab47cec6c62b3ee67c248a214e543ccbd253d3e8bb2480b2bd",
+      "unit": "Mt",
+      "unit_box": [
+        294.9,
+        124.69,
+        323.77,
+        143.81
+      ],
+      "word_box": [
+        293.38,
+        150.57,
+        325.32,
+        169.35
+      ]
+    },
+    "a484f20740f81cd47eac3e62e58815aba26ff89b843f167c67bf92001f5e5d35": {
+      "category": "Total",
+      "class_box": [
+        56.16,
+        393.63,
+        73.52,
+        402.54
+      ],
+      "column": 84,
+      "issuer": "AHK",
+      "line": 38,
+      "page": 6,
+      "raw": "379.4",
+      "source": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+      "unit": "Mt",
+      "unit_box": [
+        265.23,
+        337.07,
+        279.97,
+        346.14
+      ],
+      "word_box": [
+        260.93,
+        393.71,
+        279.93,
+        402.78
+      ]
+    },
+    "a4e65742d7ae92103c7492d43c715444906be8b64bde463629d8035c3af2172e": {
+      "category": "Inferred",
+      "class_box": [
+        60.96,
+        299.66,
+        90.26,
+        309.16
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 30,
+      "page": 63,
+      "raw": "21",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.5,
+        226.1,
+        148.16,
+        235.6
+      ],
+      "word_box": [
+        135.62,
+        299.66,
+        145.16,
+        309.16
+      ]
+    },
+    "abe6190f882d52971509b7e1aca53feea5780b2196a0a5879ade4cf71ad31bbe": {
+      "category": "Inferred",
+      "class_box": [
+        56.64,
+        267.05,
+        80.22,
+        275.99
+      ],
+      "column": 29,
+      "issuer": "ATR",
+      "line": 13,
+      "page": 6,
+      "raw": "20",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        135.72,
+        207.29,
+        143.95,
+        216.23
+      ],
+      "word_box": [
+        128.64,
+        267.05,
+        136.07,
+        275.99
+      ]
+    },
+    "afea6c6e28ca20f0c7243f9227ac1a39441c8c41adb6f016e2050f96fee24be8": {
+      "category": "Measured",
+      "class_box": [
+        60.96,
+        139.79,
+        98.78,
+        149.29
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 13,
+      "page": 63,
+      "raw": "71",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.14,
+        118.43,
+        147.8,
+        127.93
+      ],
+      "word_box": [
+        135.14,
+        139.79,
+        144.68,
+        149.29
+      ]
+    },
+    "c27151bcface4771fc1aa74a5438cff9524ae5f6ce9d492c042a050b1b1a0456": {
+      "category": "Inferred",
+      "class_box": [
+        57.12,
+        428.66,
+        83.97,
+        436.7
+      ],
+      "column": 17,
+      "issuer": "ADC",
+      "line": 30,
+      "page": 9,
+      "raw": "410",
+      "source": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+      "unit": "Mt",
+      "unit_box": [
+        105.38,
+        398.54,
+        120.24,
+        406.58
+      ],
+      "word_box": [
+        106.7,
+        428.66,
+        118.94,
+        436.7
+      ]
+    },
+    "c4c1eb5fc76f3190b2d11f24e2300c0213fd6897ede9b5bd156ae27ba5c9f93e": {
+      "category": "Indicated",
+      "class_box": [
+        60.96,
+        263.42,
+        95.53,
+        272.92
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 26,
+      "page": 151,
+      "raw": "26",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.74,
+        228.26,
+        148.4,
+        237.76
+      ],
+      "word_box": [
+        135.86,
+        263.42,
+        145.4,
+        272.92
+      ]
+    },
+    "c4ef74d4c26ffa643ba2cfa1e8fbd5a0cd04c16ab5728b0ce2b11b46ea4eec29": {
+      "category": "Inferred",
+      "class_box": [
+        72.0,
+        315.16,
+        98.83,
+        325.49
+      ],
+      "column": 50,
+      "issuer": "ATR",
+      "line": 30,
+      "page": 35,
+      "raw": "20",
+      "source": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+      "unit": "Mt",
+      "unit_box": [
+        147.96,
+        237.04,
+        162.31,
+        247.37
+      ],
+      "word_box": [
+        157.44,
+        315.16,
+        166.05,
+        325.49
+      ]
+    },
+    "c72a939b0e8584154d773313cd6ad0b67ad65eb7845e8ebabc7b147b97544212": {
+      "category": "Total",
+      "class_box": [
+        62.42,
+        440.54,
+        78.58,
+        448.58
+      ],
+      "column": 17,
+      "issuer": "ADC",
+      "line": 31,
+      "page": 9,
+      "raw": "620",
+      "source": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+      "unit": "Mt",
+      "unit_box": [
+        105.38,
+        398.54,
+        120.24,
+        406.58
+      ],
+      "word_box": [
+        106.7,
+        440.54,
+        118.94,
+        448.58
+      ]
+    },
+    "d1e4daa9c2381705c40e27f7cc14f1cd90e0918bf268fa91b8965b354b34f04e": {
+      "category": "Inferred",
+      "class_box": [
+        60.96,
+        301.82,
+        90.26,
+        311.32
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 30,
+      "page": 151,
+      "raw": "21",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.74,
+        228.26,
+        148.4,
+        237.76
+      ],
+      "word_box": [
+        135.86,
+        301.82,
+        145.4,
+        311.32
+      ]
+    },
+    "d25b00023edf00d8a25fcd256e379e3292769d616bdd054501d74b34843bcf9c": {
+      "category": "Indicated",
+      "class_box": [
+        51.96,
+        339.26,
+        89.82,
+        349.22
+      ],
+      "column": 43,
+      "issuer": "ASR",
+      "line": 19,
+      "page": 2,
+      "raw": "480",
+      "source": "d308505e09f815f2e132ae1e0d4b2a730367b048e846c7c6f533195263661176",
+      "unit": "ppm",
+      "unit_box": [
+        150.98,
+        325.1,
+        167.9,
+        334.1
+      ],
+      "word_box": [
+        151.94,
+        339.26,
+        167.07,
+        349.22
+      ]
+    },
+    "da219ea8103710876f67ef6f258a6fb6504d2fc6d0583d784c9070c82d6314cf": {
+      "category": "Inferred",
+      "class_box": [
+        60.96,
+        190.91,
+        90.26,
+        200.41
+      ],
+      "column": 24,
+      "issuer": "ATR",
+      "line": 18,
+      "page": 63,
+      "raw": "21",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        132.14,
+        118.43,
+        147.8,
+        127.93
+      ],
+      "word_box": [
+        135.14,
+        190.91,
+        144.68,
+        200.41
+      ]
+    },
+    "da73627e2dd0adeccaab09bb81098c84db777e41842b3e2e4ff20a211649c078": {
+      "category": "Measured",
+      "class_box": [
+        72.0,
+        269.32,
+        106.39,
+        279.65
+      ],
+      "column": 49,
+      "issuer": "ATR",
+      "line": 22,
+      "page": 35,
+      "raw": "400",
+      "source": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+      "unit": "Mt",
+      "unit_box": [
+        147.96,
+        237.04,
+        162.31,
+        247.37
+      ],
+      "word_box": [
+        153.12,
+        269.32,
+        166.05,
+        279.65
+      ]
+    },
+    "dbd61daeed92c4a0eb8ca366ebe50d61ddba6ca3e06649610da5aa6a846c4d64": {
+      "category": "Inferred",
+      "class_box": [
+        54.36,
+        353.66,
+        87.18,
+        363.62
+      ],
+      "column": 35,
+      "issuer": "ASR",
+      "line": 20,
+      "page": 2,
+      "raw": "7.3",
+      "source": "d308505e09f815f2e132ae1e0d4b2a730367b048e846c7c6f533195263661176",
+      "unit": "Mt",
+      "unit_box": [
+        114.98,
+        325.1,
+        126.02,
+        334.1
+      ],
+      "word_box": [
+        114.14,
+        353.66,
+        126.75,
+        363.62
+      ]
+    },
+    "dc8bf717e8e56f1aa71dd6dc4c8bef778930c247883e5a65e829de9b46dd69f0": {
+      "category": "Indicated",
+      "class_box": [
+        55.02,
+        692.88,
+        85.97,
+        701.9
+      ],
+      "column": 29,
+      "issuer": "ATR",
+      "line": 113,
+      "page": 59,
+      "raw": "110",
+      "source": "82a6e2dec040e9d1be5bdb3a8c523481cf27fb36691db750fbb3c8b19148d5ee",
+      "unit": "Mt",
+      "unit_box": [
+        114.12,
+        626.46,
+        123.27,
+        641.11
+      ],
+      "word_box": [
+        118.18,
+        692.88,
+        128.27,
+        701.9
+      ]
+    },
+    "dd735188394d1b10e019f46305b73fd7c3fd3f553f1da232b62ddd959305caa9": {
+      "category": "Indicated",
+      "class_box": [
+        72.0,
+        292.24,
+        104.59,
+        302.57
+      ],
+      "column": 49,
+      "issuer": "ATR",
+      "line": 28,
+      "page": 35,
+      "raw": "110",
+      "source": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+      "unit": "Mt",
+      "unit_box": [
+        147.96,
+        237.04,
+        162.31,
+        247.37
+      ],
+      "word_box": [
+        153.12,
+        292.24,
+        166.05,
+        302.57
+      ]
+    },
+    "ddb7d4874f83066be87b8fd5d3b91fff35491afb81d1cb4926c93e3e63da1443": {
+      "category": "Inferred",
+      "class_box": [
+        167.82,
+        178.18,
+        220.94,
+        196.7
+      ],
+      "column": 61,
+      "issuer": "ASM",
+      "line": 7,
+      "page": 30,
+      "raw": "32.37",
+      "source": "778e1c5ef9aa62ab47cec6c62b3ee67c248a214e543ccbd253d3e8bb2480b2bd",
+      "unit": "Mt",
+      "unit_box": [
+        294.9,
+        124.69,
+        323.77,
+        143.81
+      ],
+      "word_box": [
+        293.38,
+        179.77,
+        325.32,
+        198.56
+      ]
+    },
+    "e2f96cf2d2e83340ebc64cdcfdbcfc8619b7250489deb5604e9e38d1e17599b9": {
+      "category": "Total",
+      "class_box": [
+        61.57,
+        520.95,
+        79.91,
+        531.45
+      ],
+      "column": 30,
+      "issuer": "GA8",
+      "line": 38,
+      "page": 16,
+      "raw": "490",
+      "source": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+      "unit": "ppm",
+      "unit_box": [
+        151.36,
+        475.83,
+        167.06,
+        486.33
+      ],
+      "word_box": [
+        152.42,
+        520.95,
+        166.02,
+        531.45
+      ]
+    },
+    "ebb03e7e1fc04657f073b93dfae03e764c2d3ba1390485d071dcc92ccb8ec5d1": {
+      "category": "Total",
+      "class_box": [
+        167.82,
+        391.46,
+        199.45,
+        409.98
+      ],
+      "column": 61,
+      "issuer": "ASM",
+      "line": 18,
+      "page": 30,
+      "raw": "18.90",
+      "source": "778e1c5ef9aa62ab47cec6c62b3ee67c248a214e543ccbd253d3e8bb2480b2bd",
+      "unit": "Mt",
+      "unit_box": [
+        294.9,
+        337.96,
+        323.77,
+        357.09
+      ],
+      "word_box": [
+        293.38,
+        393.04,
+        325.32,
+        411.83
+      ]
+    },
+    "efbc22dc24783a83b48a0f7a907a2f4b71b2247da3fa6fde954a238f6a6d2087": {
+      "category": "Indicated",
+      "class_box": [
+        51.96,
+        339.26,
+        89.82,
+        349.22
+      ],
+      "column": 21,
+      "issuer": "ASR",
+      "line": 18,
+      "page": 2,
+      "raw": "7.7",
+      "source": "339bb9ebcf737b2c5b30e0970aca49f31bf462a4384353ca1743f1ca85f6b811",
+      "unit": "Mt",
+      "unit_box": [
+        114.98,
+        325.1,
+        126.02,
+        334.1
+      ],
+      "word_box": [
+        114.14,
+        339.26,
+        126.75,
+        349.22
+      ]
+    },
+    "f106faae58b99c9e20bc4f7571cbff130dbe85258147b1b9b5be65f3ea1da2c9": {
+      "category": "Total",
+      "class_box": [
+        60.26,
+        368.54,
+        81.4,
+        378.5
+      ],
+      "column": 28,
+      "issuer": "ASR",
+      "line": 20,
+      "page": 2,
+      "raw": "490",
+      "source": "339bb9ebcf737b2c5b30e0970aca49f31bf462a4384353ca1743f1ca85f6b811",
+      "unit": "ppm",
+      "unit_box": [
+        150.98,
+        325.1,
+        167.9,
+        334.1
+      ],
+      "word_box": [
+        151.94,
+        368.54,
+        167.07,
+        378.5
+      ]
+    },
+    "f31ae488ae79fee649ae28d3f1f4e8e8b6a991003e3cd1e675838b5fe887e2cc": {
+      "category": "Total",
+      "class_box": [
+        60.96,
+        162.47,
+        81.31,
+        171.97
+      ],
+      "column": 18,
+      "issuer": "ATR",
+      "line": 14,
+      "page": 160,
+      "raw": "293",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        113.9,
+        115.19,
+        129.56,
+        124.69
+      ],
+      "word_box": [
+        114.62,
+        162.47,
+        128.82,
+        171.97
+      ]
+    },
+    "f863124b576e23e2c9be527ac7721b55c2c43c242473b507c8fb3a856b4fbeb4": {
+      "category": "Total",
+      "class_box": [
+        56.42,
+        275.8,
+        74.04,
+        286.13
+      ],
+      "column": 30,
+      "issuer": "ATR",
+      "line": 22,
+      "page": 2,
+      "raw": "530",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        150.24,
+        211.72,
+        159.7,
+        222.05
+      ],
+      "word_box": [
+        148.46,
+        275.8,
+        161.39,
+        286.13
+      ]
+    },
+    "fccdb75b165fe518bed4650db188407db6c0b26616d83b03a44893fde573875f": {
+      "category": "Measured",
+      "class_box": [
+        56.4,
+        227.92,
+        90.79,
+        238.25
+      ],
+      "column": 30,
+      "issuer": "ATR",
+      "line": 18,
+      "page": 2,
+      "raw": "400",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        150.24,
+        211.72,
+        159.7,
+        222.05
+      ],
+      "word_box": [
+        148.45,
+        227.92,
+        161.37,
+        238.25
+      ]
+    },
+    "fd656dc73b8ffe943c54386ae083c15d979f5fc4b6c57a1ec77b90dfae49a9c4": {
+      "category": "Total",
+      "class_box": [
+        56.64,
+        288.05,
+        72.02,
+        296.99
+      ],
+      "column": 29,
+      "issuer": "ATR",
+      "line": 16,
+      "page": 6,
+      "raw": "530",
+      "source": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294",
+      "unit": "Mt",
+      "unit_box": [
+        135.72,
+        207.29,
+        143.95,
+        216.23
+      ],
+      "word_box": [
+        128.64,
+        288.05,
+        139.79,
+        296.99
+      ]
+    }
+  },
+  "method": "Independent PyMuPDF category row and header boxes, paired with unique Poppler locations. Physical unit only.",
+  "rejected": {
+    "missing": 2,
+    "multiple": 4
+  },
+  "schema": "physical-unit-labels-v1",
+  "split": "holdout"
+}
