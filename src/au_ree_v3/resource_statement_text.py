@@ -217,3 +217,34 @@ def _scope_words(text):
 def is_mineral_resource_statement(text: str) -> bool:
     """Match a mineral resource statement and exclude reserve or target wording."""
     return bool(_SCOPE.search(text) and not _NON_RESOURCE.search(text))
+
+
+def registered_summary_scope(document, project, row, edition, decision, link):
+    """Accept a short resource heading only for its exact registered deposit and printed class table."""
+    if not link or link.get("lane") != "native":
+        return None
+    page, line = row.physical_page, row.caption_line
+    if (link["project"] != project.project_id or link["page"] != page or link["line"] != row.row_line
+            or link["sha256"] != document.source_sha256 or link["sha256"] != edition["sha256"]
+            or link["receipt"] != edition["receipt_sha256"] or link["temporal"] != decision.decision_id
+            or decision.status != "ELIGIBLE" or decision.source_sha256 != link["sha256"]
+            or not 0 < line < row.row_line or link["title"]["line"] != line):
+        return None
+    if project.project_id not in edition["project_ids"] and not (link["parent"] and link["issuer"]):
+        return None
+    _, _, scope = project.name.partition(" — ")
+    narrow = re.fullmatch(r"(.+?) resource scope", scope, re.I)
+    if not narrow or re.search(r"(?i)\b(?:area|block|phase|zone|pit|stage|combined|total)\b",scope):
+        return None
+    lines = document.pages[page-1].splitlines()
+    title = " ".join(lines[line-1].split())
+    if title != link["title"]["quote"] or not re.fullmatch(
+            rf"Table\s*\d+[a-z]?\s*[:.–-]\s*Summary of (?:[A-Za-z]+ 20\d\d )?{re.escape(narrow[1])} "
+            r"Resources at [\d.]+\s*(?:ppm|%)\s*TREO%? cut[- ]?off\.?", title, re.I):
+        return None
+    block = " ".join(lines[line:min(line+5,row.row_line)])
+    if (not re.search(r"\bTREO\b",block,re.I)
+            or not re.search(r"\b(?:classification|category|measured|inferred|indicated)\b",block,re.I)
+            or re.search(r"\b(?:reserves?|targets?|table\s*\d+)\b",block,re.I)):
+        return None
+    return original_resource_quote(document,page,title)
