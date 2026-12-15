@@ -591,3 +591,57 @@ done
 ```
 
 以 `--score <作答檔> --out <新評分檔>` 逐份評分，不加 `--side`。每題以正解欄目計分，數值全對要求原始數字字串、單位及列欄定位相同。未作答保留在分母，明確證據不足要和正解相符才得分。關係正類是引用同一原始估算，不能據此移植數值。科學用途題限定主表採納一個無衝突的分類、直接報告的正式含量及封存的 R1 直報政策標記，分開計分。未使用本輪判讀修改封存選值。
+
+<a id="physical-replay"></a>
+### 回讀固定版本與無位置提示的評測
+
+R362 使用 R360 工作區的唯讀候選、獨立的公開原件 CAS 和[逐題收據](../../docs/research/round_summary_r362.json)。只評分時不需要 PDF，從儲存庫根目錄執行下列命令。
+
+```sh
+export PYTHONPATH="$PWD:$PWD/src:$PWD/research/census_recovery"
+export result=docs/research/round_summary_r362.json
+export work="$(mktemp -d)"
+bench=research.census_recovery.document_benchmark
+for side in before after
+do
+  python -B -m "$bench" --score "$result" --side "$side" --out "$work/$side.grade" || exit 1
+done
+python -B - <<'PY'
+import hashlib, json, os, pathlib
+root = pathlib.Path(os.environ["work"])
+r = json.loads(pathlib.Path(os.environ["result"]).read_bytes())
+for name in ("before", "after"):
+    assert hashlib.sha256((root / (name+".grade")).read_bytes()).hexdigest() == r["stage0"][name]["grade_sha256"]
+for part in ("development", "holdout", "boundary"):
+    (root / (part+".sources")).write_text(json.dumps(r["scan"][part]["sources"]))
+PY
+```
+
+重新作答需要 `W` 與前文相同、`R360_WORKSPACE` 指向含 `current.json` 的封存工作區、`REFERENCE_CAS` 指向另存的 `supplement/cas`。三份 PDF 在 `objects/<sha256>`。原始收據載於 `source_refresh.pinned`，在空白評測目錄以 `ContentStore.register_capture(item["receipt"])` 登錄，返回值須等於 `item["receipt_sha256"]`。只可使用相同 SHA 的原件重建，下載網址見 `receipt.requested_url`。取得時間只證明公開上界，不得倒填成公告日。不同 SHA、未登錄或超過截日不採用。未使用補件時移除 `--supplement` 與參數，三題仍保留在分母中。
+
+```sh
+python -B -m "$bench" --workspace "$R360_WORKSPACE" --supplement "$REFERENCE_CAS" --out "$work/answers"
+python -B -m "$bench" --score "$work/answers" --out "$work/answers.grade"
+cmp "$work/after.grade" "$work/answers.grade"
+for part in development holdout boundary
+do
+  for method in before after
+  do
+    set --
+    if [ "$method" = before ]; then set -- --native-only; fi
+    out="$work/$part-$method"
+    python -B -m "$bench" --workspace "$R360_WORKSPACE" --sources "$work/$part.sources" --out "$out" "$@" || exit 1
+    set -- --geometry-key "tests/fixtures/geometry_${part}_v1.json"
+    if [ "$part" = boundary ]; then set -- --boundary-key tests/fixtures/table_continuations_v1.json; fi
+    python -B -m "$bench" --score "$out" "$@" --out "$out.grade" || exit 1
+  done
+done
+python -B -m research.census_recovery.estimate_links --workspace "$R360_WORKSPACE" \
+  --snapshot docs/research/round_summary_r360.json --cache-root "$work/views" --out "$work/links.gz"
+```
+
+比對 `scan.<part>.<method>.output_sha256`、`scan.<part>.<method>.grade`、`evidence_sha256`。固定題庫的 `stage0.with_sources_only` 是加入唯讀補件介面、尚未調整讀值器時保存的答案。分組統計由目前評分器重算，過去版本的欄義分組分母曾雙計。原版收據維持不動。
+
+**取樣範圍**　從 64,790 頁文字層找出 539 個同頁出現資源、化學詞及分類數字的頁面。新分組以發行人隔離，排除固定題庫、48 案所屬發行人、跨版重刊及已用於關聯診斷的 SHA。用 PyMuPDF 1.26.6 取得分類詞與同列至少兩個數字的字框，列中心差至多 2 pt。上方 4 至 96 pt 內須只有一個中心相差不超過 10 pt 的單位。質量取首欄，品位須有同欄 TREO。按頁文字及字框去重，再以分類、原報字串及必要時整列數字順序匹配 Poppler 的唯一位置。開發組 94 處排除 25 處多解，留出組 72 處排除 4 處多解與 2 處無匹配。正解不供搜尋器讀取。此評測只量測能獨立對位的印刷數字和單位，未標註輸出不能當作負例。對多欄分母、材料或名下估算的研究資格仍由原有規則驗證。
+
+跨頁控制用另一個 PDF 文字引擎核對相鄰頁的印刷表號及延續詞，記錄兩頁行號。前版只有表格欄序與單位能繼承時才輸出延續，新版額外記錄有明文依據的結構關係。40 個正例涵蓋一般技術表格，16 個反例包含別張表的註釋。此處不以判對續表來證明任何跨頁數值或日期已可採納。
