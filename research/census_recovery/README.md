@@ -462,3 +462,30 @@ cmp "$PRIVATE/linked-a.gz" "$PRIVATE/linked-b.gz" && sha256sum "$PRIVATE/linked-
 - 封存盤點以原有 4,581 個物件為底，再帶入各版次的 1,917 份取得收據，以及對應 URL 的已取得回應所引用的資源與瀏覽器 DOM，去重後共 6,520 個。另需提供私有回應 CAS 內的請求對照和原始回應。缺物件時重播失敗。中途快取請指定獨立的 `--cache-root`。
 - `archive_projection` 在原生表格重建時自動把可定位的列送回原有讀取器。依同頁表題、最近唯一章節、礦床與母專案的同版明示關係定位。跨案須重驗發行人、收據及時間。新關聯只涵蓋指定位置，原登錄案別不變。敘述和版面位置保留在診斷層。原始路由記在 `reason`，新結果查 `registration`、`registration_issue` 和以讀值 ID 索引的 `registrations.checks`。
 - 預設不呼叫 API。新批次須先查閱本地的 `columns.labels`，再以 `--responses "$CAS" --approve-nano "$APPROVED_DIGEST"` 明確核准一次請求，輸出到新檔案。只接受本機允許的技術欄名及匿名代號，每批最多 64 種。以 `--nano-receipt` 指定已存的回應即可離線重播。每筆提示限同 SHA、頁面、表格及欄位位置。欄義提示在選值之後附加，不能據以產生觀測或變更專案歸屬。
+
+### 依空格聯合判讀表格
+
+沿用上一節的 `linked-a.gz` 與 `linked-b.gz`、各側 R359 來源 CAS，以及獨立目錄下的私有 Nano CAS。聯合判讀的私有物件包括兩份請求本文、兩份回應與兩張收據，指紋見 [R359C 收據](../../docs/research/round_summary_r359c.json) 的 `nano.requests`。不需要金鑰即可離線重播。
+
+```bash
+export PYTHONPATH=.:src:research/census_recovery
+pin=74a58dbd8ce82e57d2d0dc7f7c9180c796c9bca015637abbdbb2ae87f99eddb6
+first=52bb73cc94e97ab305c00ba33246457378b74bf5ce03a4c656f3eebc5cd27f63
+second=3534ca1652060e58588964ce386832f973a0ce18c6d612ec0e6ad5e2067e612f
+joint=(python -B -m research.census_recovery.statement_review --joint --sha256 "$pin")
+for side in a b
+do
+  "${joint[@]}" --readings "$PRIVATE/linked-$side.gz" --workspace "$R359/$side" \
+    --responses "$JOINT_CAS/$side" --reuse-nano "$first" --nano-receipt "$second" \
+    --out "$PRIVATE/joint-$side.gz" || exit 1
+done
+cmp "$PRIVATE/joint-a.gz" "$PRIVATE/joint-b.gz" && sha256sum "$PRIVATE/joint-a.gz"
+# 相同資料或增量更新可按完整語境重用兩批判讀。新資料須換成同一候選的輸入及其 SHA。
+"${joint[@]}" --readings "$PRIVATE/linked-a.gz" --workspace "$R359/a" \
+  --responses "$JOINT_CAS/a" --reuse-nano "$first" --reuse-nano "$second" \
+  --out "$PRIVATE/joint-next.gz"
+```
+
+- 每次指定新的輸出路徑。預設僅產生本地計畫。新批次核對 `joint.panels` 與 `joint.batch` 後，才以 `--approve-nano "$APPROVED_DIGEST"` 核准一次付費請求。每批最多 48 組。只有 `--nano-receipt` 會要求整份請求完全一致。重複指定 `--reuse-nano` 會由原請求及回應重新建立快取。舊提示僅重用本地四項檢查都符合的回答。回應衝突會中止。完整重用時 `nano_request` 為空，判讀與整批重播相同，執行紀錄不同。
+- `joint.ledger` 按讀值 ID 記錄分流。限已登錄的表格及未解決的相關欄位，依同頁、同版、異版及未選定順序處理。分欄以實際量綱區別品位與含量。表題、表頭各層、欄位組合、單位、分類列、附註和目標欄共同決定快取鍵。僅傳送技術詞彙和遮罩。相同語境的原件與案別各自保有位置，禁止移用數值。
+- `joint.advice` 比對涵義、單位、類別及限定條件。Nano 無法輸入數值或改寫選值。標題、列、單位或附註無法定位的證據仍受既有資料契約限制。僅有合計或扣除值時，不得拆成個別氧化物填入 Census。
