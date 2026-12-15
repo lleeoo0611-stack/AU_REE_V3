@@ -1,5 +1,7 @@
 # AU_REE_V3 現行研究入口
 
+[資料理解開發提示詞與階段目標](evidence_roadmap.md) · 從資源估算版次、跨文件證據到正式選值，按各階段驗收紀錄接續。
+
 ## R360 全部空格與公開引用文件的核對
 
 [逐格與原件紀錄](../research/census_routing_r360.json.gz) · [展示差異](../research/census_evidence_r360.json.gz) · [驗證收據](../research/round_summary_r360.json) · [重播方法](../../research/census_recovery/README.md#公開引用取件與全量離線回讀)
