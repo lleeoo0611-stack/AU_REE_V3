@@ -630,3 +630,39 @@ def financial_period(anchor):
         return False
     left = anchor["clause"].partition(literal)[0]
     return bool(re.search(r"(?i)\b(?:year|quarter|period|months?) (?:ended|ending)\s*$", left))
+
+
+def titled_citation(original_pages, page, reference_page, alias, publication_day):
+    """Follow an explicitly titled ASX citation, without transferring the printed quantities."""
+    cover = printed_notice(original_pages[0])
+    if not cover or cover["day"] != publication_day:
+        return None
+    report = folded(reference_page)
+    primary = original_pages[page-1]
+    title = re.compile(r"(?i)\bMineral Resource Estimate\b")
+    if not title.search(folded(primary)):
+        return None
+    candidates = []
+    for match in re.finditer(r"(?i)\bASX\s+announcement\b", report):
+        span = report[match.start():match.start()+185]
+        label = re.search(r'[“"]([^”"]{4,115})[”"]', span)
+        if not label or not title.search(label[1]):
+            continue
+        deposits = {x[0].casefold() for x in alias.finditer(label[1])}
+        if len(deposits) != 1:
+            continue
+        deposit, = deposits
+        if deposit not in {x[0].casefold() for x in alias.finditer(primary)}:
+            continue
+        dates = [x for x in DAY.finditer(span) if x.end() <= label.start()
+                 or (x.start() >= label.end() and re.fullmatch(r"(?i)[, ]*(?:dated\s*)?", span[label.end():x.start()]))]
+        if len(dates) != 1 or len(DAY.findall(span[:label.start()])) > 1:
+            continue
+        try:
+            day = explicit_day(dates[0][0])
+        except ValueError:
+            continue
+        if day == publication_day:
+            candidates.append(dict(cover=cover, deposit=deposit, primary_page=page,
+                                   quote=span[:max(dates[0].end(),label.end())], transfer_allowed=False))
+    return candidates[0] if len(candidates) == 1 else None

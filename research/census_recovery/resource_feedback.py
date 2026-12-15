@@ -292,3 +292,32 @@ def scope_inputs(case, index, records, owners, gaps, roster, reader, cutoff, rul
                  index[h]["aliases"].get(pid, ())) for h in sorted(documents)]
     return [pid, "mre_scope", rule, cutoff, reader, roster, case["gate"], case["scope_search"]["cases"],
             evidence, gaps]
+
+
+def printed_class_conflict(quote, category):
+    """Warn when a printed total explicitly includes a class absent from the proposed label."""
+    if not category:
+        return False
+    match = re.search(r"(?i)\bM(?:easured)?\s*\+\s*Ind(?:icated)?\s*\+\s*Inf(?:erred)?\b", quote)
+    return bool(match and "INFERRED" not in category.upper())
+
+
+def percentage_role(line, column, width):
+    """Classify an anchored quantity in context. A relative change cannot supply a grade."""
+    from research.census_recovery.statement_panels import role
+    start = column-1
+    if not re.fullmatch(r"\d+(?:\.\d+)?", line[start:start+width]):
+        return None
+    following = line[start+width:]
+    if re.match(r"(?i)\s*%\s+(?:increase|decrease|growth|higher|lower)\b", following):
+        return "change"
+    prefix = line[:start]
+    if re.search(r"(?i)\b(?:increase|decrease|growth)\s+(?:of|by)\s*$",prefix):
+        return "change"
+    if re.search(r"(?i)\bcut[ –-]?off(?:\s+grade)?(?:\s+of)?\s*[=:>≥]*\s*$",prefix):
+        return "cutoff"
+    if re.match(r"(?i)\s*-?\s*(?:ppm|%)\s*(?:[a-z0-9–\-]+\s+){0,3}cut[ –-]?off\b",following):
+        return "cutoff"
+    if len(re.findall(r"\d+(?:\.\d+)?\s*(?:ppm|%)",line,re.I)) == 1:
+        return role(line)
+    return None

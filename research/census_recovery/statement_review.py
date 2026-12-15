@@ -561,6 +561,21 @@ def verified_document_records(corpus, index, store):
     return records
 
 
+
+def local_caption(lines, row):
+    """Only attach an immediately following title to a bare numbered caption."""
+    title = re.sub(r"(?i)(?<=\d)(?=(?:mineral resources?|ore reserves?)\b)", " ", row["title"])
+    if not re.fullmatch(r"(?i)table\s+\d+(?:[.-]\d+)*[.:]?", title):
+        return title
+    offset = row["caption"]
+    if offset >= len(lines) or offset >= row["line"]-1:
+        return title
+    below = " ".join(lines[offset].split())
+    if not re.search(r"(?i)\b(?:mineral resources?|ore reserves?)\b", below):
+        return title
+    return title + " " + below
+
+
 def aligned_mass_unit(lines, row, cell):
     """Check split magnitude/tonnage headings on their original character rail for retrieval."""
     from au_ree_v3.resource_table_binding import printed_unit

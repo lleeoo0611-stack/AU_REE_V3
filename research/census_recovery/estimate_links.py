@@ -213,11 +213,13 @@ def read_case(pid, case, index, survey, owners, patterns, projects, records, gap
 
 def column_signatures(h, record, survey, changes):
     """Narrow retrieval by reported class, tonnes, grade and units, independent of decorative columns."""
-    from research.census_recovery.statement_review import aligned_mass_unit
+    from research.census_recovery.statement_review import aligned_mass_unit, local_caption
 
     groups = defaultdict(list)
     for row in record["rows"]:
         title = row["title"]
+        if re.fullmatch(r"(?i)table\s+\d+(?:[.-]\d+)*[.:]?", title):
+            title = local_caption(survey.pages(h)[row["page"]-1].splitlines(), row)
         category = evidence.CLASS.match(row["quote"])
         if not category or evidence.EXCLUDE.search(title) or not evidence.RESOURCE.search(title):
             continue
