@@ -153,7 +153,7 @@ def evidence_rows(rows, store=store):
     return [dict(row, geometry=json.loads(store.read(row["geometry_sha256"]))) for row in rows]
 
 
-def representative(p, x, rows, store=store):
+def representative(p, x, rows, store=store, *, issuer_view=None):
     selected = evidence_rows(rows, store)
     if len({r["crs"] for r in rows}) != 1 or len({r["edition"]["dataset_version_date"] for r in rows}) != 1:
         raise ValueError("Mixed edition or native CRS")
@@ -164,7 +164,7 @@ def representative(p, x, rows, store=store):
         if len({canonical_json(r["attributes"]) for r in rows if r["licence"] == t}) != 1:
             raise ValueError("conflicting native identity")
         h = x["linked"][t]
-        if not z.survey.witness(h["sha256"], h["page"], h["quote"]):
+        if not (issuer_view or z.survey).witness(h["sha256"], h["page"], h["quote"]):
             raise ValueError("lost original anchor")
     points = gis.tenement_centroid(selected)
     lon, lat = map(Decimal, points["wgs84"])

@@ -36,6 +36,10 @@ async function fixture() {
   projects[0].cells.mre_date.mre_review = {
     measurement_count: 1, sample: {...evidence, exclusion: "OTHER_COMMODITY", context_quote: "1 g/t Au"},
   };
+  projects[0].cells.el_y2o3 = shown("120");
+  Object.assign(projects[0].cells.el_y2o3.entries[0], {
+    unit: "ppm", badges: ["VERIFIED"], context: {historical_mix: "歷史原報合計，分級回算與原報值不符"},
+  });
   projects[0].cells.ndpr = shown("0.25");
   Object.assign(projects[0].cells.ndpr.entries[0], {
     origin: "DISPLAY_DERIVATION", unit: "%", badges: ["CALCULATED"],
@@ -105,6 +109,9 @@ for (const width of [1366, 390]) {
     assert.match(pdfLink, /#page=\d+$/);
     await page.keyboard.press("Escape");
     if (!candidate) {
+      await page.locator("tbody").getByRole("button", {name: /120 ppm.*分級回算/}).click();
+      assert.match(await page.locator("#drawer-content").textContent(), /歷史原報合計.*未列入正式選值/);
+      await page.keyboard.press("Escape");
       await page.locator("tbody").getByRole("button", {name: /NdPr 0[.]25/}).click();
       const panel = await page.locator("#drawer-content").textContent();
       assert.match(panel, /候選展示計算值.*重礦物.*0.24–0.26 %.*Nd2O3 · 0.20 %.*Pr6O11 · 0.05 %/);

@@ -144,8 +144,10 @@ def pilot_product(pid, edition, view, alias):
                        relation=dict(heading=titles[0], heading_page=1, pilot_intermediate=True))
 
 
-def passages(pid, fields, edition, view, cutoff):
-    from descriptive_evidence import names
+def passages(pid, fields, edition, view, cutoff, *, physical_only=False):
+    from descriptive_evidence import names, PROJECTS
+    if physical_only:
+        return list(physical_readings(pid, fields, edition, view, cutoff, PROJECTS))
 
     sha = edition["sha256"]
     td = edition["temporal_decision"]
@@ -172,6 +174,7 @@ def passages(pid, fields, edition, view, cutoff):
     if "product" in fields:
         found.extend(pilot_product(pid, edition, view, match))
     found.extend(confirmed(pid, fields, edition, view))
+    found.extend(physical_readings(pid, fields, edition, view, cutoff, PROJECTS))
     found.extend(linked_context(pid, fields, edition, view))
     return found
 
@@ -200,6 +203,18 @@ def passage_entry(pid, fact, edition, view):
     label = LABEL[role]
     if role == "PROPOSED_PRODUCT" and fact.get("relation", {}).get("conditional"):
         label = "假設流程產物，非投產"
+    if fact.get("relation", {}).get("reader") == "physical-context-v1":
+        anchor = fact["relation"].get("anchor")
+        if anchor and not view.witness(h, anchor["page"], anchor["quote"]):
+            raise ValueError("missing context anchor")
+        if fact["relation"].get("legend"):
+            label = "政府彙編圖例，限展示"
+        if anchor:
+            meta["column_fragments"] = [anchor]
+        if not proof["published_at"]:
+            proof["published_at_upper_bound"] = td["earliest_proven_public_date"]
+        if role == "PROPOSED_PRODUCT":
+            label = "試驗提及可能副產品，非投產" if re.search(r"(?i)by[- ]product", quote) else "潛在產品組合，非投產"
     if role == "PROPOSED_PRODUCT" and fact.get("relation", {}).get("pilot_intermediate"):
         label = "試驗預計產出的中間產品，非商業生產"
     return entry("〔" + label + "〕" + fact["term"], "SOURCE_EVIDENCE", proof,
@@ -268,12 +283,17 @@ def review(pid, fields, scope, index, view, cutoff, rules, jobs, history):
         return result
     readings = defaultdict(list)
     for h, ed in sorted(scope.items()):
-        if pid not in index[h]["aliases"]:
+        if pid not in index[h]["aliases"] and not (
+            pid in ed["project_ids"] and {"product", "deposit_type"}.intersection(targets)
+        ):
             continue
         key = [pid, cutoff, targets, h, ed["temporal_decision"]["decision_id"], rules["context"]]
         if hasattr(view, "evidence_refs"):
             key.append(view.evidence_refs[h])
-        hits, ref = jobs.run("passages", key, lambda: passages(pid, targets, ed, view, cutoff))
+        physical_only = pid not in index[h]["aliases"]
+        key.extend([ed["receipt_sha256"], physical_only])
+        hits, ref = jobs.run("passages", key,
+                             lambda: passages(pid, targets, ed, view, cutoff, physical_only=physical_only))
         for fact in hits:
             if fact["role"] not in allowed[fact["field"]]:
                 raise ValueError("unexpected context role")
@@ -287,6 +307,13 @@ def review(pid, fields, scope, index, view, cutoff, rules, jobs, history):
             raise ValueError("unexpected card role")
         editions[fact["sha256"]] = ed
         readings[fact["field"]].append((fact, ref))
+
+    result.update(resolve_readings(pid, editions, readings, view, scope))
+    return result
+
+
+def resolve_readings(pid, editions, readings, view, scope):
+    result = {}
 
     def priority(item):
         fact = item[0]
@@ -303,7 +330,8 @@ def review(pid, fields, scope, index, view, cutoff, rules, jobs, history):
             value["evidence"]["metadata"].update(profile_document=ref, scope_limit="NAMED_PROFILE_ONLY")
         result[field] = dict(
             ref=ref, status=fact["role"], entries=[value], candidate_count=len(items),
-            note=LABEL[fact["role"]] + "。保留原文所指對象與限定語。僅供展示，不作正式分類、完工認定或計算輸入。",
+            note=(value["basis"] if fact.get("relation", {}).get("reader") == "physical-context-v1"
+                  else LABEL[fact["role"]]) + "。保留原文所指對象與限定語。僅供展示，不作正式分類、完工認定或計算輸入。",
         )
     return result
 
@@ -314,12 +342,132 @@ def verify_point(value, view, store, cutoff, verified):
 
     meta = value["evidence"]["metadata"]
     pid = meta["subject_project"]
+    if sha := meta.get("nt_history") or meta.get("nt_register"):
+        from identity_reuse import territory_points
+
+        if (sha, cutoff) not in verified:
+            verified[sha, cutoff] = territory_points(sha, view, cutoff, store)
+        answer = verified[sha, cutoff].get(pid)
+        return bool(answer and as_json(answer["entry"]) == as_json(value))
     sha = meta["history"]
-    if sha not in verified:
+    key = sha, cutoff
+    if key not in verified:
         bundle = json.loads(store.read(sha))
-        verified[sha] = bundle, historical_index(bundle, store, cutoff)
-    bundle, index = verified[sha]
-    answer, _ = historical_point(pid, bundle["assignments"][pid], index, view, cutoff)
+        verified[key] = bundle, historical_index(bundle, store, cutoff)
+    bundle, index = verified[key]
+    answer, _ = historical_point(pid, bundle["assignments"][pid], index, view, cutoff, output_cas=store)
     if answer:
         answer["entry"]["evidence"]["metadata"]["history"] = meta["history"]
     return bool(answer and as_json(answer["entry"]) == as_json(value))
+
+
+def physical_readings(pid, fields, edition, view, cutoff, registry):
+    """Only an exact registered capture may contribute a typed contextual description."""
+    from au_ree_v3.sources import validate_capture_proof
+    from zoneinfo import ZoneInfo
+
+    if __package__:
+        from .passage_relations import physical_context, inventory_lithology
+        from .statement_review import eligibility
+    else:
+        from passage_relations import physical_context, inventory_lithology
+        from statement_review import eligibility
+
+    target = set(fields).intersection({"deposit_type", "product"})
+    h = edition["sha256"]
+    if not target or not eligibility(edition, pid, h, cutoff):
+        return
+    if getattr(view, "reconstruction", {}).get(h, {}).get("clock", {}).get("conflict"):
+        return
+    hits = list(physical_context(registry[pid], registry, target, edition, view))
+    if "deposit_type" in target:
+        hits.extend(inventory_lithology(registry[pid], edition, view, cutoff))
+    for fact in hits:
+        ref = edition["receipt_sha256"]
+        receipt = json.loads(view.cas.read(ref))
+        if pid not in receipt.get("project_ids", ()) or receipt.get("final_url") != edition["final_url"]:
+            continue
+        proof = validate_capture_proof(view.cas, ref, h, ZoneInfo("Asia/Taipei"))
+        if proof.evidence_id in edition["temporal_decision"]["matching_evidence_ids"]:
+            yield fact
+
+
+def recover_gaps(board, index, survey):
+    """Replay only the new context reader on unresolved display keys, using the live resolver."""
+    from au_ree_v3.registry import load_registry
+
+    registry = {p.project_id: p for p in load_registry(POLICY.with_name("project_registry_2026-11-28.json")).projects}
+    allowed = json.loads(POLICY.read_bytes())["roles"]
+    if set(index) != set(survey.editions):
+        raise ValueError("context inventory mismatch")
+    by_project = defaultdict(list)
+    def capture_order(ed):
+        td = ed["temporal_decision"]
+        return (not td["publication_date"], td["earliest_proven_public_date"] or "", ed["receipt_sha256"])
+
+    for h in sorted(index):
+        for edition in sorted(survey.editions[h], key=capture_order):
+            if edition.get("integrity") == "EXACT_SHA":
+                for pid in edition["project_ids"]:
+                    by_project[pid].append(edition)
+    gains = []
+    for row in board["projects"]:
+        pid = row["project_id"]
+        fields = {f for f in ("deposit_type", "product")
+                  if row["cells"][f]["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
+        if not fields:
+            continue
+        readings, editions = defaultdict(list), {}
+        for ed in by_project[pid]:
+            if ed["sha256"] in editions:
+                continue
+            for fact in physical_readings(pid, fields, ed, survey, board["cutoff"], registry):
+                field = fact["field"]
+                if fact["role"] not in allowed[field]:
+                    raise ValueError("unexpected context role")
+                readings[field].append((fact, ed["receipt_sha256"]))
+                editions[ed["sha256"]] = ed
+        for field, result in resolve_readings(pid, editions, readings, survey, editions).items():
+            gains.append(dict(project_id=pid, column_id=field, entry=result["entries"][0], note=result["note"]))
+    return gains
+
+
+def legend_exclusions(board, survey):
+    """Locate exact owner and canonical name in a nonregistered row for audit only."""
+    from dataclasses import replace
+    from urllib.parse import urlsplit
+    from au_ree_v3.issuer_status import index_scope_aliases
+    from au_ree_v3.registry import load_registry
+    from research.census_recovery.passage_relations import inventory_key
+    from research.census_recovery.resource_feedback import inventory_statement, panel
+
+    registry = {p.project_id: p for p in load_registry(POLICY.with_name("project_registry_2026-11-28.json")).projects}
+    missing = {p["project_id"] for p in board["projects"]
+               if p["cells"]["deposit_type"]["status"] not in ("PRESENT", "NOT_APPLICABLE")}
+    held = []
+    for h, captures in sorted(survey.editions.items()):
+        pending = missing.difference(pid for ed in captures for pid in ed["project_ids"])
+        choices = [ed for ed in captures if ed.get("integrity") == "EXACT_SHA" and ed["kind"] == "pdf"
+                   and (urlsplit(ed["final_url"]).hostname or "").endswith(".gov.au")
+                   and ed["temporal_decision"]["status"] == "ELIGIBLE"]
+        if not pending or not choices:
+            continue
+        ed = min(choices, key=lambda e: e["receipt_sha256"])
+        pages = [n for n, raw in enumerate(survey.pages(h), 1) if any(panel(raw.splitlines()))]
+        for pid in sorted(pending):
+            project = registry[pid]
+            alias = project.name.removesuffix(" Project")
+            if not pages or alias not in index_scope_aliases(project):
+                continue
+            table = inventory_statement(replace(project, name=alias), ed, survey, pages, board["cutoff"],
+                                        match_owner=True)
+            if not table:
+                continue
+            scope = table["mre_scope"]
+            for hit in inventory_key(scope, survey):
+                held.append(dict(project_id=pid, column_id="deposit_type", sha256=h, page=hit["page"],
+                                 locator=scope["evidence"]["locator"], row=scope["evidence"]["quote"],
+                                 reason="A matched project and owner in a ranking do not register a geological source.",
+                                 temporal_decision_id=ed["temporal_decision"]["decision_id"],
+                                 receipt_sha256=ed["receipt_sha256"], **hit["relation"]["legend"]))
+    return held

@@ -279,3 +279,70 @@ def trace_sheets(review):
             2,
         ),
     ]
+
+
+# The letters here are recovery causes. The archived work["group"] is a
+# different classification and remains unchanged for replay.
+CAUSES = {
+    "A": "原件已有可讀資訊，舊讀取或投影漏接",
+    "B": "數值缺欄義或單位綁定",
+    "C": "待連結同估算文件",
+    "D": "核准計算未執行",
+    "E": "原件版本已知但未取得",
+    "F": "有存取受阻紀錄",
+    "G": "明確證實未揭露",
+    "H": "證實不適用",
+    "I": "用途不合或證據矛盾",
+    "J": "證據不足，仍未知",
+}
+
+
+def explain(route, row, projects, lookup, documents):
+    from research.census_recovery.cue_review import cause, reading_summary
+
+    pid, field = key = route["project_id"], route["column_id"]
+    ev = row["recheck"]["evidence"]
+    review = reading_summary(field, ev["signals"], documents)
+    formula, oxide = lookup["derived"].get(key), lookup["oxide"].get(key)
+    gain = lookup["gains"].get(key)
+    incompatibility = lookup["incompatible"].get(key)
+    other = lookup["other"].get(key)
+    geography = lookup["government"].get(pid) if field == "coordinates" else None
+    previous = row["evidence"]
+    why = cause(route, previous, gain=gain, formula=formula, oxide=oxide, conflict=incompatibility)
+    needed = TASKS[task(pid, field, row["group"], projects)]
+    missing = formula["missing"] if formula else route["missing_inputs"]
+    failure = route["reason"]
+    if incompatibility:
+        failure = incompatibility["reason"]
+    elif oxide and oxide.get("reason"):
+        failure = oxide["reason"]
+    methods = list(ev["preselection"]["by_reader"])
+    if geography:
+        methods.append("issuer schedule and government title geometry")
+    if other:
+        if other.get("issuer_release_date"):
+            failure = "僅能證實發行人引用的日期，缺同版首次公開日證據。"
+            needed = "補同版發行人公開紀錄，並核對版本。"
+            methods.append("class alignment and temporal decision")
+        else:
+            failure = other["reason"]
+            needed = "核對官方圖例原件與本案的登錄關係。"
+            methods.append("government row and colour legend")
+    if gain:
+        methods.append(gain["method"])
+    if incompatibility:
+        methods.append("published scope and quantity cross-check")
+    if review["checked"]:
+        methods.append("PDF bands and adjacent pages")
+    if formula:
+        methods.append("dependency replay")
+    return dict(project_id=pid, column_id=field, primary=why, before=route["gate"],
+                remaining=None if gain else why, decision=route["decision"], required=needed,
+                failure=failure, method=methods or ["source and scope inventory"],
+                formula=formula and formula["formula"], missing=missing,
+                historical_versions=route["historical_gaps"], blocked_refs=previous.get("blocked_refs", []),
+                source_inventory=ev["project_sources"], source_read_count=len(ev["readings"]),
+                prior_state=row["display_status"],
+                next_action="保留逐格證據，來源更新再核對" if gain else needed,
+                result=gain["note"] if gain else "BLOCKED", **review)

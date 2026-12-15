@@ -95,7 +95,8 @@ SECTION = re.compile(r"\b(?:announcements?|presentations?|technical reports?|com
 def label_for(url, title):
     from html import unescape
     value = unescape(str(title or "")) + " " + unquote(urlsplit(url).path.rsplit("/", 1)[-1])
-    value = re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", value)
+    # An acronym plural such as REEs is one term even in a CamelCase PDF name.
+    value = re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])(?![A-Z]s(?:\b|[A-Z_]))", " ", value)
     value = re.sub(r"[\s._-]+", " ", value)
     return re.sub(r"\bMineral Resources (?:Limited|Ltd)\b", "", value, flags=re.I)
 

@@ -12,7 +12,8 @@ from au_ree_v3.contracts.temporal import TemporalDecision
 from research.census_recovery.binding_review import oxide_context, rerouted_readings
 from research.census_recovery.materialize import inventory_details
 from research.census_recovery.resource_feedback import (
-    corroborate_rows, inventory_statement, linked_options, queue_options, refresh_options, statement_feedback,
+    amount_overlap, corroborate_rows, inventory_options, inventory_statement, linked_options, queue_options,
+    refresh_options, statement_feedback,
 )
 
 
@@ -80,6 +81,66 @@ class FeedbackTest(unittest.TestCase):
         self.assertEqual([("40.00","Mt"),("0.10","%"),("40","kt")],
                          [(t["value"], t["unit"]) for t in data["mre_details"]])
         self.assertTrue(all(t["badges"] == ["TOTAL_ONLY"] for t in data["mre_details"]))
+
+    def test_inventory_links_only_the_unique_registered_name_owner_and_timed_row(self):
+        project, edition, view = fixture(HEADER + GOOD, project_ids=["other"], kind="pdf", integrity="EXACT_SHA")
+        project.developer = "Historic Metals"
+        registry = {"north": project}
+        fields = ("mre_scope", "mre_status", "mre_date")
+        cells = {f: dict(status="NEEDS_VERIFICATION", entries=[]) for f in fields}
+        board = dict(projects=[dict(project_id="north", name="North", cells=cells)], cutoff="2026-12-14")
+        view.editions = {SHA: [edition]}
+        view.cas = SimpleNamespace(read=lambda h: b'{"final_url":"https://example.gov.au/record.pdf"}')
+        run = lambda: inventory_options(board, view, registry=registry)
+        with patch("au_ree_v3.sources.validate_capture_proof") as verify:
+            verify.return_value.evidence_id = "anchor"
+            entries = run()
+            self.assertEqual(sorted(item["column_id"] for item in entries), sorted(fields))
+            for item in entries:
+                meta = item["entry"]["evidence"]["metadata"]
+                self.assertEqual(meta["inventory_link"]["row_line"], 7)
+                self.assertTrue(meta["inventory_link"]["row_only"])
+                self.assertFalse(meta["formal"] or meta["mcda_eligible"])
+            self.assertEqual(edition["project_ids"], ["other"])
+            self.assertFalse(cells["mre_scope"]["entries"])
+            cells["tenements"] = {"entries":[{"value":"E10/11"}]}
+            registry["peer"] = SimpleNamespace(name="Partial", developer="Historic Metals Limited", project_id="peer")
+            active = dict(tenements=cells["tenements"], mre_scope=dict(entries=[dict(evidence={"sha256":SHA})]))
+            board["projects"].append(dict(project_id="peer", name="Partial", cells=active))
+            conflicts = []
+            self.assertFalse(inventory_options(board, view, registry=registry, conflicts=conflicts))
+            self.assertEqual(conflicts[0]["shared_titles"], ["E10/11"])
+            self.assertFalse(conflicts[0]["issuer_comparisons"])
+            board["projects"].pop()
+            del registry["peer"]
+            project.developer = "Historic Metals South"
+            self.assertFalse(run())
+            project.developer = "Historic Metals"
+            registry["second"] = project
+            self.assertFalse(run())
+            del registry["second"]
+            verify.return_value.evidence_id = "changed capture"
+            self.assertFalse(run())
+            verify.return_value.evidence_id = "anchor"
+            edition["final_url"] = "https://different.gov.au/record.pdf"
+            self.assertFalse(run())
+            edition["final_url"] = "https://example.gov.au/record.pdf"
+            cells["mre_date"]["status"] = "NOT_APPLICABLE"
+            self.assertFalse(run())
+            cells["mre_date"]["status"] = "NO_SOURCE"
+            board["cutoff"] = "2026-11-27"
+            self.assertFalse(run())
+
+    def test_subordinate_scope_requires_all_three_published_intervals(self):
+        lines = ["Table 9 | Example Inferred Mineral Resource Estimate – 2024", "Cut-off Tonnage TREO MREO",
+                 "TREO (ppm) (Bt) (ppm) (ppm)", "1,000 2.00 1,500 320"]
+        totals = dict(ore="2 000.00", grade="0.15", mass="3 000")
+        finding, = amount_overlap(lines, "Example", totals)
+        self.assertEqual(finding["inputs"], dict(ore="2.00", unit="Bt", grade_ppm="1500"))
+        for change in (dict(mass="2 600"), dict(ore="1 999.98"), dict(grade="0.18")):
+            self.assertFalse(list(amount_overlap(lines, "Example", {**totals, **change})))
+        self.assertFalse(list(amount_overlap(lines, "Other", totals)))
+        self.assertFalse(list(amount_overlap([s.replace("(Bt)", "(Mt)") for s in lines], "Example", totals)))
 
     def test_ambiguous_rows_dates_wrong_units_and_bad_balance_do_not_pass(self):
         for page in (HEADER + GOOD + "\n" + GOOD, HEADER + GOOD.replace("North", "North Ridge"),

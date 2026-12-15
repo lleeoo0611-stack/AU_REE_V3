@@ -22,6 +22,9 @@ const element = (tag, text, parent) => {
 const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
 const valueLabel = item => [[item.value === "NOT_DISCLOSED" ? "原件未載明" : item.value, item.unit].filter(Boolean).join(" "), item.context?.product_label,
   item.evidence?.metadata?.phase_heading?.text,
+  item.context?.historical_mix,
+  item.geometry_role === "REPRESENTATIVE_POINT_TENEMENT" && (item.evidence?.metadata?.historical_interval
+    ? "歷史礦權代表點 " + item.evidence.metadata.historical_interval.join("–") : "礦權代表點"),
   item.context?.historical_estimate_month && `${item.context.historical_estimate_month} 歷史 MRE`]
   .filter(Boolean).join(" · ");
 const dateLabels = {
@@ -69,6 +72,7 @@ function evidenceItem(parent, item) {
   const card = element("article", null, parent);
   element("strong", valueLabel(item), card);
   if (item.badges.length) element("p", item.badges.map(badge =>
+    badge === "VERIFIED" && !item.formal_key ? "展示核對，未列入正式選值" :
     badge === "CALCULATED" && item.origin === "DISPLAY_DERIVATION" ? "候選展示計算值" : badges[badge]).join(" · "), card);
   const dateBasis = dateLabels[item.date_basis] ?? item.date_basis;
   const metadata = [item.category, item.basis, item.material, item.scope, item.statement_date, dateBasis,

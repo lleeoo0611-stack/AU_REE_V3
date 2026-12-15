@@ -536,7 +536,8 @@ def _matching_exploration_notice(item, pin):
             == (pin["project_id"], pin["scope"], pin["reported_on"], pin["sha256"], pin["reported_on"], pin["sha256"]))
 
 
-def _read_dated_absence(survey, pin):
+def read_dated_absence(survey, pin):
+    """Re-read the pinned exploration quote without inferring current MRE status."""
     try:
         with open_table_geometry(survey.cas.read(pin["sha256"]), "pymupdf") as reader:
             words = [word.text for line in reader.word_lines(pin["physical_page"])
@@ -561,7 +562,7 @@ def reviewed_dated_resource_absence(entries, inputs, project, scoped, survey, qu
     if not when or (when.status, when.source_sha256, when.cutoff) != ("ELIGIBLE", pin["sha256"], cutoff) or not any(
             _matching_exploration_notice(item, pin) for item in entries.get("development_stage", ())):
         return None
-    if quote := _read_dated_absence(survey, pin):
+    if quote := read_dated_absence(survey, pin):
         page = pin["physical_page"]
         locator = f"PDF page {page}, top-left points [{', '.join(map(str, pin['bbox']))}]"
         day = pin["reported_on"]

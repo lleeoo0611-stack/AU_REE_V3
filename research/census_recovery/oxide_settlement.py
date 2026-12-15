@@ -14,30 +14,7 @@ from copy import deepcopy
 from hashlib import sha256
 
 
-def lineage(record):
-    e = record["evidence"]
-    m = e["metadata"]
-    record["lineage_id"] = digest(
-        [record["statement_id"], e["sha256"], e["locator"], record["basis"], record["raw_value"], record["unit"]]
-    )
-    if record["origin"] == "DISPLAY_DERIVATION":
-        record["input_ids"] = []
-        for o in m["operands"]:
-            source = o["evidence"]
-            oid = digest(
-                [
-                    record["statement_id"],
-                    source["sha256"],
-                    source["locator"],
-                    o["species"],
-                    o["value"],
-                    "% of TREO" if record["material"] == "REPORTED_TREO" else o["unit"],
-                ]
-            )
-            o["lineage_id"] = oid
-            record["input_ids"].append(oid)
-        m.update(rule=m["formula_id"], input_ids=record["input_ids"])
-    return record
+from research.census_recovery.derivation_review import lineage
 
 
 def run():

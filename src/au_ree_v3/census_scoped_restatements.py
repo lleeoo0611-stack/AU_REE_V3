@@ -274,6 +274,52 @@ def read_classified_panel(document, table, classes):
     return ClassifiedPanel(" ".join(caption.text.split()), f"PDF page {page}, line {heading}", columns, rows, cutoffs[0], evidence)
 
 
+def read_jorc_panel(document, page, heading):
+    """Replay a two-row JORC heading with bare units and a local resource cut-off note.
+
+    The narrow unit and a short number can occupy opposite ends of the same
+    label. Require unique overlap of each with the label, in printed order.
+    """
+    lines = document.locate(page).text.splitlines()
+    if not 0 < heading <= len(lines):
+        return None
+    caption = original_line_span(lines, heading, page)
+    if not re.search(r"\bMineral Resource Estimate\b.*\bJORC\b", caption.text, re.I):
+        return None
+    ids = [n for n in range(heading + 1, min(len(lines), heading + 10) + 1) if lines[n-1].strip()]
+    if len(ids) < 5:
+        return None
+    first, units, _, _, end = ids[:5]
+    labels, rails = (layout_line_spans(lines[n-1], page, n, disjoint=True) for n in (first, units))
+    if (len(labels) < 3 or not _aligned(labels, rails)
+            or [x.text.casefold() for x in labels[:3]] != ["jorc", "tonnes", "treo"]
+            or [x.text for x in rails[:3]] != ["Classification", "Mt", "ppm"]
+            or not all(r.text.casefold() == "ppm" for r in rails[3:])):
+        return None
+    columns = tuple(f"{l.text} ({r.text})".casefold() for l, r in zip(labels[1:], rails[1:], strict=True))
+    if len(set(columns)) != len(columns):
+        return None
+    classes = (("indicated",), ("inferred",), ("total",))
+    result = _panel_rows(document, lines, page, caption, labels[1:], classes, units, end)
+    if not result:
+        return None
+    rows, evidence = result
+    block = lines[end:end+12]
+    if any(re.match(r"\s*(?:Measured|Indicated|Inferred|Total)\s+\d", t, re.I) for t in block):
+        return None
+    notes = [(n, line) for n, line in enumerate(block, end+1)
+             if re.search(r"\bRare Earth Mineral Resources? reported (?:above|at) a cut[- ]off", line, re.I)]
+    if len(notes) != 1 or len(cutoffs := reported_cutoff_values(notes[0][1])) != 1:
+        return None
+    note_line, _ = notes[0]
+    stem = re.split(r"\s+Mineral Resource Estimate\b", " ".join(caption.text.split()), flags=re.I)[0]
+    same = re.compile(rf"\b{re.escape(stem)}\s+MRE\b", re.I)
+    if any(is_numbered_table_caption(t) and not same.search(" ".join(t.split())) for t in lines[end:note_line]):
+        return None
+    locator = f"PDF page {page}, line {heading}"
+    return ClassifiedPanel(" ".join(caption.text.split()), locator, columns, rows, cutoffs[0], evidence)
+
+
 def bound_scope_statement_id(entries, scope, rows, source, validity):
     """Use the existing statement ID or recover it from two matched inferred readings."""
     if statement := scope.get("statement_id"):

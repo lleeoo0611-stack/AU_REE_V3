@@ -332,6 +332,227 @@ def latest_archive(rows):
         return min(batch, key=lambda x: x["sha256"])
 
 
+def filed_schedules(view, cutoff):
+    """Bind an entire NT historical schedule from one registered GEMIS report cover."""
+    from au_ree_v3.census_display_evidence import filed_report_title_cover
+    from au_ree_v3.census_government_requery import STATE_PREFIXES
+    from research.census_recovery.statement_review import eligibility
+
+    result = {}
+    for sha, versions in sorted(view.editions.items()):
+        for doc in sorted(versions, key=lambda r: r["receipt_sha256"]):
+            if not doc.get("final_url", "").startswith("https://geoscience.nt.gov.au/gemis/"):
+                continue
+            for pid in sorted(doc["project_ids"]):
+                project = PROJECTS.get(pid)
+                if not project or pid in result or STATE_PREFIXES.get(project.state) != "NT":
+                    continue
+                if not eligibility(doc, pid, sha, cutoff):
+                    continue
+                links = {}
+                for title, _, quote, holder in filed_report_title_cover(view.document(sha), project, doc):
+                    links[title] = dict(
+                        sha256=sha, receipt_sha256=doc["receipt_sha256"], url=doc["final_url"],
+                        page=quote.page, quote=quote.text, locator=quote.locator,
+                        holder_quote=holder.text, holder_locator=holder.locator,
+                        temporal_decision=doc["temporal_decision"],
+                    )
+                if links:
+                    result[pid] = links
+    return result
+
+
+def quarterly_schedules(view, cutoff, eligible):
+    """Keep the quarter's zero-interest rows for audit. Require independent annual confirmation."""
+    from au_ree_v3.geography import quarterly_interests
+    from research.census_recovery.statement_review import eligibility
+
+    for pid in sorted(eligible):
+        project = PROJECTS.get(pid)
+        if not project or not project.listing_code:
+            continue
+        versions = [(h, ed) for h, docs in sorted(view.editions.items()) for ed in docs
+                    if eligibility(ed, pid, h, cutoff)]
+        groups = {}
+        for h, ed in versions:
+            pages = view.pages(h)
+            if not any(project.developer in clean(text) for text in pages):
+                continue
+            for n, page in enumerate(pages, 1):
+                match = quarterly_interests(page, short_name(project))
+                if not match or not view.witness(h, n, match[1]):
+                    continue
+                interests, quote = match
+                groups[tuple(sorted(interests.items()))] = dict(
+                    sha256=h, url=ed["final_url"], receipt_sha256=ed["receipt_sha256"],
+                    page=n, quote=quote, temporal_decision=ed["temporal_decision"],
+                )
+        if len(groups) == 1:
+            group, evidence = next(iter(groups.items()))
+            yield pid, dict(group), evidence, versions
+
+
+def annual_interests(project, versions, view, interest, owner):
+    """Require the same issuer's disclosure of the wholly owned entity and all positive grants."""
+    for h, ed in versions:
+        pages = view.pages(h)
+        if not pages or project.developer not in clean(pages[0]) or "ANNUAL REPORT" not in clean(pages[0]):
+            continue
+        holder = next(((n, clean(line)) for n, page in enumerate(pages, 1)
+                       if "CONSOLIDATED ENTITY DISCLOSURE STATEMENT" in clean(page)
+                       for line in page.splitlines()
+                       if clean(line).casefold() == (owner + " Body corporate Australia 100.00% Australia").casefold()), None)
+        if not holder:
+            continue
+        for n, page in enumerate(pages, 1):
+            matches = re.findall(r"^(EL\d+) (\d+)% Granted$", "\n".join(map(clean, page.splitlines())), re.M)
+            if len(matches) == len(interest) and {t: int(v) for t, v in matches} == interest:
+                return dict(sha256=h, url=ed["final_url"], receipt_sha256=ed["receipt_sha256"],
+                            temporal_decision=ed["temporal_decision"], holder=holder, page=n,
+                            grants=[t + " " + amount + "% Granted" for t, amount in matches])
+
+
+def current_point(schedule, current, view, store, freeze_sha):
+    from geo_project import representative
+
+    pid, amounts, quote, versions = schedule
+    positive = {k: v for k, v in amounts.items() if v}
+    matched = []
+    for title, pct in positive.items():
+        choices = [r for r in current[title] if r["attributes"]["interest_pct"] == str(pct)]
+        if len(choices) != 1 or len({r["geometry_sha256"] for r in current[title]}) != 1:
+            return
+        matched.append(choices[0])
+    names = {r["attributes"]["holder"] for r in matched}
+    if len(names) != 1:
+        return
+    proof = annual_interests(PROJECTS[pid], versions, view, positive, next(iter(names)))
+    if not proof or proof["sha256"] == quote["sha256"]:
+        return
+    group = dict(titles=sorted(positive), linked=dict.fromkeys(positive, quote))
+    gain = representative(pid, group, matched, store, issuer_view=view)
+    item = gain["entry"]
+    item["evidence"]["metadata"].update(subject_project=pid, nt_register=freeze_sha,
+        role=item["geometry_role"], annual_confirmation=proof, reported_interest_pct=amounts)
+    item["scope"] = "季度表列非零權益 · " + item["scope"]
+    gain["note"] = item["scope"] + "。" + gain["note"]
+    return gain
+
+
+def territory_points(freeze_sha, view, cutoff, store):
+    """Join only historical NT grants. Current holdings continue through geo_register.features."""
+    from datetime import date
+    import json
+    from types import SimpleNamespace
+    from geo_project import representative
+    from geo_register import edition, nt_groups, settings
+    from au_ree_v3.contracts import canonical_json
+
+    freeze = dict(json.loads(view.cas.read(freeze_sha)), sha256=freeze_sha)
+    event, = [r for r in freeze["requests"] if r["key"] == "NT"]
+    policy = SimpleNamespace(timezone=settings.timezone, research_cutoff=date.fromisoformat(cutoff))
+    payload, day, record = edition(event, freeze, view.cas, settings=policy)
+    eligible = json.loads(view.cas.read(event["receipt_sha256"]))["project_ids"]
+    groups = filed_schedules(view, cutoff)
+    schedules = list(quarterly_schedules(view, cutoff, eligible))
+    active = {t for _, amounts, _, _ in schedules for t, pct in amounts.items() if pct}
+    titles = {t for group in groups.values() for t in group}
+    active -= titles
+    current = defaultdict(list)
+    index = {}
+    for t, loc, crs, geometry, attrs in nt_groups(payload, titles | active, day, historical=True, active_titles=active):
+        row = dict(licence=t, locator=loc, crs=crs, attributes=attrs, edition=record,
+                   geometry_sha256=store.put(canonical_json(geometry).encode()))
+        if t in active:
+            current[t].append(row)
+        else:
+            index[t] = row
+    result = {}
+    for schedule in schedules:
+        if point := current_point(schedule, current, view, store, freeze_sha):
+            result[schedule[0]] = point
+    for pid, links in groups.items():
+        if pid not in eligible or not links.keys() <= index.keys():
+            continue
+        rows = [index[t] for t in sorted(links)]
+        attrs = [r["attributes"] for r in rows]
+        if any(a["holder"].casefold() != PROJECTS[pid].developer.casefold() for a in attrs):
+            continue
+        start, end = max(a["grant"] for a in attrs), min(a["ceased"] for a in attrs)
+        if start >= end:
+            continue
+        gain = representative(pid, dict(titles=sorted(links), linked=links), rows, store, issuer_view=view)
+        item = gain["entry"]
+        item["scope"] = "歷史礦權 " + start + " 至 " + end + " · " + item["scope"]
+        item["evidence"]["metadata"].update(
+            historical_interval=[start, end], subject_project=pid, role="HISTORICAL_TENEMENT_CENTROID",
+            nt_history=freeze_sha,
+        )
+        gain["note"] = item["scope"] + "。" + gain["note"]
+        result[pid] = gain
+    return result
+
+
+def recover_identity(projects, view, archive, output_cas, *, audit=None):
+    """Recheck missing coordinates against the board's frozen WA and NT registers.
+
+    Read the issuer PDFs from the input archive. Write only to the new replay
+    store, including both official response sets needed by verify_point.
+    """
+    import json
+    from archive_wa import historical_index, historical_point
+
+    history = {
+        meta["history"]
+        for project in projects.values()
+        for entry in project["cells"]["coordinates"]["entries"]
+        if (meta := entry["evidence"].get("metadata", {})).get("history")
+    }
+    if len(history) != 1:
+        raise ValueError("historical coordinates require one pinned government edition")
+    sha, = history
+    raw = view.cas.read(sha)
+    if raw != (archive / "history.json").read_bytes():
+        raise ValueError("government history differs from frozen candidate")
+    state = z.read(archive / "current.json")
+    cutoff = json.loads(view.cas.read(state["inputs"]))["cutoff"]
+    bundle = json.loads(raw)
+    output_cas.put(raw)
+    for row in [*bundle["earlier"], *bundle["polygons"]]:
+        output_cas.put(view.cas.read(row["sha256"]))
+    index = historical_index(bundle, output_cas, cutoff)
+    nt_freezes = {
+        v["acquisition_freeze_sha256"]
+        for project in projects.values()
+        for entry in project["cells"]["coordinates"]["entries"]
+        for v in entry["evidence"].get("metadata", {}).get("editions", {}).values()
+        if v.get("source_url", "").endswith("/NT_MineralTitles_kml.zip")
+    }
+    territory = territory_points(next(iter(nt_freezes)), view, cutoff, output_cas) if len(nt_freezes) == 1 else {}
+    gains = []
+    for pid, project in sorted(projects.items()):
+        if project["cells"]["coordinates"]["status"] in {"PRESENT", "NOT_APPLICABLE"}:
+            continue
+        if pid in territory:
+            gain = territory[pid]
+            meta = gain["entry"]["evidence"]["metadata"]
+            if audit is not None:
+                audit[pid] = dict(history=meta.get("nt_history") or meta["nt_register"],
+                                  titles=meta["tenements"], status=meta["role"])
+            gains.append(gain)
+            continue
+        group = bundle["assignments"].get(pid)
+        if group is None:
+            continue
+        gain, status = historical_point(pid, group, index, view, cutoff, output_cas=output_cas)
+        if audit is not None:
+            audit[pid] = dict(history=sha, titles=group["titles"], status=status)
+        if gain:
+            gain["entry"]["evidence"]["metadata"]["history"] = sha
+            gains.append(gain)
+    return gains
+
+
 def main():
     start = time.monotonic()
     old = z.read("docs/research/census_evidence_r343.json.gz")

@@ -1,7 +1,10 @@
 """Project-scoped evidence prepared before selection. Only verified reader output becomes an option."""
 
+from collections import Counter, defaultdict
 from datetime import date, datetime
+import json
 from decimal import Decimal
+from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
@@ -9,7 +12,8 @@ from au_ree_v3.census_display_evidence import source_anchor
 from au_ree_v3.census_display_exports import as_json, digest
 from au_ree_v3.census_display_standard import entry
 from au_ree_v3.contracts.temporal import TemporalDecision
-from au_ree_v3.derivation_math import contained_mass
+from au_ree_v3.derivation_math import contained_mass, converted_reported_interval
+from au_ree_v3.derivations import registered_formula
 from au_ree_v3.normalization import reported_interval
 from au_ree_v3.researcher_resource_rules import publication_bound
 
@@ -67,11 +71,11 @@ def checked_total(row, latest):
         return
 
 
-def inventory_statement(project, ed, survey, pages, cutoff):
+def inventory_statement(project, ed, survey, pages, cutoff, *, match_owner=False):
     """A government publisher's registered project total is display evidence only."""
     pid, sha = project.project_id, ed["sha256"]
     url = urlsplit(ed["final_url"])
-    if pid not in ed["project_ids"] or url.scheme != "https" or not (url.hostname or "").endswith(".gov.au"):
+    if (not match_owner and pid not in ed["project_ids"]) or url.scheme != "https" or not (url.hostname or "").endswith(".gov.au"):
         return {}
     temporal = TemporalDecision(**ed["temporal_decision"])
     clock = publication_bound(temporal, cutoff)
@@ -81,6 +85,16 @@ def inventory_statement(project, ed, survey, pages, cutoff):
     if len(matches) != 1:
         return {}
     pg, n, quote, heading, headers, row = matches[0]
+    if match_owner:
+        from zoneinfo import ZoneInfo
+        from au_ree_v3.sources import validate_capture_proof
+
+        if not project.developer or row["owner"].casefold() != project.developer.casefold():
+            return {}
+        capture = validate_capture_proof(survey.cas, ed["receipt_sha256"], sha, ZoneInfo("Asia/Taipei"))
+        if (capture.evidence_id not in temporal.matching_evidence_ids
+                or json.loads(survey.cas.read(ed["receipt_sha256"]))["final_url"] != ed["final_url"]):
+            return {}
     checked = checked_total(row, clock["publication_sort_day"])
     if not checked or not all(survey.witness(sha, pg, part) for part in (quote, heading, headers)):
         return {}
@@ -93,11 +107,162 @@ def inventory_statement(project, ed, survey, pages, cutoff):
                           header=heading, columns=headers, printed_owner=row["owner"], date_label="Resource date",
                           raw_totals={k:row[k] for k, _, _ in _TOTAL}, calculation="ore_mt × grade_pct × 10",
                           calculated_kt_interval=limits, display_only=True, formal=False, mcda_eligible=False)
+    if match_owner:
+        proof["metadata"]["inventory_link"] = dict(
+            registered_name=project.name, registered_owner=project.developer, row_line=n,
+            document_projects=sorted(ed["project_ids"]), row_only=True, statement_id=sid,
+        )
     fields = dict(statement_id=sid, scope=scope, statement_date=day, category="TOTAL",
                   basis="政府彙編原報總量，未分列資源類別。原表業主 " + row["owner"] + "，不據此更新開發商。")
     return {k:entry(v, "AS_REPORTED_RESOURCE", proof, **fields, raw_value=raw)
             for k, v, raw in (("mre_scope", scope, row["project"]), ("mre_date", day, row["day"]),
                               ("mre_status", "有 MRE（政府彙編合計）", heading))}
+
+
+def related_inventory_projects(project, projects, registry):
+    """A shared title under the same owner can be a subordinate estimate, not a second project total."""
+    from au_ree_v3.exchange_listing import same_registered_issuer
+
+    def titles(record):
+        return {r["value"] for r in record["cells"].get("tenements", {}).get("entries", ()) if r["value"]}
+
+    pid = project["project_id"]
+    for other in projects:
+        peer = other["project_id"]
+        if peer == pid or not other["cells"]["mre_scope"]["entries"]:
+            continue
+        if not same_registered_issuer(registry[pid].developer, registry[peer].developer):
+            continue
+        if shared := titles(project) & titles(other):
+            yield other, sorted(shared)
+
+
+def collision_lines(survey, project, cutoff, *, edition_sha=None):
+    """Only follow qualified physical editions of each registered project."""
+    for h in ([edition_sha] if edition_sha else sorted(survey.editions)):
+        for e in survey.editions.get(h, ()):
+            if project not in e["project_ids"]:
+                continue
+            td = TemporalDecision(**e["temporal_decision"])
+            if td.source_sha256 == h and td.cutoff <= cutoff and publication_bound(td, cutoff):
+                for n, page in enumerate(survey.pages(h), 1):
+                    yield h, n, [" ".join(s.split()) for s in page.splitlines()]
+                break
+
+
+def comparison(totals, ore, grade, unit):
+    """Compare nominal published values to all three printed intervals, for review only."""
+    mass = converted_reported_interval(ore, unit, "Mt", None)
+    percent = converted_reported_interval(grade, "ppm", "%", None)
+    formula = registered_formula("contained-treo-from-mt-ppm-v1")
+    kt, _ = contained_mass(mass, reported_interval(grade), formula.factor)
+    nominal = dict(ore=mass[0], grade=percent[0], mass=Decimal(kt))
+    bounds = {key: reported_interval(t.replace(" ", "").replace(",", "")) for key, t in totals.items()}
+    if all(bounds[key][1] <= value <= bounds[key][2] for key, value in nominal.items()):
+        return dict(formula_id=formula.formula_id, formula_sha256=formula.sha256,
+                    inputs=dict(ore=ore, unit=unit, grade_ppm=grade),
+                    intervals={k:[str(a), str(b)] for k, (_, a, b) in bounds.items()},
+                    converted={name: format(value, "f") for name, value in nominal.items()})
+
+
+def amount_overlap(lines, subject, totals):
+    """Compare printed Bt and ppm to a summary's Mt, percent and kt. Never return an operand."""
+    caption = re.compile(rf"\b{re.escape(subject)}\s+(?:Inferred|Indicated|Measured) Mineral Resource Estimate\b", re.I)
+    for n, title in enumerate(lines):
+        if not caption.search(title):
+            continue
+        body = [(k, s) for k, s in enumerate(lines[n+1:n+9], n+2) if s]
+        if (len(body) < 3 or not body[0][1].startswith("Cut-off Tonnage TREO ")
+                or not body[1][1].startswith("TREO (ppm) (Bt) (ppm)")):
+            continue
+        for k, line in body[2:]:
+            values = line.replace(",", "").split()
+            if len(values) < 3 or not all(re.fullmatch(r"\d+(?:\.\d+)?", t) for t in values[:3]):
+                break
+            if result := comparison(totals, values[1], values[2], "Bt"):
+                yield dict(caption=title, headers=body[:2], line=k, quote=line, **result)
+
+
+def inventory_conflict(project, other, shared, item, cutoff, survey):
+    pid, peer = project["project_id"], other["project_id"]
+    proof = item["evidence"]
+    finding = dict(project_id=pid, overlapping_project=peer, shared_titles=shared,
+                   reason="Shared holder and mining title with another selected estimate. Need an independent whole-project breakdown.",
+                   summary=proof, issuer_comparisons=[])
+    revised = re.compile(r"\bsupersedes the maiden (.{2,48}?) MRE announced on (\d{1,2} [A-Za-z]+ 20\d\d)\.", re.I)
+    for scope in other["cells"]["mre_scope"]["entries"]:
+        for sha, pg, text in collision_lines(survey, peer, cutoff, edition_sha=scope["evidence"]["sha256"]):
+            for change in revised.finditer(" ".join(" ".join(text).split())):
+                if change[1] not in scope["scope"] or change[1] not in other["name"]:
+                    continue
+                try:
+                    day = datetime.strptime(change[2], "%d %B %Y").date().isoformat()
+                except ValueError:
+                    continue
+                if day != item["statement_date"]:
+                    continue
+                for h, n, lines in collision_lines(survey, pid, cutoff):
+                    for match in amount_overlap(lines, change[1], proof["metadata"]["raw_totals"]):
+                        finding["issuer_comparisons"].append(dict(
+                            original=dict(sha256=h, page=n, **match),
+                            supersession=dict(sha256=sha, page=pg, quote=change[0])))
+    return finding
+
+
+def official_tables(survey, cutoff):
+    for h in sorted(survey.editions):
+        choices = [e for e in survey.editions[h] if e["kind"] == "pdf" and e.get("integrity") == "EXACT_SHA"
+                   and (urlsplit(e["final_url"]).hostname or "").endswith(".gov.au")
+                   and e["temporal_decision"]["status"] == "ELIGIBLE"
+                   and e["temporal_decision"]["cutoff"] <= cutoff]
+        if not choices:
+            continue
+        ed = min(choices, key=lambda e: (e["temporal_decision"]["earliest_proven_public_date"], e["receipt_sha256"]))
+        pages = [n for n, text in enumerate(survey.pages(h), 1) if any(panel(text.splitlines()))]
+        if pages:
+            yield ed, pages
+
+
+def inventory_options(board, survey, *, registry=None, conflicts=None):
+    """Link a printed government ranking row, without registering its siblings for that project."""
+    from au_ree_v3.census_display_recovery import select_readback_items
+    from au_ree_v3.registry import load_registry
+
+    if registry is None:
+        path = Path(__file__).resolve().parents[2] / "config/research_profiles/project_registry_2026-11-28.json"
+        registry = {p.project_id: p for p in load_registry(path).projects}
+    names = Counter(p.name.casefold() for p in registry.values())
+    needed = ("mre_scope", "mre_date", "mre_status")
+    pending = {p["project_id"]: registry[p["project_id"]] for p in board["projects"]
+               if p["name"] == registry[p["project_id"]].name and names[p["name"].casefold()] == 1
+               and all(not p["cells"][f]["entries"] and p["cells"][f]["status"] in {"NO_SOURCE", "NEEDS_VERIFICATION"}
+                       for f in needed)}
+    batches = defaultdict(list)
+    for ed, pages in official_tables(survey, board["cutoff"]):
+        for pid, project in pending.items():
+            data = inventory_statement(project, ed, survey, pages, board["cutoff"], match_owner=True)
+            if data:
+                batches[pid].append(data)
+    result = []
+    by_id = {p["project_id"]: p for p in board["projects"]}
+    for pid, group in sorted(batches.items()):
+        if len(group) != 1:
+            continue  # No priority rule between distinct government editions.
+        related = list(related_inventory_projects(by_id[pid], board["projects"], registry))
+        if related:
+            if conflicts is not None:
+                for other, shared in related:
+                    conflicts.append(inventory_conflict(by_id[pid], other, shared, group[0]["mre_scope"],
+                                                        board["cutoff"], survey))
+            continue
+        selected = select_readback_items("mre_scope", [group[0]["mre_scope"]])
+        if not selected:
+            continue
+        for f in needed:
+            for item in linked_options([group[0][f]], selected):
+                result.append(dict(project_id=pid, column_id=f, entry=item, method="mass", extra_entries=[],
+                                   note="政府彙編專案全名及表列業主與登錄一致。限該列專案合計，不分攤至子礦床與分類。"))
+    return result
 
 
 def total_details(anchor):

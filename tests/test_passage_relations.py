@@ -85,6 +85,99 @@ class PassageRelationsTest(unittest.TestCase):
         self.assertIsNone(physical_span([block, other], EXAMPLE.replace("hard", "soft")))
 
 
+class PhysicalContextTest(unittest.TestCase):
+    @staticmethod
+    def occurrences(name, *pages, other=()):
+        from types import SimpleNamespace
+        from research.census_recovery.passage_relations import context_candidates
+
+        projects = {j: SimpleNamespace(project_id=j, name=text)
+                    for j, text in enumerate((name, *other))}
+        return list(context_candidates(projects[0], projects, FIELDS, pages))
+
+    def test_commodity_alias_is_local_and_requires_an_explicit_predicate(self):
+        name = "Example Lake Li–Nb–REE Exploration Project — Issuer"
+        text = "Rock chips were collected from Example Lake across outcropping granites and regolith."
+        item, = self.occurrences(name, text)
+        self.assertEqual(item[1:4], ("deposit_type", "REPORTED_GEOLOGY", "outcropping granites and regolith"))
+        self.assertFalse(self.occurrences(name, text, other=["Example Lake East Project"]))
+        for wrong in ("not collected", "collected nearby", "collected at another site across basalts, away"):
+            self.assertFalse(self.occurrences(name, text.replace("collected", wrong)))
+        name = "Range9 Rare-Earth-Bearing Mineral Sands Project"
+        item, = self.occurrences(name, "The Range9 deposit is a mineral sands deposit.")
+        self.assertEqual(item[3], "mineral sands")
+        self.assertFalse(self.occurrences(name, "Range9 is near a mineral sands deposit."))
+
+    def test_model_is_an_exploration_target_not_an_established_deposit(self):
+        name = "Example REE Project"
+        text = "Exploration focus for the projects:\n• Example REE (IAD)\n• Other REE (ionic clay)"
+        item, = self.occurrences(name, text)
+        self.assertEqual(item[2:4], ("EXPLORATION_MODEL", "IAD"))
+        self.assertFalse(self.occurrences(name, text.replace("Exploration focus", "Peers")))
+        self.assertFalse(self.occurrences(name, text.replace("Example REE", "Example and Other REE")))
+        model = "Example Project covers a lease. The tenement hosts granites, which may be a possible host for REE mineralisation."
+        item, = self.occurrences(name, model)
+        self.assertEqual(item[2:4], ("EXPLORATION_MODEL", "granites"))
+        self.assertFalse(self.occurrences(name, model.replace("The tenement", "The nearby tenement")))
+
+    def test_vector_legend_requires_complete_row_and_exact_unique_opaque_colour(self):
+        from research.census_recovery.passage_relations import colour_key
+
+        def swatch(x, y):
+            return dict(fill=(0.5, 0.1, 0.4), fill_opacity=1, items=[("re",)], rect=(x, y, x+10, y+10))
+
+        row = "Plain Field 2015"
+        words = [(12, 1, 28, 9, "Plain"), (30, 1, 45, 9, "Field"), (65, 1, 80, 9, "2015"),
+                 (32, 81, 48, 89, "Granite"), (51, 81, 63, 89, "host"), (65, 81, 80, 89, "rock")]
+        left, legend = swatch(0, 0), swatch(20, 80)
+        key = colour_key(words, [left, legend], row)
+        self.assertEqual(key["quote"], "Granite host rock")
+        for boxes in ([left], [left, left, legend], [left, legend, swatch(20, 100)],
+                      [left, dict(legend, fill=(0.5, 0.1, 0.4001))], [left, dict(legend, fill_opacity=0.6)]):
+            self.assertIsNone(colour_key(words, boxes, row))
+        self.assertIsNone(colour_key(words, [left, legend], "Plain 2015"))
+        self.assertIsNone(colour_key(words, [left, legend], "Plain Field"))
+        self.assertIsNone(colour_key(words[:-1], [left, legend], row))
+
+    def test_historical_hole_and_primary_rock_stay_with_their_heading(self):
+        name = "Lake Test REE Project"
+        text = ("Historical exploration at Lake Test\n"
+                "Aircore drilling in 2005 intersected a magnetic granitoid, with samples returning anomalous REE.")
+        item, = self.occurrences(name, text)
+        self.assertEqual(item[2:4], ("REPORTED_GEOLOGY", "magnetic granitoid"))
+        for variant in (text.replace("in 2005", "in another project"), text.replace("REE", "zinc"),
+                        text.replace("at Lake Test", "at Lake Test East"), text.replace("intersected", "never intersected")):
+            self.assertFalse(self.occurrences(name, variant))
+
+    def test_jorc_geology_must_be_a_continuous_named_list(self):
+        name = "Example REE Project"
+        header = "Criteria JORC Code explanation Commentary"
+        first = header + " Geology • Deposit type, geological setting and style of • The Example Project lies inland. The Project is prospective for:"
+        second = header + " • Granite hosted rare earth element mineralisation."
+        item, = self.occurrences(name, first, second)
+        self.assertEqual((item[0], item[2], item[5][0]), (2, "EXPLORATION_MODEL", 1))
+        for pages in ((first, "Unrelated", second), (first, second.replace(header, "")),
+                      (first, second.replace("•", "Drill hole information •")),
+                      (first.replace("is prospective", "is not prospective"), second),
+                      (first.replace("Example Project", "Example East Project"), second)):
+            self.assertFalse(self.occurrences(name, *pages))
+
+    def test_conditional_product_and_named_subdeposit_must_keep_their_qualifiers(self):
+        name = "Example — Garden resource scope"
+        title = "Garden deposit, located on the Example Project. "
+        body = ("Metallurgical testwork has identified pathways to extract Garden’s heavy rare earth elements "
+                "indicating Yttrium Oxide has the potential to be a by-product.")
+        item, = self.occurrences(name, title+body)
+        self.assertEqual(item[1:4], ("product", "PROPOSED_PRODUCT", "Yttrium Oxide"))
+        self.assertTrue(item[4].startswith(title))
+        for bad in (body, (title+body).replace("Example", "Another"), (title+body).replace("has", "has not")):
+            self.assertFalse(self.occurrences(name, bad))
+        text = "Example Project has development potential with rare earth products + kaolin."
+        item, = self.occurrences("Example Project", text)
+        self.assertEqual(item[3], "rare earth products + kaolin")
+        self.assertFalse(self.occurrences("Example Project", "Whether "+text))
+
+
 class ReaderAuditTest(unittest.TestCase):
     def test_indirect_document_and_project_overlap_never_enters_training(self):
         from research.census_recovery.document_ranking import route_by_field

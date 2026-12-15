@@ -9,12 +9,42 @@ from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
 from au_ree_v3.geography import (
-    ROLE, _complete_licence_list_quote, _read_layer, _tenement_centroid, inventory_tenements, tenement_publication_url,
+    ROLE, _complete_licence_list_quote, _read_layer, _tenement_centroid, historical_grants,
+    inventory_tenements, quarterly_interests, quoted_application, tenement_publication_url,
 )
 from au_ree_v3.sources import IntegrityError
 
 
 class TenementScopeTest(unittest.TestCase):
+    def test_quarter_requires_a_complete_named_table_and_stable_interest(self):
+        page = ("Table 2: Plains\nTenement ID Ownership at start of Quarter Ownership at end of Quarter "
+                "Change during the Quarter\nEL1200 85% 85% 0%\nEL1201 0% 0% 0%\nTable 3: Others\nEL2000 100% 100% 0%")
+        self.assertEqual(quarterly_interests(page, "Plains")[0], {"EL1200": 85, "EL1201": 0})
+        self.assertIsNone(quarterly_interests(page, "Plain"))
+        self.assertIsNone(quarterly_interests(page.replace("85% 85%", "85% 90%"), "Plains"))
+        self.assertIsNone(quarterly_interests(page.split("Table 3")[0], "Plains"))
+
+    def test_withdrawal_needs_native_status_reason_and_never_granted_date(self):
+        fields = dict(tenstatus="Dead", deathreason="Withdrawn", grantdate=32503593600000,
+                      startdate=1609459200000, enddate=1640995200000)
+        application = {"attributes": fields}
+        other = [{"attributes": dict(fields, **change)} for change in (
+            dict(tenstatus="Live"), dict(deathreason="Surrendered"), dict(grantdate=1612137600000),
+            dict(grantdate=32503593600001), dict(startdate=None), dict(startdate=fields["enddate"]),
+        )]
+        self.assertEqual(historical_grants([application, *other]), (other, [application]))
+
+    def test_pending_list_must_name_the_same_title(self):
+        quote = ("Range Project comprises granted licences (E70/501, E70/502) "
+                 "and pending exploration licence applications (E70/505 and E70/506).")
+        self.assertTrue(quoted_application("E 70/505", quote))
+        self.assertFalse(quoted_application("E 70/502", quote))
+        self.assertTrue(quoted_application("E 70/505", "Range E70/505 Dead - - Withdrawn"))
+        self.assertTrue(quoted_application("E 70/505", "E70/505 Range Application – 100%"))
+        for row in ("Range E70/505", "Range E70/505 application granted", "Range E70/505 not withdrawn",
+                    "E70/505 Range and E70/500 Other Project Application"):
+            self.assertFalse(quoted_application("E 70/505", row))
+
     def test_narrative_title_list_must_include_the_following_line(self):
         continuations = (
             ("Quartz project comprises exploration licences E37/100,", "E37/101 and E37/103."),

@@ -10,7 +10,10 @@ from au_ree_v3.resource_statement_text import registered_resource_scope
 from au_ree_v3.resource_table_binding import original_line_span, column_spans_overlap
 from au_ree_v3.census_binding_resources import eligible_oxide_edition
 from au_ree_v3.researcher_resource_rules import publication_bound
-from oxide_distribution import single, spans, one, amt
+if __package__:
+    from .oxide_distribution import single, spans, one, amt
+else:
+    from oxide_distribution import single, spans, one, amt
 
 
 def checked_table(item, project, edition, doc):
@@ -331,3 +334,344 @@ def verified_annual(pid, field, item, parents, survey, registry, cutoff):
         records = annual_readings(ed, survey, registry, cutoff, pages, registry)
         return single(v for i, f, v in records if (pid, field) == (i, f)) == item and item["statement_date"] < current
     return False
+
+
+def _scope_name(text):
+    return re.sub(r"^mt\.?\s+", "mount ", " ".join(text.casefold().split()))
+
+
+def _resource_period(lines, table, scope):
+    """The source can print a table backlink in a separate two-column geological note."""
+    from au_ree_v3.development import reported_calendar_date
+
+    token = rf"\(Table {re.escape(table)}\) at (.+?) \(as of (\d+)(?:st|nd|rd|th)? (\w+ \d{{4}})\) to JORC Code"
+    left = " ".join(re.split(r"\s{3,}", line.strip())[0] for line in lines if line.strip())
+    link = single(re.finditer(token, left, re.I))
+    if not link or _scope_name(link[1]) != _scope_name(scope):
+        return
+    try:
+        return reported_calendar_date(f"{link[2]} {link[3]}")
+    except ValueError:
+        return
+
+
+def _aggregate_rows(lines, index, page):
+    """Bind only a named project total with its own class rows. Never sum deposit rows."""
+    from au_ree_v3.comparability import TOTAL_REO_15
+
+    from au_ree_v3.derivation_math import converted_reported_interval
+
+    heads = spans(lines, page, index)
+    if len(heads) < 3:
+        return
+    field = re.fullmatch(r"(\w+\d) (ppm|%)", heads[-1].text)
+    if (not field or field[1] not in TOTAL_REO_15 or heads[0].text != "000 tonnes"
+            or not re.fullmatch(r"T?REO%\d*", heads[1].text)):
+        return
+    stop = one(lines, page, r"^\s*Source:\s+\S+")
+    title = one(lines, page, r"^\s*Total (?:T?REO|mineral) resources?\s*$")
+    if not title or not stop or not index < title.line < stop.line:
+        return
+    rows = [k for k in range(title.line + 1, stop.line) if lines[k-1].strip()]
+    if len(rows) != 4:
+        return
+    categories = ("Measured", "Indicated", "Inferred", "Total")
+    measured = []
+    for cat, n in zip(categories, rows):
+        data = spans(lines, page, n)
+        if len(data) != len(heads) + 1 or data[0].text != cat:
+            return
+        if any(not column_spans_overlap(x, y) for x, y in zip(heads, data[1:])):
+            return
+        if not re.fullmatch(r"\d+(?:[ ,]\d{3})*", data[1].text):
+            return
+        if not all(re.fullmatch(r"\d+(?:\.\d+)?", x.text) for x in data[2:]):
+            return
+        measured.append((Decimal(re.sub("[ ,]", "", data[1].text)), data[-1]))
+    mass, reading = measured[-1]
+    if converted_reported_interval(reading.text, field[2], "%", None)[1] > amt(data[2])[2]:
+        return
+    if mass <= 0 or any(m <= 0 for m, _ in measured) or sum(m for m, _ in measured[:-1]) != mass:
+        return
+    # The reported total is an observation. Record any discrepancy against an
+    # independent recomputation, never substitute or derive from this series.
+    weighted = [sum(m * amt(v)[i] for m, v in measured[:-1]) / mass for i in (0, 1, 2)]
+    overlap = max(weighted[1], amt(reading)[1]) <= min(weighted[2], amt(reading)[2])
+    return dict(basis=field[1], unit=field[2], reading=reading.to_dict(), header=heads[-1].to_dict(),
+                lines=[index, title.line, *rows, stop.line], mass_kt=str(mass), grade_pct=data[2].text,
+                class_weighted=list(map(str, weighted)),
+                classes_reproduce_total=overlap)
+
+
+def historical_total(lines, index, page, subject):
+    """Parse a public multi-deposit resources table independently of the current MRE."""
+    heading = single((k for k in range(max(1, index-5), index)
+                      if re.match(r"^Table \d+(?:\.\d+)*\. Resources for ", lines[k-1], re.I)))
+    if not heading:
+        return
+    caption = " ".join(" ".join(lines[heading-1:index-1]).split())
+    title = re.fullmatch(r"Table (\d+(?:\.\d+)*)\. Resources for (.+?) deposits at (.+?) "
+                         r"\(using cut-off grade of (\d+(?:\.\d+)?)% (T?REO)\)\.", caption, re.I)
+    if not title or _scope_name(title[3]) != _scope_name(subject) or re.search(r"reserve|target", caption, re.I):
+        return
+    period = _resource_period(lines, title[1], title[3])
+    panel = _aggregate_rows(lines, index, page)
+    if not period or not panel:
+        return
+    panel["lines"].insert(0, heading)
+    link = one(lines, page, rf"\(Table {re.escape(title[1])}\) at ")
+    if not link or link.line >= len(lines):
+        return
+    panel["lines"].extend([link.line, link.line+1])
+    return dict(panel, caption=caption, day=period, scope=title[3], page=page,
+                cutoff=dict(amount=title[4], unit="%", analyte=title[5]))
+
+
+def _physical_total(body, lines, panel):
+    """Read the original again via PyMuPDF; no cached layout assent."""
+    import pymupdf
+    from au_ree_v3.table_geometry import group_words_by_line, mupdf_words
+
+    with pymupdf.open(stream=body, filetype="pdf") as pdf:
+        rows = group_words_by_line(mupdf_words(pdf[panel["page"]-1]))
+    relevant = panel["lines"][1:-2]
+    words = [" ".join(w.text for w in r) for r in rows]
+    indices = [single(i for i, s in enumerate(words) if s == " ".join(lines[k-1].split())) for k in relevant]
+    if None in indices or sorted(indices) != indices:
+        return
+    upper, last = rows[indices[0]], rows[indices[-2]][-1]
+    if [w.text for w in upper[-2:]] != [panel["basis"], panel["unit"]]:
+        return
+    if last.text != panel["reading"]["text"] or not upper[-2].bbox[0] <= last.bbox[0] < last.bbox[2] <= upper[-1].bbox[2]:
+        return
+    return dict(header=[list(v.bbox) for v in upper[-2:]], total=list(last.bbox))
+
+
+def _government_period(edition, survey, cutoff):
+    from au_ree_v3.census_public_disclosures import exact_public_response, public_intake_rows
+    from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
+    from zoneinfo import ZoneInfo
+
+    ref = edition["receipt_sha256"]
+    response = exact_public_response(survey.cas, public_intake_rows(survey.cas, ref), edition["url"], "application/pdf")
+    if (response["sha256"], response["at"]) != (edition["sha256"], edition["acquired_at"]):
+        raise ValueError("Mismatched archived PDF capture")
+    stamp = datetime.fromisoformat(response["at"])
+    if stamp.utcoffset() is None:
+        raise ValueError("unqualified public capture date")
+    day = stamp.astimezone(ZoneInfo("Asia/Taipei")).date().isoformat()
+    proof = TemporalEvidence(edition["sha256"], "ARCHIVED_PUBLIC_CAPTURE", day, "sha256:"+ref, ref)
+    clock = evaluate_temporal(source_sha256=edition["sha256"], observation_role="DOCUMENT", cutoff=cutoff,
+                              acquired_at=response["at"], evidence=[proof])
+    return publication_bound(clock, cutoff)
+
+
+def matching_summary(raw, panel):
+    """Match the mass and bulk grade in one column, never the adjacent company statistics."""
+    lines = raw.splitlines()
+    for number, line in enumerate(lines):
+        title = re.search(r"\bTotal (.+?)\s*$", line, re.I)
+        if not title or _scope_name(title[1]) != _scope_name(panel["scope"]):
+            continue
+        start, end = max(0, number-2), number + 5
+        block = lines[start:end]
+        section = " ".join(" ".join(x[title.start():].split()) for x in block)
+        if not re.search(r"\bmineral resources? Total ", section, re.I):
+            continue
+        amounts = single(re.finditer(r"\b([\d,]+)\s*kt at (\d+(?:\.\d+)?)%", section, re.I))
+        contained = single(re.finditer(r"\bcontained (T?REO) of ([\d,]+)\s*kt\b", section, re.I))
+        if not amounts or not contained or contained[1] != panel["cutoff"]["analyte"]:
+            continue
+        if amounts[1].replace(",", "") != panel["mass_kt"] or amounts[2] != panel["grade_pct"]:
+            continue
+        _, lo, hi = reported_interval(amounts[2])
+        _, low, high = reported_interval(contained[2])
+        scale = Decimal(panel["mass_kt"]) / 100
+        if min(high, hi * scale) < max(low, lo * scale):
+            continue
+        yield dict(quote=" ".join(" ".join(block).split()), column=title.start()+1, line=number+1,
+                   contained_kt=contained[2], grade_pct=amounts[2], mass_kt=amounts[1])
+
+
+def _related_totals(panel, survey, cutoff):
+    """Additional public readings only. No shared statement inferred from matching figures."""
+    from au_ree_v3.census_public_disclosures import exact_dated_asx_pdf
+    from au_ree_v3.contracts.temporal import evaluate_temporal
+    from zoneinfo import ZoneInfo
+
+    for h, editions in sorted(survey.editions.items()):
+        for ed in editions:
+            published = ed["temporal_decision"].get("publication_date")
+            if not published or published[:4] != panel["day"][:4] or not panel["day"] <= published <= cutoff:
+                continue
+            if not ed["url"].startswith("https://announcements.asx.com.au/asxpdf/"):
+                continue
+            for page, text in enumerate(survey.pages(h), 1):
+                for match in matching_summary(text, panel):
+                    pin = dict(url=ed["url"], source_sha256=h, intake_sha256=ed["receipt_sha256"])
+                    record, proof = exact_dated_asx_pdf(survey.cas, pin, ZoneInfo("Asia/Taipei"))
+                    time = evaluate_temporal(source_sha256=h, cutoff=cutoff, publication_date=proof.public_on,
+                                             observation_role="DOCUMENT", acquired_at=record["acquired_at"], evidence=[proof])
+                    if proof.public_on == published and publication_bound(time, cutoff) and survey.witness(h, page, match["quote"]):
+                        yield dict(**record, page=page, **match, publication=published, decision=time.decision_id,
+                                   comparison="context only, estimate identity not established", transfer=False)
+
+
+def _historical_resource(pid, project, document, edition, page, line, panel, cutoff, survey):
+    from au_ree_v3.census_display_evidence import source_anchor
+    from au_ree_v3.census_display_standard import entry
+    from au_ree_v3.observations import digest
+
+    h = edition["sha256"]
+    lines = document[page-1].splitlines()
+    map_evidence = [x["evidence"] for c in project["cells"].values() for x in c["entries"]
+                    if x.get("material") == "INDICATIVE_MIX" and x["evidence"].get("sha256") == h]
+    maps = [e["metadata"].get("deposit_map") for e in map_evidence if e["metadata"].get("subject_project") == pid]
+    anchor = next((m for m in maps if m and m["quote"].startswith(panel["scope"]+" ")
+                   and survey.witness(h, m["page"], m["quote"])), None)
+    present = single(project["cells"]["mre_date"]["entries"])
+    if not anchor or not present or present.get("date_basis") != "EFFECTIVE_DATE":
+        return
+    if present["evidence"]["sha256"] == h or not panel["day"] < present["value"] <= cutoff:
+        return
+    clock = _government_period(edition, survey, cutoff)
+    if not clock or panel["day"] > clock["publication_sort_day"]:
+        return
+    geometry = _physical_total(survey.cas.read(h), lines, panel)
+    if not geometry:
+        return
+    fragments = [dict(page=page, line=n, quote=" ".join(lines[n-1].split())) for n in panel["lines"]]
+    if not all(survey.witness(h, q["page"], q["quote"]) for q in fragments):
+        return
+    if not survey.witness(h, page, panel["caption"]):
+        return
+    fragments.append(dict(page=page, quote=panel["caption"]))
+    reading = panel["reading"]
+    raw = reading["text"]
+    material = "材料未另註 · 資源表原報"
+    label = "歷史原報合計 " + panel["day"] + "，不得與現行估算合併"
+    if not panel["classes_reproduce_total"]:
+        label += "，分級回算與原報值不符"
+    proof = source_anchor(
+        edition, page=page, locator=reading["locator"], quote=" ".join(lines[reading["line"]-1].split()),
+        subject_project=pid, deposit_map=anchor, receipt=edition["receipt_sha256"],
+        temporal_decision_id=clock["temporal_decision_id"], column_fragments=fragments,
+        rule="R-SCOPE-PROJECT-TOTAL", historical_scope=panel, whole_project_basis=panel["caption"],
+        cutoff=panel["cutoff"], material=material, geometry=geometry, display_only=True, formal=False,
+        related_reports=list(_related_totals(panel, survey, cutoff)),
+        mcda_eligible=False, disclosure_count_eligible=False, derivation_eligible=False,
+    )
+    proof.update(clock)
+    for key in ("evidence_ids", "matching_evidence_ids"):
+        proof["temporal_check"][key] = list(proof["temporal_check"][key])
+    return entry(raw, "AS_REPORTED_RESOURCE", proof, category="TOTAL", scope=panel["caption"]+" · "+label,
+                 context=dict(historical_mix=label), statement_id=digest([pid, h, page, panel["caption"], panel["day"]]),
+                 material=material, statement_date=panel["day"], unit=panel["unit"], raw_unit=panel["unit"],
+                 basis=panel["basis"], native_precision=list(map(str, reported_interval(raw)[1:])),
+                 lineage_id=digest([pid, h, page, line, reading]))
+
+
+def _cue_context(lines, line, expected):
+    """Recognise a printed field as a table header even if the caption mentions cut-off."""
+    head = lines[line-1]
+    if len(head.split()) < 2:
+        return
+    above = " ".join(" ".join(lines[max(0, line-6):line]).split())
+    following = lines[line:line+35]
+    if re.search(r"\b(?:Annual Mineral Resources Statement|Mineral Resources? Estimate)\b", above, re.I):
+        total = next((s for s in following if re.match(r"^\s*Grand Total\s+\d", s, re.I)), None)
+        if total and re.search(r"\bTonnes\s+% TREO\s+", head, re.I):
+            title = single(x.strip() for x in lines[:line] if re.fullmatch(r"\s*[\w -]+ Project\s*", x))
+            if title and _scope_name(title[:-8]) != expected:
+                return "different project caption", title
+            if not re.search(r"\b(?:ppm|ppt|ppb|g/t)\b", " ".join(lines[line-1:line+2]), re.I):
+                return "component unit absent", total
+    if re.search(r"(?i)\b(?:oxide conversion factors?|molar masses?|conversion of elements)\b", above):
+        return "conversion factor", above
+    return None
+
+
+def _cue_verdict(roles):
+    """Report a witness for the most specific observed obstruction, not an absence claim."""
+    if "component unit absent" in roles:
+        return "B", "component unit absent"
+    if "different project caption" in roles:
+        return "I", "different project caption"
+    if "local value and unit" in roles:
+        return "J", "local value and unit"
+    if "conversion factor" in roles:
+        return "I", "conversion factor"
+    explicit = {"price", "threshold", "sample or process", "product"}
+    if roles and roles.keys() <= explicit:
+        return "I", min(roles)
+    return "J", "species label" if "species label" in roles else "formula or sum"
+
+
+def _review_oxide_field(key, findings, project, survey, cutoff, names, pages):
+    from collections import Counter
+    from urllib.parse import urlsplit
+    from au_ree_v3.census_display_recovery import select_readback_items
+
+    pid, field = key
+    roles, examples, candidates = Counter(), {}, []
+    for row in findings:
+        h, pg, line = row["sha256"], row["page"], row["line"]
+        if (h, pg) not in pages:
+            pages[h, pg] = survey.pages(h)[pg-1].splitlines()
+        lines = pages[h, pg]
+        if not row["quote"].strip() or lines[line-1].strip() != row["quote"].strip():
+            raise ValueError("oxide location differs from the original")
+        source = single(e for e in survey.editions[h] if e["temporal_decision"]["decision_id"] == row["temporal_decision"]
+                        and urlsplit(e["final_url"]).hostname in {"www.ga.gov.au", "ga.gov.au"})
+        role, detail = _cue_context(lines, line, names[pid]) or (row["role"], None)
+        example = dict(sha256=h, page=pg, line=line, quote=row["quote"].strip(), context=detail)
+        examples.setdefault(role, example)
+        roles[role] += 1
+        if source and re.search(r"\d\s+(?:ppm|%)", row["quote"]):
+            panel = historical_total(lines, line, pg, names[pid])
+            if panel and field == "el_" + panel["basis"].lower():
+                item = _historical_resource(pid, project, survey.pages(h), source, pg, line, panel, cutoff, survey)
+                if item:
+                    candidates.append(item)
+    cause, reason = _cue_verdict(roles)
+    example = examples.get(reason)
+    accepted = select_readback_items(field, candidates)
+    gain = None
+    if len(accepted) == 1:
+        value, = accepted
+        proof = value["evidence"]
+        cause, reason = "A", "published historical total, isolated from selected estimate"
+        example = {k: proof[k] for k in ("sha256", "page", "quote", "locator")}
+        gain = dict(project_id=pid, column_id=field, entry=value)
+    elif candidates:
+        cause, reason = "I", "different printed totals"
+    review = dict(project_id=pid, column_id=field, cause=cause, reason=reason, roles=dict(roles),
+                  example=example, sources=len({x["sha256"] for x in findings}), occurrences=len(findings))
+    return review, gain
+
+
+def review_oxide_gaps(board, routing, survey):
+    """Revisit all oxide page leads without changing a selected statement or opening a new database."""
+    import gzip
+    import json
+
+    projects = {p["project_id"]: p for p in board["projects"]}
+    names = {i: _scope_name(re.sub(r" Project$", "", v["name"])) for i, v in projects.items()}
+    wanted = {(r["project_id"], r["column_id"]): [] for r in routing["cells"]
+              if r["column_id"].startswith("el_") and r["gate"] == "page cue without bound value"}
+    body = survey.cas.read(routing["preselection"]["ledger"])
+    for x in json.loads(gzip.decompress(body) if body.startswith(b"\x1f\x8b") else body):
+        if x["lane"] != "species":
+            continue
+        for f in x["fields"]:
+            if (x["project"], f) in wanted:
+                wanted[x["project"], f].append(x)
+    pages, reviewed, gains = {}, [], []
+    for (pid, field), rows in sorted(wanted.items()):
+        if not rows or projects[pid]["cells"][field]["entries"]:
+            raise ValueError("different oxide review baseline")
+        review, gain = _review_oxide_field((pid, field), rows, projects[pid], survey, board["cutoff"], names, pages)
+        reviewed.append(review)
+        if gain:
+            gains.append(gain)
+    return dict(reviewed=reviewed, gains=gains, physical_pages=len(pages))

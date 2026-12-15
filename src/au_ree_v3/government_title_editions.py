@@ -279,6 +279,24 @@ def _nt_holder(fields, schema, position):
                         "PTY_NAME", Decimal(fields["PCT"]), _nt_day(fields["DT_EFFECT"]), fields["TS_TYPE"])
 
 
+def ceased_nt_title(fields, schema, position, day):
+    """A closed, single-holder grant for historical geography only. Never a live holding."""
+    if (schema != "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+            or fields.get("STATUS") != "Historical" or fields.get("TS_TYPE") != "Ceased"
+            or fields.get("TS_TYPE_CD") != "CESS" or fields.get("HLD_TYPE") != "Holder"
+            or fields.get("ACTIVE") != "N" or fields.get("PCT") != "100"):
+        return None
+    try:
+        grant, ceased = _nt_day(fields["DT_GRNT"]), _nt_day(fields["DT_CEASED"])
+        if not grant < ceased <= day or not fields["PTY_NAME"] or not fields["UNIQ_ID"]:
+            return None
+        return NativeHolder(fields["TITLEID"], fields["PTY_NAME"], fields["STATUS"], grant, ceased,
+                            f"{_NT_MEMBER}: Placemark {position}; UNIQ_ID={fields['UNIQ_ID']}",
+                            "PTY_NAME", Decimal(fields["PCT"]), lifecycle=fields["TS_TYPE"])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 def _nt_groups(raw, titles):
     grouped = defaultdict(list)
     with ZipFile(BytesIO(raw)) as archive:
@@ -307,7 +325,7 @@ def _nt_groups(raw, titles):
 def _live_holders(native, edition):
     if _INVALID_RECORD in native:
         return [], HOLDERS_INCOMPLETE
-    matches = [row for row in native if row and row.grant <= edition <= row.expiry
+    matches = [row for row in native if row and row.status != "Historical" and row.grant <= edition <= row.expiry
                and (row.effective is None or row.effective <= edition)]
     if not matches:
         return [], TITLE_NOT_ACTIVE
