@@ -1,0 +1,80 @@
+"""Study operations. Inputs are strictly typed commands, never executable SQL or public assets."""
+from argparse import ArgumentParser
+from pathlib import Path
+
+from . import knowledge, material_flow, indicators, research_runtime as runtime
+from .document_intake import ingest_document
+from .explorer import build_site
+from .documents import OCRConfig
+from .research_graph import encode, node
+from .store import Store
+
+COMMANDS = ("init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "migrate")
+
+
+def arguments(args):
+    cli = ArgumentParser(prog="au-ree-v3 research",
+                         description="SQLite study operations. Use au-ree-v3 legacy --help for archived replay.")
+    sub = cli.add_subparsers(required=True, dest="operation")
+    cmds = {op: sub.add_parser(op) for op in COMMANDS}
+    for cmd in cmds.values():
+        cmd.add_argument("--database", required=True, type=Path)
+    for opt in ("board", "formal", "sources", "links", "observations", "manifest"):
+        cmds["migrate"].add_argument("--" + opt, type=Path, required=True)
+    cmds["project"].add_argument("project_id")
+    cmds["project"].add_argument("name")
+    cmds["build"].add_argument("--release-id")
+    cmds["build"].add_argument("--cas", type=Path, help="also replay the six frozen mineral balance cases")
+    cmds["site"].add_argument("--out", type=Path, required=True)
+    cmds["site"].add_argument("--frontend", type=Path, default=Path("web"))
+    cmds["query"].add_argument("operation_id", choices=knowledge.QUERIES)
+    cmds["query"].add_argument("key")
+    cmds["derive"].add_argument("formula", choices=material_flow.CATALOGUE)
+    cmds["derive"].add_argument("inputs", nargs="*")
+    cmds["work"].add_argument("method")
+    cmds["work"].add_argument("rule")
+    read = cmds["ingest"]
+    read.add_argument("--cas", required=True, type=Path)
+    for option in ("sha256","project-id","cutoff","published-at","acquired-at","dataset","identity","title","url"):
+        read.add_argument("--" + option, required=option in ("sha256","project-id","cutoff"))
+    read.add_argument("--ocr-model", type=Path)
+    read.add_argument("--pages", type=int, nargs="+")
+    return vars(cli.parse_args(args))
+
+
+def dispatch(store, op, data):
+    db = store.connection
+    if op == "migrate":
+        return runtime.migrate(store, **data)
+    if op == "build":
+        return runtime.rebuild(store, **data)
+    with store.transaction():
+        if op == "project":
+            return node(db, data["project_id"], "Project", data["name"])
+        if op == "ingest":
+            if model := data.pop("ocr_model", None):
+                data["ocr"] = OCRConfig(model)
+            result = ingest_document(db, **data)
+            knowledge.index_facts(db)
+            return result
+        if op == "query":
+            return knowledge.query(db, data["operation_id"], data["key"])
+        if op == "work":
+            return list(indicators.ready(db, **data))
+        if op == "derive":
+            return material_flow.calculate(db, data["formula"], data["inputs"])
+        if op == "site":
+            cutoffs = db.execute("SELECT DISTINCT cutoff FROM study_context").fetchall()
+            return build_site(db, cutoff=cutoffs[0][0] if len(cutoffs)==1 else None, **data)
+        return runtime.integrity(db) | runtime.fingerprint(db)
+
+
+def run(args):
+    data = arguments(args)
+    path = data.pop("database")
+    op = data.pop("operation")
+    if op not in ("init", "migrate") and not path.is_file():
+        raise FileNotFoundError(path)
+    with Store(path) as store:
+        print(encode(dispatch(store, op, data)))
+    return 0

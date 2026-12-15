@@ -159,3 +159,52 @@ def publication_temporal_lineage(store: ResearchInputReader, release: ResearchRe
         "selection_snapshot_sha256": sha256(canonical_json(snapshot).encode("utf-8")).hexdigest(),
         "inputs": [entry.lineage() for entry in inputs],
     }
+
+
+def archived_decision_inputs(db, snapshot: str) -> tuple[ResearchInput, ...]:
+    """Resolve only the selection witnesses in an immutable historical snapshot.
+
+    These are replay references, separate from current accepted_values. A missing
+    publisher listing precludes a new decision even when historical replay agrees.
+    """
+    sql = """SELECT b.fact_id,b.selection_rule,b.validation_sha,
+                    v.payload,c.payload,r.payload,s.payload,q.payload,a.payload,t.payload,
+                    f.status,f.project_id,f.quantity,f.value,f.unit,f.normalized_value,f.normalized_unit,
+                    e.sha256,f.statement_id
+             FROM decision_binding b
+             JOIN validations v ON v.validation_id=b.validation_id
+             JOIN candidates c ON c.candidate_id=v.candidate_id
+             JOIN raw_observations r ON r.raw_record_id=c.raw_record_id
+             JOIN temporal_decisions t ON t.validation_id=v.validation_id
+             JOIN sources s ON s.source_key=r.source_key AND s.sha256=r.source_sha
+             JOIN anchors a ON a.anchor_id=r.anchor_id
+             JOIN scopes q ON q.scope_id=r.scope_id
+             JOIN fact f ON f.id=b.fact_id JOIN evidence_anchor e ON e.id=f.anchor_id
+             WHERE b.snapshot=? AND b.selection_rule IS NOT NULL ORDER BY b.fact_id"""
+    import json
+
+    results = []
+    for fact_id, rule, witness, *fields in db.execute(sql, (snapshot,)):
+        validation, candidate, raw, source, scope, anchor = (
+            cls.from_dict(json.loads(payload)) for cls, payload in zip(
+                (ValidatedObservation, NormalizedObservation, RawObservation, Source, ResourceScope, EvidenceAnchor),
+                fields[:6], strict=True,
+            )
+        )
+        trace = json.loads(fields[6])
+        expected = ["verified", raw.project_id, raw.variable, raw.raw_value, raw.raw_unit,
+                    candidate.value, candidate.unit, raw.source_sha, raw.statement_id]
+        if (validation.outcome != "VALIDATED" or trace["status"] != "ELIGIBLE"
+                or trace["decision_id"] != validation.temporal_decision_id or raw.observation_id != fact_id
+                or fields[7:] != expected or witness != decision_witness(snapshot, rule, fields[:7])):
+            raise ContractViolation("decision input differs from its immutable evidence")
+        selected = AcceptedResearchValue(
+            acceptance_id=witness, validation_id=validation.validation_id, release_id=snapshot,
+            selection_key=f"{raw.project_id}:{raw.variable}", reason=rule,
+        )
+        results.append(ResearchInput(selected, validation, candidate, raw, source, scope, anchor, trace))
+    return tuple(results)
+
+
+def decision_witness(snapshot, rule, payloads):
+    return sha256(canonical_json([snapshot, rule, *payloads]).encode()).hexdigest()

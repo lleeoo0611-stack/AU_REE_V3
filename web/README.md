@@ -1,4 +1,26 @@
-# AU REE V3 research website
+# AU REE V3 · SQLite research explorer
+
+Run from the repository root after importing or building the study. Use a new private output directory for each build.
+
+```sh
+au-ree-v3 research site --database work/study.sqlite --out work/private-review
+python -m http.server 8000 --bind 127.0.0.1 --directory work/private-review
+```
+
+Open <http://127.0.0.1:8000/>. Avoid serving the repository or database directory. Keep this snapshot private. The bundle contains research data. It grants no publication rights. No credentials, document URLs, attachments, source passages or CAS paths are required. The SHA checks detect corruption. They cannot authenticate an untrusted replacement of the whole bundle.
+
+The browser verifies the versioned JSON and Excel digests against `data/snapshot.json`. It queries a read-only projection of the Store. Project details include previous statements and direct evidence links. The filter selects observations within a status, while the details retain the project's full history. Resource and mineral views list each observation separately. Changing the display unit preserves the original precision in the evidence panel. Material calculations identify missing inputs and experimental outputs. Graph navigation does not grant comparison eligibility. The GIS table retains point role and CRS, and the outline displays Australian WGS84 positions only. MCDA details show weights, input lineage and sensitivity results. CSV uses visible fields and the full filtered result. Excel includes all exported observations as text for precision and formula safety.
+
+Run the desktop and mobile checks with local Playwright and Chromium. Each browser test intercepts its requests locally. The real test expects a migrated study with material checks, coordinates, comparison results and indicators.
+
+```sh
+node web/tests/explorer.mjs
+node web/tests/explorer.mjs work/private-review
+```
+
+## Historical website replay
+
+The two earlier views are retained in `archive.html` and `census-standard.html` for historical regression and authorized replay. They are excluded from SQLite snapshots. The historical adapter rebuilds the old index from `archive.html`.
 
 The static app uses the existing 93×51 Census contract and files under `data/releases/<id>/`. It checks the digest and release identity of each file before displaying a version. The default mode reads `data/latest.json`. The controlled preview mode reads `data/preview.json` after the user opens `?preview=1`. Both modes support `release`, `tab`, and `project` URL parameters. The app checks for a new version every 10 minutes while visible. Set `refresh=0` to disable polling or use a value between 5 and 60 minutes.
 

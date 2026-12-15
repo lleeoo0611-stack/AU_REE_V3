@@ -29,6 +29,7 @@ from .contracts import (
     canonical_json,
 )
 from .contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalDecision, evaluate_temporal
+from .research_schema import SCHEMA as RESEARCH_SCHEMA
 from .derived_value_admission import validate_scientific_derivation
 from .resource_adjudication import publication_bound_origin
 from .resource_policy import (
@@ -40,7 +41,7 @@ from .resource_policy import (
 from .semantics import SemanticAssessment, SemanticStatus, assess_semantic_use
 
 APPLICATION_ID = 0x41555233
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def _resource_date_upper_bound(raw, source):
@@ -199,6 +200,7 @@ _MIGRATIONS = {
         )""",
         """CREATE INDEX temporal_decision_by_raw_and_id ON temporal_decisions(raw_record_id, decision_id)""",
     ),
+    4: RESEARCH_SCHEMA,
 }
 
 # Each entry lists the table, stable key and relational fields in its JSON payload.
@@ -275,8 +277,22 @@ class Store:
                 raise ContractViolation(f"unsupported SQLite schema version {version}")
             for target in range(version + 1, SCHEMA_VERSION + 1):
                 for statement in _MIGRATIONS[target]:
+                    if target == 4:
+                        # A restored earlier user_version can contain newer objects.
+                        # Only accept an exact definition, never shadow a partial migration.
+                        name = statement.replace("UNIQUE INDEX", "INDEX").split()[2].split("(")[0]
+                        existing = self._db.execute("SELECT sql FROM sqlite_schema WHERE name=?", (name,)).fetchone()
+                        if existing:
+                            if existing[0] != statement:
+                                raise ContractViolation(f"schema collision for {name}")
+                            continue
                     self._db.execute(statement)
                 self._db.execute(f"PRAGMA user_version = {target}")
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Shared typed SQL extensions use the same transaction as the original ledger."""
+        return self._db
 
     def get(self, record_type: type[R], key: str | tuple[str, ...]) -> R | None:
         """Read a record by its versioned key or an unambiguous legacy Observation ID."""

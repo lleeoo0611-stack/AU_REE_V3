@@ -69,7 +69,11 @@ def _headings():
     return {row["column_id"]: row["display_name"] for row in contract["columns"] if row["column_id"] in MEMBERS}
 
 
-COLUMNS = _headings()
+def __getattr__(name):
+    # Only a legacy export asks for translated headings. Science uses variable IDs.
+    if name == "COLUMNS":
+        return _headings()
+    raise AttributeError(name)
 
 
 def registered_formula(variable, formula_id):

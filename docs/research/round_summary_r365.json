@@ -1,0 +1,1924 @@
+{
+  "base_commit": "3282df87bcf291d6b4ac96a13b421137f903355d",
+  "baseline": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+  "branch": "feat/sqlite-research-graph",
+  "candidate_id": "6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145",
+  "candidate_kind": "private SQLite logical data hash",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "ci_scope": "Pre-push frozen record. Consult GitHub Actions for the merge SHA.",
+  "code_commit": "a4c7ffa4f83ba920f0bbb846eee7ae2edc34c92a",
+  "completion": {
+    "Gate1": {
+      "achieved": true,
+      "reason": "Canonical inverse reconstruction exact. 91 validated ledger identities, 153 link records, 440/440 declared inputs. Three missing auxiliary originals remain unconfirmed.",
+      "status": "PASS"
+    },
+    "Gate2": {
+      "achieved": true,
+      "reason": "Fresh subprocess blocks legacy runtime, candidate files and importers. Includes new PDF candidates, calculation, query, ML, GIS, decisions and site.",
+      "status": "PASS"
+    },
+    "Gate3": {
+      "achieved": true,
+      "reason": "12 controlled inventories, 7 R1 and 2 S1. Historical reproduction only. All 91 masked cases retained.",
+      "status": "PASS"
+    },
+    "Gate4": {
+      "achieved": true,
+      "reason": "Six original rows re-read. 13 interval outputs, no mineral TREO without matching assays.",
+      "status": "PASS"
+    },
+    "Gate5": {
+      "achieved": true,
+      "reason": "Reopen traversals, inverse links and repeated migration reconciled.",
+      "status": "PASS"
+    },
+    "Gate6": {
+      "achieved": true,
+      "reason": "Two Chromium viewports verified private SQL snapshot, interaction, exports and rejection of tampered data.",
+      "status": "PASS"
+    },
+    "Gate7": {
+      "achieved": false,
+      "reason": "Historical source receipts and original point datasets unavailable. Raw failures are recorded separately. Integration CI pending at receipt creation.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 313,
+    "website_present": 2034
+  },
+  "cutoff": "2026-12-15",
+  "data_differences": {
+    "comparable_keys": 0,
+    "entry_loss": 0,
+    "formal": 0,
+    "historical_operands_reconstructed_as_candidates": 17,
+    "joint": 0,
+    "new_experimental_mass_results": 13,
+    "new_formal": 0,
+    "relation_requalification": 0
+  },
+  "decisions": {},
+  "engineering": {
+    "after": {
+      "branch_score_max": 49,
+      "branch_score_p90": 19,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4036,
+      "internal_static_edges": 1563,
+      "modules": 252,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "api_cost_usd": 0,
+    "before": {
+      "branch_score_max": 49,
+      "branch_score_p90": 20,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 3881,
+      "internal_static_edges": 1474,
+      "modules": 231,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "peak_kib": [
+      199412,
+      199388
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.060469,
+    "src_python_loc": 3480,
+    "tests_python_loc": 962,
+    "timings": "Two final independent roots including migration, second also repeats import. Earlier qualification roots 25.339/33.733s. No API calls.",
+    "tools_python_loc": 160,
+    "wall_seconds": [
+      26.44,
+      35.45
+    ]
+  },
+  "file_inventory_sha256": "f4d5f6d6cf3539049823ba33501fab95159fb2e271e5f2f31a82621fc361342b",
+  "file_lifecycle": [
+    "M\t.github/workflows/research-web.yml",
+    "M\tAGENTS.md",
+    "M\tREADME.md",
+    "M\tdocs/development/CURRENT.md",
+    "M\tdocs/development/evidence_roadmap.md",
+    "A\tdocs/development/sqlite_retirement.md",
+    "A\tdocs/development/sqlite_retirement_inventory.csv.gz",
+    "A\tdocs/development/sqlite_study.md",
+    "A\tdocs/research/round_summary_r365.json",
+    "A\tsrc/au_ree_v3/archive_cli.py",
+    "A\tsrc/au_ree_v3/archive_schema.py",
+    "M\tsrc/au_ree_v3/census_composition_formulas.py",
+    "M\tsrc/au_ree_v3/cli.py",
+    "M\tsrc/au_ree_v3/component_derivations.py",
+    "A\tsrc/au_ree_v3/composition_formulas.py",
+    "M\tsrc/au_ree_v3/contracts/round_summary.py",
+    "M\tsrc/au_ree_v3/derived_value_admission.py",
+    "A\tsrc/au_ree_v3/document_intake.py",
+    "A\tsrc/au_ree_v3/explorer.py",
+    "M\tsrc/au_ree_v3/fresh_decision.py",
+    "A\tsrc/au_ree_v3/indicators.py",
+    "A\tsrc/au_ree_v3/knowledge.py",
+    "A\tsrc/au_ree_v3/material_flow.py",
+    "A\tsrc/au_ree_v3/migration/decision_archive.py",
+    "A\tsrc/au_ree_v3/migration/research_archive.py",
+    "A\tsrc/au_ree_v3/migration/research_links.py",
+    "A\tsrc/au_ree_v3/mineral_assemblage.py",
+    "M\tsrc/au_ree_v3/normalization.py",
+    "M\tsrc/au_ree_v3/numeric_routes.py",
+    "A\tsrc/au_ree_v3/research_cli.py",
+    "A\tsrc/au_ree_v3/research_decision.py",
+    "A\tsrc/au_ree_v3/research_decision_schema.py",
+    "A\tsrc/au_ree_v3/research_features.py",
+    "A\tsrc/au_ree_v3/research_graph.py",
+    "M\tsrc/au_ree_v3/research_inputs.py",
+    "A\tsrc/au_ree_v3/research_runtime.py",
+    "A\tsrc/au_ree_v3/research_schema.py",
+    "A\tsrc/au_ree_v3/spatial.py",
+    "M\tsrc/au_ree_v3/store.py",
+    "A\tsrc/au_ree_v3/transformation_controls.py",
+    "M\tsrc/au_ree_v3/web_release.py",
+    "A\ttests/test_document_intake.py",
+    "A\ttests/test_material_flow.py",
+    "A\ttests/test_research_archive.py",
+    "A\ttests/test_research_decision.py",
+    "A\ttests/test_research_features.py",
+    "A\ttests/test_research_graph_queries.py",
+    "A\ttests/test_sqlite_research.py",
+    "A\ttests/test_web_explorer.py",
+    "A\ttools/verify_sqlite_study.py",
+    "M\tweb/README.md",
+    "A\tweb/archive.html",
+    "A\tweb/assets/explorer.css",
+    "A\tweb/assets/explorer.mjs",
+    "M\tweb/index.html",
+    "M\tweb/package.json",
+    "M\tweb/tests/browser.mjs",
+    "A\tweb/tests/explorer.mjs"
+  ],
+  "formal_verification": {
+    "O2": "FAIL",
+    "blocked_release": "Historical acquisition evidence missing, not a new release.",
+    "build": "03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384",
+    "historical_replays": [
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree-data/replay_a",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      },
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree-data/replay_b",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      }
+    ],
+    "legacy_full_runner": "FAIL",
+    "unavailable_listing_content": "6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1"
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "graph": {
+    "edges": {
+      "candidate": 13574,
+      "conflict": 62,
+      "verified": 743
+    },
+    "editions": {
+      "archived citation": 7,
+      "incompatible classification": 6,
+      "named panel": 32,
+      "restatement": 1,
+      "retrieval only": 107
+    },
+    "estimate_contexts": 138,
+    "projects_with_context": 45,
+    "queries": {
+      "conflicts": {
+        "key": "AU-2a3a86a4d971e9f9838d",
+        "rows": 6
+      },
+      "deposit": {
+        "key": "1cf91ddc2b27290d9a2693e29a2d2762c0dbdfa17acd07c785db1bbfe34e70c4",
+        "rows": 1
+      },
+      "downstream": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 3
+      },
+      "eligibility": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 9
+      },
+      "evidence": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 1
+      },
+      "history": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 3
+      },
+      "missing": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 10
+      },
+      "projects": {
+        "key": "038a9ab0a96a4ec326fddad310e0111e200a123423557afb1797c0e831ba7a62",
+        "rows": 1
+      },
+      "upstream": {
+        "key": "01eff64a2072571f61d9317861a95f01ad04f0fcaaf127c416b43c7ea1a82b90",
+        "rows": 5
+      },
+      "versions": {
+        "key": "f31b03a1cc21d92678c55afa7ff6bef56244432d67b16bc4b96334f48c97285d",
+        "rows": 1
+      }
+    }
+  },
+  "inherited_fields": "R364 compatibility only: coverage, worklist_1180, listing_status, gaps_67. No active scheduling by cell.",
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "masked": {
+    "blind": {
+      "abstained": 9,
+      "different statement or document": 3,
+      "matched": 79
+    },
+    "cases": [
+      [
+        "fe62c59af3a6aceae54bd5ac169e9fe10e4776c2665fc957d730fe6828d782c0",
+        "matched",
+        "matched"
+      ],
+      [
+        "abb3dd3655dddf50b8664388a90527a6380678560fe9af06cb00a38d350fa5ad",
+        "matched",
+        "matched"
+      ],
+      [
+        "0becfb3b90fc5769dee04b2d77aed2551dde13e90bf4585d5239cc86fd6044f3",
+        "matched",
+        "matched"
+      ],
+      [
+        "7a2371f94f5086a5a623189c39423d5d362c693fcc1369089f3405761e01d468",
+        "matched",
+        "matched"
+      ],
+      [
+        "abdec7f37effa4343d290792f3881284e49b3bf7817e9337ff9f59e4a88a81d7",
+        "matched",
+        "matched"
+      ],
+      [
+        "4fcd3f735967ee191aaf63a3a9304ac82eb6d1fb1f9efeefd6f66bf1df5d0191",
+        "matched",
+        "matched"
+      ],
+      [
+        "764c5f9f63b8e12d16554375586ff1dee7a19a0fbd3fedb5988b2bc559cb428e",
+        "matched",
+        "matched"
+      ],
+      [
+        "6d01dac489e0b33eaa43217b92832facc37d93adb3d50f375e90cc40b0a083fc",
+        "matched",
+        "matched"
+      ],
+      [
+        "743e49634ec569f2e12fa55766efed8214413ee9edd06864f06db1553f37ba00",
+        "matched",
+        "matched"
+      ],
+      [
+        "4ba82c918ce4997ad6af442aca7b188ff59beb654014a626e5181abb4b1bb547",
+        "matched",
+        "matched"
+      ],
+      [
+        "df9390b9e2545139a4e4c6e9ccd98ff76644a4fdf6f183b8d78b5e4adf27055c",
+        "matched",
+        "matched"
+      ],
+      [
+        "e742d2a084bfc654f8ae79cd1eae899c4a653b019442577abc12939acc67405e",
+        "matched",
+        "matched"
+      ],
+      [
+        "46f70b11481e995efbbf34dab930710a902fbd18681c0dc6b4442876265d119a",
+        "matched",
+        "matched"
+      ],
+      [
+        "8da99b7295f3a93fd543d63d4cac59c79e6b582f86c3ab18a8a86045d9b1cdd1",
+        "matched",
+        "matched"
+      ],
+      [
+        "d36e9912893c459a2cfe497c3e41ac792ee26eba09e04b931d537046a084e6c9",
+        "matched",
+        "abstained"
+      ],
+      [
+        "1c37354a45837a872dac9f8dd3a46414a90d85ccefb0ea08445a2cb753229103",
+        "matched",
+        "matched"
+      ],
+      [
+        "11a9892cef8325102618de3f68d6d0639b8442fa99e71935d0c2e4d099b22b34",
+        "matched",
+        "matched"
+      ],
+      [
+        "5ea6648c4e1157dee3b5e94a96d19421168bf91b97eecfe0d0dfe0d1b1ca1ca2",
+        "matched",
+        "matched"
+      ],
+      [
+        "4c1d3de2df4e9d58eaba8518d594843287e0ccb4b412d039d2a518c393b11ae2",
+        "matched",
+        "matched"
+      ],
+      [
+        "f8feb472eb7637368b9d1ea336b6a8cebf327421d9d981919ee5fc3b1d2fa8ae",
+        "matched",
+        "matched"
+      ],
+      [
+        "1b01cedb515794b2f8d71480a5c34cf34ab07c48103893f64c2b710fd0cf247b",
+        "matched",
+        "matched"
+      ],
+      [
+        "9b667946928b726c80d2b08d67226048e904916e08b3d5bf5d61ba164049ae54",
+        "matched",
+        "matched"
+      ],
+      [
+        "a75a1a2b35e2084e26824084900ef844e5b0c5bee1ab9212071f4f2da83530a0",
+        "matched",
+        "matched"
+      ],
+      [
+        "099bb90a4097a6154c7af469af47b8ecbfc62728ef1d42a98a554489f9517d17",
+        "matched",
+        "matched"
+      ],
+      [
+        "05fda2881e95234c17c62c222c366648a7d7c64bdcbc116fd26ede4cca7aed41",
+        "matched",
+        "matched"
+      ],
+      [
+        "efe52d17e9af4ccf88e34d50ac2a56c8b76ee4b1fa8f628484eefa76bf71ea52",
+        "matched",
+        "abstained"
+      ],
+      [
+        "832fd95c43c37b1b4b2085b2e7b0cd33c6e1cc67915d1dc60c87fa5a6bfba70f",
+        "matched",
+        "matched"
+      ],
+      [
+        "6e619023d2665fb3ece7e2a549102fc42da63857eb622d284f5b72aca6fa5d00",
+        "matched",
+        "matched"
+      ],
+      [
+        "842739354979aac24bb3eb6abe9c74cfa76d4f6cb01a386a493346ffb4a94422",
+        "matched",
+        "matched"
+      ],
+      [
+        "ab6a85bac959ef6a71c6d32c7edff55ce3118af8831019ff3ee9d06baecf7486",
+        "matched",
+        "matched"
+      ],
+      [
+        "3e2ace5290f0d5c7ee819a62b426959c8391f1003e28f0731add7e48b82cd6fa",
+        "matched",
+        "matched"
+      ],
+      [
+        "5609713b9e4cf5098cae4b62e0af7d88f5a244463fad6473b78a48cad8354a24",
+        "matched",
+        "matched"
+      ],
+      [
+        "87e321e4712ddfafabb88064179068e6b1cf584ff4057f36edac885013489661",
+        "matched",
+        "matched"
+      ],
+      [
+        "e1ae9657d1d21c766625dc979307145c58151faafa47271a34228b47392158c6",
+        "matched",
+        "matched"
+      ],
+      [
+        "208fc1b7cbb14f1a025a932dae1ab880a8a81674a19f17db13170ec0b5b2ccfe",
+        "matched",
+        "abstained"
+      ],
+      [
+        "7ea5c092ff614021ee5338e2a241424378cfb5bd79e4f39c96f41321bc73f8b6",
+        "matched",
+        "matched"
+      ],
+      [
+        "94c57e0c66e7f913aa854fa51804a1aa36f8c91bd7e7ce9273f51a988c7bb9f7",
+        "matched",
+        "matched"
+      ],
+      [
+        "f1f00276e465f8ae12d014a558cdc225866360d3de06813c6fc305d4dde54c1b",
+        "matched",
+        "abstained"
+      ],
+      [
+        "32f2606d845951fb8e65af1d1d2a2927cc98f49fa7baaf4e691ed5728eff6f52",
+        "matched",
+        "abstained"
+      ],
+      [
+        "e5232a4c2251e6e5604a8b1817aa7aa86a2f83777d3a83954c15dce5ad2b574b",
+        "matched",
+        "matched"
+      ],
+      [
+        "dae148e28b4c7b8f5ddbc929f9901b1cb6a3b1f911a90845a177f239a09f9c48",
+        "matched",
+        "different statement or document"
+      ],
+      [
+        "f62310ca6e03c40cd7ccf82e8e2a234a9329811e0e1f3e4ad8881e8e1d274184",
+        "matched",
+        "matched"
+      ],
+      [
+        "134b394a7574629c480c6cc6bc637df854a46e55c3794f90f1915a18b19b6b4a",
+        "matched",
+        "different statement or document"
+      ],
+      [
+        "84c68cf2d1cd762045b782b385c2decb4d62678df933a1f8ecc576ce8a199f2c",
+        "matched",
+        "different statement or document"
+      ],
+      [
+        "8e6004c25a4591583c45a324772dae61d8e735609c81a1530e94bac9eb42b8f3",
+        "matched",
+        "matched"
+      ],
+      [
+        "bd76ff4925a6413420ca69a0d82b48eb315820b4b01155a2da15231e7b522c1f",
+        "matched",
+        "matched"
+      ],
+      [
+        "68ffc79dd4d19e1d9c437675c5b1bbc96c13b97cd261f704122e659fdac6a9aa",
+        "matched",
+        "matched"
+      ],
+      [
+        "bef71f46cb3830271ad9d965cd26c8dec59949f83d26507e82721a4497fa122f",
+        "matched",
+        "matched"
+      ],
+      [
+        "68d619c2b90ec1d4edb703ea97e2c3eecfc86a0de174d5c7bf749a0f430f2546",
+        "matched",
+        "matched"
+      ],
+      [
+        "d9c532d4a578ed65fb20d176f0d3df3ee98ea6a7712da2ca15a60c9ad3238fc0",
+        "matched",
+        "matched"
+      ],
+      [
+        "bc28a72031279cbd190c2660386d021a8bad1d1b6ea74d6c0460e18bc78a69ed",
+        "matched",
+        "matched"
+      ],
+      [
+        "694956c23bb67989c0b3ae9b8505f083d37ee644474aa70fb2316ddc5a802cae",
+        "matched",
+        "matched"
+      ],
+      [
+        "13fc3baf56571619a5e2842e9e1d3b981c3a6492a130f34c72b2732c01aa2b04",
+        "matched",
+        "matched"
+      ],
+      [
+        "d0f73cacca0c8f6e88ea438445afb756fdaa09040cd619c4086dbb4a13a0be43",
+        "matched",
+        "abstained"
+      ],
+      [
+        "0682dd606048d604b5b02aa9bebacb3cd98f447bd77fd4401fd930f44d473358",
+        "matched",
+        "matched"
+      ],
+      [
+        "a8c8ca1c11a14d11b52d3ef44f1bfce44143b94f1453e82ccd437a16e8c5c1ed",
+        "matched",
+        "abstained"
+      ],
+      [
+        "a52556bdd638b2994d2b9a6118c113f6b631e9fe821fc06a67c5eda637efe212",
+        "matched",
+        "abstained"
+      ],
+      [
+        "307f4998ffdbced652c269d3e06ccae98c8fbc1cd9433fb416bc36e070964695",
+        "matched",
+        "abstained"
+      ],
+      [
+        "bcf78df94b61e5e1bc51fe4cbfc44463cf2e9e3d41fa6d47ed1523d4424d48e9",
+        "matched",
+        "matched"
+      ],
+      [
+        "92a564b33df749335d5fa25dd126b0eacc344a0a6a3104c4e9aea72c4b704667",
+        "matched",
+        "matched"
+      ],
+      [
+        "a82ce1298a4f5f8295143515240bb77e9ae7a15a26b694c6ac7d03b519c69446",
+        "matched",
+        "matched"
+      ],
+      [
+        "460eee404b0c2e5c221a2cba8c9e9512cad044ca9d2b93d5f802bf2808b6fa68",
+        "matched",
+        "matched"
+      ],
+      [
+        "16b1bdc30f430d8136f9f2d1b5a1c1dd8de71057fe6bad6190849f47a5a38713",
+        "matched",
+        "matched"
+      ],
+      [
+        "636f2612514164ea3cd3c6fad48d2275c8ccaa98713464fa19465bf706ef4dd9",
+        "matched",
+        "matched"
+      ],
+      [
+        "978408230a5147ffb9a07cc5484e2d26d5b4e659d6fdee4f42486db57a8698bf",
+        "matched",
+        "matched"
+      ],
+      [
+        "56487c835e9f6001505f3ddc04e43fded94eb085e4640d47258e4e90930f9a4d",
+        "matched",
+        "matched"
+      ],
+      [
+        "d311ec3dca617b7ed61d40c7b80e1f53b47f06f12376b9d111e1062aef508198",
+        "matched",
+        "matched"
+      ],
+      [
+        "48236ebfb1bedab246b290592c66fd2cb9b7ab301adbe44ae44107babd07b819",
+        "matched",
+        "matched"
+      ],
+      [
+        "8862277c4e767b51b8ed6d4f3d1ea0ab9bfd92cca691c07533bd9f6e2e543237",
+        "matched",
+        "matched"
+      ],
+      [
+        "eb76c5ab8ad4bde2a93e6037ceeb596c2b5240000dc2eb0849291f81e24655e5",
+        "matched",
+        "matched"
+      ],
+      [
+        "d4e8a299b13b8607fe7df993005a3a63150cb2da9d8c77ff960f9a3417ea738b",
+        "matched",
+        "matched"
+      ],
+      [
+        "084df4bb752b21cbb9fd871cc57db64f861ea0c5ffa01ac935b127d36167f4b2",
+        "matched",
+        "matched"
+      ],
+      [
+        "bd43f7eae3019ffd1fe90c2c06292ac94ce258a0df4a8be760f396a0040dc615",
+        "matched",
+        "matched"
+      ],
+      [
+        "e72adbefd180c11c8d21850b7cac391be785645fe0a7a5e617a357fb49f75e97",
+        "matched",
+        "matched"
+      ],
+      [
+        "e3514a4776a35b02317b015e7a1eb9cc7550d9cb2a52e90d0521165708c689b3",
+        "matched",
+        "matched"
+      ],
+      [
+        "d3978eb968f9e11940ba19a72c3085a4556e2aab118c8af346f19bb891173514",
+        "matched",
+        "matched"
+      ],
+      [
+        "862e56b786bac878c3b8cee22c011f5e5e8cb62329f120427b2a134c35ba302a",
+        "matched",
+        "matched"
+      ],
+      [
+        "a48d61da9db397f72870a198ca84f5da90fbd68f537a51071840acd81e06fcb4",
+        "matched",
+        "matched"
+      ],
+      [
+        "c35b1e758c94bd262d3a53175851c49bc2fab3532a2f00a0abcad185050f198a",
+        "matched",
+        "matched"
+      ],
+      [
+        "fdaf08ca0ebc71392a0838e189ae1a2c7d6206c3d002a2ccc0086ff0a8284041",
+        "matched",
+        "matched"
+      ],
+      [
+        "a7e0b444a14b6456b0834eb34f49dfa69d41a43cc3a995bf33a30f82007a440e",
+        "matched",
+        "matched"
+      ],
+      [
+        "456bfbc4cbd35b887027d09ac0ad492d2d2d3a278321462177dc5751c2220daa",
+        "matched",
+        "matched"
+      ],
+      [
+        "0b160ae8c97241c5a7141f4b3996846cb7abf1641f002c47a40f02b08dcfb380",
+        "matched",
+        "matched"
+      ],
+      [
+        "f41ea3e6620e525a7eeba66bbe44847e11c4dde2bd953fa29d52c70d236d911c",
+        "matched",
+        "matched"
+      ],
+      [
+        "ee9a8eee453be098d0247297ece2b4311e821ee1822e18adae5bc53510b6fbbc",
+        "matched",
+        "matched"
+      ],
+      [
+        "bf1ee7a0521997f51341edd7c0b70a3048aece21c37925b9f8d2d7f65f54e70b",
+        "matched",
+        "matched"
+      ],
+      [
+        "60ecf4e7a1fb7333645a5d6ef852b87e977d924acc9052f2ef63746d5027a419",
+        "matched",
+        "matched"
+      ],
+      [
+        "dafa4f1fbbe4f114970861d1b16a37fdba3f50dd14c9f99ff427001d1e3aa805",
+        "matched",
+        "matched"
+      ],
+      [
+        "9d866591b70e8cf1b62edd5e2288bd1accb562a42d8ab86772d658aa67a222d4",
+        "matched",
+        "matched"
+      ],
+      [
+        "cfb9b16957475bc5da13ef59cc7214b8a8d68ce16138f8e02c9cc298d1599d47",
+        "matched",
+        "matched"
+      ],
+      [
+        "e4f4d66207b5e3e71b8bd9f3dcff2fb66463032d2e0947af8b8feabf87da717c",
+        "matched",
+        "matched"
+      ]
+    ],
+    "linked_arithmetic": {
+      "matched": 91
+    }
+  },
+  "native": {
+    "ocr": {
+      "candidate_yield": 0,
+      "page": 1,
+      "source": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+      "text_sha256": "3c96dcfa3109af6c75bad5934b7dcc98ce89e130c2e9379658c241edcff6e4b0"
+    },
+    "scope": {
+      "0": 160,
+      "1": 8
+    },
+    "sha": "21feb248d611648b1c5f6b5ae676bf0d7aba0982247ad131a9f4e5955c108f25",
+    "types": {
+      "contained_treo": 3,
+      "geological_setting": 1,
+      "ore_mass": 21,
+      "oxide_grade": 44,
+      "printed:HREO": 9,
+      "printed:Nb2O5": 9,
+      "printed:P2O5": 9,
+      "printed:TREO + Y2O3": 9,
+      "printed:ThU": 9,
+      "reported_quantity": 11,
+      "treo_grade": 4,
+      "unresolved_table_quantity": 39
+    }
+  },
+  "next": "Recover missing exact public versions and attestation, audit routed-only evidence before assigning scope, require carrier assays and same-version proof.",
+  "objective": "Replace presentation-driven research with a single evidence ledger and SQL graph",
+  "parent_receipt_sha256": "37229a68e1af3f6f89828325a63afc883c9b666612e0c49375e92eb3fb932234",
+  "phase_timing": {
+    "development": 1450.318,
+    "fetch": 0,
+    "full": 47.136,
+    "parse": 61.89,
+    "quick": 10.646,
+    "reporting": 537.007
+  },
+  "publication": "No publication or pointer change. F5 remains blocked.",
+  "replay": {
+    "database_bytes": 54530048,
+    "database_file_sha256": "f6638a1437cb96bfaefdf15d62949104a579c5ec67750ed48d0fe20a4a225b27",
+    "fingerprint": {
+      "sha256": "6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145",
+      "tables": {
+        "accepted_values": {
+          "rows": 0,
+          "sha256": "6bf8aca2b4db3e5c5852deb63fd1dc41be099c6d642bddbf3ae31c092f170e59"
+        },
+        "anchors": {
+          "rows": 88,
+          "sha256": "2af988ccbf603651efaf18b3cb8e24e4c283affc4c1bf107241b19ba65c9061d"
+        },
+        "archive_batch": {
+          "rows": 1,
+          "sha256": "6a34b47becad0cca19b15ee2e4b1ae4c6fe242611a182354ae4969444c11dbc6"
+        },
+        "archive_capture": {
+          "rows": 2195,
+          "sha256": "c859aa744f247c98eb6514af639a55ee6749bbfefe74edf1d7598cfb40a42318"
+        },
+        "archive_disposition": {
+          "rows": 4185,
+          "sha256": "aecdd0baf0a1305b6ed3348f9640fb8b398281b509cb0174471585f096692a7f"
+        },
+        "archive_entry": {
+          "rows": 2670,
+          "sha256": "b2cc8a6a15f34389bb99d7b90be2d3655c054280fc95984205edf46561b81885"
+        },
+        "archive_operand": {
+          "rows": 440,
+          "sha256": "e240811be2d8053f6c8cbbe0dd44edf1c401832db18a26f2bde7ebf913a2a8bb"
+        },
+        "archive_project": {
+          "rows": 93,
+          "sha256": "2755ca10434449223f2117d69206c7d7a38874901ed19045d168d7fc500789e2"
+        },
+        "archive_review": {
+          "rows": 770,
+          "sha256": "d2158d4c600888f9b9d0962ebed936438a939a6bede6d9a07863cf5cd5866dd3"
+        },
+        "candidates": {
+          "rows": 88,
+          "sha256": "e3f7faf5ed175cd4e9a2a6c0c5adec433678c4c5cd4f8f37cf8122279b8a51e7"
+        },
+        "decision_binding": {
+          "rows": 88,
+          "sha256": "de48514297f7ea2645fc92e2886b2833110c50e9f4b134ae8795505a49a5db61"
+        },
+        "decision_criterion": {
+          "rows": 9,
+          "sha256": "56b8f1efe11f324b8db3835f4ba6714b4568f2ee46641a750fbb28ac54ef26fc"
+        },
+        "decision_inventory": {
+          "rows": 12,
+          "sha256": "5d1db3646040e5afdd14d0fd2ea43b7a2e04c65acf60017e37e9a38b6fb58119"
+        },
+        "decision_lineage": {
+          "rows": 32,
+          "sha256": "631d3f8fc7be2adc5bd7f10d8224242a60d40d21a7fc428b073c8444158c440e"
+        },
+        "decision_matrix": {
+          "rows": 837,
+          "sha256": "513b13b752775fdc4e7b0908cdd2f834b776c8d4984715498d20c890cce670ec"
+        },
+        "decision_panel": {
+          "rows": 15,
+          "sha256": "fa88ca00c7fc9549aaf0d127df3167dc6eb26301e99eacc85b1578d6da98c84a"
+        },
+        "decision_reference": {
+          "rows": 12,
+          "sha256": "42cc03ba2bea195003d215cd7c5416eb37b4107e3cbbe51b8dc88b39099c9bb0"
+        },
+        "decision_snapshot": {
+          "rows": 1,
+          "sha256": "f35362fa1279c22a8d1606e91b3816b14c5413ac3590698e02285bd4fd08003c"
+        },
+        "decision_weight": {
+          "rows": 51,
+          "sha256": "fbf74cd2bd1cbf9f3c8a4a144897934d68eb3beaf8a690fed362a16b7f448a90"
+        },
+        "derived_inputs": {
+          "rows": 0,
+          "sha256": "d8fef1494b4754a5c5fc880100af156ee52d51549b5c93847d10827c618f5370"
+        },
+        "derived_values": {
+          "rows": 0,
+          "sha256": "b2b116d2427e3aebf664e6b01edcfcd7d5b508c34c15ba250807e169ba6f8540"
+        },
+        "document_provenance": {
+          "rows": 2699,
+          "sha256": "3d8bb2d1a1e60d93e5d22476d662a5185af091b6c67f4080ed6a2c1c5b1f3108"
+        },
+        "document_read": {
+          "rows": 0,
+          "sha256": "709a05c71df07f820775f2f8fbf96c660bf84cb82d76561a5b319b1ee1cec002"
+        },
+        "document_version": {
+          "rows": 1843,
+          "sha256": "6042ae05ff33f6b4c87f51c57d64ade2b627c72be5ea66872402b86ceb96b909"
+        },
+        "edge_evidence": {
+          "rows": 14488,
+          "sha256": "366193f18bef46c9200e0e77e227c51aae50f145dd51741b924ac2f539a82dd0"
+        },
+        "edge_validation": {
+          "rows": 14532,
+          "sha256": "28302bf8355cea7bd25f79d04e1d4d95a0854f057ffad76e500f1bb7fcf5cea0"
+        },
+        "edition_relation": {
+          "rows": 153,
+          "sha256": "0056ab21fece8e8cbe06d2b18235e9000071976b0c543921f5f41851a3590bdf"
+        },
+        "entities": {
+          "rows": 15,
+          "sha256": "81edeb2eda6c00c61efe9024143626cbe555733be0f9432e458fdc2288313017"
+        },
+        "evidence_anchor": {
+          "rows": 2075,
+          "sha256": "0ea90331092894feeaeb33a578b058472e732bd68e5ffadb9dc646353733f443"
+        },
+        "fact": {
+          "rows": 2801,
+          "sha256": "65229fcb989d31f01410e9994518345ae2a794ca30d8a198e217b1b810b2164d"
+        },
+        "fact_validation": {
+          "rows": 2771,
+          "sha256": "5ddf2f75827c49a3569dd06cf49532710533ac1f4771326019c803bb13f980e5"
+        },
+        "feature_model": {
+          "rows": 1,
+          "sha256": "7ba2f09cac38f58a7502acc275e49b1f6aa32d4b7f22fcef6ed3c368027268ea"
+        },
+        "feature_row": {
+          "rows": 1932,
+          "sha256": "484e8b1e00b156902066e6e8d5e203c003608dfe879542d35ff9e15cebefe64c"
+        },
+        "feature_set": {
+          "rows": 1,
+          "sha256": "ba9d5177a0e4ec5988598f2800c34fb4caa24079382fdd5c68adfd8886cfc487"
+        },
+        "flow_check": {
+          "rows": 6,
+          "sha256": "02da1c729cfd113f422cf60ceec666ea93623ddc1550afb2b935121f4888f6bc"
+        },
+        "flow_input": {
+          "rows": 33,
+          "sha256": "273c9f48c5e4555a9262a07422ddcb6531bfb8498e85c902cf7f2de0faa4ee2e"
+        },
+        "flow_result": {
+          "rows": 13,
+          "sha256": "1505c826c451f644b4cb45672eb25c71641b655c56db13af7cc9aba1d0464365"
+        },
+        "formula_version": {
+          "rows": 21,
+          "sha256": "cb51bc960aa0f83349b17151f42fdc41cccfac265763630b308dceea912f5e24"
+        },
+        "graph_edge": {
+          "rows": 14379,
+          "sha256": "9bbc21603c1a43c5d252fa9d9b1249b658b96e2140e6495646d3ce9bdf0cd6f3"
+        },
+        "graph_node": {
+          "rows": 5819,
+          "sha256": "9e6ea7bdd28be0a294d1a40ab40062be85b399016e897b01daba7c9638b9ecb2"
+        },
+        "indicator_definition": {
+          "rows": 12,
+          "sha256": "975bc2ac0ddb463be81bb59bc7b3df210fc92312109e5dd440998252f6949b88"
+        },
+        "indicator_result": {
+          "rows": 1430,
+          "sha256": "749af6b8ff80b073adaceb3e8d24e631c4839431c8928d3d410b51af450457d5"
+        },
+        "node_alias": {
+          "rows": 0,
+          "sha256": "7c736f06f0d4bf53d552a94d30fa3e9a0fb0d8a32b60f00bb5ad61648f891b1d"
+        },
+        "node_version": {
+          "rows": 161,
+          "sha256": "a61af112b662703190a0a827f5ce1a1271defe8162241be20c00168a94c2688a"
+        },
+        "project_group": {
+          "rows": 1037,
+          "sha256": "25dfcf9ba8c6d3a3bcb06ca15d9c7739c45ede48cbe069b4b83f71b3d805517f"
+        },
+        "ranking_result": {
+          "rows": 18,
+          "sha256": "e66579df70f4d8ec7845bf415796c481eb4193fb9dcfe262c4d337b7ac2f17b1"
+        },
+        "raw_observations": {
+          "rows": 88,
+          "sha256": "5ba808bbe24305b25bb48b31259e6eabc60dcebd6e1026f952f5b283c9a86862"
+        },
+        "read_fact": {
+          "rows": 0,
+          "sha256": "4ea41a3bff30896f0a1f3ae978b81bb1a7b5af044e7553e51cf51b4bf094c35b"
+        },
+        "read_page": {
+          "rows": 0,
+          "sha256": "03e6f0e2afd0f128f7bf2786ccb850ccd7df3614906099bdc292cbe064b15687"
+        },
+        "relationships": {
+          "rows": 0,
+          "sha256": "912c734ee03a419dbf78b9eb52c3f483b04cc9cc04d772b9e50039154fa10313"
+        },
+        "release_projects": {
+          "rows": 0,
+          "sha256": "338f4068fbda4d4410010fb03f62e45b4a8d5cd478993025f04a16bad28f9334"
+        },
+        "releases": {
+          "rows": 0,
+          "sha256": "6ed32e9734c3a72bff697efa42d2eb253452a4902601a0f8797d1e80dde96823"
+        },
+        "report_family": {
+          "rows": 309,
+          "sha256": "a64c3af5e4ce2be80fdb9287198dfc91ab674395bc6ca814f198c14140782225"
+        },
+        "research_task": {
+          "rows": 1077,
+          "sha256": "fe3968738d8786edaceca3b0285ee6ea532e50422c1c405a98c4f002afc45572"
+        },
+        "scopes": {
+          "rows": 19,
+          "sha256": "19bb488031bdcbd823238ad0bc8fdc466a49b1a93051283d8db157dc9fe56a50"
+        },
+        "semantic_assessment_anchors": {
+          "rows": 0,
+          "sha256": "10e5ad6eeb1a4d59da4bd195903d2f7b1adbaf5382e0765392fc2b76d8a0b36b"
+        },
+        "semantic_assessment_inputs": {
+          "rows": 0,
+          "sha256": "080df186ebab0c81ff881692aab75a45db56d072f0904fc8245561f52b26c0d8"
+        },
+        "semantic_assessments": {
+          "rows": 0,
+          "sha256": "2ec55aff08aaaa46f3ae82dbfde78ccd8eb40922e64ca6ce86ca37c083b130fa"
+        },
+        "sensitivity_result": {
+          "rows": 24,
+          "sha256": "0e5a86bbb2335782f79a2665bc18b221ba2c40ad6542640de23af265a0867276"
+        },
+        "shadow_prediction": {
+          "rows": 354,
+          "sha256": "f4d8707154cca31c008fe85ab34314730f0f3f6311cc282394c5fc11f5f309fe"
+        },
+        "sources": {
+          "rows": 15,
+          "sha256": "6d1850a68fe7ff381d8f59a69fece29845082b46678bf77527ec1e0bf2909ff0"
+        },
+        "study_context": {
+          "rows": 1,
+          "sha256": "b1f15ce8c6829b6a44cdebd5aca2a9341efe9a422f68e7b056a4fd1fb9ca39e5"
+        },
+        "task_attempt": {
+          "rows": 0,
+          "sha256": "4be52eca204123f4696de7cea5166bc93ac966847692f4a89ba01cf117c81dd1"
+        },
+        "temporal_decisions": {
+          "rows": 88,
+          "sha256": "547d4f4357dd3947b56ac948de23618562dd9ac6101a4301f77aa7551204c640"
+        },
+        "validation_anchors": {
+          "rows": 88,
+          "sha256": "c1c395a512094258ed40560d3087100407e02677b1d323485610501285745fa9"
+        },
+        "validations": {
+          "rows": 88,
+          "sha256": "266255f698511642b9fc5b98eefda1348dd59ff897439a433db5215ad5455218"
+        },
+        "verified_sources": {
+          "rows": 15,
+          "sha256": "0585e07ee55b600a9e49d5e2b8d2cbb3cbc64d1022511264cdf049003e5e2f86"
+        }
+      }
+    },
+    "guard": true,
+    "resume": "6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145",
+    "runs": [
+      {
+        "elapsed": 5.932923094005673,
+        "peak_kib": 199412,
+        "resume": "6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145"
+      },
+      {
+        "elapsed": 6.236904402998334,
+        "peak_kib": 199388,
+        "resume": "6062d9c0798b8ab3625fc9d5ad863a5ee3c580d2be0b4e97c999207748e07145"
+      }
+    ],
+    "same_logical_data": true,
+    "site": {
+      "edges": 14379,
+      "facts": 2801,
+      "files": {
+        "assets/australia.geojson": "45e9b60001a6bbf856a289871de87ca79955038cf53fe7900bf8889dee1da643",
+        "assets/explorer.css": "2d6acc1f328c04971f68f935640f86d5a04f4e9a23d3bb0bca3d1668f55e2149",
+        "assets/explorer.mjs": "2bbc31c09bba6a9c6afdbd4845c3dd9cbcab20e41561cde6826b7b0f73de3726",
+        "data/e318354c7b3553f2b50c6d0ee58501cc62cfbe2f87942f8c7fcded7dfc026d3b/observations.xlsx": "052b603644fbb6f25fad33562c4f7d989e0937c905e1fdfa63a5323265617997",
+        "data/e318354c7b3553f2b50c6d0ee58501cc62cfbe2f87942f8c7fcded7dfc026d3b/research.json": "e318354c7b3553f2b50c6d0ee58501cc62cfbe2f87942f8c7fcded7dfc026d3b",
+        "data/snapshot.json": "377e389f70527ecd9c388be75cb6f5c7d13e738c8f5f70cabd736b21c820d50a",
+        "index.html": "34b5d5a8f297fba086e70f14d7d9d97f61b9a48e47c5de91e0bbaeab3d923f19"
+      },
+      "gis_points": 81,
+      "mode": "local-review-only",
+      "projects": 93,
+      "ranked_rows": 18,
+      "schema": "research-browser-v1",
+      "snapshot_sha256": "e318354c7b3553f2b50c6d0ee58501cc62cfbe2f87942f8c7fcded7dfc026d3b",
+      "workbook_sha256": "052b603644fbb6f25fad33562c4f7d989e0937c905e1fdfa63a5323265617997"
+    },
+    "with_duplicate_import": true
+  },
+  "research_contract": "sqlite-study-v1",
+  "round": "R365",
+  "schema": "round-summary-v1",
+  "stage0": {
+    "boundary": {
+      "digest": "d0f225f9a79cb5583b5c504603f9235f56ac8c1490c683e241d051f6e14de659",
+      "n": 56,
+      "same_as_r364": true
+    },
+    "development": {
+      "digest": "af99627c45771dc6509709e4d72aa9a2d76d85e10d598d8dca39b49d582dc6c6",
+      "n": 69,
+      "same_as_r364": true
+    },
+    "general": {
+      "digest": "cd1daa7bfff13ffbcf3bb94179a2094e2bfe7e2777131b5a007ada4304951dff",
+      "n": 25,
+      "same_as_r364": true
+    },
+    "holdout": {
+      "digest": "74d17f7ee34823a838f0910a73f5a19255827c430c5c60bd54126571a8c8b053",
+      "n": 66,
+      "same_as_r364": true
+    },
+    "stage0": {
+      "digest": "c0d77301787d45f2a1bb531109c4bfd22eabdaaafa61733ee7172c230949e1b5",
+      "n": 120,
+      "same_as_r364": true
+    },
+    "unseen": {
+      "digest": "ab7ff719eeef28cb70d421fffb82178ec5a2568ae416b655344d8832ec2294df",
+      "n": 150,
+      "same_as_r364": true
+    }
+  },
+  "study": {
+    "decision": {
+      "comparable": 9,
+      "criteria": {
+        "R1": 7,
+        "S1": 2
+      },
+      "inventory": 12,
+      "joint": 2,
+      "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "rankings": 18,
+      "sensitivities": 24,
+      "source": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+    },
+    "features": {
+      "holdout": 354,
+      "overlaps": 0,
+      "quarantine": 161,
+      "rows": 1932,
+      "set_id": "711b479ab593242218d071af39b5a6e4ba5312a3ddc1e2f04734c61da1e7578c",
+      "train": 1417
+    },
+    "foreign_key_check": 0,
+    "gis": {
+      "excluded": 0,
+      "missing_crs": 0,
+      "missing_source": 0,
+      "observations": 81,
+      "points": 81,
+      "roles": {
+        "GOVERNMENT_SITE_POINT": 22,
+        "OFFICIAL_DEPOSIT_POINT": 9,
+        "OFFICIAL_MINE_POINT": 2,
+        "REPRESENTATIVE_POINT_TENEMENT": 48
+      }
+    },
+    "indicators": {
+      "candidate": 493,
+      "conflict": 6,
+      "formal-derived": 8,
+      "formal-direct": 31,
+      "unknown": 861,
+      "verified": 31
+    },
+    "integrity_check": "ok",
+    "inventory": [
+      [
+        "AU-0098e17a63e7c05c213f",
+        "70.500",
+        "70.400",
+        "reported",
+        "864fd7d54e38108c32e6f159c9b045238b8bc3cb0052c194c052a1484df92ae6"
+      ],
+      [
+        "AU-12cc237ae66c7a6508ca",
+        "12.430",
+        "12.430",
+        "reported",
+        "a0d92f219225dd5bdbd7b8f201b2a626c839f892cb04d1d9a616dd91f1f0bfd3"
+      ],
+      [
+        "AU-1345edd8165c10930e94",
+        "1456.0",
+        "1456",
+        "derived",
+        "a6d4e93c911e5105bbe4a4f326d987e2bcfab5a37e47da3be132ce1ef356ed26"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "134.5600320",
+        "134.560032",
+        "derived",
+        "11e4295ce956e06dfa95bb82c5f6c3b87354bf2a15475560022627fb8ccda76d"
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "912.516",
+        "912.516",
+        "derived",
+        "b1a38bb56ae5ceb7c70a11e92b3bab447a78370c7afa50f517950c09f78f08a4"
+      ],
+      [
+        "AU-4ec1fb08563b42352d29",
+        "138.29067",
+        "138.290",
+        "reported",
+        "9c8076a121526bfdb32eb83fc31a4985861648af3c78b512e764de3d79f593a0"
+      ],
+      [
+        "AU-6d807eb7caec9db0f35e",
+        "75.36000000",
+        "74.000",
+        "reported",
+        "608bbd57c69b89bd5a913c4531638c6204b4ad1500ce537a70e72b5eda36f703"
+      ],
+      [
+        "AU-785536db5ff12c25350d",
+        "87.220",
+        "87.22",
+        "derived",
+        "8262495d4dee538f309a594aadcb97547322619172899a75c1cbc765471f549b"
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "70.080",
+        "70.500",
+        "reported",
+        "14de7fbc93e605750bccda85728b720d1e27d1f0f1561c3e98f90e2b79a1ef00"
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "421.890",
+        "421",
+        "reported",
+        "f0129f6ae60a35521c2ad4f4a417c2616c4da742b817572c01a0541d6d9e16be"
+      ],
+      [
+        "AU-dac3c8e40326b8244cdb",
+        "2890.000",
+        "2890",
+        "derived",
+        "93f040ad25da2d5ea9523d484eaec208a2c9630cd58be5c160324c7f90bfb627"
+      ],
+      [
+        "AU-efff91a06cf344122d88",
+        "4391.920",
+        "4389",
+        "reported",
+        "0a72c3852b5e7e8ce24a98eda970b0c563fdce386b1edc73ddc4577ba2b3e8bd"
+      ]
+    ],
+    "rankings": [
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "promethee",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.2567922135068144
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "promethee",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        -0.2567922135068144
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "saw",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.3697125642335682
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "saw",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.31835412153220527
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "topsis",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.37866044284091616
+      ],
+      [
+        "issuer_resource_composition",
+        "development_assumption",
+        "topsis",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.3422115556819327
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "promethee",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.11807708242728683
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "promethee",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        -0.11807708242728683
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "saw",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.4404743214067989
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "saw",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.4168589049213415
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "topsis",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.4798482514642936
+      ],
+      [
+        "issuer_resource_composition",
+        "resource_assumption",
+        "topsis",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.4722124621469562
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "promethee",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.34266348512747435
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "promethee",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        -0.34266348512747435
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "saw",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.32590766693585393
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "saw",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.257374969910359
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "topsis",
+        "AU-0098e17a63e7c05c213f",
+        1.0,
+        0.3013937674649998
+      ],
+      [
+        "issuer_resource_composition",
+        "strategic_assumption",
+        "topsis",
+        "AU-9bd8e5ed8408cd84d876",
+        2.0,
+        0.24047020071442754
+      ]
+    ],
+    "six_cases": [
+      {
+        "anchor_id": "8450daab5ba22a5d8de1ec3888f4b302e392827656fb00feb7fc44167c5a5055",
+        "available": {
+          "hm_grade": "5dd65598c573699b507fa3024a9c2059849f29e40bce1e18430de68a0450c572",
+          "ore_mass": "4385c9360cdfc29e90471bf675fcec6b20730cc4ace937c43a406f9964aea2eb"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_fraction",
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "a53060546048bc3c23b10fb6f411441a7a4f454b323973a4e5dcd1020c0fda9f",
+            "formula_id": "hm_mass",
+            "high": "1.23525",
+            "low": "1.16525",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "1.2"
+          }
+        ],
+        "page": 46,
+        "project": "Avonbank",
+        "project_id": "AU-329908ab8d4c1d1d3e03",
+        "reported_hm_mt": null,
+        "sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "statement_id": "5ac6f1270104527394eded55c26cc9c389a009064897f70deddfe5226ec620f2",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "268776f9c5b4d940248489f963962d1cda08b14b81aaae111d800faf6cb83070",
+        "available": {
+          "hm_grade": "2be7aa4e56afc81d1b143cafc32c8aad7b2da0eae5c11029adbef3e8914cd2cc",
+          "monazite+xenotime": "a87de5a50087bec7ad60f216254879f39b0502021fe030df19f0122d05b029f7",
+          "ore_mass": "4d8e530c12be8dffc093340041320cd68744aa8b0b52e7aa07dec625e59a4df3"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "0732dbf312cb1bb37767d44f4538d50c12203b0e654ddc19ca328c7a1426f15f",
+            "formula_id": "hm_mass",
+            "high": "1.20575",
+            "low": "1.13475",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "1.17"
+          },
+          {
+            "fact_id": "8224f74d555a2f5dfeab3b50a158fa0642e9c48b7b22a89722077ab4e0ad1928",
+            "formula_id": "carrier_mass",
+            "high": "9.043125",
+            "low": "7.375875",
+            "species": "monazite+xenotime",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "8.19"
+          }
+        ],
+        "page": 3,
+        "project": "Balranald",
+        "project_id": "AU-524c37fc04cf47bf8dca",
+        "reported_hm_mt": "1.2",
+        "sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+        "statement_id": "13ce3f558a09254bb5b28c77d25f2c80c3cb684bc5e5009bb12511cebdb16fc0",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "a7238d72b3f11b778f26c0c87d113a0661baa864879c05005a18027fb1ef64e7",
+        "available": {
+          "hm_grade": "fb2ced04b99a265f4883161f18ca846c69b055a0c5f6fc8f4c45b57a33a79afa",
+          "ore_mass": "7a0551fba7963b503d118a05f8a6748b471e3aa7d606b0c680c4f765ae454615"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_fraction",
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "fe8943cad831c647fd1f1745784786fbb603243c4ddf1cab4893c27e0be06b99",
+            "formula_id": "hm_mass",
+            "high": "11.00625",
+            "low": "10.11425",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "10.56"
+          }
+        ],
+        "page": 85,
+        "project": "Coburn",
+        "project_id": "AU-73549b8a9b1c6faf55eb",
+        "reported_hm_mt": "10.4",
+        "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+        "statement_id": "3a3bb8ee50ed10e848489c93fab1bab68ee07a7c1be251e24c1f139940374fa4",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "c269e7c476c56076267c5836bb6de1c78b8708438a1df75155b8b8f74a641595",
+        "available": {
+          "hm_grade": "69aa821b1723ee7d2a1fae612af432e96b1341b99ae3e333c12a6336562697e7",
+          "monazite": "80a2afbd15e38c35db0da4661d1740128cd66b9c4548559d1e6d4c022be0334c",
+          "ore_mass": "7b44dd406a026bff342425b20d09c185935a4bccb4668108df7dd7ea8a6b315f",
+          "xenotime": "1392144b5f00a6bf1e6e60c0621247cd2bdbd355dce773bb9cdd2f1071f91e12"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "4d7cddf2e901485c1d9255aad9682ef0e904feda481133c9d2d185804aafcd63",
+            "formula_id": "hm_mass",
+            "high": "20.64825",
+            "low": "19.96225",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "20.305"
+          },
+          {
+            "fact_id": "182af4b470b404dca75985aada17b19a572b81dc8b7746e0457bc5acaf8780dd",
+            "formula_id": "carrier_mass",
+            "high": "402.640875",
+            "low": "369.301625",
+            "species": "monazite",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "385.795"
+          },
+          {
+            "fact_id": "51e7f0b8cb228bab6ba1a2af7ddc888e69e2a9019ceba1ea1d53cad102484c81",
+            "formula_id": "carrier_mass",
+            "high": "73.3012875",
+            "low": "68.8697625",
+            "species": "xenotime",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "71.0675"
+          }
+        ],
+        "page": 4,
+        "project": "WIM150",
+        "project_id": "AU-fb4e914f86102baa414a",
+        "reported_hm_mt": null,
+        "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+        "statement_id": "8cf68bd1ed5befba7cfbdb60aa24148812f11066bb054d0f45afa6bf9009debf",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "278057cea5c17f21c34fdedfb48329bad19ae740f3bc4cce00db47ea6d9ec482",
+        "available": {
+          "hm_grade": "e8d60b03903b7ac0a88b1aaac2d1cd99fe025123c8da53a750955ccaa7918f8d",
+          "monazite": "c3882650255558347e916d7faf59d64ae08fe9f58fca62e579a35feb3608824e",
+          "ore_mass": "279d9ab0903f0fae48420b4b590e13199c38dee5236810ee408ebdc530365145",
+          "xenotime": "4131cc2c0e62e8ded617fb5f810bd03a54232044012ab6aeaac6ee746032f7ff"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "39438e7bbbccd39a36d9dc3c23a1122579d5041cf90fc5fdb7752f19c661f400",
+            "formula_id": "hm_mass",
+            "high": "5.93725",
+            "low": "5.23125",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "5.584"
+          },
+          {
+            "fact_id": "9c2bd9b5f40159d5b324eff83bfa4c359cab14c3217305af25820edb4c11daa7",
+            "formula_id": "carrier_mass",
+            "high": "68.278375",
+            "low": "54.928125",
+            "species": "monazite",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "61.424"
+          },
+          {
+            "fact_id": "2dc214e8de830f8c4ba2a7ec4629410b41bf491fac6d908c6f2bde936dc03610",
+            "formula_id": "carrier_mass",
+            "high": "8.6090125",
+            "low": "7.0621875",
+            "species": "xenotime",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "7.8176"
+          }
+        ],
+        "page": 13,
+        "project": "Copi",
+        "project_id": "AU-fe65cb1bd28eacb7a67f",
+        "reported_hm_mt": null,
+        "sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+        "statement_id": "4e5622810c25074ffb73d5aee14a4d6b775902aab96519e6f02727c1e92c405a",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      },
+      {
+        "anchor_id": "5d3bb39c93ce5e571c906c3d1e8a8dd23707138262ef811d6df7046811108b07",
+        "available": {
+          "hm_grade": "58f395d6fd8a77bf1d000a2254f1659adcd07b26ffc6add3b458d7bbdf2bd3f1",
+          "monazite": "a849bb4dfdb0a300852356dde671c08b6d7b681bc28635ea10e646741bc35d3c",
+          "ore_mass": "3e200065dad8318db4844728f6b425a1520b25dbc1dfcc1aa03f6cf495feafbf",
+          "xenotime": "add83d15fe5d30d825ca5013b40bb5913cff8e1b6fea6a61f36e0a8479ad857b"
+        },
+        "category": "INFERRED_ONLY",
+        "conflicts": [],
+        "formula_id": "mineral_treo",
+        "missing": [
+          "mineral_treo_grade"
+        ],
+        "outputs": [
+          {
+            "fact_id": "9c1ff6cdf4031743fcd2e7caf4b68a66faa083c0d796eb00c9a2ad9f8fcedde0",
+            "formula_id": "hm_mass",
+            "high": "2.26875",
+            "low": "2.17175",
+            "species": "HM",
+            "status": "experimental",
+            "unit": "Mt",
+            "value": "2.22"
+          },
+          {
+            "fact_id": "69a3df59d634b27e5719de71750ca48e4d3d610388bfa596345bf05a45a84b05",
+            "formula_id": "carrier_mass",
+            "high": "53.315625",
+            "low": "48.864375",
+            "species": "monazite",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "51.06"
+          },
+          {
+            "fact_id": "ac7b401ef87fc620a1a6b385320ab11c0f02599d02b2fa3dc1737d8f8ac2a069",
+            "formula_id": "carrier_mass",
+            "high": "12.478125",
+            "low": "9.772875",
+            "species": "xenotime",
+            "status": "experimental",
+            "unit": "kt",
+            "value": "11.1"
+          }
+        ],
+        "page": 3,
+        "project": "Wimmera",
+        "project_id": "AU-ff758cad5beb276d327d",
+        "reported_hm_mt": "2",
+        "sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+        "statement_id": "18560bed829c841c6d5181d17c81bb021546f95fda21f1bf13f4bc9b25590865",
+        "status": "checked",
+        "uses": "experimental HM accounting only, not contained TREO or recoverable mineral"
+      }
+    ],
+    "training": {
+      "direct_correct": 4,
+      "direct_support": 7,
+      "labels": 24,
+      "model_id": "e0b533fa06424d983b4837218b4a182a9848c2ac7b124e3be1489d3e50f95798",
+      "predictions": 354
+    }
+  },
+  "timezone": "Asia/Taipei",
+  "timing_scope": "Wall clock from workspace preflight, partitioned by last measured gates. Reporting includes concurrent fixture investigation. No discovery campaign. Timing includes waits.",
+  "transfer": {
+    "archive": {
+      "acquisition_receipts": 2045,
+      "batch_id": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+      "captures": 2195,
+      "details": 222,
+      "dispositions": 4185,
+      "entries": 2448,
+      "formal": 91,
+      "missing_auxiliary": [
+        "06a304830deed954a9c22f51e41a3d4eca0c970d3f9cfda13b79ea77dbbfbba2",
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73"
+      ],
+      "original_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894",
+      "pages": 64790,
+      "pdfs": 1797,
+      "present": 2034,
+      "projects": 93,
+      "reconstructed_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894"
+    },
+    "covers": {
+      "blank": 1,
+      "indexed": 309
+    },
+    "elapsed": 19.962564711997402,
+    "foreign_key_check": 0,
+    "integrity_check": "ok",
+    "operands": {
+      "references": 440,
+      "resolved": 440,
+      "selected_sources": 31,
+      "unresolved": 0
+    },
+    "raw": {
+      "blocked_live_selection": [
+        "212aa2b6e433fccb9e741bfc8a6314319baf22c17605816b75ce0bcb5e690f4e",
+        "454b48d7d1c03347bb039f2bea0d167e11f3efa8b641c55ae7da9eca130f47e9",
+        "ab4884e1d2659f77047ff5250f49d5b0b5f85a8a571af589d7840497daade76a"
+      ],
+      "frozen_selections": 65,
+      "independently_rechecked": 62,
+      "manifest": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+      "missing_publisher_receipts": {
+        "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6": "5c25aa33febdc263ee66e032be1cb0d1bde6e1ca1781086d609231ab951cbb3d"
+      },
+      "observations": 88,
+      "pdfs": 15,
+      "snapshot": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+    },
+    "relations": 153,
+    "repeat": false
+  },
+  "verification": {
+    "browser": {
+      "browser": "156.0.8078.79",
+      "snapshot": "e318354c7b3553f2b50c6d0ee58501cc62cfbe2f87942f8c7fcded7dfc026d3b",
+      "source": "sqlite",
+      "viewports": [
+        {
+          "candidate_anchor_page": 4,
+          "csv": "PASS",
+          "excel": "PASS",
+          "height": 950,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 18,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 1440
+        },
+        {
+          "candidate_anchor_page": 4,
+          "csv": "PASS",
+          "excel": "PASS",
+          "height": 844,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 18,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 390
+        }
+      ]
+    },
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.03469259299890837
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 3.323604142999102
+        },
+        {
+          "stage": "test_research_*.py",
+          "status": "PASS",
+          "wall_seconds": 2.3785366299998714
+        },
+        {
+          "stage": "test_document_intake.py",
+          "status": "PASS",
+          "wall_seconds": 1.8689814999961527
+        },
+        {
+          "stage": "test_material_flow.py",
+          "status": "PASS",
+          "wall_seconds": 0.6740779009996913
+        },
+        {
+          "stage": "test_sqlite_research.py",
+          "status": "PASS",
+          "wall_seconds": 0.8181540800069342
+        },
+        {
+          "stage": "test_census_science.py",
+          "status": "PASS",
+          "wall_seconds": 0.6156905289972201
+        },
+        {
+          "stage": "test_store.py",
+          "status": "PASS",
+          "wall_seconds": 0.5159654759991099
+        },
+        {
+          "stage": "test_web_explorer.py",
+          "status": "PASS",
+          "wall_seconds": 0.41602722099923994
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 10.645766387002368
+    },
+    "tests": {
+      "augmented_exact_cas": {
+        "blocked_by": "transfer.archive.missing_auxiliary",
+        "error": "test_live_issuer_regions_and_report_results / yttria-issuer-publishes-maiden-mre",
+        "errors": 1,
+        "failed": 2,
+        "failures": [
+          "test_real_fixed_project_coordinates_and_candidate_isolation",
+          "test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+        ],
+        "run": 1616,
+        "skipped": 107,
+        "verified_objects": 591
+      },
+      "default_with_intake": {
+        "failed": 0,
+        "rss_kib": 323204,
+        "run": 1617,
+        "skipped": 134,
+        "wall": 33.02
+      },
+      "r79_r82_old_store": {
+        "errors": 4,
+        "failed": 3,
+        "run": 1616,
+        "skipped": 126
+      },
+      "replacement_refused": {
+        "expected_bytes": 3323364,
+        "expected_sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "received_bytes": 3323304,
+        "received_sha256": "ffdb4e0fc4752970fda5bde774c1bd9a43b677d211065df3aad9ec42ed2aa572"
+      }
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

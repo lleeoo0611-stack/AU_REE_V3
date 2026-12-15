@@ -6,12 +6,25 @@ on:
       - "web/**"
       - "src/au_ree_v3/*publication*.py"
       - "src/au_ree_v3/web_release*.py"
+      - "src/au_ree_v3/explorer.py"
+      - "src/au_ree_v3/spatial.py"
+      - "src/au_ree_v3/research_*.py"
+      - "src/au_ree_v3/store.py"
+      - "tests/test_web*.py"
+      - ".github/workflows/research-web.yml"
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "src/au_ree_v3/explorer.py"
+      - "src/au_ree_v3/spatial.py"
+      - "src/au_ree_v3/research_*.py"
       - "tests/test_web*.py"
       - ".github/workflows/research-web.yml"
   workflow_dispatch:
     inputs:
       operation:
-        description: Website operation
+        description: Historical website operation only. SQLite reviews cannot deploy.
         type: choice
         options: [verify_empty, deploy_formal, rollback_formal]
         default: verify_empty
@@ -45,10 +58,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -p 'test_web*.py' -v
-      - name: Verify the public empty state
+      - name: Exercise the SQLite study and local explorer without publishing
         run: |
-          python -m au_ree_v3 research build-site --mode empty --out "$RUNNER_TEMP/empty-research-site"
-          python -m au_ree_v3 research verify-site --mode formal --site "$RUNNER_TEMP/empty-research-site" \
+          db="$RUNNER_TEMP/synthetic.sqlite"
+          site="$RUNNER_TEMP/local-synthetic-review"
+          python -m au_ree_v3 research init --database "$db" >/dev/null
+          python -m au_ree_v3 research project --database "$db" TEST-ONE "Example"
+          python -m au_ree_v3 research build --database "$db"
+          python -m au_ree_v3 research site --database "$db" --out "$site"
+          test -f "$site/data/snapshot.json"
+          test ! -e "$site/data/latest.json"
+          test ! -e "$site/archive.html"
+      - name: Verify the historical public empty state
+        run: |
+          python -m au_ree_v3 legacy research build-site --mode empty --out "$RUNNER_TEMP/empty-research-site"
+          python -m au_ree_v3 legacy research verify-site --mode formal --site "$RUNNER_TEMP/empty-research-site" \
             --out "$RUNNER_TEMP/empty-site-verification"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: github.event_name == 'workflow_dispatch' && inputs.operation == 'verify_empty'
@@ -87,24 +111,24 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Verify authorized research and freeze the complete site
+      - name: Verify authorized historical research and freeze its site
         run: |
           [[ "$RELEASE_ID" =~ ^[a-f0-9]{64}$ ]]
           [[ -d "$PUBLICATION_ROOT" && -d "$CONTENT_STORE" && -n "$FORMAL_SITE" ]]
           if [[ "$OPERATION" == "rollback_formal" ]]; then
-            python -m au_ree_v3 research rollback-web --site "$FORMAL_SITE" --release-root "$PUBLICATION_ROOT" \
+            python -m au_ree_v3 legacy research rollback-web --site "$FORMAL_SITE" --release-root "$PUBLICATION_ROOT" \
               --store "$CONTENT_STORE" --release-id "$RELEASE_ID" --expected-current "$EXPECTED_WEB_RELEASE_ID" \
               --out "$RUNNER_TEMP/site-rollback-verification"
           else
             [[ -d "$RELEASE_BUILDS/$RELEASE_ID" ]]
             expected=()
             if [[ -n "$EXPECTED_WEB_RELEASE_ID" ]]; then expected=(--expected-current "$EXPECTED_WEB_RELEASE_ID"); fi
-            python -m au_ree_v3 research build-site --mode formal --release-root "$PUBLICATION_ROOT" \
+            python -m au_ree_v3 legacy research build-site --mode formal --release-root "$PUBLICATION_ROOT" \
               --store "$CONTENT_STORE" --release-id "$RELEASE_ID" "${expected[@]}" \
               --profile "$RELEASE_BUILDS/$RELEASE_ID/profile.json" \
               --research-build "$RELEASE_BUILDS/$RELEASE_ID/build" --out "$FORMAL_SITE"
           fi
-          python -m au_ree_v3 research snapshot-site --site "$FORMAL_SITE" --release-root "$PUBLICATION_ROOT" \
+          python -m au_ree_v3 legacy research snapshot-site --site "$FORMAL_SITE" --release-root "$PUBLICATION_ROOT" \
             --store "$CONTENT_STORE" --release-id "$RELEASE_ID" --out "$RUNNER_TEMP/published-research-site"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:

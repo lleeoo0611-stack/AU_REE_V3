@@ -1,0 +1,208 @@
+"""Typed, evidence-backed extensions to Store. Importers and native readers share one writer."""
+
+from decimal import Decimal, InvalidOperation
+from functools import lru_cache
+import hashlib
+import json
+import re
+import sqlite3
+
+from .contracts import ContractViolation
+
+
+RELATIONS = (
+    "OWNS", "OPERATES", "CONTAINS", "PART_OF", "HAS_DEPOSIT", "HAS_ESTIMATE",
+    "HAS_STATEMENT", "HAS_MATERIAL", "HAS_MINERAL", "HAS_OBSERVATION", "REPORTED_IN",
+    "SUPPORTED_BY", "DERIVED_FROM", "REFERENCES", "RESTATES", "SUPERSEDES",
+    "CONFLICTS_WITH", "INPUT_TO", "OUTPUT_OF", "TRANSFORMS_TO", "COMPARABLE_WITH",
+)
+
+SCHEMA = (
+    """CREATE TABLE graph_node(
+        id TEXT PRIMARY KEY NOT NULL, kind TEXT NOT NULL CHECK(length(kind)>0), name TEXT NOT NULL)""",
+    "CREATE INDEX node_kind ON graph_node(kind, name)",
+    """CREATE TABLE node_alias(
+        node_id TEXT NOT NULL REFERENCES graph_node, alias TEXT NOT NULL, source_sha TEXT REFERENCES document_version,
+        PRIMARY KEY(node_id,alias,source_sha))""",
+    "CREATE UNIQUE INDEX alias_key ON node_alias(node_id,alias,ifnull(source_sha,''))",
+    "CREATE INDEX node_by_alias ON node_alias(alias COLLATE NOCASE)",
+    """CREATE TABLE node_version(
+        node_id TEXT NOT NULL REFERENCES graph_node, version TEXT NOT NULL, valid_from TEXT,
+        valid_to TEXT, metadata TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(metadata)),
+        CHECK(valid_to>=valid_from), PRIMARY KEY(node_id,version))""",
+    """CREATE TABLE document_version(
+        sha256 TEXT PRIMARY KEY NOT NULL REFERENCES graph_node CHECK(length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*'),
+        document_id TEXT, title TEXT, url TEXT, published_at TEXT, acquired_at TEXT,
+        pages INTEGER CHECK(pages IS NULL OR (pages>0 AND typeof(pages)='integer')), cas_path TEXT,
+        integrity TEXT NOT NULL DEFAULT 'unconfirmed', media_type TEXT)""",
+    "CREATE INDEX publication_order ON document_version(document_id,published_at)",
+    """CREATE TABLE document_provenance(
+        sha256 TEXT NOT NULL REFERENCES document_version, receipt_id TEXT NOT NULL,
+        project_id TEXT REFERENCES graph_node, temporal_status TEXT NOT NULL,
+        metadata TEXT DEFAULT '{}' CHECK(json_valid(metadata)), PRIMARY KEY(sha256,receipt_id,project_id))""",
+    "CREATE UNIQUE INDEX source_trace ON document_provenance(sha256,receipt_id,ifnull(project_id,''))",
+    "CREATE INDEX project_sources ON document_provenance(project_id,sha256)",
+    """CREATE TABLE evidence_anchor(
+        id TEXT PRIMARY KEY NOT NULL, sha256 TEXT REFERENCES document_version,
+        page INTEGER CHECK(page IS NULL OR (page>0 AND typeof(page)='integer')), locator TEXT, quote TEXT,
+        metadata TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(metadata)))""",
+    "CREATE INDEX anchors_in_document ON evidence_anchor(sha256,page)",
+    """CREATE TABLE fact(
+        id TEXT PRIMARY KEY NOT NULL REFERENCES graph_node, project_id TEXT NOT NULL REFERENCES graph_node,
+        subject_id TEXT NOT NULL REFERENCES graph_node, quantity TEXT NOT NULL CHECK(length(quantity)>0),
+        value TEXT NOT NULL, unit TEXT, numeric_value TEXT, normalized_value TEXT, normalized_unit TEXT,
+        statement_id TEXT REFERENCES graph_node, scope TEXT, material TEXT, basis TEXT, species TEXT, category TEXT,
+        cutoff TEXT, effective_date TEXT, precision TEXT, uncertainty TEXT,
+        anchor_id TEXT REFERENCES evidence_anchor, status TEXT NOT NULL
+        CHECK(status IN ('formal','verified','candidate','experimental','model','conflict')),
+        origin TEXT NOT NULL, lineage_id TEXT, metadata TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(metadata)))""",
+    "CREATE INDEX facts_for_project ON fact(project_id,quantity,status)",
+    "CREATE INDEX facts_for_subject ON fact(subject_id,quantity)",
+    "CREATE INDEX facts_for_statement ON fact(statement_id,quantity,category)",
+    "CREATE INDEX facts_by_proof ON fact(anchor_id)",
+    "CREATE INDEX facts_by_lineage ON fact(lineage_id)",
+    """CREATE TABLE fact_validation(
+        fact_id TEXT NOT NULL REFERENCES fact, purpose TEXT NOT NULL, rule TEXT NOT NULL, version TEXT NOT NULL,
+        status TEXT NOT NULL, reason TEXT, metadata TEXT DEFAULT '{}' CHECK(json_valid(metadata)),
+        PRIMARY KEY(fact_id,purpose,rule,version))""",
+    """CREATE TABLE graph_edge(
+        id TEXT NOT NULL PRIMARY KEY, subject_id TEXT NOT NULL REFERENCES graph_node,
+        relation TEXT NOT NULL CHECK(relation IN %s), object_id TEXT NOT NULL REFERENCES graph_node,
+        anchor_id TEXT REFERENCES evidence_anchor, valid_from TEXT, valid_to TEXT, rule TEXT NOT NULL,
+        version TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('candidate','verified','conflict')),
+        eligible INTEGER NOT NULL CHECK(eligible IN (0,1)), metadata TEXT DEFAULT '{}' CHECK(json_valid(metadata)),
+        CHECK(valid_to>=valid_from), CHECK(eligible=0 OR (status='verified' AND anchor_id IS NOT NULL)),
+        CHECK(relation!='CONFLICTS_WITH' OR (eligible=0 AND status='conflict')),
+        CHECK(relation!='REFERENCES' OR eligible=0))""" % (RELATIONS,),
+    "CREATE INDEX forward_edges ON graph_edge(subject_id,relation,object_id)",
+    "CREATE INDEX reverse_edges ON graph_edge(object_id,relation,subject_id)",
+    """CREATE TABLE edge_evidence(
+        edge_id TEXT NOT NULL REFERENCES graph_edge, anchor_id TEXT NOT NULL REFERENCES evidence_anchor,
+        PRIMARY KEY(edge_id,anchor_id))""",
+    """CREATE TABLE edge_validation(
+        edge_id TEXT NOT NULL REFERENCES graph_edge, purpose TEXT NOT NULL, rule TEXT NOT NULL,
+        version TEXT NOT NULL, status TEXT NOT NULL, reason TEXT, PRIMARY KEY(edge_id,purpose,rule,version))""",
+    """CREATE VIEW observation_evidence AS
+        SELECT f.*,a.sha256,a.page,a.locator,a.quote,d.published_at,d.url,d.integrity
+        FROM fact f LEFT JOIN evidence_anchor a ON a.id=f.anchor_id
+        LEFT JOIN document_version d ON d.sha256=a.sha256""",
+    """CREATE VIEW relationship_proof AS
+        SELECT g.*,a.sha256,a.page,a.locator,a.quote
+        FROM graph_edge g LEFT JOIN edge_evidence e ON e.edge_id=g.id
+        LEFT JOIN evidence_anchor a ON a.id=coalesce(e.anchor_id,g.anchor_id)""",
+)
+
+
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def key(*parts):
+    return hashlib.sha256(encode(parts).encode()).hexdigest()
+
+
+def sql_value(value):
+    if isinstance(value, (dict, list, tuple)):
+        return encode(value)
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise ValueError("non-finite decimal")
+        return str(value)
+    return value
+
+
+@lru_cache(maxsize=256)
+def _insert_statement(table, names):
+    if not all(re.fullmatch(r"[A-Za-z][a-zA-Z0-9_]*", n) for n in (table, *names)):
+        raise ValueError("invalid SQL identifier")
+    return f'INSERT INTO "{table}" ({",".join(names)}) VALUES ({",".join("?" for _ in names)}) ON CONFLICT DO NOTHING'
+
+
+def insert(db, table, **fields):
+    """Allow an exact replay only. IS also compares nullable keys and applies SQLite column affinity."""
+    if not db.in_transaction:
+        raise RuntimeError("research writes require a Store transaction")
+    params = tuple(map(sql_value, fields.values()))
+    statement = _insert_statement(table, tuple(fields))
+    if db.execute(statement, params).rowcount:
+        return True
+    where = " AND ".join(f'"{k}" IS ?' for k in fields)
+    if db.execute(f'SELECT 1 FROM "{table}" WHERE {where}', params).fetchone() is None:
+        raise ContractViolation(f"immutable {table} identity conflict")
+    return False
+
+
+def node(db, id, kind, name=None):
+    if not isinstance(id, str) or not id.strip():
+        raise ValueError("missing entity identifier")
+    row = db.execute("SELECT kind FROM graph_node WHERE id=?", (id,)).fetchone()
+    if row is None:
+        insert(db, "graph_node", id=id, kind=kind, name=name or id)
+    elif row[0] != kind:
+        raise ContractViolation("entity kind mismatch")
+    return id
+
+
+def document(db, sha256, **fields):
+    node(db, sha256, "DocumentVersion", fields.get("title"))
+    insert(db, "document_version", sha256=sha256, **fields)
+    return sha256
+
+
+def anchor(db, sha256, page=None, locator=None, quote=None, metadata=None):
+    if sha256:
+        document(db, sha256)
+        total, = db.execute("SELECT pages FROM document_version WHERE sha256=?", (sha256,)).fetchone()
+        if total and page is not None and int(page) > total:
+            raise ContractViolation("page exceeds registered original")
+    data = dict(sha256=sha256, page=page, locator=locator, quote=quote, metadata=metadata or {})
+    ident = key("anchor", data)
+    insert(db, "evidence_anchor", id=ident, **data)
+    return ident
+
+
+def edge(db, subject_id, relation, object_id, *, anchor_id=None, rule, version="1",
+         status="candidate", eligible=False, **fields):
+    data = dict(subject_id=subject_id, relation=relation, object_id=object_id,
+                anchor_id=anchor_id, rule=rule, version=version, status=status, eligible=int(eligible), **fields)
+    ident = data.pop("id", None) or key("relation", data)
+    insert(db, "graph_edge", id=ident, **data)
+    if anchor_id:
+        insert(db, "edge_evidence", edge_id=ident, anchor_id=anchor_id)
+    insert(db, "edge_validation", edge_id=ident, purpose="assertion", rule=rule, version=version,
+           status=status, reason="use qualified" if eligible else "no automatic admission")
+    return ident
+
+
+def fact(db, project_id, quantity, value, **fields):
+    if value is None or not str(value).strip():
+        raise ValueError("missing observation value")
+    if not db.execute("SELECT 1 FROM graph_node WHERE id=? AND kind='Project'", (project_id,)).fetchone():
+        raise ContractViolation("unregistered project")
+    for name in ("numeric_value", "normalized_value"):
+        if fields.get(name) is not None:
+            try:
+                if not Decimal(str(fields[name])).is_finite():
+                    raise ValueError("non-finite quantity")
+            except InvalidOperation as exc:
+                raise ValueError("invalid decimal quantity") from exc
+    fields.setdefault("subject_id", project_id)
+    fields.setdefault("origin", "observed")
+    fields.setdefault("status", "candidate")
+    data = dict(project_id=project_id, quantity=quantity, value=str(value), **fields)
+    ident = data.pop("id", None) or key("observation", data)
+    node(db, ident, "Observation", quantity)
+    insert(db, "fact", id=ident, **data)
+    link = dict(anchor_id=fields.get("anchor_id"), rule="fact-lineage",
+                status={"formal": "verified", "verified": "verified", "conflict": "conflict"}.get(fields["status"],"candidate"))
+    subjects = {fields["subject_id"]}
+    if not db.execute("SELECT 1 FROM document_version WHERE sha256=?", (fields["subject_id"],)).fetchone():
+        subjects.add(project_id)
+    for subject in sorted(subjects):
+        edge(db, subject, "HAS_OBSERVATION", ident, **link)
+    if link["anchor_id"]:
+        sha, = db.execute("SELECT sha256 FROM evidence_anchor WHERE id=?", (link["anchor_id"],)).fetchone()
+        if sha:
+            edge(db, ident, "REPORTED_IN", sha, **link)
+            edge(db, ident, "SUPPORTED_BY", sha, **link)
+    return ident

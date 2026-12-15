@@ -1,10 +1,23 @@
 # AU_REE_V3
 
-AU_REE_V3 is rebuilding the Australian rare-earth research pipeline against three fixed AU_REE_V2 commits. The [implementation report](docs/migration/implementation_report.md) records the current acceptance status. The [scientific contract](docs/migration/scientific_contract.md) defines evidence, identity, dates, precision and release semantics.
+The active research entry is SQLite Store schema 4. CAS keeps immutable documents and acquisition evidence. SQLite holds the study, validation history, graph, calculations, work queue and downstream decisions. The [operating guide](docs/development/sqlite_study.md) covers import, intake, replay and private snapshots. Review the [current evidence](docs/development/CURRENT.md), [compatibility inventory](docs/development/sqlite_retirement.md) and [scientific contract](docs/migration/scientific_contract.md) before changing research inputs.
+
+```bash
+export PYTHONPATH=.:src
+python -m au_ree_v3 research init --database /tmp/study.sqlite
+python -m au_ree_v3 research build --database /tmp/study.sqlite
+python -m au_ree_v3 research check --database /tmp/study.sqlite
+```
+
+This creates an empty study. Use the pinned migration for the historical cohort. The explorer is a private review surface. No formal release is authorized by a successful build.
 
 ## Development governance
 
 All human and automated contributions must follow the [AU_REE Development Governance v3.4](docs/development/au_ree_development_governance_v3.4.txt). The [repository instructions for Codex](AGENTS.md) apply across the repository. Use the [pull request template](.github/pull_request_template.md) to record the change's risk and actual verification results. Section 6 defines verification by risk. Section 8.2 defines cohort coverage, evidence outcomes, and yield reporting for production tasks. Section 10 defines the required `Maintenance:` entry and the CI checks for architecture, research profiles, receipts, and reason codes. Section 11 caps the net Python growth under `tools/` at 300 lines per PR. CI validates machine-readable research round summaries in `docs/research/`.
+
+## Historical compatibility
+
+The following commands and counts describe previous releases. The V2 [implementation report](docs/migration/implementation_report.md) is retained for replay. Use the explicit `legacy` dispatcher for historical workflows. The current workflow never consumes exported display files.
 
 ## Run migration checks
 
