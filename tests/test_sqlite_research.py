@@ -102,7 +102,7 @@ main(['research','site','--database',sys.argv[1],'--out',sys.argv[2]])
         db.execute("DROP TABLE evidence_anchor")
         db.close()
         with Store(self.path) as upgraded:
-            self.assertEqual(upgraded.connection.execute("PRAGMA user_version").fetchone()[0],5)
+            self.assertEqual(upgraded.connection.execute("PRAGMA user_version").fetchone()[0],6)
 
     def test_sqlite_receipt_rejects_drift(self):
         from au_ree_v3.contracts.round_summary import validate_round_summary, round_summary_violations
@@ -134,7 +134,7 @@ class MeasurementMigration(unittest.TestCase):
             self.assertIsNone(db.execute("SELECT 1 FROM sqlite_schema WHERE name='fact_semantic'").fetchone())
             db.execute("DROP TABLE reference_work")
         with Store(self.reference) as store:
-            self.assertEqual(store.connection.execute("PRAGMA user_version").fetchone(),(5,))
+            self.assertEqual(store.connection.execute("PRAGMA user_version").fetchone(),(6,))
 
     def test_reference_mismatch_and_distinct_membership(self):
         from au_ree_v3.research_coverage import report

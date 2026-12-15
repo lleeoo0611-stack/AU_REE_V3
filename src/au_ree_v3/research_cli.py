@@ -9,7 +9,7 @@ from .documents import OCRConfig
 from .research_graph import encode, node
 from .store import Store
 
-COMMANDS = ("init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "coverage", "migrate")
+COMMANDS = ("diagnose", "admit", "init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "coverage", "migrate")
 
 
 def arguments(args):
@@ -23,7 +23,13 @@ def arguments(args):
         cmds["migrate"].add_argument("--" + opt, type=Path, required=True)
     cmds["project"].add_argument("project_id")
     cmds["project"].add_argument("name")
+    cmds["admit"].add_argument("--manifest",type=Path,required=True)
+    cmds["admit"].add_argument("--cas",type=Path,required=True)
+    cmds["admit"].add_argument("--code-commit",required=True)
+    cmds["admit"].add_argument("--withdraw",action="append",default=[])
     cmds["build"].add_argument("--release-id")
+    cmds["build"].add_argument("--admission-receipt",type=Path)
+    cmds["build"].add_argument("--receipt-sha256")
     cmds["build"].add_argument("--reference",type=Path)
     cmds["build"].add_argument("--reference-sha256",help="expected logical digest of SQLite comparison data")
     stats = cmds["coverage"]
@@ -64,6 +70,9 @@ def dispatch(store, op, data):
             result = ingest_document(db, **data)
             knowledge.index_facts(db)
             return result
+        if op == "diagnose":
+            from .research_support import diagnose
+            return diagnose(db)
         if op == "coverage":
             return research_coverage.report(db, **data)
         if op == "query":
@@ -84,6 +93,18 @@ def run(args):
     op = data.pop("operation")
     if op not in ("init", "migrate") and not path.is_file():
         raise FileNotFoundError(path)
-    with Store(path) as store:
+    if op == "admit":
+        from .study_admission import admit
+        print(encode(admit(path,**data)))
+        return 0
+    pins = ()
+    if op=="build":
+        receipt,expected = data.pop("admission_receipt"),data.pop("receipt_sha256")
+        if receipt or expected:
+            from .study_admission import trusted_receipt
+            if not receipt or not expected:
+                raise ValueError("pass both the admission receipt and its independent SHA-256 pin")
+            pins = trusted_receipt(receipt,expected,data["release_id"])
+    with Store(path,trusted_temporal_evidence_ids=pins) as store:
         print(encode(dispatch(store, op, data)))
     return 0

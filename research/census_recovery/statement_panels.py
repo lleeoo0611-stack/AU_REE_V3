@@ -886,6 +886,9 @@ def classified_tokens(pages):
 
 def supplement_values(pages, rows):
     known = {(v["page"], v["line"], v["column"]) for v in rows}
-    for v in classified_tokens(pages):
+    from itertools import chain
+    from au_ree_v3.sand_layout import sand_tokens
+    for v in chain(classified_tokens(pages),sand_tokens(pages)):
         if (v["page"], v["line"], v["column"]) not in known:
+            known.add((v["page"],v["line"],v["column"]))
             yield v

@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-from .comparability import (MREO_VARIABLE, OXIDE_VARIABLES, TOTAL_REO_15, resource_bundle,
+from .comparability import (research_share, composition_comparison, MREO_VARIABLE, OXIDE_VARIABLES, TOTAL_REO_15, resource_bundle,
                             resource_context, resource_semantic_context, reported_inventory_bounds)
 from .contracts import ContractViolation, canonical_json
 from .decision import rank_panel
@@ -207,16 +207,20 @@ def _inventory(db, pid, fields, matrix, cas, cache):
     if not fields.get(MREO_VARIABLE) and len(eligible) != len(OXIDE_VARIABLES):
         missing.append("approved same-statement selection of whole-ore ppm for " + ", ".join(sorted(OXIDE_VARIABLES.keys() - eligible.keys()))
                        + " or explicitly defined same-statement MREO")
+    experimental = research_share(fields,load_policy(POLICY_V4)["s1_admission"])
     refs = db.execute("""SELECT f.quantity, f.id, a.page, a.sha256 = ? FROM fact f
                     JOIN evidence_anchor a ON a.id=f.anchor_id
                     WHERE f.project_id=? AND f.quantity IN ('ndpr','dytb','hree_dytb','magnet_reo')
                     ORDER BY f.quantity, f.id""", (grade.source.sha256,pid)).fetchall()
+    alternate = composition_comparison(fields,resource_bundle(fields,r1_v2=True,method_decisions=True,
+                                       extended_methods=True),load_policy(POLICY_V4)["s1_admission"])
     inventory, method = db.execute("SELECT inventory_kt,method FROM decision_inventory WHERE project_id=?",
                                    (pid,)).fetchone()
     blocked, = db.execute("""SELECT count(*) FROM decision_binding b JOIN fact f ON b.fact_id=f.id
                          WHERE f.project_id=? AND b.selection_rule IS NOT NULL AND b.replay_status!='PASS'""",
                          (pid,)).fetchone()
     return dict(grade_id=grade.raw.observation_id, source=grade.source.sha256, page=grade.anchor.page,
+                alternate=experimental,original_definition=alternate.reason,
                 grade=[grade.candidate.value,grade.candidate.unit], inventory_kt=inventory, method=method,
                 statement=grade.raw.statement_id, scope=grade.scope.scope_id, effective=grade.raw.effective_date,
                 upper_bound=payload.get("effective_date_upper_bound"), category=grade.raw.category,
@@ -226,6 +230,51 @@ def _inventory(db, pid, fields, matrix, cas, cache):
                 comparable={code:matrix[code]["reason"] for code in ("R1","S1")}, base_resource=legacy.reason,
                 missing=missing, restrictions=restrictions, live_blocked=blocked, separate_clues=refs,
                 source_check=_source_check(cas,cache,fields["ore_mt"][0],grade))
+
+
+def composition_trials(inventories, rows, policy):
+    """Factorial counterfactuals on the same frozen R1 cohort. No editing of contracts or observations."""
+    from itertools import combinations
+    axes = ("inferred","publication upper bound","cutoff","chemical definition")
+    projects,homogeneous = {},defaultdict(list)
+    for pid,record in inventories.items():
+        if rows[pid]["R1"]["state"]!="COMPARABLE":
+            continue
+        required = []
+        if record["category"]=="INFERRED_ONLY":
+            required.append(axes[0])
+        if not record["effective"]:
+            required.append(axes[1])
+        if record["cutoff"][2]!="TREO" and record["base_resource"]!="RELEASE_BOUND_COMPARABLE_SELECTION":
+            required.append(axes[2])
+        if (set(record["treo_members"])!=set(TOTAL_REO_15) or
+                record["original_definition"]=="COMPOSITION_TREO_CHEMICAL_DEFINITION_UNBOUND"):
+            required.append(axes[3])
+        original = rows[pid]["S1"]["state"]=="COMPARABLE"
+        alternate = record["alternate"]
+        # Never score an unknown denominator, even in the nominal chemistry relaxation.
+        possible = bool(alternate["value"] and not record["live_blocked"] and set(record["treo_members"])==set(TOTAL_REO_15))
+        projects[pid] = dict(required=required,original=original,possible=possible,reason=alternate["reason"],
+                             proof=alternate["proof"],publisher_missing=bool(record["live_blocked"]))
+        if possible:
+            group = "/".join((record["category"],record["cutoff"][2],str(record["effective"] or "upper bound")))
+            homogeneous[group].append(pid)
+    weights = scenario_weights(["R1","S1"],policy)
+    trials = []
+    for size in range(len(axes)+1):
+        for removed in combinations(axes,size):
+            matrix = {}
+            for pid,item in projects.items():
+                if item["original"]:
+                    utility = rows[pid]["S1"]["utility"]
+                elif item["possible"] and item["required"] and set(item["required"])<=set(removed):
+                    utility = criterion_utility(Decimal(inventories[pid]["alternate"]["value"]),policy["criteria"]["S1"])
+                else:
+                    continue
+                matrix[pid] = {"R1":rows[pid]["R1"]["utility"],"S1":utility}
+            trials.append(dict(relax=list(removed),eligible=sorted(matrix),excluded=sorted(projects.keys()-matrix.keys()),
+                               rankings=_ranks(matrix,weights,policy)))
+    return dict(mode="experimental only",projects=projects,trials=trials,homogeneous=dict(homogeneous))
 
 
 def decision_audit(db, *, cas=None):
@@ -255,5 +304,8 @@ def decision_audit(db, *, cas=None):
             groups[item.raw.project_id][item.raw.variable].append(item)
         inventories = {pid:_inventory(db,pid,fields,rows[pid],cas,cache) for pid,fields in sorted(groups.items())}
     return {"policy": policy_sha256(POLICY_V4), "evidence_policy":policy["v2_rule_artifacts"]["config/evidence_policy.json"], "criteria": criteria, "panels": sample,
-            "reconciliation": reconciliation, "experimental_removals": omit, "frozen_inventory": inventories,
+            "reconciliation": reconciliation, "experimental_removals": omit,
+            "study_removals": {code:_omit(rows,panels["issuer_resource_study"],code,policy)
+                               for code in panels["issuer_resource_study"]["criterion_codes"]}, "frozen_inventory": inventories,
+            "composition_trials": composition_trials(inventories,rows,policy) if inventories else {},
             "matrix_sha256": sha256(canonical_json(rows).encode()).hexdigest()}

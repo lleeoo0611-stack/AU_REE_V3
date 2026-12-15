@@ -171,6 +171,16 @@ async function run(width,height) {
       assert.ok((await inspect()).includes("SHA-256"));
       await close();
     }
+    if (data.admission) {
+      for (const [key,field] of [["flow","funnel"],["ledger","ledger"],["support","support"],
+                                 ["subsets","combinations"],["needs","needs"]]) {
+        await select(key);
+        assert.equal(await loc("tbody tr").count(),Math.min(24,data.admission[field].length));
+        assert.ok((await inspect()).length>0);
+        await close();
+        assert.ok((await download("#csv")).length>10);
+      }
+    }
     await select("review");
     assert.ok(await loc("tbody tr").count());
   }

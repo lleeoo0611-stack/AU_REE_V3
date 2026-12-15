@@ -375,6 +375,8 @@ def _aligned_hm(meta):
 def resolve(row):
     """Classify one observation using its own chemistry, context and token only."""
     q = row["quantity"]
+    if q == "study_maturity_ord" and row.get("origin") == "store-selection":
+        return Meaning("development_stage", indicator="development_stage", reason="dated issuer event")
     role = ALIASES.get(q, q)
     basis = row.get("basis") or ""
     if q == "mre_details":
@@ -434,7 +436,7 @@ def resolve(row):
 
 
 def _items(db):
-    cursor = db.execute("""SELECT f.*,a.metadata AS anchor_meta,a.sha256,a.quote,a.locator,
+    cursor = db.execute("""SELECT f.*,a.metadata AS anchor_meta,a.sha256,a.quote,a.locator,a.page,
             EXISTS(SELECT 1 FROM read_fact r WHERE r.fact_id=f.id AND r.scope_match=0) AS unbound
             FROM fact f LEFT JOIN evidence_anchor a ON a.id=f.anchor_id ORDER BY f.id""")
     names = [c[0] for c in cursor.description]
@@ -465,18 +467,43 @@ def _context(row):
                                   "cutoff", "effective_date", "sha256"))
 
 
+def _row_material(records):
+    """Only borrow an explicit bulk basis from the identical printed resource row."""
+    peers = {}
+    for row,m in records:
+        context = _context(row)
+        key = (*context[:3],*context[4:],row["page"],row["quote"])
+        if not all(key[:4]) or not all(key[-3:]):
+            continue
+        if m.complete and m.material=="WHOLE_ORE" and m.kind in (
+                "ore_mass","treo_grade","contained_treo","oxide_grade","oxide_mass","ndpr_grade","dytb_grade"):
+            peers.setdefault(key,[]).append(row["id"])
+    for row,m in records:
+        context = _context(row)
+        key = (*context[:3],*context[4:],row["page"],row["quote"])
+        proof = {}
+        if (key in peers and m.reason=="material basis not specified"
+                and m.kind in ("ore_mass","treo_grade","oxide_grade","contained_treo")
+                and not re.search(r"concentrate|% of|slimes|heavy mineral|\bHM\b",row["quote"],re.I)):
+            bound = resolve(dict(row,material="WHOLE_ORE"))
+            if bound.complete:
+                m = bound
+                proof["same_row_material"] = peers[key]
+        yield row,m,proof
+
+
 def refresh(db):
     """Rebuild a lossless one-to-one interpretation of all registered facts."""
     if not db.in_transaction:
         raise RuntimeError("semantic rebuild requires a transaction")
     db.execute("DELETE FROM fact_semantic")
-    records = list(_items(db))
+    records = list(_row_material(list(_items(db))))
     components = {}
-    for row, m in records:
+    for row, m, _ in records:
         if m.kind == "oxide_mass" and m.complete and not m.qualifier:
             components.setdefault((_context(row), m.species), []).append((row["id"], m.value))
-    for row, m in records:
-        info = _audit_pair(row, m, components)
+    for row, m, proof in records:
+        info = proof | _audit_pair(row, m, components)
         insert(db, "fact_semantic", fact_id=row["id"], proof=info, **asdict(m))
     total, complete, normalized = db.execute(
         "SELECT count(*),sum(complete),count(value) FROM fact_semantic").fetchone()

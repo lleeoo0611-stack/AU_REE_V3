@@ -108,6 +108,17 @@ def snapshot(db, *, cutoff=None):
                 FROM flow_applicability WHERE eligible>0 ORDER BY 1,2,3""")]
     else:
         data["coverage"] = None
+    if upgraded and db.execute("SELECT 1 FROM sqlite_master WHERE name='event_review'").fetchone():
+        from .research_support import diagnose
+        review = diagnose(db)
+        review.pop("relations")
+        positions = {r["id"]:r["locator"] for r in review["ledger"] if r["locator"]}
+        for fact in data["facts"]:
+            fact["locator"] = fact["locator"] or positions.get(fact["id"])
+        for row in review["ledger"]:
+            for field in ("locator","literal","scope","material","anchor_id","category","statement_id"):
+                row.pop(field,None)
+        data["admission"] = review
     data["predictions"] = rows(db, """
         SELECT f.project_id,p.fact_id,p.label,p.model_id,p.set_id,m.version
         FROM shadow_prediction p JOIN feature_model m ON m.id=p.model_id
@@ -119,7 +130,7 @@ def encoded(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
-def workbook(facts, *, coverage=None, matrix=(), predictions=()):
+def workbook(facts, *, coverage=None, matrix=(), predictions=(), admission=None):
     """Use inline text for all worksheets, including the same denominators used by the CLI."""
     sheets = {"Observations": facts}
     if coverage:
@@ -132,6 +143,9 @@ def workbook(facts, *, coverage=None, matrix=(), predictions=()):
                       Projects=coverage["projects"], Tasks=[dict(reason=k, count=v)
                                                           for k, v in sorted(coverage["tasks"].items())])
     sheets.update(Eligibility=matrix, Shadow=predictions)
+    if admission:
+        sheets.update(Gates=admission["funnel"],Admissions=admission["ledger"],Support=admission["support"],
+                      Combinations=admission["combinations"],Needs=admission["needs"],Reasons=admission["cells"])
     xml = 'http://schemas.openxmlformats.org/'
     mime = 'application/vnd.openxmlformats-officedocument.'
     book = xml + "spreadsheetml/2006/main"
@@ -197,7 +211,8 @@ def build_site(db, out, *, frontend=Path("web"), cutoff=None):
         db.execute("RELEASE browser_read")
     payload = encoded(data)
     key = sha256(payload).hexdigest()
-    excel = workbook(data["facts"], coverage=data["coverage"], matrix=data["matrix"], predictions=data["predictions"])
+    excel = workbook(data["facts"], coverage=data["coverage"], matrix=data["matrix"], predictions=data["predictions"],
+                     admission=data.get("admission"))
     pointer = dict(schema=VERSION, mode=MODE, snapshot_sha256=key, workbook_sha256=sha256(excel).hexdigest())
     files = {f"data/{key}/research.json": payload, f"data/{key}/observations.xlsx": excel,
              "data/snapshot.json": encoded(pointer)}

@@ -5,6 +5,7 @@ from decimal import Decimal, localcontext
 import json
 
 from .comparability import resource_context
+from .contracts.milestone import EVIDENCE, milestone
 from .contracts import ContractViolation, Entity, ResearchRelease, canonical_json
 from .decision import LEAVE_OUT_VERSION, POINT_METHOD_VERSION
 from .decision_audit import decision_audit as decision_audit
@@ -23,7 +24,7 @@ def _project_measurement(db, item, origin, selected):
     details = {"table": proof.table, "row": proof.row, "column": proof.column}
     evidence = anchor(db, raw.source_sha, proof.page, proof.locator, proof.quote, details)
     statement_id = raw.statement_id
-    if statement_id:
+    if statement_id and raw.variable != "study_maturity_ord":
         node(db, statement_id, "ResourceStatement")
         edge(db, raw.project_id, "HAS_STATEMENT", statement_id, rule="native statement", anchor_id=evidence,
              status="verified" if selected else "candidate")
@@ -179,18 +180,16 @@ def _current_inputs(store, release_id, policy):
 
 # The v4 weights and clipping rules do not themselves authorize a score.
 # These names come from the pinned evidence-resolution-v15-peer-scope definition.
-_MILESTONES = {"DATED_DFS_REAFFIRMED": "DFS", "ROUTE_SPECIFIC_SCOPING": "Scoping",
-               "DATED_PFS_COMPLETED": "PFS", "DATED_PFS_COMPLETION_NOT_CURRENT_OPERATING_STATUS": "PFS"}
 _TRANSPARENCY = {"DISCLOSED": 1, "EXPLICIT_UNKNOWN": 1, "INSUFFICIENT": 0}
 
 
 def _dated_milestone(item, data, definition):
-    from .development import reported_calendar_date, review_development_language
+    from .development import reported_calendar_date
 
     raw = item.raw
     name = definition["meaning"].get(item.candidate.value)
     token = data.get("event_date_token")
-    if (not name or name != _MILESTONES.get(data.get("evidence_basis"))
+    if (not name or name != EVIDENCE.get(data.get("evidence_basis"))
             or raw.observation_role != "HISTORICAL_EVENT" or not raw.event_date
             or not isinstance(token, str) or not token or token not in (item.anchor.quote or "")
             or data.get("scope_label") != item.scope.name
@@ -198,9 +197,9 @@ def _dated_milestone(item, data, definition):
             or data.get("scope_anchor_id") not in item.validation.evidence_anchor_ids):
         return False
     try:
-        return reported_calendar_date(token) == raw.event_date and any(
-            stage == name and state == "COMPLETED" for stage, state, _ in
-            review_development_language(item.anchor.quote))
+        found = milestone(item.anchor.quote)
+        return bool(found and found[:2] == (name,token) and reported_calendar_date(token) == raw.event_date
+                    and data.get("claim_state",found[2]) == found[2])
     except ValueError:
         return False
 
@@ -301,7 +300,7 @@ def rebuild_decisions(db, *, store=None, release_id=None):
     snapshots = db.execute("SELECT snapshot,total,selected FROM decision_snapshot").fetchall()
     source = "no selections"
     frozen, inputs = (), ()
-    if release_id:
+    if release_id is not None:
         source = release_id
         inputs = _current_inputs(store, release_id, policy)
     elif snapshots:
@@ -313,6 +312,7 @@ def rebuild_decisions(db, *, store=None, release_id=None):
     projects = [p for p, in db.execute("SELECT id FROM graph_node WHERE kind='Project' ORDER BY id")]
     criteria = criterion_rows(projects, inputs, policy, None)
     _apply_supplementary(criteria, inputs, policy)
+    db.execute("DELETE FROM decision_inventory")
     inventory = _verify_snapshot(db, frozen, criteria) if frozen else 0
     panels, results = comparison_panels(criteria, policy)
     fingerprint = policy_sha256(POLICY_V4)

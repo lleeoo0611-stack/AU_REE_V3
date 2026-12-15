@@ -240,7 +240,7 @@ def fit_shadow(db, set_id):
                 direct_support=len(actual), direct_correct=correct)
 
 
-REVIEW_VERSION = "raw-anchor-role-review-v1"
+REVIEW_VERSION = "raw-anchor-role-review-v2"
 
 
 def _anchor_features(quote, literal):
@@ -358,10 +358,44 @@ def review_metrics(pairs):
     fp = called - tp
     def rate(a, b):
         return round(a/b, 6) if b else None
-    return dict(support=n, correct=tp, false_positive=fp, abstain=n-called, classes=dict(support),
+    per_class = {}
+    for label in labels:
+        actual = support[label]
+        predicted = sum(p==label for y,p in pairs)
+        hit = sum(y==p==label for y,p in pairs)
+        per_class[label] = dict(support=actual,precision=rate(hit,predicted),recall=rate(hit,actual),
+                                f1=rate(2*hit,predicted+actual),false_accept=predicted-hit)
+    return dict(per_class=per_class,support=n, correct=tp, false_positive=fp, abstain=n-called, classes=dict(support),
                 precision=rate(tp, called), recall=rate(tp, n), f1=rate(2*tp, n+called),
                 coverage=rate(called, n), abstention_rate=rate(n-called, n),
                 false_positive_rate=rate(fp, n * (len(labels)-1)))
+
+
+def _predict(coefs, sample):
+    scores = class_scores(coefs,sample["vector"])
+    best = max(scores)
+    return coefs["classes"][scores.index(best)], 1/fsum(exp(s-best) for s in scores)
+
+
+def _validate_threshold(db,set_id,rows,task):
+    """Cross-fit exclusively inside training folds. Reject unsupported thresholds."""
+    folds = dict(db.execute("SELECT fact_id,fold FROM feature_row WHERE set_id=? AND split='train'",(set_id,)))
+    training = [r for r in rows if r["split"]=="train"]
+    guesses = []
+    for fold in sorted({folds[r["id"]] for r in training}):
+        subset = [(r["vector"],r["truth"][task]) for r in training if folds[r["id"]]!=fold]
+        if len({y for _,y in subset})<2:
+            continue
+        coefs = fit_coefficients(subset)
+        for row in training:
+            if folds[row["id"]]==fold:
+                guess,score = _predict(coefs,row)
+                guesses.append((guess==row["truth"][task],score))
+    for threshold in (.25,.4,.6,.8,.9):
+        held = [ok for ok,p in guesses if p>=threshold]
+        if len(held)>=5 and sum(held)/len(held)>=.9:
+            return threshold,len(guesses)
+    return None,len(guesses)
 
 
 def _compare(db, set_id, samples, task):
@@ -379,23 +413,28 @@ def _compare(db, set_id, samples, task):
     coefs["anchors"] = {r["id"]:{"hints":r["hints"], "vector":r["vector"]} for r in rows}
     model = key(set_id, policy, coefs, libraries, rows)
     insert(db, "feature_model", id=model, set_id=set_id, version=policy, coefficients=coefs, libraries=libraries)
+    threshold, validation_n = _validate_threshold(db,set_id,rows,task)
     outputs = defaultdict(list)
+    calibration = []
     for sample in test:
         rule = sample["hints"].get(task)
-        scores = class_scores(coefs, sample["vector"])
-        best = max(scores)
-        guess = coefs["classes"][scores.index(best)]
-        probability = 1 / fsum(exp(s-best) for s in scores)
-        # Fixed before scoring. Always keep weak or overridden predictions out of official research.
-        hybrid = rule or (guess if probability >= 0.60 else None)
-        for method, label in [("rules", rule), ("logistic", guess), ("hybrid", hybrid)]:
+        guess,probability = _predict(coefs,sample)
+        calibration.append((probability-int(guess==sample["truth"][task]))**2)
+        confident = threshold is not None and probability>=threshold
+        choices = dict(rules=rule,logistic=guess,hybrid=rule or (guess if probability>=.60 else None),
+                       rule_first=rule or guess,model_first=guess if confident else rule,
+                       low_confidence=guess if not rule and confident else rule,
+                       corroborated=guess if confident and rule==guess else None,
+                       conflict_abstain=None if rule and rule!=guess else guess)
+        for method,label in choices.items():
             outputs[method].append((sample["truth"][task], label))
         insert(db, "shadow_prediction", model_id=model, set_id=set_id, fact_id=sample["id"],
                label=guess)
     methods = {k:review_metrics(v) for k,v in outputs.items()}
     gain = {k:v["correct"]-methods["rules"]["correct"] for k,v in methods.items()}
     return dict(record, status="PASS", model_id=model, metrics=methods, correct_delta_vs_rule=gain,
-                prediction_digest=key(outputs))
+                prediction_digest=key(outputs),training_threshold=threshold,validation_n=validation_n,
+                confidence_brier=round(fsum(calibration)/len(test),6))
 
 
 def evaluate(db, set_id=None, *, cas=None):
