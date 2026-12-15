@@ -160,3 +160,33 @@ class RetrievalTests(unittest.TestCase):
             self.assertEqual(links.lookup(path,digest(raw),estimate="e"),[edge])
             with self.assertRaises(ValueError):
                 links.lookup(path,"wrong",project="p")
+
+
+class SealedEvidenceTests(unittest.TestCase):
+    def test_pinned_cohort_and_original_class_anchors(self):
+        import json
+
+        docs = Path(__file__).resolve().parents[1] / "docs/research"
+        receipt = docs / "round_summary_r361.json"
+        raw = receipt.read_bytes()
+        record = json.loads(raw)["evidence"]
+        cases = {x["project"]:x["prior"] for x in record["cohort"]}
+        self.assertEqual(len(cases),48)
+        for round_id in ("359","360"):
+            _, frozen = links.frozen_scope(docs / f"round_summary_r{round_id}.json")
+            expected = {x["project_id"]:x["gate"] for x in frozen["cells"] if x["column_id"]=="mre_scope"}
+            self.assertEqual(cases,expected)
+        self.assertEqual(record["evaluation"]["after"]["top_one"],8)
+        self.assertFalse(any(x["projection_allowed"] for x in record["links"]))
+        pair, = [x for x in record["links"] if x["link"]["relation"]=="restatement"]
+        self.assertTrue(pair["original"].startswith("4cfc91f4"))
+        self.assertTrue(pair["report"].startswith("5f72a088"))
+        self.assertEqual(pair["anchor"]["recalculation"]["mass_kt"],"974")
+        negatives = [x for x in record["links"] if x["link"]["relation"]=="incompatible classification"]
+        self.assertEqual((len(negatives),len({x["original"] for x in negatives})),(6,3))
+        self.assertTrue(all(x["estimate"] is None for x in negatives))
+        same_file = links.lookup(receipt, digest(raw), source=negatives[0]["report"])
+        panels = {x["project"]:x["anchor"] for x in same_file if x["link"]["relation"]=="named panel"}
+        for project, line in (("AU-2a3a86a4d971e9f9838d",47),("AU-908fd6f4461622e89548",28)):
+            self.assertIn(f"PDF page 14, line {line}",panels[project]["locator"])
+        self.assertEqual(sum(x["references"] for x in record["cohort"]),len(record["target_review"]["checked"]))
