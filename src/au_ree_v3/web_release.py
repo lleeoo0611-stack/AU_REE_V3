@@ -166,7 +166,14 @@ def _static_files(frontend: Path) -> tuple[str, ...]:
 def _frontend_payloads(frontend: Path) -> dict[str, bytes]:
     _plain_dir(frontend)
     _plain_dir(frontend / "assets")
-    return {name: _read(frontend / name) for name in _static_files(frontend)}
+    # This adapter reconstructs the historical release bundle only. The SQLite
+    # explorer has a separate, strict candidate-only frontend allowlist.
+    archived = frontend / "archive.html"
+    files = {name: _read(frontend / name) for name in _static_files(frontend)
+             if name != "index.html" or not archived.exists()}
+    if archived.exists():
+        files["index.html"] = _read(archived)
+    return files
 
 
 def _build_static(site: Path, frontend: Path, mode: str) -> None:

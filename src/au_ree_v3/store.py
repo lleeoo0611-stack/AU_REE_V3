@@ -29,6 +29,7 @@ from .contracts import (
     canonical_json,
 )
 from .contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalDecision, evaluate_temporal
+from .research_schema import SCHEMA as RESEARCH_SCHEMA
 from .derived_value_admission import validate_scientific_derivation
 from .resource_adjudication import publication_bound_origin
 from .resource_policy import (
@@ -40,7 +41,7 @@ from .resource_policy import (
 from .semantics import SemanticAssessment, SemanticStatus, assess_semantic_use
 
 APPLICATION_ID = 0x41555233
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def _resource_date_upper_bound(raw, source):
@@ -199,6 +200,7 @@ _MIGRATIONS = {
         )""",
         """CREATE INDEX temporal_decision_by_raw_and_id ON temporal_decisions(raw_record_id, decision_id)""",
     ),
+    4: RESEARCH_SCHEMA,
 }
 
 # Each entry lists the table, stable key and relational fields in its JSON payload.
@@ -275,8 +277,18 @@ class Store:
                 raise ContractViolation(f"unsupported SQLite schema version {version}")
             for target in range(version + 1, SCHEMA_VERSION + 1):
                 for statement in _MIGRATIONS[target]:
+                    if target == 4:
+                        statement = statement.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ", 1)
+                        statement = statement.replace("CREATE INDEX ", "CREATE INDEX IF NOT EXISTS ", 1)
+                        statement = statement.replace("CREATE UNIQUE INDEX ", "CREATE UNIQUE INDEX IF NOT EXISTS ", 1)
+                        statement = statement.replace("CREATE VIEW ", "CREATE VIEW IF NOT EXISTS ", 1)
                     self._db.execute(statement)
                 self._db.execute(f"PRAGMA user_version = {target}")
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Shared typed SQL extensions use the same transaction as the original ledger."""
+        return self._db
 
     def get(self, record_type: type[R], key: str | tuple[str, ...]) -> R | None:
         """Read a record by its versioned key or an unambiguous legacy Observation ID."""

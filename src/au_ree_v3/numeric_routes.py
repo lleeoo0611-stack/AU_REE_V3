@@ -252,7 +252,7 @@ def _component_reason(target, official, rows, build):
 
 def _composition_path(target, official, rows, quantities, cell, build):
     """Report the exact first remaining operand against the new released rule."""
-    from . import census_composition_formulas as formulas
+    from . import composition_formulas as formulas
 
     if build.receipt.get(formulas.RECEIPT_PIN) != formulas.REGISTRY_SHA256:
         return None

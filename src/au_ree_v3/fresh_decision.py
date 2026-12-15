@@ -331,3 +331,8 @@ def build_decision(
     }
     _write_json(out / "decision_receipt.json", receipt)
     return receipt
+
+
+# Public adapters shared by the persisted and file-based decision consumers.
+criterion_rows = _criterion_rows
+comparison_panels = _panels

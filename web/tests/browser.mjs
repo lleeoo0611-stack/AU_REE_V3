@@ -285,11 +285,11 @@ async function instrument(page) {
   await page.route(origin+"/**", async route=>{
     const request = new URL(route.request().url());
     if (!request.pathname.startsWith(root)) return route.fulfill({status:404,body:"missing"});
-    const path = request.pathname.slice(root.length) || "index.html";
+    const path = request.pathname.slice(root.length) || "archive.html";
     if (fault?.matches(path)) return route.fulfill(fault.response);
     const cached = served.get(path);
     const file = resolve(site,path);
-    if (!cached && !(file.startsWith(resolve(site,"assets")+"/") || file===resolve(site,"index.html"))) {
+    if (!cached && !(file.startsWith(resolve(site,"assets")+"/") || file===resolve(site,"archive.html"))) {
       return route.fulfill({status:404,body:"missing"});
     }
     try {

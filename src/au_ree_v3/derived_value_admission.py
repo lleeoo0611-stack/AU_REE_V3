@@ -1,6 +1,6 @@
 """Revalidate scientific calculations against governed selections before storage."""
 
-from .census_composition_formulas import ASSESSMENT_SCHEMA, validate_derivation
+from .composition_formulas import ASSESSMENT_SCHEMA, validate_derivation
 from .component_derivations import MEMBERS, validate_component_derivation
 from .contracts import DerivedValue, ResearchRelease
 from .derivations import validate_census_derivation

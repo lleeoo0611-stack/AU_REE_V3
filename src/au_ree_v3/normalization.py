@@ -16,6 +16,7 @@ ATOMIC_WEIGHTS_SOURCE = "https://www.ciaaw.org/abridged-atomic-weights.htm"
 _WEIGHTS = {"O": ("15.999", "0.001"), "Nd": ("144.24", "0.01"), "Pr": ("140.91", "0.01"),
             "Dy": ("162.50", "0.01"), "Tb": ("158.93", "0.01")}
 _OXIDES = {"Nd2O3": ("Nd", 2, 3), "Pr6O11": ("Pr", 6, 11), "Dy2O3": ("Dy", 2, 3), "Tb4O7": ("Tb", 4, 7)}
+MAGNET_OXIDES = ("Nd2O3", "Pr6O11", "Dy2O3", "Tb4O7")
 # Powers of ten relative to the reference t or the dimensionless mass fraction.
 _UNITS = {
     "t": ("MASS", 0), "kg": ("MASS", -3), "kt": ("MASS", 3), "Mt": ("MASS", 6), "Bt": ("MASS", 9),
@@ -264,3 +265,11 @@ def normalize_measurement(
         }
     return result("NORMALIZED", "EVIDENCE_BOUND_NUMERIC_TRANSFORM", format(point, "f"),
                   (format(low, "f"), format(high, "f")), transform)
+
+
+def stoichiometric_interval(source: str, target: str):
+    """Return the pinned mass factor and conservative atomic-weight bounds."""
+    pair = _stoichiometry(source, target)
+    if not pair:
+        raise ValueError("no pinned one-element stoichiometric conversion")
+    return _weight_factors(*pair)
