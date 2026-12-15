@@ -3,6 +3,7 @@ from collections import defaultdict
 import re
 
 from au_ree_v3.census_display_exports import as_json, digest
+from au_ree_v3.resource_table_layout import Span
 from au_ree_v3.resource_table_binding import (
     candidate_header_role, candidate_header_unit, has_non_resource_material_header,
     column_spans_overlap, layout_line_spans,
@@ -672,7 +673,7 @@ def inspect_original(pages, patterns, pid, cutoff):
 _ROW_NAME = re.compile(r"\b(?:inferred|indicated|measured|total)\b", re.I)
 # Rectangular tables can print a heading with its unit or rotate headings,
 # producing many blank text lines. Do not read through a second panel.
-_RAIL_UNIT = re.compile(r"\(?(Mt|kt|ppm|%|t)\)?|\((M t|k t)\)")
+_RAIL_UNIT = re.compile(r"\(?(Mt|[Kk]t|ppm|%|t)\)?|\((M t|k t)\)")
 _EMBEDDED = re.compile(r"([A-Za-z][\w +/.-]{0,24}?)(?:\s*\((Mt|kt|ppm|%|t)\)|\s+(Mt|kt|ppm|%))")
 _CLASS_COLUMN = re.compile(r"(?i)^(?:classification|category)\b")
 _OXIDE = re.compile(r"\b[A-Z][a-z]?\d*O\d+\b")
@@ -681,10 +682,61 @@ _MASS_TITLE = re.compile(r"(?i)^(?:ore )?(?:tonnes|tonnage|millions? of tonnes)\
 
 def _printed_unit(span):
     if m := _RAIL_UNIT.fullmatch(span.text):
-        return span, (m[1] or m[2]).replace(" ", "")
+        return span, (m[1] or m[2]).replace(" ", "").replace("Kt", "kt")
+    if re.fullmatch(r"\(0+(?:,0{3})+[’']?s?\)\s+\(t\)", span.text):
+        return span, "t"
     if m := _EMBEDDED.fullmatch(span.text):
         if not re.search(r"(?i)cut[ -]?off|\b(?:per|to|from|below|above)\b", m[1]):
             return span, m[2] or m[3]
+
+
+def _compact_cells(line, page, n):
+    # Split a single space only between explicit units or a run of decimal numbers.
+    # In particular, never split thousands groups ("1 234") into two cells.
+    for cell in layout_line_spans(line, page, n, disjoint=True):
+        pieces = list(re.finditer(r"\S+", cell.text))
+        if len(pieces) > 1 and (
+            all(re.fullmatch(r"\(\w+\)|\(%\)", m[0]) for m in pieces)
+            or all(
+                (align.VALUE.fullmatch(m[0]) and "." in m[0]) or re.fullmatch(r"\d+%", m[0]) for m in pieces
+            )
+        ):
+            for m in pieces:
+                yield Span(page, n, cell.start_column + m.start(), cell.start_column + m.end() - 1, m[0])
+        else:
+            yield cell
+
+
+def _ordered_units(lines, row, values, rail):
+    """Order applies only to complete rows and a single contiguous unit strip."""
+    if len(rail) < 3 or len({s.line for s, _ in rail}) != 1:
+        return
+    text = lines[rail[0][0].line - 1]
+    stripe = re.search(r"(?:\([\w%/³]+\)\s+){2,}\([\w%/³]+\)\s*$", text)
+    if not stripe or row[values[0].start_column - 1 :].split() != [v.text for v in values]:
+        return
+    headers = list(re.compile(r"\([\w%/³]+\)").finditer(text, stripe.start()))
+    if len(headers) != len(values):
+        return
+    units = {h.start_column: (h, unit) for h, unit in rail}
+    ordered = [(v, *units[m.start() + 1]) for v, m in zip(values, headers) if m.start() + 1 in units]
+    if len(ordered) != len(rail):
+        return
+    # For equal adjacent units, precise column centring is immaterial to the
+    # unit alone. Each change of unit must lie between the two numeric centres.
+    centers = [v.start_column + v.end_column for v in values]
+    for i, (left, right) in enumerate(zip(headers, headers[1:])):
+        if left[0] != right[0]:
+            midpoint = (left.start() + left.end() + right.start() + right.end() + 2) / 2
+            if not centers[i] < midpoint < centers[i + 1]:
+                return
+    if any(
+        centers[j] < headers[j].start() * 2 - 8 or centers[j] > headers[j].end() * 2 + 10 for j in (0, -1)
+    ):
+        return
+    if not any(abs(c - m.start() - m.end() - 1) <= 8 for c, m in zip(centers, headers)):
+        return
+    return ordered
 
 
 def _header_lines(lines, page, n):
@@ -698,7 +750,7 @@ def _header_lines(lines, page, n):
             continue
         if _BOUNDARY.search(line.strip()):
             return
-        spans = layout_line_spans(line, page, k, disjoint=True)
+        spans = list(_compact_cells(line, page, k))
         if sum(1 for s in spans if align.VALUE.fullmatch(s.text)) >= 2:
             if header:
                 return
@@ -756,16 +808,26 @@ def _leading_mass(lines, values, rail):
 def _aligned_units(values, rail):
     # Two centred fields can differ by a few print columns in a proportional font.
     # Require a unique mutual nearest neighbour, even if an adjacent value is missing.
+    def centers(span):
+        yield span.start_column + span.end_column
+        # A right-aligned number may align with the parenthesised suffix of
+        # its heading. Preserve the complete label including any scale.
+        suffix = re.search(r"\((?:Mt|[Kk]t|t|ppm|%)\)$", span.text)
+        if suffix:
+            yield span.start_column + suffix.start() + span.end_column
+
+    headers = [s for s, _ in rail]
+    positions = {v: tuple(centers(v)) for v in headers + values}
+
     def nearest(span, others):
-        center = span.start_column + span.end_column
-        scores = [(abs(s.start_column + s.end_column - center), s) for s in others]
+        scores = [(min(abs(a - b) for a in positions[span] for b in positions[s]), s) for s in others]
         best = min((delta for delta, _ in scores), default=9)
         choices = [s for delta, s in scores if delta == best and delta <= 8]
         return choices[0] if len(choices) == 1 else None
 
-    headers = [s for s, _ in rail]
+    aligned = {h: nearest(h, values) for h in headers}
     for header, unit in rail:
-        value = nearest(header, values)
+        value = aligned[header]
         if (
             value
             and nearest(value, headers) == header
@@ -773,7 +835,7 @@ def _aligned_units(values, rail):
                 other != header
                 and other_unit != unit
                 and other.line != header.line
-                and nearest(other, values) == value
+                and aligned[other] == value
                 for other, other_unit in rail
             )
         ):
@@ -783,7 +845,7 @@ def _aligned_units(values, rail):
 def classified_tokens(pages):
     """Search without page hints. Return page-local unit witnesses, never approved observations."""
     for page, body in enumerate(pages, 1):
-        if not (_CHEMISTRY.search(body) or _ESTIMATE.search(body)):
+        if not (_CHEMISTRY.search(body) or evidence.RESOURCE.search(body)):
             continue
         lines = body.splitlines()
         for n, row in enumerate(lines, 1):
@@ -792,13 +854,18 @@ def classified_tokens(pages):
                 continue
             values = [
                 v
-                for v in layout_line_spans(row, page, n, disjoint=True)
+                for v in _compact_cells(row, page, n)
                 if v.start_column > category.end() and align.VALUE.fullmatch(v.text)
             ]
-            if len(values) < 2 or len(row[category.end() : values[0].start_column - 1].split()) > 1:
+            if len(values) < 2:
+                continue
+            prefix = row[category.end() : values[0].start_column - 1].strip()
+            if len(prefix.split()) > 1 or re.search(r"\d", prefix):
+                # A fused leading quantity makes all remaining offsets suspect.
                 continue
             rail = list(_header_lines(lines, page, n))
-            matches = list(_aligned_units(values, rail))
+            ordered = _ordered_units(lines, row, values, rail)
+            matches = ordered or list(_aligned_units(values, rail))
             first = _leading_mass(lines, values, rail)
             if first and not any(v == first[0] or s == first[1] for v, s, _ in matches):
                 matches.insert(0, first)
@@ -807,11 +874,12 @@ def classified_tokens(pages):
                     page=page,
                     line=n,
                     column=value.start_column,
+                    printed_header=header.text,
                     raw=value.text,
                     unit=unit,
                     header=[header.line, header.start_column, header.end_column],
                     category_token=category[0],
-                    method="aligned unit only",
+                    method="complete unit sequence" if ordered else "aligned unit only",
                     projection_allowed=False,
                 )
 

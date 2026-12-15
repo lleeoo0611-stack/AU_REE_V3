@@ -462,7 +462,7 @@ def check_visual_unit(words, text, value):
         dx, dy = offset(w)
         if abs(dx) > 12 or not 4 < dy < 110:
             continue
-        if w[4].strip("()") in {"t", "Mt", "kt", "%", "ppm"}:
+        if w[4].strip("()") in {"t", "Mt", "kt", "Kt", "%", "ppm", "g/t", "kg/t"}:
             headers.append(w)
     if not headers:
         return dict(result, status="no aligned unit")
@@ -484,7 +484,7 @@ def check_visual_unit(words, text, value):
         for w in words
     ):
         return dict(result, status="competing columns")
-    printed = header[4].strip("()")
+    printed = header[4].strip("()").replace("Kt", "kt")
     return dict(
         result,
         status="supported" if printed == value["unit"] else "unit disagreement",

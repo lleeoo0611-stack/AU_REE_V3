@@ -615,6 +615,11 @@ def aligned_mass_unit(lines, row, cell):
     from au_ree_v3.resource_table_binding import printed_unit
 
     label = cell.get("unit_label")
+    if label and cell["unit"] in {"t", "kt", "Mt"}:
+        # Match against the source, even if the tokenizer kept only the denominator.
+        original = lines[label["line"] - 1][: label["end_column"]]
+        if re.search(r"/\s*(?:[kM]?t)\s*\)?$", original):
+            return None, None
     if not label or cell["unit"] != "t" or cell["role"] != "ore_mt":
         return cell["unit"], None
     end = label["line"]
