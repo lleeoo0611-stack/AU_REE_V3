@@ -48,6 +48,17 @@ class EventEvidence(unittest.TestCase):
         self.assertEqual(milestone("Construction at Juniper commenced in May 2025.")[0], "Construction")
         self.assertEqual(milestone("Completed a Mineral Resource Estimate in 2024.")[0], "MRE")
 
+    def test_publication_excludes_numbered_footnotes_and_possessive_citations(self):
+        doc = dict(url=None,day=None)
+        for citation in ("1 ASX announcement 6 May 2020",
+                         "Other terms. 3 ASX Release: 6 May 2020",
+                         "Scope (refer XYS’s ASX announcement: 6 May 2020)."):
+            footer = [[20,650,400,680],citation,[1]]
+            result = discovery.cover_date(doc,[block("8 May 2024"),footer])
+            self.assertEqual(result[0],"2024-05-08",citation)
+        cover = [block("ASX Media Release 8 May 2024"),block("Reporting period ended 31 March 2024")]
+        self.assertEqual(discovery.cover_date(doc,cover)[0],"2024-05-08")
+
     def test_publication_contradiction_cannot_fall_back_to_url(self):
         doc = dict(url="https://announcements.asx.com.au/asxpdf/20240506/pdf/edition.pdf",day=None)
         self.assertIsNone(discovery.cover_date(doc,[block("ASX Release 7 May 2024")]))

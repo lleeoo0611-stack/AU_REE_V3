@@ -162,8 +162,13 @@ def dated_claims(text):
 
 
 ASX_EDITION = re.compile(r"https://announcements[.]asx[.]com[.]au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+[.]pdf")
-NOTICE = re.compile(r"\b(?:ASX|RNS) (?:announcement|release)[: -]+$",re.I)
-REFERENCE = re.compile(r"\b(?:see|refer(?: to)?|previous|prior|per|our|from|in|the)\s*$",re.I)
+NOTICE = re.compile(r"\b(?:ASX|RNS) (?:media )?(?:announcement|release)[: -]+$",re.I)
+REFERENCE = re.compile(r"(?:\b(?:see|refer(?: to)?|previous|prior|per|our|from|in|the|\d{1,3})|['’]s|[(\[])\s*$",re.I)
+
+
+def _citation(prefix,notice,y):
+    lead = prefix[:notice.start()].strip()
+    return bool(REFERENCE.search(lead) or (lead and y is not None and (y>285 or len(lead)>65)))
 
 
 def official_day(url):
@@ -193,7 +198,7 @@ def publication(blocks, *, url=None, known=None):
                 continue
             prefix = text[:match.start()]
             notice = NOTICE.search(prefix)
-            if notice and (REFERENCE.search(prefix[:notice.start()]) or prefix[:notice.start()].rstrip().endswith("(")):
+            if notice and _citation(prefix,notice,y):
                 continue
             if day and date!=day:
                 if notice and not prefix[:notice.start()].strip():
