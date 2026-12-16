@@ -9,9 +9,11 @@ EVIDENCE = {"DATED_DFS_REAFFIRMED": "DFS", "ROUTE_SPECIFIC_SCOPING": "Scoping",
             "dated commercial operations":"Production"}
 TERMS = (r"MRE|Mineral Resource Estimate", r"Scoping Study", r"PFS|Pre[- ]?Feasibility Study|Preliminary Feasibility Study",
          r"DFS|Definitive Feasibility Study", "Construction", r"Production|Mining operations")
-DATE = r"(?:(?:early |mid[ -]|late )|(?:(?:[0-3]?\d )?[A-Z][a-z]+,? ))?(?:19|20)\d\d"
-UNCERTAIN = re.compile(r"\b(?:not|never|proposed|may(?! [12]\d{3})|planned|expected|scheduled|if|targeted|will|would|"
-                       r"assuming|assumes?|would|might|target|aims?|aiming|estimated to|intends?|subject to|could|anticipates?|due|pilot|early works|enabling works|testwork|"
+DATE = (r"(?:(?:early |mid[ -]|late )|(?:(?:[0-3]?\d )?(?:January|February|March|April|May|June|"
+        r"July|August|September|October|November|December),? ))?(?:19|20)\d\d")
+DATE_LITERAL = re.compile(rf"\b{DATE}\b(?![-/–]\d)",re.I)
+UNCERTAIN = re.compile(r"\b(?:not|never|proposed|may(?!,?\s+(?:19|20)\d\d\b)|might|should|planned|expected|scheduled|if|targeted|will|would|"
+                       r"assuming|assumes?|target|aims?|aiming|estimated to|intends?|subject to|could|anticipates?|due|pilot|early works|enabling works|testwork|"
                        r"trial|demonstration|suspended|ceased|care and maintenance)\b",re.I)
 
 
@@ -28,50 +30,87 @@ def calendar(token):
         return None
 
 
+def dates(text):
+    """Enumerate reported calendar literals without assigning a date role."""
+    return [m[0] for m in DATE_LITERAL.finditer(text) if calendar(m[0])]
+
+
+def dated_claim(text):
+    """Only return source prefixes ending at the one action-bound literal."""
+    for match in DATE_LITERAL.finditer(text):
+        claim = text[:match.end()]
+        event = milestone(claim)
+        if event and event[1]==match[0]:
+            return claim, event[1]
+    raise ValueError("no explicit event date")
+
+
+# Restrict the grammatical slots on either side of the action. In particular a
+# study in "testing for the study" is the object of a preposition, not the subject.
+_AUX = r"(?:,?\s+(?:was|has been|had been|is))?,?\s+"
+_COMPLETION = r"(?:completed|finished|finalised|finalized)"
+_START = r"(?:commenced|began|started|achieved)"
+_QUALIFIER = r"(?:\s*\((?:DFS|PFS|MRE)\))?"
+_NAME = r"[\w&’'%-]+(?:\s+[\w&’'%-]+){0,11}"
+_LOCATION = rf"(?:(?:\s+(?:for|on|at|from)\s+{_NAME}(?:\s+\([A-Z0-9]{{2,10}}\))?)|(?: based on [^,.;]{{1,85}},))?"
+_TASK = re.compile(r"\b(?:drilling|preparation|work|works|review|testing|assessment|design|program|"
+                   r"campaign|estimate of|permit|equipment|funding|construction of|engineering|"
+                   r"study of|upgrade|component|converted|survey|drillholes?|schedule|analysis|update|application|"
+                   r"and|while|but|before|after|when|once|until|announced|released|published)\b",re.I)
+_INDIRECT = re.compile(r"\b(?:for|of|on|towards?|to support|supporting|underlying|into|in|under|during|within|"
+                       r"related to|associated with|contributing to)\s+(?:(?:the|an?|its|our)\s+)?"
+                       r"(?:(?!(?:and|but|while)\b)[\w’-]+\s+){0,4}[“\"]?$",re.I)
+_DATE_LINK = rf"\s+(?:in|on)\s+(?P<date>{DATE})\b(?![-/–]\d)"
+
+
+def _events(quote, term, started):
+    action = _START if started else _COMPLETION
+    noun = rf"(?<![-\w])(?:{term})\b[”\"]?{_QUALIFIER}"
+    # An active verb must govern the milestone itself, not any intervening activity.
+    active = rf"\b{action}\s+(?:(?:an?|the|its|our)\s+)?(?:(?:updated|commercial|comprehensive|revised|maiden)\s+)?[“\"]?{noun}"
+    passive = rf"{noun}(?P<scope>{_LOCATION}){_AUX}{action}\b"
+    link = _DATE_LINK
+    if started:
+        # An explicit time qualifier can also directly follow a production start.
+        link = rf"\s+(?:(?:in|on)\s+|(?=early |mid[ -]|late ))(?P<date>{DATE})\b(?![-/–]\d)"
+        passive += rf"(?: at {_NAME})?"
+    for expression in (active + _LOCATION, passive):
+        for hit in re.finditer(expression + link, quote, re.I):
+            subject = hit.groupdict().get("scope") is not None
+            prefix = quote[:hit.start()]
+            outcome = re.search(r"\b(?:an |the )?outcome of (?:an? |the )?$",prefix,re.I)
+            if subject and _INDIRECT.search(prefix) and not outcome:
+                continue
+            if _TASK.search(hit[0]) or not calendar(hit["date"]):
+                continue
+            yield hit["date"]
+
+
 def milestone(quote):
-    """Return a unique attained event and verb-bound calendar literal, including reported precision."""
+    """Return one dated achievement. Keep calendar May distinct from modal may."""
     if not quote or UNCERTAIN.search(quote):
         return None
-    matches = [(s,t) for s,t in zip(STAGES,TERMS) if re.search(rf"\b(?:{t})\b",quote,re.I)]
+    heading = re.fullmatch(rf"\s*[•*-]?\s*({DATE})\s+[—–-]\s+([^,.;]+)(?:,.*)?[.]?",quote,re.I)
+    if heading and calendar(heading[1]) and not re.search(r"\b(?:19|20)\d\d\b",heading[2]):
+        # A dated timeline label governs only the immediately following clause.
+        if len(re.findall(rf"\b(?:{_START}|{_COMPLETION})\b",quote,re.I))==1:
+            quote = f"{heading[2]} in {heading[1]}"
+    matches = [(s,t) for s,t in zip(STAGES,TERMS) if re.search(rf"(?<![-\w])(?:{t})\b",quote,re.I)]
     if len(matches)!=1:
         return None
     stage, term = matches[0]
-    # Milestone timelines explicitly associate a leading year with the attained study.
-    dated_row = re.fullmatch(rf"({DATE})\s*[–—:-]\s*(?:the )?(?:{term}) (?:was )?completed(?:,.*)?[.]?",quote,re.I)
-    if dated_row and calendar(dated_row[1]) and stage in STAGES[:4]:
-        return stage,dated_row[1],"COMPLETED"
     started = stage in STAGES[4:]
-    verb = r"commenced|began|started|achieved" if started else r"completed|finished|finalised|finalized"
-    action = rf"\b(?:{verb})\b"
-    target = rf"\b(?:{term})\b"
-    # Only the study or a scoped study can be the grammatical subject. A place
-    # after "on" is not a date, and "drilling for the DFS" dates the drilling.
-    if re.search(r"\b(?:drilling|works?|review|revision|program(?:me)?|test(?:ing)?|design|update|preparation|"
-                 r"campaign|survey|construction|funding|evaluation|approval|activities|permits?|consultation)"
-                 r"\s+(?:associated with|on|to support|for|of|in|towards|under)\b[^.;]{0,75}"+target,quote,re.I):
-        return None
     if started and re.search(r"\b(?:power station|camp|offices?|road|dam|accommodation|village|pipeline|"
                              r"early works|railway|facility|refinery|costs|laboratory|warehouse)\b",quote,re.I):
         return None
-    dated = rf"\s+(?:in|on)\s+({DATE})\b"
-    after = r"(?: at [A-Z][A-Za-z -]{1,45}?)?" if started else ""
-    name = r"(?: (?:on|for|at) (?:the )?(?:(?!(?:activities|campaign|review|program|testing|update|drilling|design|converted|to|resources|equipment)\b)[\w’'-]+ ){1,8}(?:project|deposit|mine|operation|prospect))?"
-    clause = rf"{target}(?:\s*\([‘“\"]?(?:DFS|MRE|PFS|BFS)[’”\"]?\))?{name},?(?: was| has been| had been)?(?: successfully)? {action}"
-    reverse = rf"{action} (?:a |an |the )?(?:[‘“\"])?{target}[”\"]?"
-    if started:
-        reverse = rf"{action} (?:commercial )?{target}"
-        scoped = rf"{target} (?:at [A-Za-z'-]+(?: [A-Za-z'-]+)? )?(?:was )?{action}"
-    else:
-        scoped = rf"{target}(?: \(DFS\))? for (?!drilling|the review|testing)[A-Z][a-z]+ (?:was )?{action}"
-    pattern = rf"(?:{clause}{after}|{scoped}{after}|{reverse}){dated}"
-    tokens = [t for t in re.findall(pattern,quote,re.I) if calendar(t)]
+    tokens = list(_events(quote,term,started))
     if not started and not tokens:
-        for regex in (rf"\bcompletion of (?:the |a |an )?{target}{name}{dated}",
-                      rf"^(?:in|on) ({DATE}),? (?:the |a |an )?{clause}\b"):
-            tokens.extend(t for t in re.findall(regex,quote,re.I) if calendar(t))
-    if not started and re.match(r"(?i)^(?:a |an |the )?(?:"+term+r") based on [^,]{1,85}, was completed in ",quote):
-        tokens = re.findall(rf"was completed{dated}",quote,re.I)
-    if len(tokens)==1:
+        completion = rf"\bcompletion of (?:the |a |an )?(?:{term}){_DATE_LINK}"
+        matches = list(re.finditer(completion,quote,re.I))
+        if (len(matches)==1 and calendar(matches[0]["date"]) and not _INDIRECT.search(quote[:matches[0].start()])
+                and not re.search(r"\b(?:following the planned|proposed|prior to|before|anticipating)\b",quote,re.I)):
+            return stage,matches[0]["date"],"COMPLETED"
+    if len(tokens)==1 and len(re.findall(rf"\b{_START if started else _COMPLETION}\b",quote,re.I))==1:
         return stage, tokens[0], "ATTAINED" if started else "COMPLETED"
 
 

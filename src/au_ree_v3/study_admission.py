@@ -12,7 +12,7 @@ from . import evidence_discovery as discovery
 from . import component_derivations as components, oxide_derivations as oxides, derivations
 from .contracts import (AcceptedResearchValue, ContractViolation, Entity, NormalizedObservation, RawObservation,
                         ResearchRelease, ResourceScope, Source, ValidatedObservation)
-from .contracts.milestone import DATE, EVIDENCE, STAGES, calendar, milestone
+from .contracts.milestone import EVIDENCE, STAGES, calendar, dated_claim, milestone
 from .contracts.temporal import TEMPORAL_POLICY_VERSION, evaluate_temporal
 from .development import bind_native_quote, read_milestone_evidence
 from .documents import DocumentCache, DocumentError
@@ -32,7 +32,7 @@ CONFIG = Path(__file__).resolve().parents[2]/"config"
 BINDINGS = "cbdae4552ef7e0b6a4d0da013e76e661a81c350f692f30cdaaff4a961d33c0a5"
 EVENTS = "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0"
 LOCATORS = "c42ada969452756d2dae9aaf01005113fd3cf0377d94153b857494fe665282af"
-RULE = "issuer-dated-event-v1"
+RULE = "issuer-dated-event-v2"
 EVENT_POLICY = "683e00a63baa538f979a5e02ed7e76fd9b890596afac8d060e4376cac9ffc608"
 ZONE = ZoneInfo("Asia/Taipei")
 
@@ -53,37 +53,54 @@ class Event:
     content: bytes
 
 
+def cover_publication(text, issuer):
+    """Prefer a dated exchange heading. A cited notice is not a publication header."""
+    day = r"(\d{1,2} [a-z]+ 20\d\d)\b"
+    headings = list(re.finditer(r"\b(?:ASX|RNS) (?:announcement|release)[: -]+"+day,text,re.I))
+    if not issuer or issuer.casefold() not in text.casefold() or len(headings)>1:
+        raise ValueError("issuer or unambiguous dated cover missing")
+    if headings:
+        hit = headings[0]
+        if re.search(r"\b(?:see|refer(?: to)?|previous|prior|per|our|from|in|the)\s*$",
+                     text[:hit.start()],re.I):
+            raise ValueError("cited publication")
+    else:
+        header = list(re.finditer(r"\b"+day,text[:300],re.I))
+        if len(header)!=1:
+            raise ValueError("dated cover missing")
+        hit = header[0]
+    if not calendar(hit[1]):
+        raise ValueError("invalid publication date")
+    quote = text[:hit.end()] if hit.end()<=300 else hit[0]
+    return dict(date_token=hit[1],page=1,quote=quote)
+
+
 def _additional(binding, pdf, key, name):
     """Locators carry no score or date. Bind the issuer, verb, dated event and mine in one edition."""
     def view(p):
         return " ".join(pdf.locate(p).text.split())
     page, target = binding["page"],binding["scope_page"]
-    intro = view(1)[:300]
+    intro = view(1)
     fragment = binding["phrase"]
     body = view(page)
     if body.count(fragment)!=1 or binding["scope_hint"] not in body:
         raise ValueError("ambiguous event location")
     text = body[body.index(fragment):][:190]
-    match = re.search(rf"\bin ({DATE})\b", text,re.I)
-    if not match or not calendar(match[1]):
-        raise ValueError("no explicit event date")
-    claim = text[:match.end()]
+    claim, token = dated_claim(text)
     proof = binding["corroboration"]
     witness = view(target)
     if witness.count(proof)!=1:
         raise ValueError("scope outside report")
     start = witness.index(proof)
     extra = bind_native_quote(pdf,key,target,witness[start:start+85],"scope in same issuer study")
-    published = re.search(r"\b(\d{1,2} [A-Za-z]+ 20\d\d)\b",intro)
-    if not published or binding["issuer"].casefold() not in view(1).casefold():
-        raise ValueError("issuer or dated cover missing")
+    publication = cover_publication(intro,binding["issuer"])
     if "Mining operations" in claim and not re.search(
-            rf"mine and concentrator since {re.escape(match[1])}\b",extra.quote,re.I):
+            rf"mine and concentrator since {re.escape(token)}\b",extra.quote,re.I):
         raise ValueError("production not corroborated by actual mine and mill operation")
     context = binding["scope_hint"]
     return dict(binding,quote=claim,scope_quote=context,scope_context=claim,scope=name,
-                publication=dict(date_token=published[1],page=1,quote=intro[:published.end()]),
-                event_date_token=match[1]),extra
+                publication=publication,
+                event_date_token=token),extra
 
 
 def _typed(binding, edition, content, pdf, proof, cutoff, rules, extra):
