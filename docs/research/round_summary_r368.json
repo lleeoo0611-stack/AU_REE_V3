@@ -1,0 +1,1849 @@
+{
+  "admission": {
+    "added": 5,
+    "baseline": [
+      {
+        "applicable": 3237,
+        "not run": 0,
+        "outside": 0,
+        "pass": 3123,
+        "rejected": 0,
+        "stage": "source lineage",
+        "total": 3237,
+        "unknown": 114
+      },
+      {
+        "applicable": 3237,
+        "not run": 0,
+        "outside": 0,
+        "pass": 2931,
+        "rejected": 0,
+        "stage": "meaning",
+        "total": 3237,
+        "unknown": 306
+      },
+      {
+        "applicable": 1436,
+        "not run": 0,
+        "outside": 1801,
+        "pass": 1073,
+        "rejected": 0,
+        "stage": "normalization",
+        "total": 3237,
+        "unknown": 363
+      },
+      {
+        "applicable": 2933,
+        "not run": 0,
+        "outside": 304,
+        "pass": 2041,
+        "rejected": 0,
+        "stage": "temporal evidence",
+        "total": 3237,
+        "unknown": 892
+      },
+      {
+        "applicable": 1645,
+        "not run": 1551,
+        "outside": 1592,
+        "pass": 74,
+        "rejected": 20,
+        "stage": "Store validation",
+        "total": 3237,
+        "unknown": 0
+      },
+      {
+        "applicable": 74,
+        "not run": 6,
+        "outside": 3163,
+        "pass": 68,
+        "rejected": 0,
+        "stage": "release selection",
+        "total": 3237,
+        "unknown": 0
+      },
+      {
+        "applicable": 29,
+        "not run": 0,
+        "outside": 3208,
+        "pass": 29,
+        "rejected": 0,
+        "stage": "matrix input",
+        "total": 3237,
+        "unknown": 0
+      }
+    ],
+    "combined": {
+      "chosen": 11,
+      "claims": 5704,
+      "keys": 19,
+      "legacy_stage_hits": 69,
+      "legacy_stage_selected": 11,
+      "legacy_stage_verified": 11,
+      "outcomes": {
+        "competing project named in same block": 1,
+        "conditional scenario": 30,
+        "different or unproved tenement": 271,
+        "event subject not bound to project": 2767,
+        "issuer identity or channel unresolved": 1038,
+        "issuer or dated cover missing": 1,
+        "issuer role or project capture not verified": 7,
+        "no binding to registered sub-scope": 7,
+        "no dated attainment verb for this subject": 855,
+        "no explicit completed or attained event with its own date": 6,
+        "no project-specific acquisition proof": 547,
+        "non-REE subject not established": 74,
+        "publication day not anchored": 3,
+        "selected": 11,
+        "site-specific commencement not established": 70,
+        "superseded": 15,
+        "tenement outside registered project": 1
+      },
+      "outside_locator": 3,
+      "routed": 77,
+      "selected": 73,
+      "source_bound": 26,
+      "verified": 11
+    },
+    "derived": 20,
+    "diagnosis_sha256": "40d2b0231875f71f830e9088b57c1794998001d4cc29d5a806310f5ade68a7eb",
+    "events": {
+      "2": 2,
+      "3": 1,
+      "4": 6,
+      "6": 2
+    },
+    "funnel": [
+      {
+        "applicable": 3242,
+        "not run": 0,
+        "outside": 0,
+        "pass": 3128,
+        "rejected": 0,
+        "stage": "source lineage",
+        "total": 3242,
+        "unknown": 114
+      },
+      {
+        "applicable": 3242,
+        "not run": 0,
+        "outside": 0,
+        "pass": 2936,
+        "rejected": 0,
+        "stage": "meaning",
+        "total": 3242,
+        "unknown": 306
+      },
+      {
+        "applicable": 1436,
+        "not run": 0,
+        "outside": 1806,
+        "pass": 1073,
+        "rejected": 0,
+        "stage": "normalization",
+        "total": 3242,
+        "unknown": 363
+      },
+      {
+        "applicable": 2938,
+        "not run": 0,
+        "outside": 304,
+        "pass": 2046,
+        "rejected": 0,
+        "stage": "temporal evidence",
+        "total": 3242,
+        "unknown": 892
+      },
+      {
+        "applicable": 1650,
+        "not run": 1551,
+        "outside": 1592,
+        "pass": 79,
+        "rejected": 20,
+        "stage": "Store validation",
+        "total": 3242,
+        "unknown": 0
+      },
+      {
+        "applicable": 79,
+        "not run": 6,
+        "outside": 3163,
+        "pass": 73,
+        "rejected": 0,
+        "stage": "release selection",
+        "total": 3242,
+        "unknown": 0
+      },
+      {
+        "applicable": 34,
+        "not run": 0,
+        "outside": 3208,
+        "pass": 34,
+        "rejected": 0,
+        "stage": "matrix input",
+        "total": 3242,
+        "unknown": 0
+      }
+    ],
+    "indicator_pair_gain": 0,
+    "ledger_dispositions": {
+      "A": 164,
+      "E": 299,
+      "F": 372,
+      "G": 7,
+      "H": 376,
+      "J": 1898,
+      "K": 126
+    },
+    "locator_control": {
+      "chosen": 6,
+      "claims": 22,
+      "keys": 14,
+      "legacy_stage_hits": 15,
+      "legacy_stage_selected": 6,
+      "legacy_stage_verified": 6,
+      "outcomes": {
+        "issuer or dated cover missing": 1,
+        "issuer role or project capture not verified": 7,
+        "no explicit completed or attained event with its own date": 6,
+        "selected": 6,
+        "superseded": 1,
+        "tenement outside registered project": 1
+      },
+      "outside_locator": 0,
+      "routed": 15,
+      "selected": 68,
+      "source_bound": 7,
+      "verified": 6
+    },
+    "no_d1_locators": {
+      "claims": 5682,
+      "fixed_checks": {
+        "date_compatible": 6,
+        "same_ordinal": 6,
+        "same_page": 5,
+        "same_position_in_pool": 6,
+        "same_source": 6
+      },
+      "locator_file_access": "denied via audit hook",
+      "outcomes": {
+        "competing project named in same block": 1,
+        "conditional scenario": 30,
+        "different or unproved tenement": 271,
+        "event subject not bound to project": 2767,
+        "issuer identity or channel unresolved": 1038,
+        "no binding to registered sub-scope": 7,
+        "no dated attainment verb for this subject": 855,
+        "no project-specific acquisition proof": 547,
+        "non-REE subject not established": 74,
+        "publication day not anchored": 3,
+        "selected": 11,
+        "site-specific commencement not established": 70,
+        "superseded": 8
+      },
+      "passing": 19,
+      "projects": 77,
+      "qualified": 11,
+      "release": "576399ae34b05f590f62185f713f00a9e359ed4dcd7418baaebd2c35bde3ecd1"
+    },
+    "original_facts": {
+      "A": 159,
+      "E": 299,
+      "F": 372,
+      "G": 7,
+      "H": 376,
+      "J": 1898,
+      "K": 126
+    },
+    "prior_ordinal_and_time_reproduced": 6,
+    "receipt_sha256": "aded25340270c0236788a63d8bbbb369513b6b1ea97acc873d5b485a3d48b7d9",
+    "rechecked": {
+      "conflict": {
+        "after": 7,
+        "before": 7,
+        "new": 0,
+        "resolved": 0
+      },
+      "experimental": {
+        "after": 290,
+        "before": 290,
+        "new": 0,
+        "resolved": 0
+      },
+      "missing_semantics": {
+        "after": 306,
+        "before": 306,
+        "new": 0,
+        "resolved": 0
+      },
+      "missing_trace": {
+        "after": 114,
+        "before": 114,
+        "new": 0,
+        "resolved": 0
+      },
+      "not_reviewed": {
+        "after": 1551,
+        "before": 1551,
+        "new": 0,
+        "resolved": 0
+      },
+      "poor_evidence": {
+        "after": 13,
+        "before": 13,
+        "new": 0,
+        "resolved": 0
+      },
+      "unused": {
+        "after": 6,
+        "before": 6,
+        "new": 0,
+        "resolved": 0
+      }
+    },
+    "release": "f0ee677279e60d22cac3b2a74f093fc7ab0ad4e2a44e0da649ca6fcca97161e4",
+    "resource_gain": 0,
+    "retracted": 0,
+    "retrieval": {
+      "document": {
+        "hit": {
+          "1": 2,
+          "10": 6,
+          "3": 5,
+          "5": 5
+        },
+        "mrr": 0.5740740740740741,
+        "n": 6,
+        "ranks": [
+          2,
+          9,
+          2,
+          1,
+          3,
+          1
+        ]
+      },
+      "page": {
+        "hit": {
+          "1": 1,
+          "10": 6,
+          "3": 3,
+          "5": 5
+        },
+        "mrr": 0.4351851851851852,
+        "n": 6,
+        "ranks": [
+          2,
+          9,
+          2,
+          4,
+          4,
+          1
+        ]
+      }
+    },
+    "selections": 73,
+    "shared_statement_context": {
+      "cutoff": {
+        "bound": 107,
+        "bound_keys": 31,
+        "entered": 0,
+        "keys": 73,
+        "n": 180,
+        "pending": 73,
+        "pinned": 0
+      },
+      "date": {
+        "bound": 13,
+        "bound_keys": 1,
+        "entered": 0,
+        "keys": 25,
+        "n": 144,
+        "pending": 131,
+        "pinned": 0
+      },
+      "linked_facts": 125,
+      "roles": {
+        "cutoff": 107,
+        "effective_date": 51
+      },
+      "sources": 44
+    },
+    "support": [
+      {
+        "admitted": 0,
+        "code": "C1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 0,
+        "meaning": 0,
+        "normalized": 0,
+        "raw": 0
+      },
+      {
+        "admitted": 11,
+        "code": "D1",
+        "comparable": 11,
+        "computable": 11,
+        "evidence": 80,
+        "meaning": 82,
+        "normalized": 11,
+        "raw": 90
+      },
+      {
+        "admitted": 0,
+        "code": "I1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I2",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I3",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I4",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 6,
+        "code": "R1",
+        "comparable": 6,
+        "computable": 32,
+        "evidence": 45,
+        "meaning": 42,
+        "normalized": 32,
+        "raw": 45
+      },
+      {
+        "admitted": 2,
+        "code": "S1",
+        "comparable": 2,
+        "computable": 9,
+        "evidence": 34,
+        "meaning": 30,
+        "normalized": 9,
+        "raw": 34
+      },
+      {
+        "admitted": 0,
+        "code": "T1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 52,
+        "meaning": 52,
+        "normalized": 0,
+        "raw": 52
+      }
+    ]
+  },
+  "base_commit": "d6ed66fdd8a7397d997a6eb8618139147abdc699",
+  "baseline": "74d1b74af66fc821ee691817f6501ca360b8be32b31be338cd1461b8841db038",
+  "branch": "feat/autonomous-evidence-20261215",
+  "candidate_id": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
+  "candidate_kind": "Internal v6 study with combined selection. No release or public pointer.",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "ci_scope": "Before push. Verify workflow conclusions on both PR and main commits.",
+  "code_commit": "ed0d5e2edc44a3e2bdd5a3bb2517ef8d8d95bfee",
+  "comparison": {
+    "common_three": 1,
+    "frozen_s1_trials": [
+      {
+        "changed": [],
+        "eligible": 2,
+        "experimental": false
+      },
+      {
+        "changed": [
+          "inferred"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "publication upper bound"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "cutoff"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "chemical definition"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "inferred",
+          "publication upper bound"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "inferred",
+          "cutoff"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "inferred",
+          "chemical definition"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "publication upper bound",
+          "cutoff"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "publication upper bound",
+          "chemical definition"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "cutoff",
+          "chemical definition"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "inferred",
+          "publication upper bound",
+          "cutoff"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "inferred",
+          "publication upper bound",
+          "chemical definition"
+        ],
+        "eligible": 3,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "inferred",
+          "cutoff",
+          "chemical definition"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "publication upper bound",
+          "cutoff",
+          "chemical definition"
+        ],
+        "eligible": 2,
+        "experimental": true
+      },
+      {
+        "changed": [
+          "inferred",
+          "publication upper bound",
+          "cutoff",
+          "chemical definition"
+        ],
+        "eligible": 3,
+        "experimental": true
+      }
+    ],
+    "panels": {
+      "issuer_resource_composition": 2,
+      "issuer_resource_infrastructure": 0,
+      "issuer_resource_study": 3,
+      "resource_infrastructure_pilot": 0,
+      "six_domain": 0
+    },
+    "prior_rank_reversals": 0,
+    "rankings": 45,
+    "sensitivities": 60
+  },
+  "completion": {
+    "A": {
+      "achieved": true,
+      "reason": "All 93 projects queried. Preselected pages prohibited for autonomous D1. Resource selection retains reviewed bindings.",
+      "status": "PASS"
+    },
+    "B": {
+      "achieved": false,
+      "reason": "Dated study and known-location regressions pass. Single-cell recall targets missed. Only six unique weak questions among 25 targets.",
+      "status": "FAIL"
+    },
+    "C": {
+      "achieved": true,
+      "reason": "Reconciled all original fact IDs. Context links alone do not confer admission.",
+      "status": "PASS"
+    },
+    "D": {
+      "achieved": true,
+      "reason": "Three formal R1+D1 projects. Two R1+S1 projects. No pooling across panels.",
+      "status": "PASS"
+    },
+    "D1_target": {
+      "achieved": false,
+      "reason": "11 supported projects, fewer than 15. Three joint R1+D1, fewer than four.",
+      "status": "FAIL"
+    },
+    "E": {
+      "achieved": true,
+      "reason": "No change in substitution eligibility. Same-page context links kept separate.",
+      "status": "PASS"
+    },
+    "F": {
+      "achieved": false,
+      "reason": "Study integrity, exact re-issue and rank controls pass. Historical fixtures incomplete.",
+      "status": "BLOCKED"
+    },
+    "Gate1": {
+      "achieved": true,
+      "reason": "All inherited facts immutable. Foreign keys and integrity checked.",
+      "status": "PASS"
+    },
+    "Gate2": {
+      "achieved": true,
+      "reason": "Offline rebuild, deny legacy modules. Deny both D1 profiles separately in autonomous mode.",
+      "status": "PASS"
+    },
+    "Gate3": {
+      "achieved": true,
+      "reason": "R367 fingerprint matched. Retained 91 resource facts. Reconciled expanded version and restored selection after withdrawal.",
+      "status": "PASS"
+    },
+    "Gate4": {
+      "achieved": true,
+      "reason": "Material controls and input lineage repeated on independent databases.",
+      "status": "PASS"
+    },
+    "Gate5": {
+      "achieved": true,
+      "reason": "All ten operations after reopen, 62 conflicts and 21 cross-document pairs without promotion.",
+      "status": "PASS"
+    },
+    "Gate6": {
+      "achieved": true,
+      "reason": "Desktop and phone Chromium, evidence interaction and two export formats.",
+      "status": "PASS"
+    },
+    "Gate7": {
+      "achieved": false,
+      "reason": "Historical tests fail without pinned government evidence, missing issuer edition and acquisition receipts.",
+      "status": "BLOCKED"
+    },
+    "O2": {
+      "achieved": false,
+      "reason": "Prior failure preserved. No new ablation.",
+      "status": "NOT_RUN"
+    },
+    "legacy_exact_suite": {
+      "achieved": false,
+      "reason": "Two historical geography assertions and one missing original issuer edition.",
+      "status": "FAIL"
+    }
+  },
+  "controls": {
+    "arithmetic": {
+      "matched": 91
+    },
+    "blind": {
+      "matched": 91
+    },
+    "boundary": {
+      "key_sha256": "11fd963a09661d8a177010e3a894de97be46d905da0c85a19b6289ddfae200a5",
+      "scores": {
+        "tn": 16,
+        "tp": 40
+      }
+    },
+    "development": {
+      "key_sha256": "eda9e48d45844d98264ab3326f3da87d9f686261c49b641661bda3b90e01ca0d",
+      "n": 69,
+      "recall": 1.0,
+      "scores": {
+        "correct": 69
+      }
+    },
+    "general": {
+      "key_sha256": "03a50e185d583a3a3ae6c06ceb9421b9effd41dfac06c94e489f56605b9884b6",
+      "n": 25,
+      "recall": 1.0,
+      "scores": {
+        "correct": 25
+      }
+    },
+    "holdout": {
+      "key_sha256": "1d30047183d20d41b7014df46552c33cfb32fdd4a2965b6d32e19b97d1a3ef48",
+      "n": 66,
+      "recall": 1.0,
+      "scores": {
+        "correct": 66
+      }
+    },
+    "stage0": "c0d77301787d45f2a1bb531109c4bfd22eabdaaafa61733ee7172c230949e1b5",
+    "unseen": {
+      "key_sha256": "f06fc687954f91f9becddc13cd5b37d7f875bb80305df4c1773109c87ea96572",
+      "n": 150,
+      "recall": 1.0,
+      "scores": {
+        "correct": 150
+      }
+    }
+  },
+  "cutoff": "2026-12-15",
+  "decisions": {},
+  "engineering": {
+    "after": {
+      "branch_score_max": 49,
+      "branch_score_p90": 20,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4260,
+      "internal_static_edges": 1658,
+      "modules": 262,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "api_cost_usd": 0,
+    "before": {
+      "branch_score_max": 49,
+      "branch_score_p90": 19,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4211,
+      "internal_static_edges": 1647,
+      "modules": 261,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "median_admit_seconds": 40.341049999999996,
+    "median_recheck_seconds": 2.62675,
+    "peak_kib": 470100,
+    "private_references": 0,
+    "receipt_mb": 0.051448,
+    "src_python_loc": 1104,
+    "storage_reclaimed_bytes": 65568768,
+    "tests_python_loc": 126,
+    "tools_python_loc": 86
+  },
+  "formal_verification": {
+    "explanation": "03a60bc4 missing. No public deployment or offsite release.",
+    "historical_replays": [
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree368/check/replay_a",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      },
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree368/check/replay_b",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      }
+    ],
+    "legacy_full_runner": "FAIL",
+    "previous_O2": "FAIL"
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "graph": {
+    "edges": {
+      "candidate": 15802,
+      "conflict": 62,
+      "verified": 1240
+    },
+    "editions": {
+      "archived citation": 7,
+      "incompatible classification": 6,
+      "named panel": 32,
+      "restatement": 1,
+      "retrieval only": 107
+    },
+    "queries": {
+      "conflicts": {
+        "key": "AU-2a3a86a4d971e9f9838d",
+        "rows": 6
+      },
+      "deposit": {
+        "key": "1cf91ddc2b27290d9a2693e29a2d2762c0dbdfa17acd07c785db1bbfe34e70c4",
+        "rows": 1
+      },
+      "downstream": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 3
+      },
+      "eligibility": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 9
+      },
+      "evidence": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 1
+      },
+      "history": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 3
+      },
+      "missing": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 7
+      },
+      "projects": {
+        "key": "038a9ab0a96a4ec326fddad310e0111e200a123423557afb1797c0e831ba7a62",
+        "rows": 1
+      },
+      "upstream": {
+        "key": "01eff64a2072571f61d9317861a95f01ad04f0fcaaf127c416b43c7ea1a82b90",
+        "rows": 5
+      },
+      "versions": {
+        "key": "f31b03a1cc21d92678c55afa7ff6bef56244432d67b16bc4b96334f48c97285d",
+        "rows": 1
+      }
+    },
+    "review": {
+      "conflicts": 62,
+      "different": {
+        "basis": 12,
+        "category": 10,
+        "cutoff": 3,
+        "material": 8,
+        "precision": 9,
+        "scope": 8,
+        "species": 1,
+        "unit": 14
+      },
+      "incomplete": {
+        "basis": 9,
+        "category": 6,
+        "cutoff": 13,
+        "effective_date": 21,
+        "material": 6,
+        "precision": 12,
+        "species": 20,
+        "unit": 7
+      },
+      "pairs": 21,
+      "substitutions": 0
+    }
+  },
+  "grouped_ml": {
+    "digest": "ec131ea2b4a2109a521bfd7aa20726cc2381f85d5b91cef3a24ecc60009244da",
+    "n": 37,
+    "projects": 8,
+    "split": "grouped training cross-validation, not a fresh external test"
+  },
+  "index": {
+    "native": {
+      "bytes": 385773568,
+      "errors": {},
+      "nonempty": 64306,
+      "pages": 64790,
+      "parsed": 1797,
+      "rss": [
+        86248,
+        496160
+      ],
+      "seconds": 105.79060751599991,
+      "sources": 1797,
+      "version": "column-v3/1.26.6"
+    },
+    "new_external_sources": 0,
+    "ocr": {
+      "errors": 0,
+      "nonempty": 429,
+      "processed": 484,
+      "seconds": 171.76700234500004,
+      "total": 484,
+      "version": "image-recall-v1/tesseract 5.5.0/7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    },
+    "ocr_retry": {
+      "errors": 0,
+      "nonempty": 429,
+      "processed": 0,
+      "seconds": 0.3902277820002382,
+      "total": 484,
+      "version": "image-recall-v1/tesseract 5.5.0/7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    },
+    "queries": {
+      "elapsed": 133.64834963599924,
+      "empty": 4,
+      "median": 1.4151883429999543,
+      "n": 93
+    },
+    "reopen": {
+      "bytes": 387596288,
+      "errors": {},
+      "nonempty": 64735,
+      "pages": 64790,
+      "parsed": 0,
+      "rss": [
+        48800,
+        0
+      ],
+      "seconds": 0.44778682300011496,
+      "sources": 1797,
+      "version": "column-v3/1.26.6"
+    }
+  },
+  "objective": "Discover and re-read dated issuer milestones without D1 locator lists. Rebuild fixed and expanded study panels.",
+  "parent_receipt_sha256": "b2bec7231772dbbad11547fde6b693908f7b5c645e08e6b05d2a6ed6ed89f0e0",
+  "policy_change": {
+    "applies_to": "same edition milestone date, not resource date or composition",
+    "id": "D1-stage-report-precedence-v2",
+    "in_scope": 1,
+    "passed": 1,
+    "sha256": "683e00a63baa538f979a5e02ed7e76fd9b890596afac8d060e4376cac9ffc608"
+  },
+  "ranking_probe": {
+    "development": {
+      "ordered": {
+        "capacities": {
+          "1": 16,
+          "10": 69,
+          "3": 42,
+          "5": 57
+        },
+        "distinct_queries": 16,
+        "hits": {
+          "abstain_if_ambiguous": 69,
+          "cell_first": 6,
+          "cell_retrieved": 41,
+          "document_first": 23,
+          "document_retrieved": 45,
+          "page_first": 6,
+          "page_retrieved": 43,
+          "recall@1": 6,
+          "recall@10": 19,
+          "recall@3": 12,
+          "recall@5": 16,
+          "row_first": 6,
+          "row_retrieved": 41,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.15601719748358528,
+        "n": 69,
+        "ndcg": 0.2417556360173906,
+        "pool_seconds": 0.001147,
+        "precision_at_one": 0.08695652173913043
+      },
+      "structured": {
+        "capacities": {
+          "1": 16,
+          "10": 69,
+          "3": 42,
+          "5": 57
+        },
+        "distinct_queries": 16,
+        "hits": {
+          "abstain_if_ambiguous": 69,
+          "cell_first": 6,
+          "cell_retrieved": 41,
+          "document_first": 23,
+          "document_retrieved": 45,
+          "page_first": 6,
+          "page_retrieved": 43,
+          "recall@1": 6,
+          "recall@10": 19,
+          "recall@3": 12,
+          "recall@5": 17,
+          "row_first": 6,
+          "row_retrieved": 41,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.15482650780168397,
+        "n": 69,
+        "ndcg": 0.24001529389428755,
+        "pool_seconds": 0.001462,
+        "precision_at_one": 0.08695652173913043
+      }
+    },
+    "general": {
+      "ordered": {
+        "capacities": {
+          "1": 6,
+          "10": 25,
+          "3": 15,
+          "5": 21
+        },
+        "distinct_queries": 6,
+        "hits": {
+          "abstain_if_ambiguous": 25,
+          "cell_first": 4,
+          "cell_retrieved": 25,
+          "document_first": 13,
+          "document_retrieved": 25,
+          "page_first": 13,
+          "page_retrieved": 25,
+          "recall@1": 4,
+          "recall@10": 23,
+          "recall@3": 9,
+          "recall@5": 13,
+          "row_first": 10,
+          "row_retrieved": 25,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.34541558441558445,
+        "n": 25,
+        "ndcg": 0.4946598516272144,
+        "pool_seconds": 0.000137,
+        "precision_at_one": 0.16
+      },
+      "structured": {
+        "capacities": {
+          "1": 6,
+          "10": 25,
+          "3": 15,
+          "5": 21
+        },
+        "distinct_queries": 6,
+        "hits": {
+          "abstain_if_ambiguous": 25,
+          "cell_first": 6,
+          "cell_retrieved": 25,
+          "document_first": 24,
+          "document_retrieved": 25,
+          "page_first": 24,
+          "page_retrieved": 25,
+          "recall@1": 6,
+          "recall@10": 24,
+          "recall@3": 12,
+          "recall@5": 18,
+          "row_first": 15,
+          "row_retrieved": 25,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.4297792207792208,
+        "n": 25,
+        "ndcg": 0.5628285973058597,
+        "pool_seconds": 8.1e-05,
+        "precision_at_one": 0.24
+      }
+    },
+    "holdout": {
+      "ordered": {
+        "capacities": {
+          "1": 28,
+          "10": 66,
+          "3": 45,
+          "5": 53
+        },
+        "distinct_queries": 28,
+        "hits": {
+          "abstain_if_ambiguous": 55,
+          "cell_first": 26,
+          "cell_retrieved": 66,
+          "document_first": 49,
+          "document_retrieved": 66,
+          "page_first": 27,
+          "page_retrieved": 66,
+          "recall@1": 26,
+          "recall@10": 44,
+          "recall@3": 37,
+          "recall@5": 41,
+          "row_first": 26,
+          "row_retrieved": 66,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.5094976922033566,
+        "n": 66,
+        "ndcg": 0.613515476075892,
+        "pool_seconds": 0.00079,
+        "precision_at_one": 0.3939393939393939
+      },
+      "structured": {
+        "capacities": {
+          "1": 28,
+          "10": 66,
+          "3": 45,
+          "5": 53
+        },
+        "distinct_queries": 28,
+        "hits": {
+          "abstain_if_ambiguous": 55,
+          "cell_first": 24,
+          "cell_retrieved": 66,
+          "document_first": 49,
+          "document_retrieved": 66,
+          "page_first": 27,
+          "page_retrieved": 66,
+          "recall@1": 24,
+          "recall@10": 46,
+          "recall@3": 36,
+          "recall@5": 39,
+          "row_first": 25,
+          "row_retrieved": 66,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.48805697953448174,
+        "n": 66,
+        "ndcg": 0.5979252530742722,
+        "pool_seconds": 0.001625,
+        "precision_at_one": 0.36363636363636365
+      }
+    },
+    "unseen": {
+      "ordered": {
+        "capacities": {
+          "1": 12,
+          "10": 54,
+          "3": 29,
+          "5": 38
+        },
+        "distinct_queries": 12,
+        "hits": {
+          "abstain_if_ambiguous": 149,
+          "cell_first": 4,
+          "cell_retrieved": 149,
+          "document_first": 53,
+          "document_retrieved": 150,
+          "page_first": 47,
+          "page_retrieved": 150,
+          "recall@1": 4,
+          "recall@10": 35,
+          "recall@3": 16,
+          "recall@5": 24,
+          "row_first": 22,
+          "row_retrieved": 149,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.10389168637861916,
+        "n": 150,
+        "ndcg": 0.26196510658339606,
+        "pool_seconds": 0.000599,
+        "precision_at_one": 0.02666666666666667
+      },
+      "structured": {
+        "capacities": {
+          "1": 12,
+          "10": 54,
+          "3": 29,
+          "5": 38
+        },
+        "distinct_queries": 12,
+        "hits": {
+          "abstain_if_ambiguous": 149,
+          "cell_first": 7,
+          "cell_retrieved": 149,
+          "document_first": 60,
+          "document_retrieved": 150,
+          "page_first": 60,
+          "page_retrieved": 150,
+          "recall@1": 7,
+          "recall@10": 41,
+          "recall@3": 19,
+          "recall@5": 28,
+          "row_first": 25,
+          "row_retrieved": 149,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.1280980142065098,
+        "n": 150,
+        "ndcg": 0.28316976366528096,
+        "pool_seconds": 0.000462,
+        "precision_at_one": 0.04666666666666667
+      }
+    }
+  },
+  "ranking_protocol": "Project or issuer, unit and category over the original fixed geometry pools. Document order breaks ties. Unspecified physical quantities produce ambiguous sets. No answer-derived feature or change to selection.",
+  "replay": {
+    "fingerprint": {
+      "sha256": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
+      "tables": {
+        "accepted_values": {
+          "rows": 141,
+          "sha256": "03dd2db3e3df99bac0bec029241242459237ec47a8dc7991d00d23427bb28f93"
+        },
+        "anchors": {
+          "rows": 128,
+          "sha256": "6e9faee9b91a09c3e84a0880f9703aecb10837c542d319733b2127d023e92300"
+        },
+        "archive_batch": {
+          "rows": 1,
+          "sha256": "6a34b47becad0cca19b15ee2e4b1ae4c6fe242611a182354ae4969444c11dbc6"
+        },
+        "archive_capture": {
+          "rows": 2195,
+          "sha256": "c859aa744f247c98eb6514af639a55ee6749bbfefe74edf1d7598cfb40a42318"
+        },
+        "archive_disposition": {
+          "rows": 4185,
+          "sha256": "aecdd0baf0a1305b6ed3348f9640fb8b398281b509cb0174471585f096692a7f"
+        },
+        "archive_entry": {
+          "rows": 2670,
+          "sha256": "b2cc8a6a15f34389bb99d7b90be2d3655c054280fc95984205edf46561b81885"
+        },
+        "archive_operand": {
+          "rows": 440,
+          "sha256": "e240811be2d8053f6c8cbbe0dd44edf1c401832db18a26f2bde7ebf913a2a8bb"
+        },
+        "archive_project": {
+          "rows": 93,
+          "sha256": "2755ca10434449223f2117d69206c7d7a38874901ed19045d168d7fc500789e2"
+        },
+        "archive_review": {
+          "rows": 770,
+          "sha256": "d2158d4c600888f9b9d0962ebed936438a939a6bede6d9a07863cf5cd5866dd3"
+        },
+        "candidates": {
+          "rows": 99,
+          "sha256": "9928d316f20217e89914ab612777b68db9e6da802a8be98b62a4474d071914d0"
+        },
+        "decision_binding": {
+          "rows": 88,
+          "sha256": "de48514297f7ea2645fc92e2886b2833110c50e9f4b134ae8795505a49a5db61"
+        },
+        "decision_criterion": {
+          "rows": 9,
+          "sha256": "56b8f1efe11f324b8db3835f4ba6714b4568f2ee46641a750fbb28ac54ef26fc"
+        },
+        "decision_inventory": {
+          "rows": 0,
+          "sha256": "cc7f308934e5538e3a469ac0d3d311507b0c4c9880a591b13a77955635fdabea"
+        },
+        "decision_lineage": {
+          "rows": 40,
+          "sha256": "34da59e9771340e633fe0cab2dac78231b7bf5309d79fab5423dabc48c74e9d7"
+        },
+        "decision_matrix": {
+          "rows": 837,
+          "sha256": "8cb29ddb8329698e09351cbc05102b344cf8abb4c24746099fcaab1215cf2aef"
+        },
+        "decision_panel": {
+          "rows": 15,
+          "sha256": "c101b104f8df72b3509787f52d891c9db8dd16d11ee9b74ed47ef366153d8934"
+        },
+        "decision_reference": {
+          "rows": 12,
+          "sha256": "42cc03ba2bea195003d215cd7c5416eb37b4107e3cbbe51b8dc88b39099c9bb0"
+        },
+        "decision_snapshot": {
+          "rows": 1,
+          "sha256": "f35362fa1279c22a8d1606e91b3816b14c5413ac3590698e02285bd4fd08003c"
+        },
+        "decision_weight": {
+          "rows": 51,
+          "sha256": "fbf74cd2bd1cbf9f3c8a4a144897934d68eb3beaf8a690fed362a16b7f448a90"
+        },
+        "derived_inputs": {
+          "rows": 112,
+          "sha256": "82d0e0b8b823ce73b0aa92fc4f96710a89000a0fd8f21d73925fb8327065bd58"
+        },
+        "derived_values": {
+          "rows": 40,
+          "sha256": "54f338a1664b95e2d886981b1f9123c938939a42fb0aa4953305d7a29f23088a"
+        },
+        "document_provenance": {
+          "rows": 2757,
+          "sha256": "ea53e00406515188f3805a492b3b21506a9d62997b30ff2615d355d68a87cb86"
+        },
+        "document_read": {
+          "rows": 58,
+          "sha256": "3abaa3b96199610d32a34a209c89e1f05366b697cb07e48390241fe948262c34"
+        },
+        "document_version": {
+          "rows": 1843,
+          "sha256": "edf3c63bbcab2732dbaaaaca16521245663f02f88c4f99d5374dc7f57912968d"
+        },
+        "edge_evidence": {
+          "rows": 16811,
+          "sha256": "bc22eb13af33b03f27a3637e4493b9bc53722c72b3c1b44fa0cec5442e7432d7"
+        },
+        "edge_validation": {
+          "rows": 34361,
+          "sha256": "2aafbc292462ea9b516790cb0fba7fda02b3f8a009c8dae7ceeb168091ea534f"
+        },
+        "edition_relation": {
+          "rows": 153,
+          "sha256": "0056ab21fece8e8cbe06d2b18235e9000071976b0c543921f5f41851a3590bdf"
+        },
+        "entities": {
+          "rows": 93,
+          "sha256": "86ff8a73faf290e77eac46647a58626d17be1ee993cc7f00e8c0960ad326498c"
+        },
+        "event_review": {
+          "rows": 5722,
+          "sha256": "3a96b5e6d8a7b532dfce6f340178751429fa74012eedfa5fb34d858c409d62d9"
+        },
+        "evidence_anchor": {
+          "rows": 2531,
+          "sha256": "2f3ef307787348668a6d6aa25aaec79a62482bc79d933a7281b2ac6c972d840a"
+        },
+        "fact": {
+          "rows": 3242,
+          "sha256": "ae468d3ee5e57eef9ca188d56f4c3493555417e4f2e59c21d296814728e1a7d6"
+        },
+        "fact_semantic": {
+          "rows": 3242,
+          "sha256": "47a1c9e1d3069f4407c1ce6d3335b1500561e41cb62e31ed0f65fd045f4f2536"
+        },
+        "fact_validation": {
+          "rows": 3334,
+          "sha256": "740c4b390e81ad5daf692e40a83524483a9f31d06eaf7fda5fb681eb47c01680"
+        },
+        "feature_model": {
+          "rows": 4,
+          "sha256": "cee07f5eae4089d15968ff890fd4d3a5ff03fb9fe92c5c4bd7b9e48a211f3bcf"
+        },
+        "feature_row": {
+          "rows": 6272,
+          "sha256": "b15a2663b1229dfcd47a9305f342efa066d793a2b2cf9b6da7b1127f8972ce58"
+        },
+        "feature_set": {
+          "rows": 3,
+          "sha256": "24077c40236eb7e89af78fa135b1e2636f3d7ef95fe28b29e864213b88223265"
+        },
+        "flow_applicability": {
+          "rows": 3976,
+          "sha256": "a8cb98d69c184e9c5b279240c29278401006d71d1b5d417cd9a5baab28615d96"
+        },
+        "flow_check": {
+          "rows": 6,
+          "sha256": "02da1c729cfd113f422cf60ceec666ea93623ddc1550afb2b935121f4888f6bc"
+        },
+        "flow_chemistry": {
+          "rows": 11,
+          "sha256": "a5ccdc48d002bcb9c7e430c1a6ded4f48252ac1626aa71f787d8efb8d562ba4e"
+        },
+        "flow_input": {
+          "rows": 498,
+          "sha256": "8672a711179262bf893b05b9098b81384659132b29737e406293ed1344e03987"
+        },
+        "flow_result": {
+          "rows": 290,
+          "sha256": "a60e4f52d76943a1906a969122d65c784db8c64fa0ce24993745d9168b14947e"
+        },
+        "formula_version": {
+          "rows": 28,
+          "sha256": "d5782ab726952f4bf3c99853011b5a4f555dfce2f2e3f51ecdc0564355df0717"
+        },
+        "graph_edge": {
+          "rows": 17104,
+          "sha256": "49f056f76f7c05cbd6bad30dcb83931d27507caad976b6462c22d652414c5242"
+        },
+        "graph_node": {
+          "rows": 6286,
+          "sha256": "ed6e81e387d4717e6f10d2066aaf358675071fa28ffe2ac7a710976b16a88265"
+        },
+        "indicator_definition": {
+          "rows": 12,
+          "sha256": "975bc2ac0ddb463be81bb59bc7b3df210fc92312109e5dd440998252f6949b88"
+        },
+        "indicator_result": {
+          "rows": 1536,
+          "sha256": "56c88071c805b1c6c21f4c9e6a7a1f21bf8f626874708500c1c85c22a616654e"
+        },
+        "node_alias": {
+          "rows": 2,
+          "sha256": "5323da6a851c9daf04529d0a8423d9116c9eecfd05cac7bbc0d2e0ebe78c8f37"
+        },
+        "node_version": {
+          "rows": 167,
+          "sha256": "5c645afd327c4948c3a2422deb657f131f7c197faf12af47155ef763ce0c7184"
+        },
+        "project_group": {
+          "rows": 1664,
+          "sha256": "8d9b78642272134b269dd2a1ee67f18e1f0fd61617076e4c77d46ed05740ecc9"
+        },
+        "ranking_result": {
+          "rows": 45,
+          "sha256": "3d56495b2674b9814866a56f214c583852fdf5aee1708ebdfb1094707e288b09"
+        },
+        "raw_observations": {
+          "rows": 99,
+          "sha256": "8b071e4f0e14088d4b5d727dc1de1964c53a1374cec25c38c437990bfe1c0577"
+        },
+        "read_fact": {
+          "rows": 122,
+          "sha256": "09121920196ebe17e20c6f1b3ec3a04806a79abdc416ccfc635b79bd405c440b"
+        },
+        "read_page": {
+          "rows": 186,
+          "sha256": "550301e8aa2ecca2812e644d56a2348bd537030df3aa930e536fa3e96aded1ee"
+        },
+        "reference_observation": {
+          "rows": 2801,
+          "sha256": "f1d338807d4098e9c4144fd0fe94f462d2f8a36040a79218edb430c40b8c9a1e"
+        },
+        "reference_project": {
+          "rows": 93,
+          "sha256": "6188954d17ff25a2aea77511d37457b518fd86a431e3e60e9c7a42cf46fe46f2"
+        },
+        "reference_split": {
+          "rows": 1771,
+          "sha256": "5f4a9975395c8dfd68b87d2f1d5e8e1ec0106908768d0b8737c7ee456b7a591b"
+        },
+        "reference_work": {
+          "rows": 1077,
+          "sha256": "4529cefc42afb4121cbe4601128f39fedb23cdeb464edecc156c121b7da2d86d"
+        },
+        "relationships": {
+          "rows": 0,
+          "sha256": "912c734ee03a419dbf78b9eb52c3f483b04cc9cc04d772b9e50039154fa10313"
+        },
+        "release_projects": {
+          "rows": 186,
+          "sha256": "c02b591da37048e7ac4feba99584a79b928b233466f0dc07dcb296823f37f12e"
+        },
+        "releases": {
+          "rows": 2,
+          "sha256": "f78e3b8e38eff98bdf058260c1450e8ef8d8cbb2c89af1cfed8a566b22234ef8"
+        },
+        "report_family": {
+          "rows": 309,
+          "sha256": "a64c3af5e4ce2be80fdb9287198dfc91ab674395bc6ca814f198c14140782225"
+        },
+        "research_task": {
+          "rows": 1077,
+          "sha256": "8569607da08f526d823ab93ed7a5609438b0837f7145432edf776bd1d351a6ca"
+        },
+        "scopes": {
+          "rows": 30,
+          "sha256": "49b408afd9dac955071fd4f7fa15e02fc9526e2ae8893d35323ff42a03c46fb0"
+        },
+        "semantic_assessment_anchors": {
+          "rows": 0,
+          "sha256": "10e5ad6eeb1a4d59da4bd195903d2f7b1adbaf5382e0765392fc2b76d8a0b36b"
+        },
+        "semantic_assessment_inputs": {
+          "rows": 0,
+          "sha256": "080df186ebab0c81ff881692aab75a45db56d072f0904fc8245561f52b26c0d8"
+        },
+        "semantic_assessments": {
+          "rows": 0,
+          "sha256": "2ec55aff08aaaa46f3ae82dbfde78ccd8eb40922e64ca6ce86ca37c083b130fa"
+        },
+        "sensitivity_result": {
+          "rows": 60,
+          "sha256": "725dffb7e5e7bb0789369c4804d26cde66a2f29aab86ab7d1e41e8cc28886503"
+        },
+        "shadow_prediction": {
+          "rows": 462,
+          "sha256": "6f3c66bb76ca6c61b31a457578ad80639714df393b6cfbd0493f8e706409768b"
+        },
+        "sources": {
+          "rows": 26,
+          "sha256": "aa6fc91d8d344ac265dc34bd8a0a8089ce9c1a1e626dc26ea359cee966414307"
+        },
+        "study_context": {
+          "rows": 1,
+          "sha256": "b1f15ce8c6829b6a44cdebd5aca2a9341efe9a422f68e7b056a4fd1fb9ca39e5"
+        },
+        "study_reference": {
+          "rows": 1,
+          "sha256": "38c2a4cae1bbd2db7213ec5a8441375bbb5221fa4d1f175358f336a7e034800c"
+        },
+        "task_attempt": {
+          "rows": 0,
+          "sha256": "4be52eca204123f4696de7cea5166bc93ac966847692f4a89ba01cf117c81dd1"
+        },
+        "temporal_decisions": {
+          "rows": 281,
+          "sha256": "6a4e155f7a0c982ace420b710891cad00aaeaa20e276a2f06d8789cf76fc13b8"
+        },
+        "validation_anchors": {
+          "rows": 327,
+          "sha256": "2293c2ecd807e671267a0657d22602332c4cbfe1d3a265b2c3d42fdb8be0484c"
+        },
+        "validations": {
+          "rows": 281,
+          "sha256": "8c44e4c809ce67b48d020f5e1448ca4593d6e9c1579fbba3f5e36dc1c3a8eefc"
+        },
+        "verified_sources": {
+          "rows": 26,
+          "sha256": "2df96b4b1d7ffdf4999b1adcd6468ecb1e54a906cb642d9fbb051d3d4f539a4b"
+        }
+      }
+    },
+    "guard": true,
+    "previous_admission": "74d1b74af66fc821ee691817f6501ca360b8be32b31be338cd1461b8841db038",
+    "previous_control": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a",
+    "repeated_admission": true,
+    "resume": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
+    "runs": [
+      {
+        "admit": 40.3153,
+        "incremental": [
+          2.6637,
+          2.5347,
+          2.5957
+        ],
+        "peak_kib": 424240,
+        "resume": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
+        "wall_seconds": 56.635
+      },
+      {
+        "admit": 40.3668,
+        "incremental": [
+          2.6578,
+          2.7812,
+          2.5917
+        ],
+        "peak_kib": 470100,
+        "resume": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
+        "wall_seconds": 144.004
+      }
+    ],
+    "same_logical_data": true,
+    "site": {
+      "edges": 17104,
+      "facts": 3242,
+      "files": {
+        "assets/australia.geojson": "45e9b60001a6bbf856a289871de87ca79955038cf53fe7900bf8889dee1da643",
+        "assets/explorer.css": "cdfd634a02d842410cc94532168c4641457194a4fdc2edca44f27a1f5c26d737",
+        "assets/explorer.mjs": "f9d9e30696bd6f08aba339459e7d4641ad7672b2fcc7f1d2996574ef2233c017",
+        "data/2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5/observations.xlsx": "bb1618e013d4b439289b562fd934025d0c217a18cac25ec9c84746174547e915",
+        "data/2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5/research.json": "2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5",
+        "data/snapshot.json": "409b6f70be7b9ab9640f68d7c72f8044b7be96eccc07554c5cf3faf2eb9dadda",
+        "index.html": "058cad29bc2c9c03d194df2f117b62c985ae13f61d3540efa5d1d0d83f94b2b7"
+      },
+      "gis_points": 81,
+      "mode": "local-review-only",
+      "projects": 93,
+      "ranked_rows": 45,
+      "schema": "research-browser-v1",
+      "snapshot_sha256": "2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5",
+      "workbook_sha256": "bb1618e013d4b439289b562fd934025d0c217a18cac25ec9c84746174547e915"
+    },
+    "with_duplicate_import": true,
+    "withdrawal": {
+      "decision": {
+        "comparable": 18,
+        "criteria": {
+          "D1": 10,
+          "R1": 6,
+          "S1": 2
+        },
+        "inventory": 0,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 45,
+        "sensitivities": 60,
+        "source": "8a0d1c0b3eb1bfe00c1d4a61dd2e12d8f4b332f3516caad7f86bcc9f9f4eca68"
+      },
+      "frozen": {
+        "comparable": 9,
+        "criteria": {
+          "R1": 7,
+          "S1": 2
+        },
+        "inventory": 12,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 18,
+        "sensitivities": 24,
+        "source": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "release": "8a0d1c0b3eb1bfe00c1d4a61dd2e12d8f4b332f3516caad7f86bcc9f9f4eca68",
+      "restored": {
+        "comparable": 19,
+        "criteria": {
+          "D1": 11,
+          "R1": 6,
+          "S1": 2
+        },
+        "inventory": 0,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 45,
+        "sensitivities": 60,
+        "source": "f0ee677279e60d22cac3b2a74f093fc7ab0ad4e2a44e0da649ca6fcca97161e4"
+      },
+      "withdrawn": [
+        "e807a34f3e48e043587964df77532adf206a72c2fb3414a51881f607dac85f3f"
+      ]
+    }
+  },
+  "research_contract": "sqlite-study-v1",
+  "round": "R368",
+  "schema": "round-summary-v1",
+  "study": {
+    "decision": {
+      "comparable": 19,
+      "criteria": {
+        "D1": 11,
+        "R1": 6,
+        "S1": 2
+      },
+      "inventory": 0,
+      "joint": 2,
+      "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "rankings": 45,
+      "sensitivities": 60,
+      "source": "f0ee677279e60d22cac3b2a74f093fc7ab0ad4e2a44e0da649ca6fcca97161e4"
+    },
+    "eligible_pairs": 243,
+    "features": {
+      "holdout": 389,
+      "overlaps": 0,
+      "quarantine": 164,
+      "rows": 2096,
+      "set_id": "64d1c1fca1b5a1d60750683b41ed7daa448ee929cedd72122df479466037272c",
+      "train": 1543
+    },
+    "fixed_denominator": 1116,
+    "foreign_key_check": 0,
+    "formal_fact_count": 91,
+    "indicators": {
+      "candidate": 493,
+      "experimental": 99,
+      "formal-derived": 8,
+      "formal-direct": 31,
+      "unknown": 863,
+      "verified": 42
+    },
+    "integrity_check": "ok",
+    "measurements": {
+      "comparable": [
+        6,
+        93
+      ],
+      "derivation": [
+        212,
+        212
+      ],
+      "formal": [
+        12,
+        93
+      ],
+      "model": [
+        2,
+        93
+      ],
+      "observations": [
+        83,
+        93
+      ],
+      "semantics": [
+        2936,
+        3242
+      ],
+      "standardization": [
+        45,
+        93
+      ],
+      "traceability": [
+        3128,
+        3242
+      ]
+    },
+    "needs": 947,
+    "normalized_complete": 1073,
+    "project_counts": {
+      "annual_supply": 10,
+      "contained_treo": 32,
+      "development_stage": 82,
+      "dytb": 6,
+      "economics": 0,
+      "infrastructure_distance": 0,
+      "magnet_share": 9,
+      "ndpr": 8,
+      "ore_mass": 42,
+      "recoverable_reo": 0,
+      "reo_per_tonne": 23,
+      "treo_grade": 31
+    },
+    "semantics": {
+      "complete": 2936,
+      "normalized": 1378,
+      "total": 3242
+    },
+    "tasks": 873
+  },
+  "timezone": "Asia/Taipei",
+  "transfer": {
+    "archive": {
+      "acquisition_receipts": 2045,
+      "batch_id": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+      "captures": 2195,
+      "details": 222,
+      "dispositions": 4185,
+      "entries": 2448,
+      "formal": 91,
+      "missing_auxiliary": [
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73"
+      ],
+      "original_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894",
+      "pages": 64790,
+      "pdfs": 1797,
+      "present": 2034,
+      "projects": 93,
+      "reconstructed_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894"
+    },
+    "covers": {
+      "blank": 1,
+      "indexed": 309
+    },
+    "elapsed": 25.800561634000132,
+    "foreign_key_check": 0,
+    "integrity_check": "ok",
+    "operands": {
+      "references": 440,
+      "resolved": 440,
+      "selected_sources": 31,
+      "unresolved": 0
+    },
+    "raw": {
+      "blocked_live_selection": [
+        "212aa2b6e433fccb9e741bfc8a6314319baf22c17605816b75ce0bcb5e690f4e",
+        "454b48d7d1c03347bb039f2bea0d167e11f3efa8b641c55ae7da9eca130f47e9",
+        "ab4884e1d2659f77047ff5250f49d5b0b5f85a8a571af589d7840497daade76a"
+      ],
+      "frozen_selections": 65,
+      "independently_rechecked": 62,
+      "manifest": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+      "missing_publisher_receipts": {
+        "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6": "5c25aa33febdc263ee66e032be1cb0d1bde6e1ca1781086d609231ab951cbb3d"
+      },
+      "observations": 88,
+      "pdfs": 15,
+      "snapshot": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+    },
+    "relations": 153,
+    "repeat": true
+  },
+  "verification": {
+    "browser": {
+      "browser": "156.0.8078.79",
+      "snapshot": "2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5",
+      "source": "sqlite",
+      "viewports": [
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 950,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 45,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 1440
+        },
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 844,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 45,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 390
+        }
+      ]
+    },
+    "quick": "PASS",
+    "tests": {
+      "extended": {
+        "errors": [
+          "test_live_issuer_regions_and_report_results"
+        ],
+        "failed": [
+          "test_real_fixed_project_coordinates_and_candidate_isolation",
+          "test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+        ],
+        "n": 1673,
+        "skipped": 107,
+        "wall_seconds": 58.332
+      },
+      "general": {
+        "errors": [],
+        "failed": [],
+        "n": 1673,
+        "skipped": 136,
+        "wall_seconds": 33.901
+      }
+    }
+  }
+}

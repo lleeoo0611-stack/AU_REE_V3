@@ -1,6 +1,14 @@
 # AU_REE_V3 現行研究入口
 
-## R367　現行研究採納與歷史重播
+## R368　專項報告、年度報告與自主開發事件
+
+[操作手冊](sqlite_study.md) · [驗收收據](../research/round_summary_r368.json)
+
+截日維持 2026-12-15。以 Store v6 的版本選值為準。新工作使用 combined，自主測試使用 auto，歷史控制使用 fixed。開發里程碑以同版專項報告優先於總整型年報，保留相反記載和引用。專案發展序位不改變估算有效日、化學定義或其他準則。原件、全文索引和網站快照均限私人工作區使用。
+
+本輪 11 案通過開發事件選值，其中 5 案新增。R1＋D1 涵蓋 Mt Weld、Goschen Area 1 和 Browns Range 的 Wolverine 範圍。R1＋S1 保持兩案。兩組模型有一案重疊，禁止合併名次。原資源與組成的 91 筆正式值維持原資格。Gate 7 與正式發布仍受阻。
+
+## R367　研究採納與歷史重播
 
 [操作手冊](sqlite_study.md) · [驗收收據](../research/round_summary_r367.json)
 

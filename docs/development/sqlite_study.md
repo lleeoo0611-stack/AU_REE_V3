@@ -1,5 +1,27 @@
 # 研究資料庫操作手冊
 
+## R368　自主查找與開發階段資格
+
+研究庫和原件維持唯讀。請在有權限的私人工作目錄建立獨立輸出。原始 R367 研究庫、取得清冊、CAS 和程式提交必須與收據對應。以專案登錄的身分發問，無須提供原件、頁碼、引文或答案。下方的 `$EVENT_INDEX` 指向可刪除重建的私人索引，請勿放入網站或版本庫。
+
+```sh
+export PYTHONPATH=src
+python -m au_ree_v3 research index --database "$ORIGINAL_DB" --cas "$CAS" \
+  --index "$EVENT_INDEX" --workers 3 --ocr-model "$ENG_TRAINEDDATA"
+python -m au_ree_v3 research find --database "$ORIGINAL_DB" --index "$EVENT_INDEX" \
+  "$PROJECT_ID" 'DFS 何時完成' --limit 10
+python tools/verify_study_admission.py --database "$ORIGINAL_DB" --cas "$CAS" \
+  --manifest "$SOURCE_MANIFEST" --code-commit "$PROGRAM_COMMIT" --index "$EVENT_INDEX" \
+  --mode combined --out "$PRIVATE_RUN" --repeat
+```
+
+- 日常研究請明示 `--mode combined`，同時重驗已知原件及自主發現事件。單獨測試自動發現用 `--mode auto`。兩種模式使用相同的開發事件契約與原報優先政策。舊指令預設的 `fixed` 專供歷史定位重播。三者各用一個空白輸出目錄。自動模式停用兩份 D1 定位檔，資源與組成仍依已核准的研究清冊重驗。
+- 第一次索引須讀取全庫。後續比對 SHA、頁數和解析器版本。對無原生文字的頁面使用已核准的 OCR 模型，重新執行時比對模型 SHA 及引擎版本。檔案或版本異動後先更新索引。若索引損壞，移開該快取後重建。索引只提供搜尋，沒有選值權限。
+- 搜尋接受 `D1`、`DFS`、`estimate`、`date`、`cutoff`、`species`、`NdPr`、`DyTb`、`scope`、`version` 等問題。版面、引文、頁碼和來源雜湊可在私人輸出中檢查。頁級相關度與 OCR 文字僅作線索。D1 選值另以完整事件搜尋重讀原件，檢查取得證明、主詞、完成動詞、日期精度、發行人與專案範圍，不受查詢回傳筆數限制。
+- 同一研究由專項原報與總整型年報記載時，按[研究者決定](../../config/study_event_policy_v2.json)查證年報引用的題名、發行人、公布日與範圍。保留異議原句和月份。更正公告、不同研究版本、競爭原報或範圍不明留待核對。完成日期、公告日期、資源有效日期各自保存。只有年份或月份時保留原精度。
+- `event_review` 按版本追蹤所有線索與排除原因。`research diagnose` 中的 `statement_evidence` 屬同頁、同表、同分類的候選脈絡。它不改寫原始觀測，亦不給予跨版引用、推導或正式選值資格。以該次 `release_id` 核對選值，勿加總歷代紀錄。
+- 既有幾何評測輸出可執行 `python tools/verify_evidence_retrieval.py "$ORIGINAL_DB" "$REPLAY_DIR" general holdout unseen development`。各組需要私有的 `<組別>-replay.json`。此評測量的是弱查詢在固定文件池的欄位排名。完整庫的事件發現、表格已知位置回歸和獨立留出應分別報告。
+
 ## 第六版的現行採納
 
 先保留唯讀原庫及其雜湊。使用與研究版綁定的清冊、CAS、凍結基準和同一版程式碼。在私人工作目錄執行下列命令。輸入必須是已完成基準遷移的研究庫，輸出目錄必須尚未存在。
