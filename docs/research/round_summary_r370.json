@@ -1,0 +1,4690 @@
+{
+  "admission": {
+    "added": 0,
+    "derived": 20,
+    "diagnosis_sha256": "ab2f08300f6fd664eee8e542efd0ecf6f74353d74d1992e38d8164355947f3c6",
+    "funnel": [
+      {
+        "applicable": 3248,
+        "not run": 0,
+        "outside": 0,
+        "pass": 3134,
+        "rejected": 0,
+        "stage": "source lineage",
+        "total": 3248,
+        "unknown": 114
+      },
+      {
+        "applicable": 3248,
+        "not run": 0,
+        "outside": 0,
+        "pass": 2942,
+        "rejected": 0,
+        "stage": "meaning",
+        "total": 3248,
+        "unknown": 306
+      },
+      {
+        "applicable": 1436,
+        "not run": 0,
+        "outside": 1812,
+        "pass": 1073,
+        "rejected": 0,
+        "stage": "normalization",
+        "total": 3248,
+        "unknown": 363
+      },
+      {
+        "applicable": 2944,
+        "not run": 0,
+        "outside": 304,
+        "pass": 2052,
+        "rejected": 0,
+        "stage": "temporal evidence",
+        "total": 3248,
+        "unknown": 892
+      },
+      {
+        "applicable": 1656,
+        "not run": 1551,
+        "outside": 1592,
+        "pass": 85,
+        "rejected": 20,
+        "stage": "Store validation",
+        "total": 3248,
+        "unknown": 0
+      },
+      {
+        "applicable": 85,
+        "not run": 12,
+        "outside": 3163,
+        "pass": 73,
+        "rejected": 0,
+        "stage": "release selection",
+        "total": 3248,
+        "unknown": 0
+      },
+      {
+        "applicable": 34,
+        "not run": 0,
+        "outside": 3214,
+        "pass": 34,
+        "rejected": 0,
+        "stage": "matrix input",
+        "total": 3248,
+        "unknown": 0
+      }
+    ],
+    "indicator_pair_gain": 0,
+    "ledger_dispositions": {
+      "A": 164,
+      "E": 299,
+      "F": 372,
+      "G": 7,
+      "H": 376,
+      "J": 1904,
+      "K": 126
+    },
+    "original_facts": {
+      "A": 153,
+      "E": 299,
+      "F": 372,
+      "G": 7,
+      "H": 376,
+      "J": 1904,
+      "K": 126
+    },
+    "receipt_sha256": "d100f576e4aa4946a3405b8c6687f86a2b5858cce27678a6d35c8658c440164f",
+    "release": "1f05d983f60fb317d93d216373ed467768642693684e575c84f7b94f678adae3",
+    "resource_gain": 0,
+    "retracted": 0,
+    "selections": 73,
+    "support": [
+      {
+        "admitted": 0,
+        "code": "C1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 0,
+        "meaning": 0,
+        "normalized": 0,
+        "raw": 0
+      },
+      {
+        "admitted": 11,
+        "code": "D1",
+        "comparable": 11,
+        "computable": 11,
+        "evidence": 80,
+        "meaning": 82,
+        "normalized": 11,
+        "raw": 90
+      },
+      {
+        "admitted": 0,
+        "code": "I1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I2",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I3",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 0,
+        "code": "I4",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 80,
+        "meaning": 81,
+        "normalized": 0,
+        "raw": 81
+      },
+      {
+        "admitted": 6,
+        "code": "R1",
+        "comparable": 6,
+        "computable": 32,
+        "evidence": 45,
+        "meaning": 42,
+        "normalized": 32,
+        "raw": 45
+      },
+      {
+        "admitted": 2,
+        "code": "S1",
+        "comparable": 2,
+        "computable": 9,
+        "evidence": 34,
+        "meaning": 30,
+        "normalized": 9,
+        "raw": 34
+      },
+      {
+        "admitted": 0,
+        "code": "T1",
+        "comparable": 0,
+        "computable": 0,
+        "evidence": 52,
+        "meaning": 52,
+        "normalized": 0,
+        "raw": 52
+      }
+    ]
+  },
+  "base_commit": "8620adae8bd7395a1880ad86d937732a66d9de9c",
+  "baseline": "1e2ea3b1afd95015daaeeef7515abc911ffb92f8615f88299f1c85b0ad75b9e0",
+  "baseline_program": "25c9984ca0ba61ea8a25cd0bca3370d4964a13a9",
+  "blind_search": {
+    "deployment": "shadow only",
+    "peak_kib": 164152,
+    "protocol": "326defbb2153f5b4c6e6986f204734debf5a4b75516c51a2125b2cdb656c09c9",
+    "qualifications": "Materially identical Store observations reported independently. New recommendations submitted 0 and adopted 0. Unlabelled queries are never negatives.",
+    "question_commit": "9c3453b61458bf7e56a19dfb20d65cc7f662dc1f",
+    "rankings_repeated": true,
+    "ranks": "3c7b15a6ef642316e544180e91e52f4ee9ea71607038af942ba70a2b5bdd89bf",
+    "rows_sha256": "a0787174c0bdb71dd150cbcf0c957bbfe128629a55ad11bb5dea0c6554c79547",
+    "search_seconds": 158.58847484799844,
+    "seconds": 162.66467407500022,
+    "summary": {
+      "all/ordered": {
+        "abstain": 8,
+        "components": 15,
+        "hits": {
+          "1": {
+            "cell": 20,
+            "column": 20,
+            "document": 20,
+            "evidence": 20,
+            "page": 13,
+            "retained_reference": 20,
+            "row": 20,
+            "scope": 20,
+            "table": 15,
+            "unit": 20
+          },
+          "5": {
+            "cell": 33,
+            "column": 33,
+            "document": 39,
+            "evidence": 33,
+            "page": 22,
+            "retained_reference": 33,
+            "row": 33,
+            "scope": 33,
+            "table": 21,
+            "unit": 33
+          }
+        },
+        "n": 51,
+        "new_admissions": 0,
+        "projects": 18,
+        "questions": 744,
+        "reviewed": 51,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 51,
+        "unlabelled": 693,
+        "unresolved": 0
+      },
+      "all/structured": {
+        "abstain": 7,
+        "components": 15,
+        "hits": {
+          "1": {
+            "cell": 25,
+            "column": 25,
+            "document": 31,
+            "evidence": 25,
+            "page": 21,
+            "retained_reference": 25,
+            "row": 25,
+            "scope": 25,
+            "table": 15,
+            "unit": 25
+          },
+          "5": {
+            "cell": 37,
+            "column": 37,
+            "document": 47,
+            "evidence": 37,
+            "page": 32,
+            "retained_reference": 37,
+            "row": 37,
+            "scope": 37,
+            "table": 24,
+            "unit": 37
+          }
+        },
+        "n": 51,
+        "new_admissions": 0,
+        "projects": 18,
+        "questions": 744,
+        "reviewed": 51,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 51,
+        "unlabelled": 693,
+        "unresolved": 0
+      },
+      "held_out/ordered": {
+        "abstain": 6,
+        "components": 10,
+        "hits": {
+          "1": {
+            "cell": 14,
+            "column": 14,
+            "document": 14,
+            "evidence": 14,
+            "page": 11,
+            "retained_reference": 14,
+            "row": 14,
+            "scope": 14,
+            "table": 12,
+            "unit": 14
+          },
+          "5": {
+            "cell": 21,
+            "column": 21,
+            "document": 25,
+            "evidence": 21,
+            "page": 19,
+            "retained_reference": 21,
+            "row": 21,
+            "scope": 21,
+            "table": 18,
+            "unit": 21
+          }
+        },
+        "n": 31,
+        "new_admissions": 0,
+        "projects": 10,
+        "questions": 384,
+        "reviewed": 31,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 31,
+        "unlabelled": 353,
+        "unresolved": 0
+      },
+      "held_out/structured": {
+        "abstain": 5,
+        "components": 10,
+        "hits": {
+          "1": {
+            "cell": 15,
+            "column": 15,
+            "document": 18,
+            "evidence": 15,
+            "page": 13,
+            "retained_reference": 15,
+            "row": 15,
+            "scope": 15,
+            "table": 12,
+            "unit": 15
+          },
+          "5": {
+            "cell": 21,
+            "column": 21,
+            "document": 27,
+            "evidence": 21,
+            "page": 22,
+            "retained_reference": 21,
+            "row": 21,
+            "scope": 21,
+            "table": 18,
+            "unit": 21
+          }
+        },
+        "n": 31,
+        "new_admissions": 0,
+        "projects": 10,
+        "questions": 384,
+        "reviewed": 31,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 31,
+        "unlabelled": 353,
+        "unresolved": 0
+      },
+      "validation/ordered": {
+        "abstain": 2,
+        "components": 5,
+        "hits": {
+          "1": {
+            "cell": 6,
+            "column": 6,
+            "document": 6,
+            "evidence": 6,
+            "page": 2,
+            "retained_reference": 6,
+            "row": 6,
+            "scope": 6,
+            "table": 3,
+            "unit": 6
+          },
+          "5": {
+            "cell": 12,
+            "column": 12,
+            "document": 14,
+            "evidence": 12,
+            "page": 3,
+            "retained_reference": 12,
+            "row": 12,
+            "scope": 12,
+            "table": 3,
+            "unit": 12
+          }
+        },
+        "n": 20,
+        "new_admissions": 0,
+        "projects": 8,
+        "questions": 360,
+        "reviewed": 20,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 20,
+        "unlabelled": 340,
+        "unresolved": 0
+      },
+      "validation/structured": {
+        "abstain": 2,
+        "components": 5,
+        "hits": {
+          "1": {
+            "cell": 10,
+            "column": 10,
+            "document": 13,
+            "evidence": 10,
+            "page": 8,
+            "retained_reference": 10,
+            "row": 10,
+            "scope": 10,
+            "table": 3,
+            "unit": 10
+          },
+          "5": {
+            "cell": 16,
+            "column": 16,
+            "document": 20,
+            "evidence": 16,
+            "page": 10,
+            "retained_reference": 16,
+            "row": 16,
+            "scope": 16,
+            "table": 6,
+            "unit": 16
+          }
+        },
+        "n": 20,
+        "new_admissions": 0,
+        "projects": 8,
+        "questions": 360,
+        "reviewed": 20,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 20,
+        "unlabelled": 340,
+        "unresolved": 0
+      }
+    }
+  },
+  "branch": "fix/evidence-anchor-ranking",
+  "candidate_id": "1ec322909429dc9266c8d975a660bf0fafeb049fa2081aa816948f2596613cd3",
+  "candidate_kind": "Private SQLite v6 admission audit. No publication or deployment.",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN",
+      "verify": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "ci_scope": "Pre-push receipt. Actual checks are bound to PR and merge commits on GitHub.",
+  "code_commit": "5895d18819f90a7a23a025aa7ddca34ee36dd09e",
+  "comparison": {
+    "auto": {
+      "baseline": {
+        "admission_sha": "882466adc392ad3a705e9761e52ab46746cf92f217602c64052d819a7e7118f8",
+        "chosen": 11,
+        "claims": 5673,
+        "decision": {
+          "comparable": 19,
+          "criteria": {
+            "D1": 11,
+            "R1": 6,
+            "S1": 2
+          },
+          "inventory": 0,
+          "joint": 2,
+          "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+          "rankings": 45,
+          "sensitivities": 60,
+          "source": "d917b84f18cdcf9891c698750cf1970296189c2d1258e98a5395aa814e1a369a"
+        },
+        "derived": 20,
+        "diagnosis_sha": "1f61122074dc0692f3102db8bc59d7f9075194ac81cce1aaedde9d21efeab9fa",
+        "keys": 19,
+        "logical": "a5ddcd616669d539ed2db6d3f4816ecd966b555ca331c63c911c9a2f47d59e99",
+        "outcomes": {
+          "competing project named in same block": 1,
+          "conditional scenario": 30,
+          "different or unproved tenement": 271,
+          "event subject not bound to project": 2760,
+          "issuer identity or channel unresolved": 1037,
+          "no binding to registered sub-scope": 8,
+          "no dated attainment verb for this subject": 856,
+          "no project-specific acquisition proof": 545,
+          "non-REE subject not established": 74,
+          "publication day not anchored": 3,
+          "selected": 11,
+          "site-specific commencement not established": 70,
+          "superseded": 7
+        },
+        "outside_locator": 3,
+        "rankings": 45,
+        "release": "d917b84f18cdcf9891c698750cf1970296189c2d1258e98a5395aa814e1a369a",
+        "routed": 77,
+        "selected": 73,
+        "sensitivities": 60,
+        "unique": 5669
+      },
+      "candidate": {
+        "admission_sha": "d3a346a4101d69ccf1eee63f364568b75f1e192e85c6ef30e19acd5ba2f0bb48",
+        "chosen": 11,
+        "claims": 5673,
+        "decision": {
+          "comparable": 19,
+          "criteria": {
+            "D1": 11,
+            "R1": 6,
+            "S1": 2
+          },
+          "inventory": 0,
+          "joint": 2,
+          "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+          "rankings": 45,
+          "sensitivities": 60,
+          "source": "c616fd320480dd4b3ac7bb088475eca392cb8f8b7b7ba3dfe2ede71c0786cf7f"
+        },
+        "derived": 20,
+        "diagnosis_sha": "c7db9abcce84dedf8a820d60656aaece0dd484d147c178f56cf777d71c3370dc",
+        "keys": 19,
+        "logical": "23d2058aade99b6443fc5360bf981133469580cd0c8fde83c6d61fdf3e65561b",
+        "outcomes": {
+          "competing project named in same block": 1,
+          "conditional scenario": 30,
+          "different or unproved tenement": 271,
+          "event subject not bound to project": 2760,
+          "issuer identity or channel unresolved": 1037,
+          "no binding to registered sub-scope": 8,
+          "no dated attainment verb for this subject": 856,
+          "no project-specific acquisition proof": 545,
+          "non-REE subject not established": 74,
+          "publication day not anchored": 3,
+          "selected": 11,
+          "site-specific commencement not established": 70,
+          "superseded": 7
+        },
+        "outside_locator": 3,
+        "rankings": 45,
+        "release": "c616fd320480dd4b3ac7bb088475eca392cb8f8b7b7ba3dfe2ede71c0786cf7f",
+        "routed": 77,
+        "selected": 73,
+        "sensitivities": 60,
+        "unique": 5669
+      },
+      "changed_metadata": {},
+      "delta_sha256": "cd4a2aff3b06eb68a1946464e123379164d906d15f97320e7cd70b25d2a2af5c",
+      "new_issue_days": 0,
+      "projects": 93,
+      "rank_changes": 0,
+      "selected_changed": 0,
+      "sensitivity_changes": 0,
+      "withheld_issue_days": 0
+    },
+    "combined": {
+      "baseline": {
+        "admission_sha": "49f8131436b8958fe929b261d3a911bcd147d1682804bb04c6bd18e9cb656efa",
+        "chosen": 11,
+        "claims": 5695,
+        "decision": {
+          "comparable": 19,
+          "criteria": {
+            "D1": 11,
+            "R1": 6,
+            "S1": 2
+          },
+          "inventory": 0,
+          "joint": 2,
+          "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+          "rankings": 45,
+          "sensitivities": 60,
+          "source": "a48a831bf833b13a2be7167cd3fa2a782ad32002517216804153bd59c41756b6"
+        },
+        "derived": 20,
+        "diagnosis_sha": "d053888cb2ac7d197f6e92bc36f614122a94d1c0636fc4b1efebc4080c909b2b",
+        "keys": 19,
+        "logical": "1e2ea3b1afd95015daaeeef7515abc911ffb92f8615f88299f1c85b0ad75b9e0",
+        "outcomes": {
+          "competing project named in same block": 1,
+          "conditional scenario": 30,
+          "different or unproved tenement": 271,
+          "event subject not bound to project": 2760,
+          "issuer identity or channel unresolved": 1037,
+          "issuer or unambiguous dated cover missing": 1,
+          "issuer role or project capture not verified": 7,
+          "no binding to registered sub-scope": 8,
+          "no dated attainment verb for this subject": 856,
+          "no explicit completed or attained event with its own date": 5,
+          "no explicit event date": 1,
+          "no project-specific acquisition proof": 545,
+          "non-REE subject not established": 74,
+          "publication day not anchored": 3,
+          "selected": 11,
+          "site-specific commencement not established": 70,
+          "superseded": 14,
+          "tenement outside registered project": 1
+        },
+        "outside_locator": 3,
+        "rankings": 45,
+        "release": "a48a831bf833b13a2be7167cd3fa2a782ad32002517216804153bd59c41756b6",
+        "routed": 77,
+        "selected": 73,
+        "sensitivities": 60,
+        "unique": 5691
+      },
+      "candidate": {
+        "admission_sha": "d100f576e4aa4946a3405b8c6687f86a2b5858cce27678a6d35c8658c440164f",
+        "chosen": 11,
+        "claims": 5695,
+        "decision": {
+          "comparable": 19,
+          "criteria": {
+            "D1": 11,
+            "R1": 6,
+            "S1": 2
+          },
+          "inventory": 0,
+          "joint": 2,
+          "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+          "rankings": 45,
+          "sensitivities": 60,
+          "source": "1f05d983f60fb317d93d216373ed467768642693684e575c84f7b94f678adae3"
+        },
+        "derived": 20,
+        "diagnosis_sha": "ab2f08300f6fd664eee8e542efd0ecf6f74353d74d1992e38d8164355947f3c6",
+        "keys": 19,
+        "logical": "1ec322909429dc9266c8d975a660bf0fafeb049fa2081aa816948f2596613cd3",
+        "outcomes": {
+          "competing project named in same block": 1,
+          "conditional scenario": 30,
+          "different or unproved tenement": 271,
+          "event subject not bound to project": 2760,
+          "issuer identity or channel unresolved": 1037,
+          "issuer or unambiguous dated cover missing": 1,
+          "issuer role or project capture not verified": 7,
+          "no binding to registered sub-scope": 8,
+          "no dated attainment verb for this subject": 856,
+          "no explicit completed or attained event with its own date": 5,
+          "no explicit event date": 1,
+          "no project-specific acquisition proof": 545,
+          "non-REE subject not established": 74,
+          "publication day not anchored": 3,
+          "selected": 11,
+          "site-specific commencement not established": 70,
+          "superseded": 14,
+          "tenement outside registered project": 1
+        },
+        "outside_locator": 3,
+        "rankings": 45,
+        "release": "1f05d983f60fb317d93d216373ed467768642693684e575c84f7b94f678adae3",
+        "routed": 77,
+        "selected": 73,
+        "sensitivities": 60,
+        "unique": 5691
+      },
+      "changed_metadata": {},
+      "delta_sha256": "573781c9d2fa4bff076fee73abed9c1755306f31cb2645ad99dd5a593e4e43ff",
+      "new_issue_days": 0,
+      "projects": 93,
+      "rank_changes": 0,
+      "selected_changed": 0,
+      "sensitivity_changes": 0,
+      "withheld_issue_days": 0
+    },
+    "common_three": 1,
+    "fixed": {
+      "baseline": {
+        "admission_sha": "591033e85f4d59fb009257146b048a6efe4511b328284d230f4738e66edcb0a3",
+        "chosen": 6,
+        "claims": 22,
+        "decision": {
+          "comparable": 14,
+          "criteria": {
+            "D1": 6,
+            "R1": 6,
+            "S1": 2
+          },
+          "inventory": 0,
+          "joint": 2,
+          "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+          "rankings": 36,
+          "sensitivities": 48,
+          "source": "f493d565a186d1b067edf6e5bb661e16028c4da7059cbcdef3a65ce45b9f3a7e"
+        },
+        "derived": 20,
+        "diagnosis_sha": "3f30d39b383e7edb7590e1b901d2d9342b249b4425744d02a8bc1ac73db7e01c",
+        "keys": 14,
+        "logical": "99645f4f40fc106f0400d4cfa85501963a88afe8cf2267c7f996238896625293",
+        "outcomes": {
+          "issuer or unambiguous dated cover missing": 1,
+          "issuer role or project capture not verified": 7,
+          "no explicit completed or attained event with its own date": 5,
+          "no explicit event date": 1,
+          "selected": 6,
+          "superseded": 1,
+          "tenement outside registered project": 1
+        },
+        "outside_locator": 0,
+        "rankings": 36,
+        "release": "f493d565a186d1b067edf6e5bb661e16028c4da7059cbcdef3a65ce45b9f3a7e",
+        "routed": 15,
+        "selected": 68,
+        "sensitivities": 48,
+        "unique": 22
+      },
+      "candidate": {
+        "admission_sha": "7479d759b871417a5dcb2e102a8d67ea0356c478ccfc72b4933e5b198640a4e9",
+        "chosen": 6,
+        "claims": 22,
+        "decision": {
+          "comparable": 14,
+          "criteria": {
+            "D1": 6,
+            "R1": 6,
+            "S1": 2
+          },
+          "inventory": 0,
+          "joint": 2,
+          "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+          "rankings": 36,
+          "sensitivities": 48,
+          "source": "cd9a4d5e98ad413567c010f4d2d143a1d79ba76f5024d65839ea88bf7018aed8"
+        },
+        "derived": 20,
+        "diagnosis_sha": "f684c757ed92b64d88cb82ec1cb447e8f8333e660a17e970ce7f87052fedfa56",
+        "keys": 14,
+        "logical": "c49eec66b7ffb54bf08bfba68cb8de9ccbdf5b7c943052eaa9074a88b3e7607b",
+        "outcomes": {
+          "issuer or unambiguous dated cover missing": 1,
+          "issuer role or project capture not verified": 7,
+          "no explicit completed or attained event with its own date": 5,
+          "no explicit event date": 1,
+          "selected": 6,
+          "superseded": 1,
+          "tenement outside registered project": 1
+        },
+        "outside_locator": 0,
+        "rankings": 36,
+        "release": "cd9a4d5e98ad413567c010f4d2d143a1d79ba76f5024d65839ea88bf7018aed8",
+        "routed": 15,
+        "selected": 68,
+        "sensitivities": 48,
+        "unique": 22
+      },
+      "changed_metadata": {},
+      "delta_sha256": "f2ae97d55460e1ffe12d908c0946a07da5624cc0008f5fc0e6be11fe79bcfce5",
+      "new_issue_days": 0,
+      "projects": 93,
+      "rank_changes": 0,
+      "selected_changed": 0,
+      "sensitivity_changes": 0,
+      "withheld_issue_days": 0
+    },
+    "panels": {
+      "issuer_resource_composition": 2,
+      "issuer_resource_infrastructure": 0,
+      "issuer_resource_study": 3,
+      "resource_infrastructure_pilot": 0,
+      "six_domain": 0
+    },
+    "rankings": 45,
+    "sensitivities": 60
+  },
+  "completion": {
+    "Gate1": {
+      "achieved": true,
+      "reason": "Exact R369 fact table digest, original release replayed. SQLite integrity and foreign keys verified.",
+      "status": "PASS"
+    },
+    "Gate2": {
+      "achieved": true,
+      "reason": "Independent runtime and auto D1 with two profile access traps. Resource inputs remain governed.",
+      "status": "PASS"
+    },
+    "Gate3": {
+      "achieved": true,
+      "reason": "R369 input identities and ranks reproduced. Withdrawal and independent restore tested.",
+      "status": "PASS"
+    },
+    "Gate4": {
+      "achieved": true,
+      "reason": "Cold material flow controls and all 91 masked cases reproduced.",
+      "status": "PASS"
+    },
+    "Gate5": {
+      "achieved": true,
+      "reason": "Ten graph query checks after SQLite reopen. No substitution eligibility granted.",
+      "status": "PASS"
+    },
+    "Gate6": {
+      "achieved": true,
+      "reason": "Desktop and mobile Chromium interactions, snapshot identity, exports and tamper test.",
+      "status": "PASS"
+    },
+    "Gate7": {
+      "achieved": false,
+      "reason": "Historical issuer edition and government evidence unavailable. Old failures preserved.",
+      "status": "BLOCKED"
+    },
+    "O2": {
+      "achieved": false,
+      "reason": "No new ablation. Prior failure retained.",
+      "status": "NOT_RUN"
+    },
+    "event_resolution": {
+      "achieved": true,
+      "reason": "Compatible dates, release history and annual counterevidence tested independently, with both permutations.",
+      "status": "PASS"
+    },
+    "legacy_exact_suite": {
+      "achieved": false,
+      "reason": "Two historical geography assertions and missing original issuer edition.",
+      "status": "FAIL"
+    },
+    "nano": {
+      "achieved": false,
+      "reason": "Missing 5cb246b3 offline response object. No API calls.",
+      "status": "BLOCKED"
+    },
+    "ordered_budget": {
+      "achieved": true,
+      "reason": "Order swaps, adjacent cells, repeated totals, ratio, scope and panel controls. Role and scope checked before the five-position limit.",
+      "status": "PASS"
+    },
+    "paired_review": {
+      "achieved": true,
+      "reason": "All 744 paired questions per method. The 31 regressions and 12 additional labels remain separate.",
+      "status": "PASS"
+    },
+    "ranker_adoption": {
+      "achieved": false,
+      "reason": "Sealed structured top five fell from 7/12 to 5/12. Subsequent 12/12 is regression only. Ordered remained 0/12. No promotion.",
+      "status": "FAIL"
+    },
+    "scoring": {
+      "achieved": true,
+      "reason": "All 51 Store anchors independently located. On fixed rankings one missed scaled-unit match and no over-credit detected.",
+      "status": "PASS"
+    }
+  },
+  "controls": {
+    "arithmetic": {
+      "matched": 91
+    },
+    "auto_guard_sha256": "1e55c48801d0d480da01a697cd5d803f383c0d064db06ac54b8a4e38a06f84df",
+    "blind": {
+      "matched": 91
+    },
+    "fixed_question_sha256": "03a50e185d583a3a3ae6c06ceb9421b9effd41dfac06c94e489f56605b9884b6",
+    "guard_checks": 2,
+    "synthetic_regression": {
+      "affected_tests": 19,
+      "after_failures": 0,
+      "initial_failed_assertions": 20,
+      "initial_suite_sha256": "3450a85cbce09b54b943030cc0bb46faed49b46ca3abadbbb7326dab75f7a6ae",
+      "original_log_sha256": "84a323ce19604620ad1b9b32a05788f857ba88ebe9e001c724ce302e96fdc4b2",
+      "retest_log_sha256": "0786c0300e1b53d90bb62d1dd673b04e3f832bbece9a094d02737dae6ce903b1"
+    }
+  },
+  "cutoff": "2026-12-15",
+  "decisions": {},
+  "engineering": {
+    "after": {
+      "branch_score_max": 49,
+      "branch_score_p90": 20,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4330,
+      "internal_static_edges": 1670,
+      "modules": 265,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "api_cost_usd": 0,
+    "before": {
+      "branch_score_max": 49,
+      "branch_score_p90": 20,
+      "cross_module_duplicate_groups": 4,
+      "cycle_import_sites": 0,
+      "dynamic_module_imports": 0,
+      "functions": 4294,
+      "internal_static_edges": 1666,
+      "modules": 264,
+      "private_import_statements": 0,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "max_tools_loc": 300,
+    "median_admit_seconds": 50.063,
+    "median_recheck_seconds": 3.1045499999999997,
+    "peak_kib": 447552,
+    "pr_python_net": 748,
+    "private_references": 0,
+    "ranking_seconds": 158.58847484799844,
+    "receipt_mb": 0.130133,
+    "src_python_loc": 631,
+    "tests_python_loc": 245,
+    "tools_python_loc": 117
+  },
+  "event_policy_sha256": "683e00a63baa538f979a5e02ed7e76fd9b890596afac8d060e4376cac9ffc608",
+  "formal_verification": {
+    "explanation": "Exact 03a60bc4 capture missing. No replacement of old evidence or offsite release.",
+    "historical_replays": [
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree370/pinned/replay_a",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      },
+      {
+        "F4": "BLOCKED",
+        "operation": "replay",
+        "reason": "REPLAY_OBJECT_UNAVAILABLE",
+        "receipt_directory": "/dev/shm/ree370/pinned/replay_b",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "status": "BLOCKED"
+      }
+    ],
+    "legacy_full_runner": "FAIL",
+    "previous_O2": "FAIL"
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "graph": {
+    "edges": {
+      "candidate": 15802,
+      "conflict": 62,
+      "verified": 1258
+    },
+    "editions": {
+      "archived citation": 7,
+      "incompatible classification": 6,
+      "named panel": 32,
+      "restatement": 1,
+      "retrieval only": 107
+    },
+    "queries": {
+      "conflicts": {
+        "key": "AU-2a3a86a4d971e9f9838d",
+        "rows": 6
+      },
+      "deposit": {
+        "key": "1cf91ddc2b27290d9a2693e29a2d2762c0dbdfa17acd07c785db1bbfe34e70c4",
+        "rows": 1
+      },
+      "downstream": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 3
+      },
+      "eligibility": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 9
+      },
+      "evidence": {
+        "key": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "rows": 1
+      },
+      "history": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 3
+      },
+      "missing": {
+        "key": "AU-0098e17a63e7c05c213f",
+        "rows": 7
+      },
+      "projects": {
+        "key": "038a9ab0a96a4ec326fddad310e0111e200a123423557afb1797c0e831ba7a62",
+        "rows": 1
+      },
+      "upstream": {
+        "key": "01eff64a2072571f61d9317861a95f01ad04f0fcaaf127c416b43c7ea1a82b90",
+        "rows": 5
+      },
+      "versions": {
+        "key": "f31b03a1cc21d92678c55afa7ff6bef56244432d67b16bc4b96334f48c97285d",
+        "rows": 1
+      }
+    }
+  },
+  "index": {
+    "native": {
+      "bytes": 385773568,
+      "errors": {},
+      "nonempty": 64306,
+      "pages": 64790,
+      "parsed": 1797,
+      "rss": [
+        86796,
+        503548
+      ],
+      "seconds": 101.50361934399916,
+      "sources": 1797,
+      "version": "column-v3/1.26.6"
+    },
+    "new_external_sources": 0,
+    "note": "Fresh index with 484 image-only pages sent to offline OCR. Warm open parsed zero new pages.",
+    "ocr_resumed": {
+      "errors": 0,
+      "nonempty": 429,
+      "processed": 484,
+      "seconds": 154.31850822200067,
+      "total": 484,
+      "version": "image-recall-v1/tesseract 5.5.0/7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    },
+    "reopen": {
+      "bytes": 387596288,
+      "errors": {},
+      "nonempty": 64735,
+      "pages": 64790,
+      "parsed": 0,
+      "rss": [
+        48780,
+        0
+      ],
+      "seconds": 0.38207199499993294,
+      "sources": 1797,
+      "version": "column-v3/1.26.6"
+    }
+  },
+  "objective": "Correct physical witness scoring and rank scope-compatible distinct cells before applying the five-cell limit on identical page budgets.",
+  "parent_receipt_sha256": "15208d263160fc5110d51d86a3362d36a09d7cf5259ada0f1eeffe056dce9d2b",
+  "phase_timing": {
+    "development": 1920.7581505775452,
+    "fetch": 0,
+    "full": 17.938130512000498,
+    "parse": 255.82212756599984,
+    "quick": 21.097686221000913,
+    "reporting": 134.78415608406067
+  },
+  "policy_change": false,
+  "ranking_probe": {
+    "development": {
+      "ordered": {
+        "capacities": {
+          "1": 16,
+          "10": 69,
+          "3": 42,
+          "5": 57
+        },
+        "distinct_queries": 16,
+        "group_sizes": [
+          9,
+          8,
+          8,
+          7,
+          5,
+          5,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "hits": {
+          "abstain_if_ambiguous": 69,
+          "cell_first": 6,
+          "cell_retrieved": 41,
+          "document_first": 23,
+          "document_retrieved": 45,
+          "page_first": 6,
+          "page_retrieved": 43,
+          "recall@1": 6,
+          "recall@10": 19,
+          "recall@3": 12,
+          "recall@5": 16,
+          "row_first": 6,
+          "row_retrieved": 41,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.15601719748358528,
+        "n": 69,
+        "ndcg": 0.2417556360173906,
+        "pool_seconds": 0.001628,
+        "precision_at_one": 0.08695652173913043
+      },
+      "structured": {
+        "capacities": {
+          "1": 16,
+          "10": 69,
+          "3": 42,
+          "5": 57
+        },
+        "distinct_queries": 16,
+        "group_sizes": [
+          9,
+          8,
+          8,
+          7,
+          5,
+          5,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "hits": {
+          "abstain_if_ambiguous": 69,
+          "cell_first": 6,
+          "cell_retrieved": 41,
+          "document_first": 23,
+          "document_retrieved": 45,
+          "page_first": 6,
+          "page_retrieved": 43,
+          "recall@1": 6,
+          "recall@10": 19,
+          "recall@3": 12,
+          "recall@5": 17,
+          "row_first": 6,
+          "row_retrieved": 41,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.15482650780168397,
+        "n": 69,
+        "ndcg": 0.24001529389428755,
+        "pool_seconds": 0.002278,
+        "precision_at_one": 0.08695652173913043
+      }
+    },
+    "general": {
+      "ordered": {
+        "capacities": {
+          "1": 6,
+          "10": 25,
+          "3": 15,
+          "5": 21
+        },
+        "distinct_queries": 6,
+        "group_sizes": [
+          7,
+          6,
+          6,
+          2,
+          2,
+          2
+        ],
+        "hits": {
+          "abstain_if_ambiguous": 25,
+          "cell_first": 4,
+          "cell_retrieved": 25,
+          "document_first": 13,
+          "document_retrieved": 25,
+          "page_first": 13,
+          "page_retrieved": 25,
+          "recall@1": 4,
+          "recall@10": 23,
+          "recall@3": 9,
+          "recall@5": 13,
+          "row_first": 10,
+          "row_retrieved": 25,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.34541558441558445,
+        "n": 25,
+        "ndcg": 0.4946598516272144,
+        "pool_seconds": 0.000137,
+        "precision_at_one": 0.16
+      },
+      "structured": {
+        "capacities": {
+          "1": 6,
+          "10": 25,
+          "3": 15,
+          "5": 21
+        },
+        "distinct_queries": 6,
+        "group_sizes": [
+          7,
+          6,
+          6,
+          2,
+          2,
+          2
+        ],
+        "hits": {
+          "abstain_if_ambiguous": 25,
+          "cell_first": 6,
+          "cell_retrieved": 25,
+          "document_first": 24,
+          "document_retrieved": 25,
+          "page_first": 24,
+          "page_retrieved": 25,
+          "recall@1": 6,
+          "recall@10": 24,
+          "recall@3": 12,
+          "recall@5": 18,
+          "row_first": 15,
+          "row_retrieved": 25,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.4297792207792208,
+        "n": 25,
+        "ndcg": 0.5628285973058597,
+        "pool_seconds": 0.000138,
+        "precision_at_one": 0.24
+      }
+    },
+    "holdout": {
+      "ordered": {
+        "capacities": {
+          "1": 28,
+          "10": 66,
+          "3": 45,
+          "5": 53
+        },
+        "distinct_queries": 28,
+        "group_sizes": [
+          9,
+          9,
+          8,
+          7,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "hits": {
+          "abstain_if_ambiguous": 55,
+          "cell_first": 26,
+          "cell_retrieved": 66,
+          "document_first": 49,
+          "document_retrieved": 66,
+          "page_first": 27,
+          "page_retrieved": 66,
+          "recall@1": 26,
+          "recall@10": 44,
+          "recall@3": 37,
+          "recall@5": 41,
+          "row_first": 26,
+          "row_retrieved": 66,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.5094976922033566,
+        "n": 66,
+        "ndcg": 0.613515476075892,
+        "pool_seconds": 0.000821,
+        "precision_at_one": 0.3939393939393939
+      },
+      "structured": {
+        "capacities": {
+          "1": 28,
+          "10": 66,
+          "3": 45,
+          "5": 53
+        },
+        "distinct_queries": 28,
+        "group_sizes": [
+          9,
+          9,
+          8,
+          7,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "hits": {
+          "abstain_if_ambiguous": 55,
+          "cell_first": 24,
+          "cell_retrieved": 66,
+          "document_first": 49,
+          "document_retrieved": 66,
+          "page_first": 27,
+          "page_retrieved": 66,
+          "recall@1": 24,
+          "recall@10": 46,
+          "recall@3": 36,
+          "recall@5": 39,
+          "row_first": 25,
+          "row_retrieved": 66,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.48805697953448174,
+        "n": 66,
+        "ndcg": 0.5979252530742722,
+        "pool_seconds": 0.000937,
+        "precision_at_one": 0.36363636363636365
+      }
+    },
+    "unseen": {
+      "ordered": {
+        "capacities": {
+          "1": 12,
+          "10": 54,
+          "3": 29,
+          "5": 38
+        },
+        "distinct_queries": 12,
+        "group_sizes": [
+          76,
+          38,
+          12,
+          6,
+          4,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1
+        ],
+        "hits": {
+          "abstain_if_ambiguous": 149,
+          "cell_first": 4,
+          "cell_retrieved": 149,
+          "document_first": 53,
+          "document_retrieved": 150,
+          "page_first": 47,
+          "page_retrieved": 150,
+          "recall@1": 4,
+          "recall@10": 35,
+          "recall@3": 16,
+          "recall@5": 24,
+          "row_first": 22,
+          "row_retrieved": 149,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.10389168637861916,
+        "n": 150,
+        "ndcg": 0.26196510658339606,
+        "pool_seconds": 0.000596,
+        "precision_at_one": 0.02666666666666667
+      },
+      "structured": {
+        "capacities": {
+          "1": 12,
+          "10": 54,
+          "3": 29,
+          "5": 38
+        },
+        "distinct_queries": 12,
+        "group_sizes": [
+          76,
+          38,
+          12,
+          6,
+          4,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1
+        ],
+        "hits": {
+          "abstain_if_ambiguous": 149,
+          "cell_first": 7,
+          "cell_retrieved": 149,
+          "document_first": 60,
+          "document_retrieved": 150,
+          "page_first": 60,
+          "page_retrieved": 150,
+          "recall@1": 7,
+          "recall@10": 41,
+          "recall@3": 19,
+          "recall@5": 28,
+          "row_first": 25,
+          "row_retrieved": 149,
+          "wrong_singleton": 0
+        },
+        "mrr": 0.1280980142065098,
+        "n": 150,
+        "ndcg": 0.28316976366528096,
+        "pool_seconds": 0.000819,
+        "precision_at_one": 0.04666666666666667
+      }
+    }
+  },
+  "ranking_protocol": "Fixed groups by issuer, unit and category. Separate experiment on prospective questions over all pages. No promotion.",
+  "replay": {
+    "fingerprint": {
+      "sha256": "1ec322909429dc9266c8d975a660bf0fafeb049fa2081aa816948f2596613cd3",
+      "tables": {
+        "accepted_values": {
+          "rows": 141,
+          "sha256": "7b12dabfc1993a35e7f49e0c11bcfda89e29eb684dec920bbccd725259fae8c3"
+        },
+        "anchors": {
+          "rows": 128,
+          "sha256": "6e9faee9b91a09c3e84a0880f9703aecb10837c542d319733b2127d023e92300"
+        },
+        "archive_batch": {
+          "rows": 1,
+          "sha256": "6a34b47becad0cca19b15ee2e4b1ae4c6fe242611a182354ae4969444c11dbc6"
+        },
+        "archive_capture": {
+          "rows": 2195,
+          "sha256": "c859aa744f247c98eb6514af639a55ee6749bbfefe74edf1d7598cfb40a42318"
+        },
+        "archive_disposition": {
+          "rows": 4185,
+          "sha256": "aecdd0baf0a1305b6ed3348f9640fb8b398281b509cb0174471585f096692a7f"
+        },
+        "archive_entry": {
+          "rows": 2670,
+          "sha256": "b2cc8a6a15f34389bb99d7b90be2d3655c054280fc95984205edf46561b81885"
+        },
+        "archive_operand": {
+          "rows": 440,
+          "sha256": "e240811be2d8053f6c8cbbe0dd44edf1c401832db18a26f2bde7ebf913a2a8bb"
+        },
+        "archive_project": {
+          "rows": 93,
+          "sha256": "2755ca10434449223f2117d69206c7d7a38874901ed19045d168d7fc500789e2"
+        },
+        "archive_review": {
+          "rows": 770,
+          "sha256": "d2158d4c600888f9b9d0962ebed936438a939a6bede6d9a07863cf5cd5866dd3"
+        },
+        "candidates": {
+          "rows": 105,
+          "sha256": "61788399d66ef04c7677da0f3a4a8a60e5c77f0ebb4e024d58c1907cc1061bb6"
+        },
+        "decision_binding": {
+          "rows": 88,
+          "sha256": "de48514297f7ea2645fc92e2886b2833110c50e9f4b134ae8795505a49a5db61"
+        },
+        "decision_criterion": {
+          "rows": 9,
+          "sha256": "56b8f1efe11f324b8db3835f4ba6714b4568f2ee46641a750fbb28ac54ef26fc"
+        },
+        "decision_inventory": {
+          "rows": 0,
+          "sha256": "cc7f308934e5538e3a469ac0d3d311507b0c4c9880a591b13a77955635fdabea"
+        },
+        "decision_lineage": {
+          "rows": 40,
+          "sha256": "6c6aeb7bc806e2b162b68e6ecf53afc6b252c372cc4048f78cbf541fc1689b1e"
+        },
+        "decision_matrix": {
+          "rows": 837,
+          "sha256": "bac9335f77b69dde8a46aebcd3c4f9394681bc7656d3a3dbd3a4b42c1cb247e5"
+        },
+        "decision_panel": {
+          "rows": 15,
+          "sha256": "c101b104f8df72b3509787f52d891c9db8dd16d11ee9b74ed47ef366153d8934"
+        },
+        "decision_reference": {
+          "rows": 12,
+          "sha256": "42cc03ba2bea195003d215cd7c5416eb37b4107e3cbbe51b8dc88b39099c9bb0"
+        },
+        "decision_snapshot": {
+          "rows": 1,
+          "sha256": "f35362fa1279c22a8d1606e91b3816b14c5413ac3590698e02285bd4fd08003c"
+        },
+        "decision_weight": {
+          "rows": 51,
+          "sha256": "fbf74cd2bd1cbf9f3c8a4a144897934d68eb3beaf8a690fed362a16b7f448a90"
+        },
+        "derived_inputs": {
+          "rows": 112,
+          "sha256": "a643a13cce910b118b48de48bc82f9b800c58fdcb7c252f1dadc77e2a34eb7fc"
+        },
+        "derived_values": {
+          "rows": 40,
+          "sha256": "e11c6116cdada167416322204bc8ad3bdad3143f3038a2ba67dea41805254f13"
+        },
+        "document_provenance": {
+          "rows": 2757,
+          "sha256": "ea53e00406515188f3805a492b3b21506a9d62997b30ff2615d355d68a87cb86"
+        },
+        "document_read": {
+          "rows": 58,
+          "sha256": "3abaa3b96199610d32a34a209c89e1f05366b697cb07e48390241fe948262c34"
+        },
+        "document_version": {
+          "rows": 1843,
+          "sha256": "edf3c63bbcab2732dbaaaaca16521245663f02f88c4f99d5374dc7f57912968d"
+        },
+        "edge_evidence": {
+          "rows": 16829,
+          "sha256": "99af76a9fb6aad91f9782cfa958bc6756980bfc8458e2a881aeaf25d4fd496e9"
+        },
+        "edge_validation": {
+          "rows": 34397,
+          "sha256": "c1639c2d43aeaf959d38059dc87bedc5b105891bc64978f9334cf92a87c383dc"
+        },
+        "edition_relation": {
+          "rows": 153,
+          "sha256": "0056ab21fece8e8cbe06d2b18235e9000071976b0c543921f5f41851a3590bdf"
+        },
+        "entities": {
+          "rows": 93,
+          "sha256": "86ff8a73faf290e77eac46647a58626d17be1ee993cc7f00e8c0960ad326498c"
+        },
+        "event_review": {
+          "rows": 5713,
+          "sha256": "d4c94c3bff302cae61954fa426147605585df77884345ba9d6fa5507ff27775a"
+        },
+        "evidence_anchor": {
+          "rows": 2531,
+          "sha256": "2f3ef307787348668a6d6aa25aaec79a62482bc79d933a7281b2ac6c972d840a"
+        },
+        "fact": {
+          "rows": 3248,
+          "sha256": "c7c0edca33791795521930de1299bf335bbbb072e7dafe542b7c7656e5932a0f"
+        },
+        "fact_semantic": {
+          "rows": 3248,
+          "sha256": "5a90244bba694a90fa524fe01f10d849ce1551101cac032082cac34a29a49f37"
+        },
+        "fact_validation": {
+          "rows": 3334,
+          "sha256": "d86c96cc24ea2ea566ea0f0c6dd63cc0d40efd1925cbbb1428e277853df40869"
+        },
+        "feature_model": {
+          "rows": 4,
+          "sha256": "cee07f5eae4089d15968ff890fd4d3a5ff03fb9fe92c5c4bd7b9e48a211f3bcf"
+        },
+        "feature_row": {
+          "rows": 6278,
+          "sha256": "6a2899f352a2dfdbbc35695e0c8bf5f54372615f932b73fd4ba703ab0ee89d1e"
+        },
+        "feature_set": {
+          "rows": 3,
+          "sha256": "3169fc9f4675f50dd64ef2beccbd44c9665df29b85afbb3106555d76a9362022"
+        },
+        "flow_applicability": {
+          "rows": 3976,
+          "sha256": "a8cb98d69c184e9c5b279240c29278401006d71d1b5d417cd9a5baab28615d96"
+        },
+        "flow_check": {
+          "rows": 6,
+          "sha256": "02da1c729cfd113f422cf60ceec666ea93623ddc1550afb2b935121f4888f6bc"
+        },
+        "flow_chemistry": {
+          "rows": 11,
+          "sha256": "a5ccdc48d002bcb9c7e430c1a6ded4f48252ac1626aa71f787d8efb8d562ba4e"
+        },
+        "flow_input": {
+          "rows": 498,
+          "sha256": "8672a711179262bf893b05b9098b81384659132b29737e406293ed1344e03987"
+        },
+        "flow_result": {
+          "rows": 290,
+          "sha256": "a60e4f52d76943a1906a969122d65c784db8c64fa0ce24993745d9168b14947e"
+        },
+        "formula_version": {
+          "rows": 28,
+          "sha256": "d5782ab726952f4bf3c99853011b5a4f555dfce2f2e3f51ecdc0564355df0717"
+        },
+        "graph_edge": {
+          "rows": 17122,
+          "sha256": "2c1213707d216d09d1c4493f72a9f0976a0296f3c0b66c632b598ece0ae45a50"
+        },
+        "graph_node": {
+          "rows": 6292,
+          "sha256": "e2949ee6213c70d5320ae454da56ae2a885264d9628ecdee36b6ccb8eb10be16"
+        },
+        "indicator_definition": {
+          "rows": 12,
+          "sha256": "975bc2ac0ddb463be81bb59bc7b3df210fc92312109e5dd440998252f6949b88"
+        },
+        "indicator_result": {
+          "rows": 1542,
+          "sha256": "d2e0bfec49fa0d031b73757e6e33f40b3d4e138639b6de53148c70ee978fd80f"
+        },
+        "node_alias": {
+          "rows": 2,
+          "sha256": "5323da6a851c9daf04529d0a8423d9116c9eecfd05cac7bbc0d2e0ebe78c8f37"
+        },
+        "node_version": {
+          "rows": 167,
+          "sha256": "5c645afd327c4948c3a2422deb657f131f7c197faf12af47155ef763ce0c7184"
+        },
+        "project_group": {
+          "rows": 1664,
+          "sha256": "53ce551caa79428902760a9476e42b3ca18137144a1a79e1ed17c2a0363d668d"
+        },
+        "ranking_result": {
+          "rows": 45,
+          "sha256": "3d56495b2674b9814866a56f214c583852fdf5aee1708ebdfb1094707e288b09"
+        },
+        "raw_observations": {
+          "rows": 105,
+          "sha256": "2879ea88dc12cbcbbd56e5093f3380b9340654f3f5c2791615f927060045e1d9"
+        },
+        "read_fact": {
+          "rows": 122,
+          "sha256": "09121920196ebe17e20c6f1b3ec3a04806a79abdc416ccfc635b79bd405c440b"
+        },
+        "read_page": {
+          "rows": 186,
+          "sha256": "550301e8aa2ecca2812e644d56a2348bd537030df3aa930e536fa3e96aded1ee"
+        },
+        "reference_observation": {
+          "rows": 2801,
+          "sha256": "f1d338807d4098e9c4144fd0fe94f462d2f8a36040a79218edb430c40b8c9a1e"
+        },
+        "reference_project": {
+          "rows": 93,
+          "sha256": "6188954d17ff25a2aea77511d37457b518fd86a431e3e60e9c7a42cf46fe46f2"
+        },
+        "reference_split": {
+          "rows": 1771,
+          "sha256": "5f4a9975395c8dfd68b87d2f1d5e8e1ec0106908768d0b8737c7ee456b7a591b"
+        },
+        "reference_work": {
+          "rows": 1077,
+          "sha256": "4529cefc42afb4121cbe4601128f39fedb23cdeb464edecc156c121b7da2d86d"
+        },
+        "relationships": {
+          "rows": 0,
+          "sha256": "912c734ee03a419dbf78b9eb52c3f483b04cc9cc04d772b9e50039154fa10313"
+        },
+        "release_projects": {
+          "rows": 186,
+          "sha256": "7561870cbcb1120f40aed84fa3cb05f304e8416a3e2ae6ec37a4a2cf4607d21b"
+        },
+        "releases": {
+          "rows": 2,
+          "sha256": "c0615908f065a6f3653581d873545105ae1f0bee656394d0325aad576a21dfe7"
+        },
+        "report_family": {
+          "rows": 309,
+          "sha256": "a64c3af5e4ce2be80fdb9287198dfc91ab674395bc6ca814f198c14140782225"
+        },
+        "research_task": {
+          "rows": 1077,
+          "sha256": "bb0c00e2d80c6a61fade8c6d4c2eb34869800ccd96cb96030b9d8af30f7c7821"
+        },
+        "scopes": {
+          "rows": 36,
+          "sha256": "39ede7623969fc54cca61dd1094c1b6c7272975a52656df7410d134ab9531801"
+        },
+        "semantic_assessment_anchors": {
+          "rows": 0,
+          "sha256": "10e5ad6eeb1a4d59da4bd195903d2f7b1adbaf5382e0765392fc2b76d8a0b36b"
+        },
+        "semantic_assessment_inputs": {
+          "rows": 0,
+          "sha256": "080df186ebab0c81ff881692aab75a45db56d072f0904fc8245561f52b26c0d8"
+        },
+        "semantic_assessments": {
+          "rows": 0,
+          "sha256": "2ec55aff08aaaa46f3ae82dbfde78ccd8eb40922e64ca6ce86ca37c083b130fa"
+        },
+        "sensitivity_result": {
+          "rows": 60,
+          "sha256": "725dffb7e5e7bb0789369c4804d26cde66a2f29aab86ab7d1e41e8cc28886503"
+        },
+        "shadow_prediction": {
+          "rows": 462,
+          "sha256": "6f3c66bb76ca6c61b31a457578ad80639714df393b6cfbd0493f8e706409768b"
+        },
+        "sources": {
+          "rows": 26,
+          "sha256": "aa6fc91d8d344ac265dc34bd8a0a8089ce9c1a1e626dc26ea359cee966414307"
+        },
+        "study_context": {
+          "rows": 1,
+          "sha256": "b1f15ce8c6829b6a44cdebd5aca2a9341efe9a422f68e7b056a4fd1fb9ca39e5"
+        },
+        "study_reference": {
+          "rows": 1,
+          "sha256": "38c2a4cae1bbd2db7213ec5a8441375bbb5221fa4d1f175358f336a7e034800c"
+        },
+        "task_attempt": {
+          "rows": 0,
+          "sha256": "4be52eca204123f4696de7cea5166bc93ac966847692f4a89ba01cf117c81dd1"
+        },
+        "temporal_decisions": {
+          "rows": 281,
+          "sha256": "ca78b611a726056419b88b4a9c090762fbe768f66849da2da03e363061f41308"
+        },
+        "validation_anchors": {
+          "rows": 327,
+          "sha256": "540a8e8e989fb812a36787ea23d37b94eb826cb456f397f915f1e9c538917b34"
+        },
+        "validations": {
+          "rows": 281,
+          "sha256": "68c5d63cc238a94df5770ecd824386fd815b7536b8feddab64798e8f092fe188"
+        },
+        "verified_sources": {
+          "rows": 26,
+          "sha256": "2df96b4b1d7ffdf4999b1adcd6468ecb1e54a906cb642d9fbb051d3d4f539a4b"
+        }
+      }
+    },
+    "guard": true,
+    "previous_admission": "74d1b74af66fc821ee691817f6501ca360b8be32b31be338cd1461b8841db038",
+    "previous_control": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a",
+    "repeated_admission": true,
+    "resume": "1ec322909429dc9266c8d975a660bf0fafeb049fa2081aa816948f2596613cd3",
+    "runs": [
+      {
+        "admit": 54.8368,
+        "incremental": [
+          3.7953,
+          3.6298,
+          3.4004
+        ],
+        "peak_kib": 399424,
+        "resume": "1ec322909429dc9266c8d975a660bf0fafeb049fa2081aa816948f2596613cd3",
+        "wall_seconds": 77.06
+      },
+      {
+        "admit": 45.2892,
+        "incremental": [
+          2.5737,
+          2.8087,
+          2.5985
+        ],
+        "peak_kib": 447552,
+        "resume": "1ec322909429dc9266c8d975a660bf0fafeb049fa2081aa816948f2596613cd3",
+        "wall_seconds": 144.043
+      }
+    ],
+    "same_logical_data": true,
+    "site": {
+      "edges": 17122,
+      "facts": 3248,
+      "files": {
+        "assets/australia.geojson": "45e9b60001a6bbf856a289871de87ca79955038cf53fe7900bf8889dee1da643",
+        "assets/explorer.css": "cdfd634a02d842410cc94532168c4641457194a4fdc2edca44f27a1f5c26d737",
+        "assets/explorer.mjs": "f9d9e30696bd6f08aba339459e7d4641ad7672b2fcc7f1d2996574ef2233c017",
+        "data/2a47db0203776d9f82617e53bfe27791048557ef2e01189b79f48ed7bc5a18a5/observations.xlsx": "6a7af122f243600d31c5985523fb3bd64dd4c7f14946f7a7ecd61649e5a5dc96",
+        "data/2a47db0203776d9f82617e53bfe27791048557ef2e01189b79f48ed7bc5a18a5/research.json": "2a47db0203776d9f82617e53bfe27791048557ef2e01189b79f48ed7bc5a18a5",
+        "data/snapshot.json": "bf45b8455a5f0e2dcd989671f57065be9dfb85fffe2ee173ee279f090e5c3ab3",
+        "index.html": "058cad29bc2c9c03d194df2f117b62c985ae13f61d3540efa5d1d0d83f94b2b7"
+      },
+      "gis_points": 81,
+      "mode": "local-review-only",
+      "projects": 93,
+      "ranked_rows": 45,
+      "schema": "research-browser-v1",
+      "snapshot_sha256": "2a47db0203776d9f82617e53bfe27791048557ef2e01189b79f48ed7bc5a18a5",
+      "workbook_sha256": "6a7af122f243600d31c5985523fb3bd64dd4c7f14946f7a7ecd61649e5a5dc96"
+    },
+    "with_duplicate_import": true,
+    "withdrawal": {
+      "decision": {
+        "comparable": 18,
+        "criteria": {
+          "D1": 10,
+          "R1": 6,
+          "S1": 2
+        },
+        "inventory": 0,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 45,
+        "sensitivities": 60,
+        "source": "560233d3e13d9d49130d9acd51e190411f6d3f32bb087869ed839e92548060a1"
+      },
+      "frozen": {
+        "comparable": 9,
+        "criteria": {
+          "R1": 7,
+          "S1": 2
+        },
+        "inventory": 12,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 18,
+        "sensitivities": 24,
+        "source": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "release": "560233d3e13d9d49130d9acd51e190411f6d3f32bb087869ed839e92548060a1",
+      "restored": {
+        "comparable": 19,
+        "criteria": {
+          "D1": 11,
+          "R1": 6,
+          "S1": 2
+        },
+        "inventory": 0,
+        "joint": 2,
+        "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+        "rankings": 45,
+        "sensitivities": 60,
+        "source": "1f05d983f60fb317d93d216373ed467768642693684e575c84f7b94f678adae3"
+      },
+      "withdrawn": [
+        "cf80e93442e179dc009e6528366184252f7e06a7f3fe53f6eb4901db4f6c31ab"
+      ]
+    }
+  },
+  "research_contract": "sqlite-study-v1",
+  "round": "R370",
+  "schema": "round-summary-v1",
+  "study": {
+    "decision": {
+      "comparable": 19,
+      "criteria": {
+        "D1": 11,
+        "R1": 6,
+        "S1": 2
+      },
+      "inventory": 0,
+      "joint": 2,
+      "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "rankings": 45,
+      "sensitivities": 60,
+      "source": "1f05d983f60fb317d93d216373ed467768642693684e575c84f7b94f678adae3"
+    },
+    "eligible_pairs": 243,
+    "features": {
+      "holdout": 390,
+      "overlaps": 0,
+      "quarantine": 165,
+      "rows": 2102,
+      "set_id": "681531f4d12b2310e9a12acd400dfeca1bf8c6bb9efe9fee41fe3351c0b15228",
+      "train": 1547
+    },
+    "fixed_denominator": 1116,
+    "foreign_key_check": 0,
+    "formal_fact_count": 91,
+    "indicators": {
+      "candidate": 493,
+      "experimental": 99,
+      "formal-derived": 8,
+      "formal-direct": 31,
+      "unknown": 863,
+      "verified": 48
+    },
+    "integrity_check": "ok",
+    "measurements": {
+      "comparable": [
+        6,
+        93
+      ],
+      "derivation": [
+        212,
+        212
+      ],
+      "formal": [
+        12,
+        93
+      ],
+      "model": [
+        2,
+        93
+      ],
+      "observations": [
+        83,
+        93
+      ],
+      "semantics": [
+        2942,
+        3248
+      ],
+      "standardization": [
+        45,
+        93
+      ],
+      "traceability": [
+        3134,
+        3248
+      ]
+    },
+    "needs": 947,
+    "normalized_complete": 1073,
+    "project_counts": {
+      "annual_supply": 10,
+      "contained_treo": 32,
+      "development_stage": 82,
+      "dytb": 6,
+      "economics": 0,
+      "infrastructure_distance": 0,
+      "magnet_share": 9,
+      "ndpr": 8,
+      "ore_mass": 42,
+      "recoverable_reo": 0,
+      "reo_per_tonne": 23,
+      "treo_grade": 31
+    },
+    "semantics": {
+      "complete": 2942,
+      "normalized": 1378,
+      "total": 3248
+    },
+    "tasks": 873
+  },
+  "timezone": "Asia/Taipei",
+  "timing_scope": "Parallel wall times. Parse covers native plus offline OCR. Full is the legacy runner up to its first missing input. Study rebuilds, tests and retrieval timed separately.",
+  "transfer": {
+    "archive": {
+      "acquisition_receipts": 2045,
+      "batch_id": "9871e04909242865a0b8e4ae156cd3a695d68f9b9202c13b80629dd0af5d88a4",
+      "captures": 2195,
+      "details": 222,
+      "dispositions": 4185,
+      "entries": 2448,
+      "formal": 91,
+      "missing_auxiliary": [
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73"
+      ],
+      "original_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894",
+      "pages": 64790,
+      "pdfs": 1797,
+      "present": 2034,
+      "projects": 93,
+      "reconstructed_sha256": "3a2b696dd0863b66f24c93a0d096b0e6ac1ee247c26daa1d95cdf7921febf894"
+    },
+    "covers": {
+      "blank": 1,
+      "indexed": 309
+    },
+    "elapsed": 22.599412502000632,
+    "foreign_key_check": 0,
+    "integrity_check": "ok",
+    "operands": {
+      "references": 440,
+      "resolved": 440,
+      "selected_sources": 31,
+      "unresolved": 0
+    },
+    "raw": {
+      "blocked_live_selection": [
+        "212aa2b6e433fccb9e741bfc8a6314319baf22c17605816b75ce0bcb5e690f4e",
+        "454b48d7d1c03347bb039f2bea0d167e11f3efa8b641c55ae7da9eca130f47e9",
+        "ab4884e1d2659f77047ff5250f49d5b0b5f85a8a571af589d7840497daade76a"
+      ],
+      "frozen_selections": 65,
+      "independently_rechecked": 62,
+      "manifest": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+      "missing_publisher_receipts": {
+        "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6": "5c25aa33febdc263ee66e032be1cb0d1bde6e1ca1781086d609231ab951cbb3d"
+      },
+      "observations": 88,
+      "pdfs": 15,
+      "snapshot": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+    },
+    "relations": 153,
+    "repeat": true
+  },
+  "verification": {
+    "browser": {
+      "browser": "156.0.8078.79",
+      "snapshot": "2a47db0203776d9f82617e53bfe27791048557ef2e01189b79f48ed7bc5a18a5",
+      "source": "sqlite",
+      "viewports": [
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 950,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 45,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 1440
+        },
+        {
+          "candidate_anchor_page": 4,
+          "coverage": 8,
+          "csv": "PASS",
+          "excel": "PASS",
+          "goal_rows": 1116,
+          "height": 844,
+          "interactions": "PASS",
+          "point_count": 81,
+          "project_count": 93,
+          "rank_count": 45,
+          "tabs": 9,
+          "tamper": "rejected",
+          "width": 390
+        }
+      ]
+    },
+    "quick": "PASS",
+    "tests": {
+      "extended": {
+        "errors": [
+          "test_live_issuer_regions_and_report_results"
+        ],
+        "exact_objects": 592,
+        "failed": [
+          "test_real_fixed_project_coordinates_and_candidate_isolation",
+          "test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+        ],
+        "n": 1714,
+        "skipped": 107,
+        "wall_seconds": 80.177
+      },
+      "general": {
+        "errors": [],
+        "failed": [],
+        "n": 1714,
+        "skipped": 134,
+        "wall_seconds": 59.793
+      }
+    }
+  },
+  "verification_programs": {
+    "first": "620039e240e9f58c3182f11e0ad90250f1d57fda",
+    "prior": "25c9984ca0ba61ea8a25cd0bca3370d4964a13a9",
+    "ranking_guard": "c00f6731c1dc1508339920035037172d30f09e403cb8f2e408feb4812a39d4f2",
+    "source": "5895d18819f90a7a23a025aa7ddca34ee36dd09e"
+  },
+  "witness_review": {
+    "admission": {
+      "accepted": 0,
+      "formal_delta": 0,
+      "mcda_delta": 0,
+      "promotion": false,
+      "selection_changed": 0,
+      "submitted": 0
+    },
+    "attribution": "No gains added across rankings. First and last compare against the same corrected old order. First records evaluation prior to post-review repairs. Last is regression only. Negative exposure is a wrong physical recommendation, different from verifier credit and formal admission.",
+    "control": "Independent replay of old full order. Clipping it at five reproduces the archived byte digest. All pages and documents unchanged. New ranking never reads references.",
+    "control_question_protocol": {
+      "adoption": "Shadow until independent complete evidence at five improves, first position is no worse and false acceptances do not increase. Require both positives and hard negatives. No promotion of observations.",
+      "budget": "Same top ten pages and five cell positions per method. Compare on paired project and quantity. Score D1 separately. Frozen archive is a regression set.",
+      "cohort_sha256": "949290c079931ab1b5aeb4978499b7147ec6bcab9b5de764154a6aa32d7fa628",
+      "first_ranker": "620039e240e9f58c3182f11e0ad90250f1d57fda",
+      "first_ranks_sha256": "024f91e93b71837631b9647d5ad01501fbf19476dff53647f9ea7e8c40f485c8",
+      "original_check": "Use separate original PDF readings, without candidate rankings, to identify unambiguous reported whole-ore mineral resource totals for the seven frozen physical questions. Require scoped caption or statement, category, printed row, named column, unit and original physical coordinates. Retain independent wrong categories or subtotals and adjacent quantities as hard negatives. Exclude ambiguous cells from labelled counts and keep all unknowns. A hit is a physical witness, not a new formal selection.",
+      "post_review": "After opening the original review set, use it only for regression. No production adoption on that basis.",
+      "protocol": "original-anchor-review-v1",
+      "questions_sha256": "326defbb2153f5b4c6e6986f204734debf5a4b75516c51a2125b2cdb656c09c9",
+      "r369_before_truncation_sha256": "211cbc76ec7a762ddd4b066f406507be48a27bb94b9a52f220521744a321f4f5",
+      "r369_original_scores_sha256": "a26bca23473b78f99508f1902b8486f86b1aaa27c0049c21c6eaf77911439c28",
+      "r369_ranks_sha256": "4b9188d43a2aa7a3adf8e73b85d8985dd264b2ee7da283503e41efb3a1dbb3ee",
+      "reviewed_oracle_sha256": "63381a1213c2ecdf232ee5fd6837ff7695f4e7b222145d592156dd7fc79be6c4",
+      "split": "Freeze the 93 project components of R369. Exclude all components with any reference or a source used in the four geometry pools. Reserve the remaining 41 projects in 29 components. Use no answers or rankings of these groups in development."
+    },
+    "counterexamples": "4eb750863ac6d91a2b69be0611e6087cb6b3e706",
+    "first": {
+      "ordered": {
+        "after_resource": {
+          "column": 22,
+          "compatible_rank": 22,
+          "n": 40,
+          "page_in_ten": 25,
+          "raw_rank": 22,
+          "returned_rank": 22,
+          "row_parsed": 23,
+          "unit": 22
+        },
+        "all": {
+          "1": {
+            "gained": 16,
+            "lost": 0,
+            "new": 20,
+            "old": 4
+          },
+          "5": {
+            "gained": 19,
+            "lost": 0,
+            "new": 31,
+            "old": 12
+          },
+          "after_empty": 8,
+          "after_exit": {
+            "event hit": 9,
+            "event miss": 2,
+            "hit": 22,
+            "no parsed row or passage": 2,
+            "outside ten pages": 15,
+            "unbound role or column": 1
+          },
+          "after_miss_with_candidate": 12,
+          "before_empty": 13,
+          "before_exit": {
+            "below five": 6,
+            "event hit": 9,
+            "event miss": 2,
+            "hit": 3,
+            "no parsed row or passage": 3,
+            "outside ten pages": 15,
+            "unbound role or column": 13
+          },
+          "before_miss_with_candidate": 26,
+          "n": 51,
+          "r369": [
+            4,
+            11
+          ]
+        },
+        "before_resource": {
+          "column": 9,
+          "compatible_rank": 9,
+          "n": 40,
+          "page_in_ten": 25,
+          "raw_rank": 9,
+          "returned_rank": 3,
+          "row_parsed": 22,
+          "unit": 9
+        },
+        "change_sources": {
+          "below five": 6,
+          "no parsed row or passage": 1,
+          "unbound role or column": 12
+        },
+        "goal": {
+          "contained_treo_kt": {
+            "1": {
+              "gained": 3,
+              "lost": 0,
+              "new": 3,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 3,
+              "old": 1
+            },
+            "after_empty": 2,
+            "after_exit": {
+              "hit": 3,
+              "outside ten pages": 3
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 4,
+            "before_exit": {
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 3,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 6
+          },
+          "dy2o3_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 3
+          },
+          "grade": {
+            "1": {
+              "gained": 4,
+              "lost": 0,
+              "new": 4,
+              "old": 0
+            },
+            "5": {
+              "gained": 4,
+              "lost": 0,
+              "new": 5,
+              "old": 1
+            },
+            "after_empty": 3,
+            "after_exit": {
+              "hit": 5,
+              "no parsed row or passage": 1,
+              "outside ten pages": 4,
+              "unbound role or column": 1
+            },
+            "after_miss_with_candidate": 3,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 4,
+              "unbound role or column": 4
+            },
+            "before_miss_with_candidate": 9,
+            "n": 11
+          },
+          "nd2o3_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 3
+          },
+          "ore_mt": {
+            "1": {
+              "gained": 5,
+              "lost": 0,
+              "new": 5,
+              "old": 0
+            },
+            "5": {
+              "gained": 5,
+              "lost": 0,
+              "new": 6,
+              "old": 1
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 6,
+              "no parsed row or passage": 1,
+              "outside ten pages": 4
+            },
+            "after_miss_with_candidate": 4,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 4,
+              "unbound role or column": 4
+            },
+            "before_miss_with_candidate": 8,
+            "n": 11
+          },
+          "pr6o11_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 3
+          },
+          "study_maturity_ord": {
+            "1": {
+              "gained": 0,
+              "lost": 0,
+              "new": 4,
+              "old": 4
+            },
+            "5": {
+              "gained": 0,
+              "lost": 0,
+              "new": 9,
+              "old": 9
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "event hit": 9,
+              "event miss": 2
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 0,
+            "before_exit": {
+              "event hit": 9,
+              "event miss": 2
+            },
+            "before_miss_with_candidate": 2,
+            "n": 11
+          },
+          "tb4o7_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 3
+          }
+        },
+        "held_out": {
+          "1": {
+            "gained": 12,
+            "lost": 0,
+            "new": 14,
+            "old": 2
+          },
+          "5": {
+            "gained": 16,
+            "lost": 0,
+            "new": 21,
+            "old": 5
+          },
+          "after_empty": 6,
+          "after_exit": {
+            "event hit": 3,
+            "event miss": 1,
+            "hit": 18,
+            "outside ten pages": 8,
+            "unbound role or column": 1
+          },
+          "after_miss_with_candidate": 4,
+          "before_empty": 10,
+          "before_exit": {
+            "below five": 6,
+            "event hit": 3,
+            "event miss": 1,
+            "hit": 2,
+            "outside ten pages": 8,
+            "unbound role or column": 11
+          },
+          "before_miss_with_candidate": 16,
+          "n": 31,
+          "r369": [
+            2,
+            5
+          ]
+        },
+        "kind": {
+          "event": {
+            "1": {
+              "gained": 0,
+              "lost": 0,
+              "new": 4,
+              "old": 4
+            },
+            "5": {
+              "gained": 0,
+              "lost": 0,
+              "new": 9,
+              "old": 9
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "event hit": 9,
+              "event miss": 2
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 0,
+            "before_exit": {
+              "event hit": 9,
+              "event miss": 2
+            },
+            "before_miss_with_candidate": 2,
+            "n": 11
+          },
+          "prose": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 1,
+              "no parsed row or passage": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 2,
+            "before_exit": {
+              "no parsed row or passage": 3,
+              "outside ten pages": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 4
+          },
+          "table": {
+            "1": {
+              "gained": 15,
+              "lost": 0,
+              "new": 15,
+              "old": 0
+            },
+            "5": {
+              "gained": 18,
+              "lost": 0,
+              "new": 21,
+              "old": 3
+            },
+            "after_empty": 7,
+            "after_exit": {
+              "hit": 21,
+              "outside ten pages": 14,
+              "unbound role or column": 1
+            },
+            "after_miss_with_candidate": 8,
+            "before_empty": 11,
+            "before_exit": {
+              "below five": 6,
+              "hit": 3,
+              "outside ten pages": 14,
+              "unbound role or column": 13
+            },
+            "before_miss_with_candidate": 22,
+            "n": 36
+          }
+        },
+        "supplemental": {
+          "1": {
+            "gained": 0,
+            "lost": 0,
+            "new": 0,
+            "old": 0
+          },
+          "5": {
+            "gained": 0,
+            "lost": 0,
+            "new": 0,
+            "old": 0
+          },
+          "after_empty": 12,
+          "after_exit": {
+            "outside ten pages": 12
+          },
+          "after_miss_with_candidate": 0,
+          "before_empty": 10,
+          "before_exit": {
+            "outside ten pages": 12
+          },
+          "before_miss_with_candidate": 2,
+          "hard_negatives": {
+            "credited": 0,
+            "n": 48,
+            "new_in_top_1": 0,
+            "new_in_top_5": 0,
+            "old_in_top_1": 0,
+            "old_in_top_5": 0
+          },
+          "n": 12
+        },
+        "validation": {
+          "1": {
+            "gained": 4,
+            "lost": 0,
+            "new": 6,
+            "old": 2
+          },
+          "5": {
+            "gained": 3,
+            "lost": 0,
+            "new": 10,
+            "old": 7
+          },
+          "after_empty": 2,
+          "after_exit": {
+            "event hit": 6,
+            "event miss": 1,
+            "hit": 4,
+            "no parsed row or passage": 2,
+            "outside ten pages": 7
+          },
+          "after_miss_with_candidate": 8,
+          "before_empty": 3,
+          "before_exit": {
+            "event hit": 6,
+            "event miss": 1,
+            "hit": 1,
+            "no parsed row or passage": 3,
+            "outside ten pages": 7,
+            "unbound role or column": 2
+          },
+          "before_miss_with_candidate": 10,
+          "n": 20,
+          "r369": [
+            2,
+            6
+          ]
+        },
+        "without_reference": {
+          "after_empty": 583,
+          "before_empty": 549,
+          "n": 693
+        }
+      },
+      "structured": {
+        "after_resource": {
+          "column": 25,
+          "compatible_rank": 25,
+          "n": 40,
+          "page_in_ten": 28,
+          "raw_rank": 25,
+          "returned_rank": 25,
+          "row_parsed": 26,
+          "unit": 25
+        },
+        "all": {
+          "1": {
+            "gained": 16,
+            "lost": 0,
+            "new": 25,
+            "old": 9
+          },
+          "5": {
+            "gained": 22,
+            "lost": 0,
+            "new": 35,
+            "old": 13
+          },
+          "after_empty": 7,
+          "after_exit": {
+            "event hit": 10,
+            "event miss": 1,
+            "hit": 25,
+            "no parsed row or passage": 2,
+            "outside ten pages": 12,
+            "unbound role or column": 1
+          },
+          "after_miss_with_candidate": 9,
+          "before_empty": 11,
+          "before_exit": {
+            "below five": 6,
+            "event hit": 10,
+            "event miss": 1,
+            "hit": 3,
+            "no parsed row or passage": 3,
+            "outside ten pages": 12,
+            "unbound role or column": 16
+          },
+          "before_miss_with_candidate": 27,
+          "n": 51,
+          "r369": [
+            9,
+            12
+          ]
+        },
+        "before_resource": {
+          "column": 9,
+          "compatible_rank": 9,
+          "n": 40,
+          "page_in_ten": 28,
+          "raw_rank": 9,
+          "returned_rank": 3,
+          "row_parsed": 25,
+          "unit": 9
+        },
+        "change_sources": {
+          "below five": 6,
+          "no parsed row or passage": 1,
+          "unbound role or column": 15
+        },
+        "goal": {
+          "contained_treo_kt": {
+            "1": {
+              "gained": 3,
+              "lost": 0,
+              "new": 3,
+              "old": 0
+            },
+            "5": {
+              "gained": 3,
+              "lost": 0,
+              "new": 4,
+              "old": 1
+            },
+            "after_empty": 2,
+            "after_exit": {
+              "hit": 4,
+              "outside ten pages": 2
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 4,
+            "before_exit": {
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 2,
+              "unbound role or column": 2
+            },
+            "before_miss_with_candidate": 1,
+            "n": 6
+          },
+          "dy2o3_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 3
+          },
+          "grade": {
+            "1": {
+              "gained": 4,
+              "lost": 0,
+              "new": 4,
+              "old": 0
+            },
+            "5": {
+              "gained": 5,
+              "lost": 0,
+              "new": 6,
+              "old": 1
+            },
+            "after_empty": 2,
+            "after_exit": {
+              "hit": 6,
+              "no parsed row or passage": 1,
+              "outside ten pages": 3,
+              "unbound role or column": 1
+            },
+            "after_miss_with_candidate": 3,
+            "before_empty": 0,
+            "before_exit": {
+              "below five": 1,
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 3,
+              "unbound role or column": 5
+            },
+            "before_miss_with_candidate": 10,
+            "n": 11
+          },
+          "nd2o3_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 3
+          },
+          "ore_mt": {
+            "1": {
+              "gained": 5,
+              "lost": 0,
+              "new": 5,
+              "old": 0
+            },
+            "5": {
+              "gained": 6,
+              "lost": 0,
+              "new": 7,
+              "old": 1
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 7,
+              "no parsed row or passage": 1,
+              "outside ten pages": 3
+            },
+            "after_miss_with_candidate": 3,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 3,
+              "unbound role or column": 5
+            },
+            "before_miss_with_candidate": 9,
+            "n": 11
+          },
+          "pr6o11_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 3
+          },
+          "study_maturity_ord": {
+            "1": {
+              "gained": 0,
+              "lost": 0,
+              "new": 9,
+              "old": 9
+            },
+            "5": {
+              "gained": 0,
+              "lost": 0,
+              "new": 10,
+              "old": 10
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "event hit": 10,
+              "event miss": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 0,
+            "before_exit": {
+              "event hit": 10,
+              "event miss": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 11
+          },
+          "tb4o7_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 3
+          }
+        },
+        "held_out": {
+          "1": {
+            "gained": 12,
+            "lost": 0,
+            "new": 15,
+            "old": 3
+          },
+          "5": {
+            "gained": 16,
+            "lost": 0,
+            "new": 21,
+            "old": 5
+          },
+          "after_empty": 5,
+          "after_exit": {
+            "event hit": 3,
+            "event miss": 1,
+            "hit": 18,
+            "outside ten pages": 8,
+            "unbound role or column": 1
+          },
+          "after_miss_with_candidate": 5,
+          "before_empty": 8,
+          "before_exit": {
+            "below five": 6,
+            "event hit": 3,
+            "event miss": 1,
+            "hit": 2,
+            "outside ten pages": 8,
+            "unbound role or column": 11
+          },
+          "before_miss_with_candidate": 18,
+          "n": 31,
+          "r369": [
+            3,
+            5
+          ]
+        },
+        "kind": {
+          "event": {
+            "1": {
+              "gained": 0,
+              "lost": 0,
+              "new": 9,
+              "old": 9
+            },
+            "5": {
+              "gained": 0,
+              "lost": 0,
+              "new": 10,
+              "old": 10
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "event hit": 10,
+              "event miss": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 0,
+            "before_exit": {
+              "event hit": 10,
+              "event miss": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 11
+          },
+          "prose": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 1,
+              "no parsed row or passage": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 2,
+            "before_exit": {
+              "no parsed row or passage": 3,
+              "outside ten pages": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 4
+          },
+          "table": {
+            "1": {
+              "gained": 15,
+              "lost": 0,
+              "new": 15,
+              "old": 0
+            },
+            "5": {
+              "gained": 21,
+              "lost": 0,
+              "new": 24,
+              "old": 3
+            },
+            "after_empty": 6,
+            "after_exit": {
+              "hit": 24,
+              "outside ten pages": 11,
+              "unbound role or column": 1
+            },
+            "after_miss_with_candidate": 6,
+            "before_empty": 9,
+            "before_exit": {
+              "below five": 6,
+              "hit": 3,
+              "outside ten pages": 11,
+              "unbound role or column": 16
+            },
+            "before_miss_with_candidate": 24,
+            "n": 36
+          }
+        },
+        "supplemental": {
+          "1": {
+            "gained": 5,
+            "lost": 1,
+            "new": 5,
+            "old": 1
+          },
+          "5": {
+            "gained": 1,
+            "lost": 3,
+            "new": 5,
+            "old": 7
+          },
+          "after_empty": 4,
+          "after_exit": {
+            "hit": 5,
+            "unbound role or column": 7
+          },
+          "after_miss_with_candidate": 3,
+          "before_empty": 2,
+          "before_exit": {
+            "below five": 1,
+            "hit": 7,
+            "unbound role or column": 4
+          },
+          "before_miss_with_candidate": 3,
+          "hard_negatives": {
+            "credited": 0,
+            "n": 48,
+            "new_in_top_1": 3,
+            "new_in_top_5": 4,
+            "old_in_top_1": 5,
+            "old_in_top_5": 15
+          },
+          "n": 12
+        },
+        "validation": {
+          "1": {
+            "gained": 4,
+            "lost": 0,
+            "new": 10,
+            "old": 6
+          },
+          "5": {
+            "gained": 6,
+            "lost": 0,
+            "new": 14,
+            "old": 8
+          },
+          "after_empty": 2,
+          "after_exit": {
+            "event hit": 7,
+            "hit": 7,
+            "no parsed row or passage": 2,
+            "outside ten pages": 4
+          },
+          "after_miss_with_candidate": 4,
+          "before_empty": 3,
+          "before_exit": {
+            "event hit": 7,
+            "hit": 1,
+            "no parsed row or passage": 3,
+            "outside ten pages": 4,
+            "unbound role or column": 5
+          },
+          "before_miss_with_candidate": 9,
+          "n": 20,
+          "r369": [
+            6,
+            7
+          ]
+        },
+        "without_reference": {
+          "after_empty": 562,
+          "before_empty": 528,
+          "n": 693
+        }
+      }
+    },
+    "last": {
+      "ordered": {
+        "after_resource": {
+          "column": 24,
+          "compatible_rank": 24,
+          "n": 40,
+          "page_in_ten": 25,
+          "raw_rank": 24,
+          "returned_rank": 24,
+          "row_parsed": 25,
+          "unit": 24
+        },
+        "all": {
+          "1": {
+            "gained": 16,
+            "lost": 0,
+            "new": 20,
+            "old": 4
+          },
+          "5": {
+            "gained": 21,
+            "lost": 0,
+            "new": 33,
+            "old": 12
+          },
+          "after_empty": 8,
+          "after_exit": {
+            "event hit": 9,
+            "event miss": 2,
+            "hit": 24,
+            "outside ten pages": 15,
+            "unbound role or column": 1
+          },
+          "after_miss_with_candidate": 10,
+          "before_empty": 13,
+          "before_exit": {
+            "below five": 6,
+            "event hit": 9,
+            "event miss": 2,
+            "hit": 3,
+            "no parsed row or passage": 3,
+            "outside ten pages": 15,
+            "unbound role or column": 13
+          },
+          "before_miss_with_candidate": 26,
+          "n": 51,
+          "r369": [
+            4,
+            11
+          ]
+        },
+        "before_resource": {
+          "column": 9,
+          "compatible_rank": 9,
+          "n": 40,
+          "page_in_ten": 25,
+          "raw_rank": 9,
+          "returned_rank": 3,
+          "row_parsed": 22,
+          "unit": 9
+        },
+        "change_sources": {
+          "below five": 6,
+          "no parsed row or passage": 3,
+          "unbound role or column": 12
+        },
+        "goal": {
+          "contained_treo_kt": {
+            "1": {
+              "gained": 3,
+              "lost": 0,
+              "new": 3,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 3,
+              "old": 1
+            },
+            "after_empty": 2,
+            "after_exit": {
+              "hit": 3,
+              "outside ten pages": 3
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 4,
+            "before_exit": {
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 3,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 6
+          },
+          "dy2o3_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 3
+          },
+          "grade": {
+            "1": {
+              "gained": 4,
+              "lost": 0,
+              "new": 4,
+              "old": 0
+            },
+            "5": {
+              "gained": 5,
+              "lost": 0,
+              "new": 6,
+              "old": 1
+            },
+            "after_empty": 3,
+            "after_exit": {
+              "hit": 6,
+              "outside ten pages": 4,
+              "unbound role or column": 1
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 4,
+              "unbound role or column": 4
+            },
+            "before_miss_with_candidate": 9,
+            "n": 11
+          },
+          "nd2o3_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 3
+          },
+          "ore_mt": {
+            "1": {
+              "gained": 5,
+              "lost": 0,
+              "new": 5,
+              "old": 0
+            },
+            "5": {
+              "gained": 6,
+              "lost": 0,
+              "new": 7,
+              "old": 1
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 7,
+              "outside ten pages": 4
+            },
+            "after_miss_with_candidate": 3,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 4,
+              "unbound role or column": 4
+            },
+            "before_miss_with_candidate": 8,
+            "n": 11
+          },
+          "pr6o11_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 3
+          },
+          "study_maturity_ord": {
+            "1": {
+              "gained": 0,
+              "lost": 0,
+              "new": 4,
+              "old": 4
+            },
+            "5": {
+              "gained": 0,
+              "lost": 0,
+              "new": 9,
+              "old": 9
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "event hit": 9,
+              "event miss": 2
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 0,
+            "before_exit": {
+              "event hit": 9,
+              "event miss": 2
+            },
+            "before_miss_with_candidate": 2,
+            "n": 11
+          },
+          "tb4o7_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 3
+          }
+        },
+        "held_out": {
+          "1": {
+            "gained": 12,
+            "lost": 0,
+            "new": 14,
+            "old": 2
+          },
+          "5": {
+            "gained": 16,
+            "lost": 0,
+            "new": 21,
+            "old": 5
+          },
+          "after_empty": 6,
+          "after_exit": {
+            "event hit": 3,
+            "event miss": 1,
+            "hit": 18,
+            "outside ten pages": 8,
+            "unbound role or column": 1
+          },
+          "after_miss_with_candidate": 4,
+          "before_empty": 10,
+          "before_exit": {
+            "below five": 6,
+            "event hit": 3,
+            "event miss": 1,
+            "hit": 2,
+            "outside ten pages": 8,
+            "unbound role or column": 11
+          },
+          "before_miss_with_candidate": 16,
+          "n": 31,
+          "r369": [
+            2,
+            5
+          ]
+        },
+        "kind": {
+          "event": {
+            "1": {
+              "gained": 0,
+              "lost": 0,
+              "new": 4,
+              "old": 4
+            },
+            "5": {
+              "gained": 0,
+              "lost": 0,
+              "new": 9,
+              "old": 9
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "event hit": 9,
+              "event miss": 2
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 0,
+            "before_exit": {
+              "event hit": 9,
+              "event miss": 2
+            },
+            "before_miss_with_candidate": 2,
+            "n": 11
+          },
+          "prose": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 3,
+              "lost": 0,
+              "new": 3,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 3,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "no parsed row or passage": 3,
+              "outside ten pages": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 4
+          },
+          "table": {
+            "1": {
+              "gained": 15,
+              "lost": 0,
+              "new": 15,
+              "old": 0
+            },
+            "5": {
+              "gained": 18,
+              "lost": 0,
+              "new": 21,
+              "old": 3
+            },
+            "after_empty": 7,
+            "after_exit": {
+              "hit": 21,
+              "outside ten pages": 14,
+              "unbound role or column": 1
+            },
+            "after_miss_with_candidate": 8,
+            "before_empty": 11,
+            "before_exit": {
+              "below five": 6,
+              "hit": 3,
+              "outside ten pages": 14,
+              "unbound role or column": 13
+            },
+            "before_miss_with_candidate": 22,
+            "n": 36
+          }
+        },
+        "supplemental": {
+          "1": {
+            "gained": 0,
+            "lost": 0,
+            "new": 0,
+            "old": 0
+          },
+          "5": {
+            "gained": 0,
+            "lost": 0,
+            "new": 0,
+            "old": 0
+          },
+          "after_empty": 12,
+          "after_exit": {
+            "outside ten pages": 12
+          },
+          "after_miss_with_candidate": 0,
+          "before_empty": 10,
+          "before_exit": {
+            "outside ten pages": 12
+          },
+          "before_miss_with_candidate": 2,
+          "hard_negatives": {
+            "credited": 0,
+            "n": 48,
+            "new_in_top_1": 0,
+            "new_in_top_5": 0,
+            "old_in_top_1": 0,
+            "old_in_top_5": 0
+          },
+          "n": 12
+        },
+        "validation": {
+          "1": {
+            "gained": 4,
+            "lost": 0,
+            "new": 6,
+            "old": 2
+          },
+          "5": {
+            "gained": 5,
+            "lost": 0,
+            "new": 12,
+            "old": 7
+          },
+          "after_empty": 2,
+          "after_exit": {
+            "event hit": 6,
+            "event miss": 1,
+            "hit": 6,
+            "outside ten pages": 7
+          },
+          "after_miss_with_candidate": 6,
+          "before_empty": 3,
+          "before_exit": {
+            "event hit": 6,
+            "event miss": 1,
+            "hit": 1,
+            "no parsed row or passage": 3,
+            "outside ten pages": 7,
+            "unbound role or column": 2
+          },
+          "before_miss_with_candidate": 10,
+          "n": 20,
+          "r369": [
+            2,
+            6
+          ]
+        },
+        "without_reference": {
+          "after_empty": 583,
+          "before_empty": 549,
+          "n": 693
+        }
+      },
+      "structured": {
+        "after_resource": {
+          "column": 27,
+          "compatible_rank": 27,
+          "n": 40,
+          "page_in_ten": 28,
+          "raw_rank": 27,
+          "returned_rank": 27,
+          "row_parsed": 28,
+          "unit": 27
+        },
+        "all": {
+          "1": {
+            "gained": 16,
+            "lost": 0,
+            "new": 25,
+            "old": 9
+          },
+          "5": {
+            "gained": 24,
+            "lost": 0,
+            "new": 37,
+            "old": 13
+          },
+          "after_empty": 7,
+          "after_exit": {
+            "event hit": 10,
+            "event miss": 1,
+            "hit": 27,
+            "outside ten pages": 12,
+            "unbound role or column": 1
+          },
+          "after_miss_with_candidate": 7,
+          "before_empty": 11,
+          "before_exit": {
+            "below five": 6,
+            "event hit": 10,
+            "event miss": 1,
+            "hit": 3,
+            "no parsed row or passage": 3,
+            "outside ten pages": 12,
+            "unbound role or column": 16
+          },
+          "before_miss_with_candidate": 27,
+          "n": 51,
+          "r369": [
+            9,
+            12
+          ]
+        },
+        "before_resource": {
+          "column": 9,
+          "compatible_rank": 9,
+          "n": 40,
+          "page_in_ten": 28,
+          "raw_rank": 9,
+          "returned_rank": 3,
+          "row_parsed": 25,
+          "unit": 9
+        },
+        "change_sources": {
+          "below five": 6,
+          "no parsed row or passage": 3,
+          "unbound role or column": 15
+        },
+        "goal": {
+          "contained_treo_kt": {
+            "1": {
+              "gained": 3,
+              "lost": 0,
+              "new": 3,
+              "old": 0
+            },
+            "5": {
+              "gained": 3,
+              "lost": 0,
+              "new": 4,
+              "old": 1
+            },
+            "after_empty": 2,
+            "after_exit": {
+              "hit": 4,
+              "outside ten pages": 2
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 4,
+            "before_exit": {
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 2,
+              "unbound role or column": 2
+            },
+            "before_miss_with_candidate": 1,
+            "n": 6
+          },
+          "dy2o3_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 3
+          },
+          "grade": {
+            "1": {
+              "gained": 4,
+              "lost": 0,
+              "new": 4,
+              "old": 0
+            },
+            "5": {
+              "gained": 6,
+              "lost": 0,
+              "new": 7,
+              "old": 1
+            },
+            "after_empty": 2,
+            "after_exit": {
+              "hit": 7,
+              "outside ten pages": 3,
+              "unbound role or column": 1
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 0,
+            "before_exit": {
+              "below five": 1,
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 3,
+              "unbound role or column": 5
+            },
+            "before_miss_with_candidate": 10,
+            "n": 11
+          },
+          "nd2o3_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 3
+          },
+          "ore_mt": {
+            "1": {
+              "gained": 5,
+              "lost": 0,
+              "new": 5,
+              "old": 0
+            },
+            "5": {
+              "gained": 7,
+              "lost": 0,
+              "new": 8,
+              "old": 1
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 8,
+              "outside ten pages": 3
+            },
+            "after_miss_with_candidate": 2,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "hit": 1,
+              "no parsed row or passage": 1,
+              "outside ten pages": 3,
+              "unbound role or column": 5
+            },
+            "before_miss_with_candidate": 9,
+            "n": 11
+          },
+          "pr6o11_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 3
+          },
+          "study_maturity_ord": {
+            "1": {
+              "gained": 0,
+              "lost": 0,
+              "new": 9,
+              "old": 9
+            },
+            "5": {
+              "gained": 0,
+              "lost": 0,
+              "new": 10,
+              "old": 10
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "event hit": 10,
+              "event miss": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 0,
+            "before_exit": {
+              "event hit": 10,
+              "event miss": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 11
+          },
+          "tb4o7_ppm": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 2,
+              "lost": 0,
+              "new": 2,
+              "old": 0
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "hit": 2,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 1,
+            "before_exit": {
+              "below five": 1,
+              "outside ten pages": 1,
+              "unbound role or column": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 3
+          }
+        },
+        "held_out": {
+          "1": {
+            "gained": 12,
+            "lost": 0,
+            "new": 15,
+            "old": 3
+          },
+          "5": {
+            "gained": 16,
+            "lost": 0,
+            "new": 21,
+            "old": 5
+          },
+          "after_empty": 5,
+          "after_exit": {
+            "event hit": 3,
+            "event miss": 1,
+            "hit": 18,
+            "outside ten pages": 8,
+            "unbound role or column": 1
+          },
+          "after_miss_with_candidate": 5,
+          "before_empty": 8,
+          "before_exit": {
+            "below five": 6,
+            "event hit": 3,
+            "event miss": 1,
+            "hit": 2,
+            "outside ten pages": 8,
+            "unbound role or column": 11
+          },
+          "before_miss_with_candidate": 18,
+          "n": 31,
+          "r369": [
+            3,
+            5
+          ]
+        },
+        "kind": {
+          "event": {
+            "1": {
+              "gained": 0,
+              "lost": 0,
+              "new": 9,
+              "old": 9
+            },
+            "5": {
+              "gained": 0,
+              "lost": 0,
+              "new": 10,
+              "old": 10
+            },
+            "after_empty": 0,
+            "after_exit": {
+              "event hit": 10,
+              "event miss": 1
+            },
+            "after_miss_with_candidate": 1,
+            "before_empty": 0,
+            "before_exit": {
+              "event hit": 10,
+              "event miss": 1
+            },
+            "before_miss_with_candidate": 1,
+            "n": 11
+          },
+          "prose": {
+            "1": {
+              "gained": 1,
+              "lost": 0,
+              "new": 1,
+              "old": 0
+            },
+            "5": {
+              "gained": 3,
+              "lost": 0,
+              "new": 3,
+              "old": 0
+            },
+            "after_empty": 1,
+            "after_exit": {
+              "hit": 3,
+              "outside ten pages": 1
+            },
+            "after_miss_with_candidate": 0,
+            "before_empty": 2,
+            "before_exit": {
+              "no parsed row or passage": 3,
+              "outside ten pages": 1
+            },
+            "before_miss_with_candidate": 2,
+            "n": 4
+          },
+          "table": {
+            "1": {
+              "gained": 15,
+              "lost": 0,
+              "new": 15,
+              "old": 0
+            },
+            "5": {
+              "gained": 21,
+              "lost": 0,
+              "new": 24,
+              "old": 3
+            },
+            "after_empty": 6,
+            "after_exit": {
+              "hit": 24,
+              "outside ten pages": 11,
+              "unbound role or column": 1
+            },
+            "after_miss_with_candidate": 6,
+            "before_empty": 9,
+            "before_exit": {
+              "below five": 6,
+              "hit": 3,
+              "outside ten pages": 11,
+              "unbound role or column": 16
+            },
+            "before_miss_with_candidate": 24,
+            "n": 36
+          }
+        },
+        "supplemental": {
+          "1": {
+            "gained": 6,
+            "lost": 0,
+            "new": 7,
+            "old": 1
+          },
+          "5": {
+            "gained": 5,
+            "lost": 0,
+            "new": 12,
+            "old": 7
+          },
+          "after_empty": 0,
+          "after_exit": {
+            "hit": 12
+          },
+          "after_miss_with_candidate": 0,
+          "before_empty": 2,
+          "before_exit": {
+            "below five": 1,
+            "hit": 7,
+            "unbound role or column": 4
+          },
+          "before_miss_with_candidate": 3,
+          "hard_negatives": {
+            "credited": 0,
+            "n": 48,
+            "new_in_top_1": 0,
+            "new_in_top_5": 0,
+            "old_in_top_1": 5,
+            "old_in_top_5": 15
+          },
+          "n": 12
+        },
+        "validation": {
+          "1": {
+            "gained": 4,
+            "lost": 0,
+            "new": 10,
+            "old": 6
+          },
+          "5": {
+            "gained": 8,
+            "lost": 0,
+            "new": 16,
+            "old": 8
+          },
+          "after_empty": 2,
+          "after_exit": {
+            "event hit": 7,
+            "hit": 9,
+            "outside ten pages": 4
+          },
+          "after_miss_with_candidate": 2,
+          "before_empty": 3,
+          "before_exit": {
+            "event hit": 7,
+            "hit": 1,
+            "no parsed row or passage": 3,
+            "outside ten pages": 4,
+            "unbound role or column": 5
+          },
+          "before_miss_with_candidate": 9,
+          "n": 20,
+          "r369": [
+            6,
+            7
+          ]
+        },
+        "without_reference": {
+          "after_empty": 558,
+          "before_empty": 528,
+          "n": 693
+        }
+      }
+    },
+    "locked_before_tuning": "717cd1154509847f990ee3d23c0fa41d2ba5bd44",
+    "negative_control": {
+      "n": 48,
+      "new_credit": 0,
+      "old_credit": 0
+    },
+    "oracle_identity": {
+      "changes": [
+        {
+          "after": [
+            "cell",
+            "evidence",
+            "row"
+          ],
+          "before": [
+            "row"
+          ],
+          "candidate_unit": "kt",
+          "mode": "ordered",
+          "question": [
+            "AU-efff91a06cf344122d88",
+            "contained_treo_kt"
+          ],
+          "rank": 4,
+          "target_unit": "‘000 tonnes"
+        },
+        {
+          "after": [
+            "cell",
+            "evidence",
+            "row"
+          ],
+          "before": [
+            "row"
+          ],
+          "candidate_unit": "kt",
+          "mode": "structured",
+          "question": [
+            "AU-efff91a06cf344122d88",
+            "contained_treo_kt"
+          ],
+          "rank": 4,
+          "target_unit": "‘000 tonnes"
+        }
+      ],
+      "group_count": 49,
+      "labelled": 51,
+      "old_missed": 1,
+      "old_wrong_positive": 0,
+      "physical_anchor_failures": 0,
+      "reproduced_groups": 93,
+      "sha": "949290c079931ab1b5aeb4978499b7147ec6bcab9b5de764154a6aa32d7fa628",
+      "types": {
+        "event": 11,
+        "prose": 4,
+        "table": 36
+      },
+      "unknown": 693
+    },
+    "original_screen": {
+      "authorized_documents": 438,
+      "checks": "Separate Poppler row and offset review with raw horizontal word boxes. Single-agent source review. After unsealing, classify further work as regression.",
+      "components_labelled": 3,
+      "negative": 48,
+      "pages_retrieved": 106,
+      "positive": 12,
+      "projects_labelled": 3,
+      "rows_screened_pages": 35
+    },
+    "paired_sha": {
+      "first-review.json.gz": "0118a1d1dd41616fb28541323a182d44242c4ae8cced3e8d7dff225cef55d1bd",
+      "holdout.json.gz": "19173606bca96c3b5426f13b7a0d9fb70f421ea9f105ddacb82310d8d5d0052b",
+      "last-review.json.gz": "350eee8eebabd5949c79dc859ec297d1e8d5b9e51e7a11443921fecdf1713b23"
+    },
+    "ranker_pre_unseal": {
+      "all/ordered": {
+        "abstain": 8,
+        "components": 15,
+        "hits": {
+          "1": {
+            "cell": 20,
+            "column": 20,
+            "document": 20,
+            "evidence": 20,
+            "page": 13,
+            "retained_reference": 20,
+            "row": 20,
+            "scope": 20,
+            "table": 15,
+            "unit": 20
+          },
+          "5": {
+            "cell": 31,
+            "column": 31,
+            "document": 39,
+            "evidence": 31,
+            "page": 22,
+            "retained_reference": 31,
+            "row": 31,
+            "scope": 31,
+            "table": 21,
+            "unit": 31
+          }
+        },
+        "n": 51,
+        "new_admissions": 0,
+        "projects": 18,
+        "questions": 744,
+        "reviewed": 51,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 51,
+        "unlabelled": 693,
+        "unresolved": 0
+      },
+      "all/structured": {
+        "abstain": 7,
+        "components": 15,
+        "hits": {
+          "1": {
+            "cell": 25,
+            "column": 25,
+            "document": 31,
+            "evidence": 25,
+            "page": 21,
+            "retained_reference": 25,
+            "row": 25,
+            "scope": 25,
+            "table": 15,
+            "unit": 25
+          },
+          "5": {
+            "cell": 35,
+            "column": 35,
+            "document": 47,
+            "evidence": 35,
+            "page": 32,
+            "retained_reference": 35,
+            "row": 35,
+            "scope": 35,
+            "table": 24,
+            "unit": 35
+          }
+        },
+        "n": 51,
+        "new_admissions": 0,
+        "projects": 18,
+        "questions": 744,
+        "reviewed": 51,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 51,
+        "unlabelled": 693,
+        "unresolved": 0
+      },
+      "held_out/ordered": {
+        "abstain": 6,
+        "components": 10,
+        "hits": {
+          "1": {
+            "cell": 14,
+            "column": 14,
+            "document": 14,
+            "evidence": 14,
+            "page": 11,
+            "retained_reference": 14,
+            "row": 14,
+            "scope": 14,
+            "table": 12,
+            "unit": 14
+          },
+          "5": {
+            "cell": 21,
+            "column": 21,
+            "document": 25,
+            "evidence": 21,
+            "page": 19,
+            "retained_reference": 21,
+            "row": 21,
+            "scope": 21,
+            "table": 18,
+            "unit": 21
+          }
+        },
+        "n": 31,
+        "new_admissions": 0,
+        "projects": 10,
+        "questions": 384,
+        "reviewed": 31,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 31,
+        "unlabelled": 353,
+        "unresolved": 0
+      },
+      "held_out/structured": {
+        "abstain": 5,
+        "components": 10,
+        "hits": {
+          "1": {
+            "cell": 15,
+            "column": 15,
+            "document": 18,
+            "evidence": 15,
+            "page": 13,
+            "retained_reference": 15,
+            "row": 15,
+            "scope": 15,
+            "table": 12,
+            "unit": 15
+          },
+          "5": {
+            "cell": 21,
+            "column": 21,
+            "document": 27,
+            "evidence": 21,
+            "page": 22,
+            "retained_reference": 21,
+            "row": 21,
+            "scope": 21,
+            "table": 18,
+            "unit": 21
+          }
+        },
+        "n": 31,
+        "new_admissions": 0,
+        "projects": 10,
+        "questions": 384,
+        "reviewed": 31,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 31,
+        "unlabelled": 353,
+        "unresolved": 0
+      },
+      "validation/ordered": {
+        "abstain": 2,
+        "components": 5,
+        "hits": {
+          "1": {
+            "cell": 6,
+            "column": 6,
+            "document": 6,
+            "evidence": 6,
+            "page": 2,
+            "retained_reference": 6,
+            "row": 6,
+            "scope": 6,
+            "table": 3,
+            "unit": 6
+          },
+          "5": {
+            "cell": 10,
+            "column": 10,
+            "document": 14,
+            "evidence": 10,
+            "page": 3,
+            "retained_reference": 10,
+            "row": 10,
+            "scope": 10,
+            "table": 3,
+            "unit": 10
+          }
+        },
+        "n": 20,
+        "new_admissions": 0,
+        "projects": 8,
+        "questions": 360,
+        "reviewed": 20,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 20,
+        "unlabelled": 340,
+        "unresolved": 0
+      },
+      "validation/structured": {
+        "abstain": 2,
+        "components": 5,
+        "hits": {
+          "1": {
+            "cell": 10,
+            "column": 10,
+            "document": 13,
+            "evidence": 10,
+            "page": 8,
+            "retained_reference": 10,
+            "row": 10,
+            "scope": 10,
+            "table": 3,
+            "unit": 10
+          },
+          "5": {
+            "cell": 14,
+            "column": 14,
+            "document": 20,
+            "evidence": 14,
+            "page": 10,
+            "retained_reference": 14,
+            "row": 14,
+            "scope": 14,
+            "table": 6,
+            "unit": 14
+          }
+        },
+        "n": 20,
+        "new_admissions": 0,
+        "projects": 8,
+        "questions": 360,
+        "reviewed": 20,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 20,
+        "unlabelled": 340,
+        "unresolved": 0
+      }
+    },
+    "scorer_only": {
+      "all/ordered": {
+        "abstain": 13,
+        "components": 15,
+        "hits": {
+          "1": {
+            "cell": 4,
+            "column": 4,
+            "document": 20,
+            "evidence": 4,
+            "page": 13,
+            "retained_reference": 4,
+            "row": 4,
+            "scope": 4,
+            "table": 0,
+            "unit": 4
+          },
+          "5": {
+            "cell": 12,
+            "column": 12,
+            "document": 39,
+            "evidence": 12,
+            "page": 22,
+            "retained_reference": 12,
+            "row": 12,
+            "scope": 12,
+            "table": 3,
+            "unit": 12
+          }
+        },
+        "n": 51,
+        "new_admissions": 0,
+        "projects": 18,
+        "questions": 744,
+        "reviewed": 51,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 51,
+        "unlabelled": 693,
+        "unresolved": 0
+      },
+      "all/structured": {
+        "abstain": 11,
+        "components": 15,
+        "hits": {
+          "1": {
+            "cell": 9,
+            "column": 9,
+            "document": 31,
+            "evidence": 9,
+            "page": 21,
+            "retained_reference": 9,
+            "row": 9,
+            "scope": 9,
+            "table": 0,
+            "unit": 9
+          },
+          "5": {
+            "cell": 13,
+            "column": 13,
+            "document": 47,
+            "evidence": 13,
+            "page": 32,
+            "retained_reference": 13,
+            "row": 13,
+            "scope": 13,
+            "table": 3,
+            "unit": 13
+          }
+        },
+        "n": 51,
+        "new_admissions": 0,
+        "projects": 18,
+        "questions": 744,
+        "reviewed": 51,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 51,
+        "unlabelled": 693,
+        "unresolved": 0
+      },
+      "held_out/ordered": {
+        "abstain": 10,
+        "components": 10,
+        "hits": {
+          "1": {
+            "cell": 2,
+            "column": 2,
+            "document": 14,
+            "evidence": 2,
+            "page": 11,
+            "retained_reference": 2,
+            "row": 2,
+            "scope": 2,
+            "table": 0,
+            "unit": 2
+          },
+          "5": {
+            "cell": 5,
+            "column": 5,
+            "document": 25,
+            "evidence": 5,
+            "page": 19,
+            "retained_reference": 5,
+            "row": 5,
+            "scope": 5,
+            "table": 2,
+            "unit": 5
+          }
+        },
+        "n": 31,
+        "new_admissions": 0,
+        "projects": 10,
+        "questions": 384,
+        "reviewed": 31,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 31,
+        "unlabelled": 353,
+        "unresolved": 0
+      },
+      "held_out/structured": {
+        "abstain": 8,
+        "components": 10,
+        "hits": {
+          "1": {
+            "cell": 3,
+            "column": 3,
+            "document": 18,
+            "evidence": 3,
+            "page": 13,
+            "retained_reference": 3,
+            "row": 3,
+            "scope": 3,
+            "table": 0,
+            "unit": 3
+          },
+          "5": {
+            "cell": 5,
+            "column": 5,
+            "document": 27,
+            "evidence": 5,
+            "page": 22,
+            "retained_reference": 5,
+            "row": 5,
+            "scope": 5,
+            "table": 2,
+            "unit": 5
+          }
+        },
+        "n": 31,
+        "new_admissions": 0,
+        "projects": 10,
+        "questions": 384,
+        "reviewed": 31,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 31,
+        "unlabelled": 353,
+        "unresolved": 0
+      },
+      "validation/ordered": {
+        "abstain": 3,
+        "components": 5,
+        "hits": {
+          "1": {
+            "cell": 2,
+            "column": 2,
+            "document": 6,
+            "evidence": 2,
+            "page": 2,
+            "retained_reference": 2,
+            "row": 2,
+            "scope": 2,
+            "table": 0,
+            "unit": 2
+          },
+          "5": {
+            "cell": 7,
+            "column": 7,
+            "document": 14,
+            "evidence": 7,
+            "page": 3,
+            "retained_reference": 7,
+            "row": 7,
+            "scope": 7,
+            "table": 1,
+            "unit": 7
+          }
+        },
+        "n": 20,
+        "new_admissions": 0,
+        "projects": 8,
+        "questions": 360,
+        "reviewed": 20,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 20,
+        "unlabelled": 340,
+        "unresolved": 0
+      },
+      "validation/structured": {
+        "abstain": 3,
+        "components": 5,
+        "hits": {
+          "1": {
+            "cell": 6,
+            "column": 6,
+            "document": 13,
+            "evidence": 6,
+            "page": 8,
+            "retained_reference": 6,
+            "row": 6,
+            "scope": 6,
+            "table": 0,
+            "unit": 6
+          },
+          "5": {
+            "cell": 8,
+            "column": 8,
+            "document": 20,
+            "evidence": 8,
+            "page": 10,
+            "retained_reference": 8,
+            "row": 8,
+            "scope": 8,
+            "table": 1,
+            "unit": 8
+          }
+        },
+        "n": 20,
+        "new_admissions": 0,
+        "projects": 8,
+        "questions": 360,
+        "reviewed": 20,
+        "selection_changed": 0,
+        "submitted": 0,
+        "unchanged_selection": 20,
+        "unlabelled": 340,
+        "unresolved": 0
+      }
+    },
+    "timing": {
+      "after": {
+        "bytes": 2403016,
+        "fixture": "326defbb2153f5b4c6e6986f204734debf5a4b75516c51a2125b2cdb656c09c9",
+        "keys": 744,
+        "kib": 191916,
+        "ranks": "3c7b15a6ef642316e544180e91e52f4ee9ea71607038af942ba70a2b5bdd89bf",
+        "seconds": 131.21862350599986
+      },
+      "before": {
+        "bytes": 2115371,
+        "fixture": "326defbb2153f5b4c6e6986f204734debf5a4b75516c51a2125b2cdb656c09c9",
+        "keys": 744,
+        "kib": 160516,
+        "ranks": "4b9188d43a2aa7a3adf8e73b85d8985dd264b2ee7da283503e41efb3a1dbb3ee",
+        "seconds": 126.26150765700004
+      },
+      "sealed": {
+        "bytes": 2364329,
+        "fixture": "326defbb2153f5b4c6e6986f204734debf5a4b75516c51a2125b2cdb656c09c9",
+        "keys": 744,
+        "kib": 191104,
+        "ranks": "024f91e93b71837631b9647d5ad01501fbf19476dff53647f9ea7e8c40f485c8",
+        "seconds": 124.4209699210005
+      }
+    },
+    "timing_note": "Timing and peak KiB of independent ranking processes on the same host with varying parallel load. No speed conclusion. Cap of ten pages and five cells. before/after includes raw order or audit traces, not document replay."
+  }
+}

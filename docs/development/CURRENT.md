@@ -1,5 +1,11 @@
 # AU_REE_V3 現行研究入口
 
+## R370　原件錨點與配對檢索驗收
+
+[重播手冊](sqlite_study.md) · [收據](../research/round_summary_r370.json) · [結果](../research/evidence_review_r370.md)
+
+沿用 SQLite v6、2026-12-15 截日、原報優先及 combined 正式路徑。檢索評測分開核對原件、排名與獨立選值。固定 51 題重評後，結構化完整證據前五從 13 題提高到 37 題。新增正式值 0。新排序未通過獨立驗收，限於影子評測。
+
 ## R369　開發事件選值與檢索核對
 
 [重播手冊](sqlite_study.md) · [收據](../research/round_summary_r369.json) · [結果](../research/study_event_review_r369.md)
