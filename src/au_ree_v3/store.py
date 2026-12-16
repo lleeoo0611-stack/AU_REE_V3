@@ -612,7 +612,8 @@ class Store:
             scope = self._required(ResourceScope, raw.scope_id)
             if (not valid_event(raw, candidate, json.loads(raw.original_payload), scope.name,
                                 {a.anchor_id:a for a in anchors})
-                    or any((a.source_key,a.source_sha)!=source_key or not a.page or not a.quote or not a.locator
+                    or any((a.source_key,a.source_sha)!=source_key or not a.quote or not a.locator
+                           or (not a.page and not (a.role=="ASX_DATED_EDITION_PATH" and a.quote==source.url))
                            for a in anchors) or source.publication_date!=raw.reported_publication_date):
                 raise ContractViolation("development event lacks bound issuer, date or project evidence")
             return decision

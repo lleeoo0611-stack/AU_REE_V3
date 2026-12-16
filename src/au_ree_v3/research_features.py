@@ -459,3 +459,38 @@ def evaluate(db, set_id=None, *, cas=None):
                 eligible_labels="replayed raw anchors", models="shadow only", official_gain=0,
                 support_limits=blocked, sample_digest=key(samples),
                 tasks={t:_compare(db, set_id, samples, t) for t in ("role","unit","classification","material")})
+
+
+def blocked_review(db, set_id, cas):
+    """Cross-fit on the training side only. Explicitly exclude every overlapping party and family."""
+    cases=[r for r in _review_samples(db,set_id) if r["split"]=="train"]
+    headers=_add_headers(cases,cas)
+    meta={k:(n,group,set(json.loads(companies))) for k,n,group,companies in db.execute(
+        "SELECT fact_id,fold,family,issuers FROM feature_row WHERE set_id=? AND split='train'",(set_id,))}
+    predictions=defaultdict(list)
+    excluded=Counter()
+    splits=[]
+    for fold in sorted({meta[r["id"]][0] for r in cases}):
+        test=[r for r in cases if meta[r["id"]][0]==fold]
+        pids={r["pid"] for r in test}
+        shas={r["sha"] for r in test}
+        groups={meta[r["id"]][1] for r in test}
+        companies=set().union(*(meta[r["id"]][2] for r in test))
+        train=[r for r in cases if r["pid"] not in pids and r["sha"] not in shas and
+               meta[r["id"]][1] not in groups and not meta[r["id"]][2]&companies]
+        splits.append(dict(fold=fold,train=len(train),test=len(test),projects=sorted(pids),documents=sorted(shas)))
+        for task in ("role","unit","classification","material"):
+            labels=[(r["vector"],r["truth"][task]) for r in train if r["truth"][task]]
+            if len({y for _,y in labels})<2:
+                excluded[task]+=len(test)
+                continue
+            model=fit_coefficients(labels)
+            for row in test:
+                if truth:=row["truth"][task]:
+                    pred,_=_predict(model,row)
+                    hint=row["hints"].get(task)
+                    for method,label in (("rules",hint),("logistic",pred),("fill",hint or pred)):
+                        predictions[task+"/"+method].append((truth,label))
+    return dict(split="grouped training cross-validation, not a fresh external test",headers=headers,folds=splits,
+                omitted_for_class_support=dict(excluded),projects=len({r["pid"] for r in cases}),n=len(cases),
+                metrics={k:review_metrics(p) for k,p in predictions.items()},digest=key(predictions))

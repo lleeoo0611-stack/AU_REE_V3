@@ -49,7 +49,7 @@ def replay(path,receipt):
         return first,report,results,built,integrity(db)
 
 
-def withdraw(path,params,receipt):
+def withdraw(path,params,receipt,options):
     from au_ree_v3.study_admission import admit
     from au_ree_v3.research_runtime import rebuild
     from au_ree_v3.store import Store
@@ -57,7 +57,7 @@ def withdraw(path,params,receipt):
     with Store(path) as s, Store(control) as t:
         s.connection.backup(t.connection)
     event = next(e for e in receipt["events"] if e["outcome"]=="selected")
-    dropped = admit(control,*params,withdraw=(event["detail"]["oid"],))
+    dropped = admit(control,*params,withdraw=(event["detail"]["oid"],),**options)
     require(dropped["release"]!=receipt["release"],"immutable version")
     require(dropped["decision"]["criteria"].get("D1",0)+1==receipt["decision"]["criteria"]["D1"],"withdrawal")
     with Store(control,trusted_temporal_evidence_ids=receipt['evidence_ids']) as s:
@@ -94,16 +94,17 @@ def run(args):
                 research_features.fit_shadow(db,set_id)
                 research_features.evaluate(db,set_id,cas=args.cas)
     params = args.cas,args.manifest,args.code_commit
+    options = dict(index=args.index,mode=args.mode)
     start = monotonic()
-    receipt = admit(dbfile,*params)
+    receipt = admit(dbfile,*params,**options)
     elapsed = round(monotonic()-start,4)
     save(args.out/"admission.json",receipt)
     first,report,times,built,checks = replay(dbfile,receipt)
     save(args.out/"diagnosis.json",report)
     removed = None
     if args.repeat:
-        require(admit(dbfile,*params)==receipt,"re-issuance mismatch")
-        removed = withdraw(dbfile,params,receipt)
+        require(admit(dbfile,*params,**options)==receipt,"re-issuance mismatch")
+        removed = withdraw(dbfile,params,receipt,options)
     with Store(dbfile) as store:
         db = store.connection
         require(fingerprint(db)==first,"duplicate issue")
@@ -123,6 +124,8 @@ if __name__ == "__main__":
     for name in ("database","cas","manifest","out"):
         parser.add_argument("--"+name,type=Path,required=True)
     parser.add_argument("--code-commit",required=True)
+    parser.add_argument("--index",type=Path)
+    parser.add_argument("--mode",choices=["fixed","combined","auto"],default="fixed")
     parser.add_argument("--train",action="store_true")
     parser.add_argument("--repeat",action="store_true")
     run(parser.parse_args())

@@ -58,7 +58,21 @@ def _disposition(r):
     return "J","evidence lead only, no direct criterion mapping"
 
 
-def ledger(db,source):
+def statement_evidence(db):
+    evidence=defaultdict(list)
+    for fid,aid,meta,h,p,where,quote in db.execute("""SELECT g.subject_id,a.id,g.metadata,a.sha256,a.page,a.locator,a.quote
+        FROM graph_edge g JOIN evidence_anchor a ON g.anchor_id=a.id JOIN fact f ON f.id=g.subject_id
+        JOIN evidence_anchor direct ON direct.id=f.anchor_id
+        WHERE rule='same-edition local statement' AND g.status='candidate' AND g.eligible=0
+        AND a.sha256=direct.sha256 AND a.page=direct.page AND g.object_id=a.sha256
+        AND g.metadata->>'$.statement'=f.statement_id AND g.metadata->>'$.scope'=f.scope
+        AND g.metadata->>'$.category'=f.category ORDER BY g.id"""):
+        evidence[fid].append(dict(anchor=aid,sha256=h,page=p,locator=where,quote=quote,**json.loads(meta)))
+    return evidence
+
+
+def ledger(db,source,*,augment=True):
+    local=statement_evidence(db) if augment else {}
     proven = traceable(db)
     accepted = {i for i, in db.execute("""SELECT r.observation_id FROM accepted_values a
                 JOIN validations v USING(validation_id) JOIN candidates c USING(candidate_id)
@@ -96,13 +110,17 @@ def ledger(db,source):
                    validation=" / ".join(sorted(outcomes[fid])) or None)
         row["disposition"],row["block"] = _disposition(row)
         row["additional"] = []
+        roles=set()
+        if fid in local:
+            row["statement_evidence"]=local[fid]
+            roles={k for k,n in Counter(x["role"] for x in local[fid]).items() if n==1}
         if row["disposition"]=="C":
             problems = []
             if row["time"]!=["ELIGIBLE"]:
                 problems.append("edition lacks unambiguous eligible project capture")
-            if not row["cutoff"]:
+            if not row["cutoff"] and "cutoff" not in roles:
                 problems.append("no bound cutoff")
-            if not row["effective_date"]:
+            if not row["effective_date"] and "effective_date" not in roles:
                 problems.append("no bound estimate date or validated upper-bound proof")
             if row["material"]!="WHOLE_ORE":
                 problems.append("whole-ore basis or approved conversion required")
@@ -111,6 +129,8 @@ def ledger(db,source):
                 problems.append("reported R1 bundle lacks "+", ".join(missing))
             if row["kind"].startswith("oxide"):
                 problems.append("not in validated same-statement component selection")
+            if roles:
+                problems.append("statement context recovered, raw bundle requires independent validation")
             row["additional"] = problems
             if problems:
                 row["disposition"],row["block"] = "F",problems[0]

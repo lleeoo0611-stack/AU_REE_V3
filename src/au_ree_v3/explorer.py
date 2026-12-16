@@ -38,6 +38,35 @@ def _group_rates(coverage, groups):
             yield dict(dimension=dimension, label=label, **metric)
 
 
+def _evidence_tables(db,review):
+    # Research quotes remain available through the private Store. Do not copy
+    # arbitrary event JSON, issuer URLs or PDF text into a static snapshot.
+    grants={row["id"]:row for row in rows(db,"""SELECT r.observation_id AS id,a.acceptance_id,v.validation_id
+        FROM accepted_values a JOIN validations v USING(validation_id) JOIN candidates c USING(candidate_id)
+        JOIN raw_observations r USING(raw_record_id) WHERE a.release_id=? ORDER BY 1""",(review["source"],))}
+    timeline=[]
+    for pid,events in review.pop("events").items():
+        for event in events:
+            d=event["detail"]
+            auto=d.get("source")=="autonomous"
+            timeline.append(dict(project_id=pid,claim=event["claim"],origin="auto" if auto else "locator",
+                       page=event["page"],sha256=event["sha256"],outcome=event["outcome"],
+                       action=d.get("state"),stage=d.get("stage") or d.get("ordinal"),
+                       completion=d.get("date") or d.get("completion"),precision=d.get("precision"),
+                       publication=d.get("publication"),scope=d.get("scope"),block=d.get("block"),
+                       conflict=d.get("opposing_claim"),precedence=[v["rule"] for v in d.get("precedence",[])],
+                       fact_id=d.get("oid") if event["outcome"]=="selected" else None))
+    review["timeline"]=sorted(timeline,key=lambda r:(r["project_id"],r["completion"] or "z",r["claim"]))
+    contexts=review["context"]=[]
+    for row in review["ledger"]:
+        row.update(grants.get(row["id"],{}))
+        for item in row.pop("statement_evidence",[]):
+            context={k:item[k] for k in ("role","value","page","locator","sha256","anchor","statement","category")}
+            if isinstance(context["value"],dict):
+                context["value"]={k:v for k,v in context["value"].items() if k!="literal"}
+            contexts.append(dict(context,project_id=row["project_id"],fact_id=row["id"]))
+
+
 def snapshot(db, *, cutoff=None):
     """Export typed, sortable fields. Only anchors and fingerprints identify originals."""
     from .research_coverage import report
@@ -112,6 +141,7 @@ def snapshot(db, *, cutoff=None):
         from .research_support import diagnose
         review = diagnose(db)
         review.pop("relations")
+        _evidence_tables(db,review)
         positions = {r["id"]:r["locator"] for r in review["ledger"] if r["locator"]}
         for fact in data["facts"]:
             fact["locator"] = fact["locator"] or positions.get(fact["id"])
@@ -149,6 +179,7 @@ def workbook(facts, *, coverage=None, matrix=(), predictions=(), admission=None)
                                                           for k, v in sorted(coverage["tasks"].items())])
     sheets.update(Eligibility=matrix, Shadow=predictions)
     if admission:
+        sheets.update(Timeline=admission.get("timeline",[]),StatementContext=admission.get("context",[]))
         sheets.update(Gates=admission["funnel"],Admissions=admission["ledger"],Support=admission["support"],
                       Combinations=admission["combinations"],Needs=admission["needs"],Reasons=admission["cells"])
     xml = 'http://schemas.openxmlformats.org/'

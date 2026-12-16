@@ -1,0 +1,11 @@
+{
+  "id": "D1-stage-report-precedence-v2",
+  "decided_at": "2026-12-16",
+  "authority": "researcher instruction in R368",
+  "purpose": "D1 historical attainment",
+  "order": ["original stage report", "summary annual report"],
+  "conditions": ["same issuer", "same project and scope", "same event", "same edition proven by title and publication date"],
+  "retain": ["opposing claim", "citation", "original date precision"],
+  "exclude": ["correction", "competing originals", "different editions", "unresolved scope"],
+  "affects_resource_effective_date": false
+}

@@ -328,3 +328,192 @@ def index_review_spans(connection, records, decoder):
             )
         connection.execute("INSERT INTO spans_fts(spans_fts) VALUES('rebuild')")
         connection.execute("INSERT INTO spans_fts(spans_fts,rank) VALUES('integrity-check',1)")
+
+
+# Disposable search cache. Authorization, project identity and all review outcomes
+# remain in Store. Never ingest cached text as verified evidence.
+_LAYOUT = """
+CREATE TABLE IF NOT EXISTS raster(sha TEXT,page INTEGER,version TEXT,error TEXT,PRIMARY KEY(sha,page));
+CREATE TABLE IF NOT EXISTS decoder(sha TEXT PRIMARY KEY,version TEXT NOT NULL,n INTEGER NOT NULL);
+CREATE VIRTUAL TABLE IF NOT EXISTS passages USING fts5(body, tokenize='unicode61 remove_diacritics 2');
+CREATE TABLE IF NOT EXISTS page_map(id INTEGER PRIMARY KEY,sha TEXT NOT NULL, page INTEGER NOT NULL,
+                                   layout BLOB NOT NULL, UNIQUE(sha,page));
+"""
+
+
+LAYOUT_REVISION = "column-v2/"
+
+
+def split_columns(box,raw,lines):
+    """Split an alternating stream only across a continuous gutter with overlapping vertical extents."""
+    parts = raw.splitlines()
+    if len(lines)<3 or len(parts)!=len(lines) or set(lines)!=set(range(len(parts))):
+        return [(box,raw)]
+    left,right = [],[]
+    intervals = sorted((min(w[0] for w in row),max(w[2] for w in row),i) for i,row in lines.items())
+    end=intervals[0][1]
+    for x,last,i in intervals:
+        if x-end>24 and not right:
+            right.append(i)
+        elif not right:
+            left.append(i)
+        else:
+            right.append(i)
+        end=max(end,last)
+    if not right or (max(left)<min(right) or max(right)<min(left)):
+        return [(box,raw)]
+    result=[]
+    for indices in (left,right):
+        words = [w for i in indices for w in lines[i]]
+        bbox = [fn(w[k] for w in words) for k,fn in enumerate((min,min,max,max))]
+        result.append((bbox,"\n".join(parts[i] for i in sorted(indices))))
+    a,b = (v[0] for v in result)
+    return result if max(a[1],b[1]) < min(a[3],b[3]) else [(box,raw)]
+
+
+def page_runs(page):
+    from collections import defaultdict
+    tp=page.get_textpage()
+    by_block=None
+    for x,y,r,b,raw,idx,kind in tp.extractBLOCKS():
+        if kind or not raw.strip():
+            continue
+        box=[x,y,r,b]
+        if r-x>=page.rect.width*0.53 and raw.count("\n")>=3:
+            if by_block is None:
+                by_block=defaultdict(lambda:defaultdict(list))
+                for w in tp.extractWORDS():
+                    by_block[w[5]][w[6]].append(w)
+            for coords,text in split_columns(box,raw,by_block[idx]):
+                yield coords,text,idx
+        else:
+            yield box,raw,idx
+
+
+def layout_pages(data, numbers=None):
+    """Group consecutive blocks only along a common left margin, never across parallel columns."""
+    import pymupdf
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        for page in doc if numbers is None else (doc[i-1] for i in numbers):
+            groups = []
+            for (x,y,right,bottom),raw,idx in page_runs(page):
+                box = [round(v,1) for v in (x,y,right,bottom)]
+                if groups:
+                    b,previous,indices = groups[-1]
+                    if (abs(b[0]-x)<4 and -2 <= y-b[3]<5 and abs(b[2]-right)<100
+                            and not previous.rstrip().endswith((".","!","?",":"))):
+                        b[2:] = [max(b[2],box[2]),box[3]]
+                        groups[-1][1] += "\n"+raw
+                        indices.append(idx)
+                        continue
+                groups.append([box,raw,[idx]])
+            yield groups
+
+
+def layout_text(raw):
+    import unicodedata
+    text = unicodedata.normalize("NFKC",raw).replace("\xad","")
+    return " ".join(re.sub(r"(?<=[a-z])-\s*\n\s*(?=[a-z])","",text).split())
+
+
+def _decode_edition(work):
+    import zlib
+    root,sha = work
+    try:
+        data = ContentStore(Path(root)).read(sha)
+        pages = [(layout_text("\n".join(b[1] for b in blocks)),
+                  zlib.compress(json.dumps(blocks,ensure_ascii=False,separators=(",",":")).encode(),2))
+                 for blocks in layout_pages(data)]
+        return sha,pages,None
+    except (IntegrityError, OSError, RuntimeError, ValueError) as error:
+        return sha,[],str(error)
+
+
+def _discard(dest,sha):
+    dest.execute("DELETE FROM passages WHERE rowid IN (SELECT id FROM page_map WHERE sha=?)",(sha,))
+    dest.execute("DELETE FROM page_map WHERE sha=?",(sha,))
+    dest.execute("DELETE FROM decoder WHERE sha=?",(sha,))
+    dest.execute("DELETE FROM raster WHERE sha=?",(sha,))
+
+
+def build_layout_index(db, store, path, workers=1):
+    """One decoder pass per edition. Commit at edition boundaries for deterministic resume."""
+    import pymupdf
+    from multiprocessing import get_context
+    from contextlib import nullcontext
+    version = LAYOUT_REVISION+pymupdf.VersionBind
+    sources = dict(db.execute("SELECT sha256,pages FROM document_version WHERE media_type='application/pdf' ORDER BY sha256"))
+    errors = {}
+    with closing(sqlite3.connect(path)) as dest:
+        dest.executescript(_LAYOUT)
+        stale=set(i for i, in dest.execute("SELECT sha FROM decoder"))-sources.keys()
+        with dest:
+            for sha in sorted(stale):
+                _discard(dest,sha)
+        current = dict(dest.execute("""SELECT d.sha,d.n FROM decoder d JOIN page_map m USING(sha)
+                    JOIN passages f ON m.id=f.rowid WHERE version=? GROUP BY d.sha HAVING count(*)=d.n""",(version,)))
+        todo = [(str(store),sha) for sha,n in sources.items() if current.get(sha)!=n or not n]
+        pool = get_context("spawn").Pool(workers) if workers>1 and todo else None
+        with pool or nullcontext():
+            for sha,pages,error in (pool.imap(_decode_edition,todo) if pool else map(_decode_edition,todo)):
+                with dest:
+                    _discard(dest,sha)
+                    if error or not pages or sources[sha] and len(pages)!=sources[sha]:
+                        errors[sha] = error or "page count mismatch"
+                        continue
+                    for i,(text,layout) in enumerate(pages,1):
+                        rid = dest.execute("INSERT INTO page_map(sha,page,layout) VALUES(?,?,?)",
+                                           (sha,i,layout)).lastrowid
+                        dest.execute("INSERT INTO passages(rowid,body) VALUES(?,?)",(rid,text))
+                    dest.execute("INSERT INTO decoder VALUES(?,?,?)",(sha,version,len(pages)))
+        count,readable = dest.execute("""SELECT count(*),sum(length(body)>0) FROM passages
+                                         JOIN page_map ON id=passages.rowid""").fetchone()
+        return dict(version=version,sources=len(sources),parsed=len(todo)-len(errors),errors=errors,
+                    pages=count,nonempty=readable,bytes=path.stat().st_size)
+
+
+def layout_at(index,sha,page):
+    import zlib
+    item = index.execute("SELECT layout FROM page_map WHERE sha=? AND page=?",(sha,page)).fetchone()
+    return json.loads(zlib.decompress(item[0])) if item else []
+
+
+def _scan_image(arg):
+    """OCR is recall-only. No whole-page text is submitted to event validation."""
+    import pymupdf
+    import subprocess
+    from .documents import run_tesseract
+    root,sha,p,config=arg
+    try:
+        with pymupdf.open(stream=ContentStore(root).read(sha),filetype="pdf") as doc:
+            page=doc[p-1]
+            dpi=min(config.dpi,int(72*2600/max(page.rect.width,page.rect.height)))
+            pix=page.get_pixmap(dpi=max(24,dpi),colorspace=pymupdf.csGRAY)
+            text=run_tesseract(pix.tobytes("png"),config)
+        return sha,p,text,None
+    except (IntegrityError,OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
+        return sha,p,"",type(exc).__name__
+
+
+def scan_images(path,store,model,workers=1):
+    """Rebuild the optional OCR channel on model changes. Keep native evidence intact."""
+    from multiprocessing import get_context
+    from .documents import OCRConfig,ocr_engine_version
+    config=OCRConfig(model,dpi=145,page_segmentation_mode=3)
+    version="/".join(("image-recall-v1",ocr_engine_version(),sha256(model.read_bytes()).hexdigest()))
+    with closing(sqlite3.connect(path)) as index:
+
+        rows=index.execute("""SELECT m.sha,m.page FROM page_map m JOIN passages ON passages.rowid=m.id
+            LEFT JOIN raster r USING(sha,page)
+            WHERE (r.sha IS NULL AND length(body)=0) OR (r.sha IS NOT NULL AND r.version!=?)
+            ORDER BY m.sha,m.page""",(version,))
+        work=[(store,h,p,config) for h,p in rows]
+        with get_context("spawn").Pool(workers) as pool:
+            for h,p,text,error in pool.imap(_scan_image,work):
+                with index:
+                    index.execute("UPDATE passages SET body=? WHERE rowid=(SELECT id FROM page_map WHERE sha=? AND page=?)",
+                                  (text,h,p))
+                    index.execute("INSERT OR REPLACE INTO raster VALUES(?,?,?,?)",(h,p,version,error))
+        total,read,failed=index.execute("""SELECT count(*),sum(length(trim(body))>0),sum(error IS NOT NULL)
+                         FROM raster JOIN page_map USING(sha,page) JOIN passages ON passages.rowid=page_map.id""").fetchone()
+        return dict(version=version,processed=len(work),total=total,nonempty=read or 0,errors=failed or 0)

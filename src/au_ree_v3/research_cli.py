@@ -9,7 +9,7 @@ from .documents import OCRConfig
 from .research_graph import encode, node
 from .store import Store
 
-COMMANDS = ("diagnose", "admit", "init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "coverage", "migrate")
+COMMANDS = ("index", "find", "diagnose", "admit", "init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "coverage", "migrate")
 
 
 def arguments(args):
@@ -23,6 +23,15 @@ def arguments(args):
         cmds["migrate"].add_argument("--" + opt, type=Path, required=True)
     cmds["project"].add_argument("project_id")
     cmds["project"].add_argument("name")
+    for op in ("index","find","admit"):
+        cmds[op].add_argument("--index",type=Path,required=op!="admit")
+    cmds["index"].add_argument("--workers",type=int,default=1)
+    cmds["index"].add_argument("--cas",type=Path,required=True)
+    cmds["index"].add_argument("--ocr-model",type=Path)
+    cmds["find"].add_argument("project_id")
+    cmds["find"].add_argument("question")
+    cmds["find"].add_argument("--limit",type=int,default=10)
+    cmds["admit"].add_argument("--mode",choices=["fixed","auto","combined"],default="fixed")
     cmds["admit"].add_argument("--manifest",type=Path,required=True)
     cmds["admit"].add_argument("--cas",type=Path,required=True)
     cmds["admit"].add_argument("--code-commit",required=True)
@@ -93,6 +102,23 @@ def run(args):
     op = data.pop("operation")
     if op not in ("init", "migrate") and not path.is_file():
         raise FileNotFoundError(path)
+    if op in ("index","find"):
+        from contextlib import closing
+        import sqlite3
+        from . import candidate_search, evidence_discovery
+        index=data.pop("index")
+        if index.resolve()==path.resolve():
+            raise ValueError("the disposable index must not be Store")
+        with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)) as db:
+            if op=="index":
+                stats=candidate_search.build_layout_index(db,data["cas"],index,data["workers"])
+                if data["ocr_model"]:
+                    stats["ocr"]=candidate_search.scan_images(index,data["cas"],data["ocr_model"],data["workers"])
+                print(encode(stats))
+            else:
+                with closing(sqlite3.connect(index.resolve().as_uri()+"?mode=ro",uri=True)) as cache:
+                    print(encode(evidence_discovery.search(db,cache,**data)))
+        return 0
     if op == "admit":
         from .study_admission import admit
         print(encode(admit(path,**data)))
