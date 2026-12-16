@@ -464,6 +464,21 @@ def _topic(question):
     return "estimate"
 
 
+def event_rank(index,sha,blocks,j,identity,doc,claim):
+    """Boost verb-bound passages independently of frequency or any selected event."""
+    if not claim or not blocks:
+        return 0
+    cover=layout_at(index,sha,1)
+    intro=" ".join(layout_text(raw) for _,raw,_ in cover)
+    score=5 if _context(blocks,j,identity) is not None else 0
+    if company_on_page(identity,intro):
+        score+=2
+    end=_cover(doc,cover)
+    if end and calendar(claim[1])<=end[0]:
+        score+=3
+    return score
+
+
 def search(db,index,project_id,question,limit=10):
     """Return question-specific passages with original offsets. No lookup of adjudicated answers."""
     identity=registry(db)[project_id]
@@ -484,8 +499,9 @@ def search(db,index,project_id,question,limit=10):
     keywords=[k or v for k,v in tokens if v not in ("AND","OR")]
     phrase=re.compile(r"\b(?:"+"|".join(re.escape(t).replace(r"\ ",r"[ -]") for t in keywords)+r")\b",re.I)
     query="""SELECT sha,page,bm25(passages),body FROM passages JOIN page_map ON id=passages.rowid
-             WHERE passages MATCH ? ORDER BY 3,1,2"""
+             WHERE passages MATCH ?"""
     pool=[]
+    event_pages=set()
     for h,p,score,text in index.execute(query,(expression,)):
         if h not in docs or (h not in related and not identity["match"].search(text)):
             continue
@@ -493,9 +509,14 @@ def search(db,index,project_id,question,limit=10):
         # Rank documents before examining their individual blocks. This
         # page-level screen never supplies a completion date or an anchor.
         dated_page = goal=="D1" and bool(ACTION.search(text) and DATES.search(text))
+        if dated_page and h in related and re.search(
+                r"\b(?:completed|completion|finished|commenced|began|achieved|started|finali[sz]ed)\b",text,re.I):
+            event_pages.add((h,p))
         pool.append((float(-score)+4*local+3*(h in related)+2*dated_page,h,p,text))
     hits=[]
-    for weight,h,p,text in sorted(pool,reverse=True)[:max(80,limit*4)]:
+    for rank,(weight,h,p,text) in enumerate(sorted(pool,reverse=True)):
+        if rank>=max(80,limit*4) and (h,p) not in event_pages:
+            continue
         blocks=layout_at(index,h,p)
         for j,(box,raw,indices) in enumerate(blocks or [(None,text,[])]):
             t=layout_text(raw)
@@ -516,6 +537,8 @@ def search(db,index,project_id,question,limit=10):
                           scoped=bool(identity["limit"] and pattern(identity["limit"]).search(text)),
                           dated=bool(claim),table=kind!="narrative",numeric=bool(re.search(r"\d\s*(%|ppm|Mt|kt)\b",t)))
             value=weight+3*features["project"]+12*features["dated"]+6*conditioned+features["scoped"]+features["table"]+features["numeric"]
+            if claim:
+                value+=event_rank(index,h,blocks,j,identity,docs[h],claim)
             hits.append(dict(project_id=project_id,question=goal,document=meta[h][0] or h,title=meta[h][1],
                    sha256=h,page=p,block=j,bbox=box,blocks=indices,quote=t,role=kind if blocks else "OCR",
                    score=round(value,7),features=features,completion=calendar(claim[1]) if claim else None,
