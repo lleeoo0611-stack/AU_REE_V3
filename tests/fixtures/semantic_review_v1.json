@@ -1,0 +1,634 @@
+{
+  "synthetic": {
+    "receipt": "5cb246b366b9e04fe4ec5837d5b5e0617710bd38b5df6eca0d9f441e64c9515d",
+    "request": "289d43ed9d9442e8d9c0372c23ed596be1a0eca4d4343b2b051cb37f96bea3f6",
+    "samples": []
+  },
+  "real": {
+    "receipt": "de32e9d93a176aef0d8807a2b23a84a37b0f97430d0ea7d5ca2c6033637ad736",
+    "request": "3b3ee9e5cc43ef923d8be70d7c96d48c8bc3ea8716de4e9b19273d2eb67d4a15",
+    "samples": [
+      {
+        "sha256": "118e93460f4fb6d693bf966473d2751a30b1699e11551a7f0f8459d410b68639",
+        "page": 98,
+        "block": 5,
+        "sentence": 2,
+        "expected": [
+          "Scoping",
+          "2008"
+        ],
+        "text_sha256": "8499ea133dddd55f208133183faa56dc737ce29cd70644a49e489bece8ade596"
+      },
+      {
+        "sha256": "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75",
+        "page": 6,
+        "block": 5,
+        "sentence": 0,
+        "expected": [
+          "PFS",
+          "September 2024"
+        ],
+        "text_sha256": "d74f8431758a31a757909e3e2cd329b2f1039f9e989b72aed0f6481c617fcdca"
+      },
+      {
+        "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+        "page": 8,
+        "block": 1,
+        "sentence": 0,
+        "expected": [
+          "Construction",
+          "May 2021"
+        ],
+        "text_sha256": "3036d9849ce28caee292885457390fe87dc16563c3a0db2dfef1bb7bba39da90"
+      },
+      {
+        "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "page": 20,
+        "block": 11,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "fad6ca3c61da5acfbddb0b887168e8f4cdda4c0475fac34f3bac11c2ad4d356e"
+      },
+      {
+        "sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+        "page": 93,
+        "block": 13,
+        "sentence": 0,
+        "expected": [
+          "PFS",
+          "November 2026"
+        ],
+        "text_sha256": "080d799fefbd84e6611d3ecee91e7d64c6b4f030d44fb45544efef837b17a701"
+      },
+      {
+        "sha256": "50e5d10ceec3bdf2155dd43fd08570a66d7994e035f224e785e659f874aebcdf",
+        "page": 41,
+        "block": 13,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "3140ae5948d8e3872e1437966b16ebeade819c15376190cf07c86f6dc87225ef"
+      },
+      {
+        "sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+        "page": 46,
+        "block": 7,
+        "sentence": 1,
+        "expected": [
+          "DFS",
+          "March 2022"
+        ],
+        "text_sha256": "851ec4f603f76b5676229f80bd5ad6f7066607699e9e8942427014715a980c7b"
+      },
+      {
+        "sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "page": 171,
+        "block": 18,
+        "sentence": 0,
+        "expected": [
+          "DFS",
+          "August 2025"
+        ],
+        "text_sha256": "87e1ad1d71cce5c2c44ba522f57197de2cb6c7aef1f4f472758e7227ffab5cb0"
+      },
+      {
+        "sha256": "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53",
+        "page": 40,
+        "block": 2,
+        "sentence": 0,
+        "expected": [
+          "DFS",
+          "late 2022"
+        ],
+        "text_sha256": "1bcbce9292b18b55b1c3aa642ec2ba40b2633c16c2c9e73906b0720998a9e9a7"
+      },
+      {
+        "sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+        "page": 23,
+        "block": 10,
+        "sentence": 0,
+        "expected": [
+          "DFS",
+          "2013"
+        ],
+        "text_sha256": "8ab8e5399b65dde1d60dddda3c74aac75b52e0f96e01699526e46a24ade60fda"
+      },
+      {
+        "sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+        "page": 193,
+        "block": 8,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "546d6933c12a9a01ba32fc6832f28a3582a4cd8a47236b65467e6fdad238909e"
+      },
+      {
+        "sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+        "page": 54,
+        "block": 5,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "638fe0260ee1b0fbc273a7a363f6ca21725e87c25462d5600fc8cd0a3b96fdf3"
+      },
+      {
+        "sha256": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+        "page": 38,
+        "block": 10,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "5eae9b9b677ac7b6e56d509e63a400170e63d18266469cbaa5d1b5cedfd84627"
+      },
+      {
+        "sha256": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+        "page": 55,
+        "block": 10,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "4e36cae13b98b2640e199cde1fd75b9803c328485adb448bc2d45117902b2339"
+      },
+      {
+        "sha256": "a672dd1f460420a9912d9423a3b96e130b1dee110879f36df7c050946ced578a",
+        "page": 29,
+        "block": 18,
+        "sentence": 0,
+        "expected": [
+          "Production",
+          "2006"
+        ],
+        "text_sha256": "613f811a3d1cc46e33f91d5bceb957ae8a1c5e61bda47c38f8e65e7f3344f12d"
+      },
+      {
+        "sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+        "page": 4,
+        "block": 7,
+        "sentence": 1,
+        "expected": null,
+        "text_sha256": "c1c40058890c97d7f35297741467cdcf3abb15443cc7dc71c0450b67fd7f1771"
+      },
+      {
+        "sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+        "page": 4,
+        "block": 3,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "255069f2e43f1610cdc1fd1345e4b8355ee6d280da6b32710bb9e31c63f96eb6"
+      },
+      {
+        "sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+        "page": 29,
+        "block": 16,
+        "sentence": 0,
+        "expected": [
+          "Scoping",
+          "2022"
+        ],
+        "text_sha256": "fbb2dca3d413cc88cc3429438c37bfae40d2dc2901c17283217540792f594028"
+      },
+      {
+        "sha256": "6356f99697d150e2a0cb6592cdf98366cb2011fb542a356a880a5fdbf906b496",
+        "page": 20,
+        "block": 6,
+        "sentence": 0,
+        "expected": [
+          "DFS",
+          "September 2025"
+        ],
+        "text_sha256": "5bee897562879b6e16cdf64b0707b51d9be2a5fa91801ac4ee8948d47fd2bf2a"
+      },
+      {
+        "sha256": "6356f99697d150e2a0cb6592cdf98366cb2011fb542a356a880a5fdbf906b496",
+        "page": 64,
+        "block": 5,
+        "sentence": 1,
+        "expected": null,
+        "text_sha256": "f7168a429cac8b7eea44fef9c66cddfb45036c2b2076b2eeecc9186202ca7b71"
+      },
+      {
+        "sha256": "6356f99697d150e2a0cb6592cdf98366cb2011fb542a356a880a5fdbf906b496",
+        "page": 65,
+        "block": 4,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "b316bb92b5301ce98cbaff7debc5292fa0234b847dbf5966215c1abe224db3d6"
+      }
+    ]
+  },
+  "held": {
+    "receipt": "0d619c3589d6cbbda874004afbf96cd55bb122ed0ad25072ebc72ed3aac5a4c7",
+    "request": "0ef9abf2b9e55879627b773bf782e1229781d28f019313d304c1e3e45c41de55",
+    "samples": [
+      {
+        "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+        "page": 4,
+        "block": 3,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "f57b236fab07f01fb1af35da8660f0d73c6e933a3f6c37d5c7098b8fc66a9bd5"
+      },
+      {
+        "sha256": "1c89734fa687ee61b1ed2457de9de276987eb9b8ffc7dc8b084721b680cc584c",
+        "page": 12,
+        "block": 3,
+        "sentence": 8,
+        "expected": null,
+        "text_sha256": "e1c55641e6cc5638493ef8ce8b90389a6c2038e4898f460e8ad1605007f4a435"
+      },
+      {
+        "sha256": "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8",
+        "page": 59,
+        "block": 4,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "d72b919150cc20e4d57bea30d1a10a612523499ca326abd0546c0e42267b9788"
+      },
+      {
+        "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "page": 23,
+        "block": 8,
+        "sentence": 3,
+        "expected": [
+          "Scoping",
+          "2025"
+        ],
+        "text_sha256": "d6a7223f7ac66cbf47dc97030736fa48cda9b28f90697b97012b9ba58f08eb55"
+      },
+      {
+        "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "page": 129,
+        "block": 6,
+        "sentence": 5,
+        "expected": null,
+        "text_sha256": "002892c7411a6d8288cc9e0f64712fca52461ce5864cb228357f6aad7c14e654"
+      },
+      {
+        "sha256": "53a35b619fe3a56b7c23e41415d71f1f9818541fab25af42bf7bd341d820f719",
+        "page": 7,
+        "block": 7,
+        "sentence": 2,
+        "expected": [
+          "Production",
+          "early 2014"
+        ],
+        "text_sha256": "c0f3a5b329b04f3f9210539d3a2fd55481e43e79fb613972404c6447305c4bd6"
+      },
+      {
+        "sha256": "55a12bf74e71e477466712a0bff4b8704235fdc4ead848cf83412787f7f633f5",
+        "page": 19,
+        "block": 19,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "d131679607d8e83c0b4f9e4bb0629806f72b91f8760b47dee5ded0c998c9cead"
+      },
+      {
+        "sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+        "page": 3,
+        "block": 5,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "3bbbb82082eeda401816ac65f82bb26da7deb2772fe9d307e9f972686da5048f"
+      },
+      {
+        "sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+        "page": 38,
+        "block": 11,
+        "sentence": 0,
+        "expected": [
+          "Scoping",
+          "2023"
+        ],
+        "text_sha256": "7c2620d79189463592778283de09e359309a782292f4daf16c17f90931e2ca3b"
+      },
+      {
+        "sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+        "page": 38,
+        "block": 11,
+        "sentence": 1,
+        "expected": null,
+        "text_sha256": "973fbbaccb820532a1ea6e123b79781fbb066a7de3cfeb1f10b4a971e455c54f"
+      },
+      {
+        "sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+        "page": 33,
+        "block": 11,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "a0fe2a7e90ebc372c3048ce68075abe940a0ecb6dd8dac8f27c7c6a1d4ee88ee"
+      },
+      {
+        "sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+        "page": 166,
+        "block": 15,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "b554ba4d3a128858555f949c411b73c0bcfc6aecf2e37219aad5e7e3d40d64c1"
+      },
+      {
+        "sha256": "85c30991d27ec035d8511b5f93e837280b46a66a8375ed68bccfb0a33b678578",
+        "page": 6,
+        "block": 3,
+        "sentence": 9,
+        "expected": null,
+        "text_sha256": "5044f606b9b6cc0088de3717b9c0de5a532752072c207e94f6bb94261c55aca6"
+      },
+      {
+        "sha256": "ae8825f63b7ce1ac8bb26e0406fb9c75adf12fe31b8a86658a33fff4715f1766",
+        "page": 10,
+        "block": 21,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "b1d8d77cdc0c27f26a50881db73af712a9126807cb99d50a204e3d34c983724f"
+      },
+      {
+        "sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "page": 2,
+        "block": 13,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "ebc60bd9c8b870b8cb9678be69f29cbec42bc57a2e4f7e0c0d7913e8e8c7588d"
+      },
+      {
+        "sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+        "page": 29,
+        "block": 6,
+        "sentence": 1,
+        "expected": [
+          "MRE",
+          "2023"
+        ],
+        "text_sha256": "c8731f592d989868cf42b67a06e101264020f34943aa041b03f197e5b214dee3"
+      },
+      {
+        "sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+        "page": 62,
+        "block": 3,
+        "sentence": 1,
+        "expected": [
+          "DFS",
+          "2013"
+        ],
+        "text_sha256": "fc717642a7b8c41e30fa44cec0558a213831a3f0bb1e296fb0e94ddab668d0d1"
+      },
+      {
+        "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "page": 2,
+        "block": 4,
+        "sentence": 1,
+        "expected": null,
+        "text_sha256": "8b61b3800550a48cf8c4ee1a56901e202c0fbdc9f4fd8fb35263519c946f4ccf"
+      },
+      {
+        "sha256": "e52e42d1dac12c1a70cca2ed33b7c4b270053a62c771109840bdfaad6199e31f",
+        "page": 41,
+        "block": 5,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "db76943cfa1d5764b83a0cd00a0cf6d213ecc1d8907697ae422cdfd9096fdbb9"
+      },
+      {
+        "sha256": "e52e42d1dac12c1a70cca2ed33b7c4b270053a62c771109840bdfaad6199e31f",
+        "page": 41,
+        "block": 9,
+        "sentence": 0,
+        "expected": [
+          "PFS",
+          "2022"
+        ],
+        "text_sha256": "4afd9dc4e4074a472e484c14b4d6272790ea27a27b19b4b90b560c97307c5bdf"
+      }
+    ]
+  },
+  "challenge": {
+    "receipt": "df2a19b3e1e0a3d5db410cea3c7c914f94f79af4b994193af3b5c5e5d2a30ceb",
+    "request": "4646b8c249276c77e6cd8a2412a8cea85238f05a1669c5e8084799339e914ee3",
+    "samples": [
+      {
+        "sha256": "118e93460f4fb6d693bf966473d2751a30b1699e11551a7f0f8459d410b68639",
+        "page": 53,
+        "block": 25,
+        "sentence": 6,
+        "expected": null,
+        "text_sha256": "4565eabd31f6a476acb15b3cebeea91bcf078d22269bcde785473ac6058436a5"
+      },
+      {
+        "sha256": "118e93460f4fb6d693bf966473d2751a30b1699e11551a7f0f8459d410b68639",
+        "page": 54,
+        "block": 2,
+        "sentence": 7,
+        "expected": null,
+        "text_sha256": "b0c8a26920e8d6dd85e3c7513027edaf6cd0fd7fe99442340cd61730adafa303"
+      },
+      {
+        "sha256": "118e93460f4fb6d693bf966473d2751a30b1699e11551a7f0f8459d410b68639",
+        "page": 84,
+        "block": 2,
+        "sentence": 13,
+        "expected": null,
+        "text_sha256": "ceb2403d00eb153c5494ee5120dd49c7eb2f02492d664272b4d58499fe182d1f"
+      },
+      {
+        "sha256": "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75",
+        "page": 4,
+        "block": 4,
+        "sentence": 10,
+        "expected": null,
+        "text_sha256": "8a6eab99d7dbb54b6aac6024ff1f4f0a8dec6ba2356d4a37da9834970b6a89e6"
+      },
+      {
+        "sha256": "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75",
+        "page": 6,
+        "block": 5,
+        "sentence": 18,
+        "expected": [
+          "PFS",
+          "September 2024"
+        ],
+        "text_sha256": "9ade67f38f66edbb1e5625368edae904bbfeafefc49cfb7b6934bf608c2ad00f"
+      },
+      {
+        "sha256": "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75",
+        "page": 17,
+        "block": 10,
+        "sentence": 0,
+        "expected": [
+          "DFS",
+          "17 February 2025"
+        ],
+        "text_sha256": "0e304805142dcea4ebe9ece96af49e65da78e08795a662cbe75a98c6c5a964ae"
+      },
+      {
+        "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+        "page": 7,
+        "block": 2,
+        "sentence": 0,
+        "expected": [
+          "Production",
+          "late 2022"
+        ],
+        "text_sha256": "aec678386c591264280f8f01761dddd1fff6e290388456954cdd2127ce2b1b9b"
+      },
+      {
+        "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+        "page": 8,
+        "block": 1,
+        "sentence": 1,
+        "expected": [
+          "Production",
+          "18 November 2022"
+        ],
+        "text_sha256": "975fb4398282aaa87ea6f2d82b7f69e06a52bf76cf6e6f0bbb91aa200d5f5e50"
+      },
+      {
+        "sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+        "page": 39,
+        "block": 4,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "c16784e5d2c55542e76f7e46c96a40d6fb725cec5320133ac7bdb72453be302a"
+      },
+      {
+        "sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+        "page": 113,
+        "block": 8,
+        "sentence": 0,
+        "expected": [
+          "PFS",
+          "November 2026"
+        ],
+        "text_sha256": "b0be3301ec3a8f22d9304dd9618b4e3f88632eea63d53b1596e72b5b175af374"
+      },
+      {
+        "sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "page": 7,
+        "block": 5,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "431b5fa94538d00a46928a8f71717ac91cf9b17e20c1ea071e5d39ee174e3b1b"
+      },
+      {
+        "sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "page": 52,
+        "block": 1,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "b88d6def9a71b73997bf5e589244dcf4ed5b31e038d6133db16d9479a4f0ae94"
+      },
+      {
+        "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "page": 28,
+        "block": 5,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "9a87c5a157749b14998b3facf6295bc6e21134afa420a0638830a55827260281"
+      },
+      {
+        "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "page": 51,
+        "block": 4,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "34b37114c54d60aa72175df2d483a906bd6ea724310a3e928575a041842e8363"
+      },
+      {
+        "sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+        "page": 2,
+        "block": 18,
+        "sentence": 2,
+        "expected": [
+          "MRE",
+          "December 2025"
+        ],
+        "text_sha256": "e7abec8f321677b5fe74ca71c5bc09c23997566fcefbccd7fb1d1e4b8f3ebf81"
+      },
+      {
+        "sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+        "page": 239,
+        "block": 5,
+        "sentence": 0,
+        "expected": [
+          "PFS",
+          "June 2023"
+        ],
+        "text_sha256": "9ad2d05b4b4cb2b1868d555e053dc6958c888a1fb76356c234b79de547b9393c"
+      },
+      {
+        "sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+        "page": 22,
+        "block": 6,
+        "sentence": 1,
+        "expected": [
+          "Construction",
+          "late 2022"
+        ],
+        "text_sha256": "5dee1ba1b3518d9c3061b66f66dfd58012361a4ca6e24596b532670ca80fd554"
+      },
+      {
+        "sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+        "page": 22,
+        "block": 6,
+        "sentence": 2,
+        "expected": null,
+        "text_sha256": "074dfc771bb7b0453163dbe3a1122027daf02cff8bd32b39b2745ec86283efc7"
+      },
+      {
+        "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "page": 180,
+        "block": 7,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "3ee78d0b14b5fbf6a60803850c7614ebb08af9ce946f164873156f98fb3c5c60"
+      },
+      {
+        "sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+        "page": 374,
+        "block": 9,
+        "sentence": 0,
+        "expected": null,
+        "text_sha256": "188518cf344f808f0d310fbe42c7fc200a7b975b0ffba3b6cd82cc23430bd37d"
+      }
+    ]
+  },
+  "quantities": {
+    "receipt": "db9eb45da8e9a8c7ee6f1b5981ee842609498d38a8098d977d21c8c87fbe05c7",
+    "request": "e59b5830a0c4862b0eeef142e5eb5bd00c5e41f253b82c7e7412d0b130f82e9a",
+    "samples": [
+      {
+        "text": "The mineral resource comprises 23.8 Mt of dry ore.",
+        "expected": "ore_mass"
+      },
+      {
+        "text": "The whole ore grades 3,450 ppm TREO.",
+        "expected": "grade"
+      },
+      {
+        "text": "Resources were reported above a 520 ppm MREO cut-off.",
+        "expected": "cutoff"
+      },
+      {
+        "text": "The resource contains 224 kt of rare earth oxides in situ.",
+        "expected": "contained_mass"
+      },
+      {
+        "text": "Recovery of TREO to the concentrate reached 74%.",
+        "expected": "recovery"
+      },
+      {
+        "text": "The project is expected to produce 3500 tonnes of REO per annum.",
+        "expected": "annual_output"
+      },
+      {
+        "text": "A reporting threshold of 0.2% TREO was applied to the resource.",
+        "expected": "cutoff"
+      },
+      {
+        "text": "NdPr grade in the feed averaged 325 ppm.",
+        "expected": "grade"
+      },
+      {
+        "text": "Resource tonnage (Mt) | Indicated | 35.2",
+        "expected": "ore_mass"
+      },
+      {
+        "text": "Contained NdPr oxides (kt) | Inferred | 4.6",
+        "expected": "contained_mass"
+      }
+    ]
+  }
+}

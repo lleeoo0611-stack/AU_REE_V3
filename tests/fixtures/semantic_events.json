@@ -1,0 +1,173 @@
+[
+  {
+    "text": "The DFS was completed in August 2025.",
+    "expected": [
+      "DFS",
+      "August 2025"
+    ]
+  },
+  {
+    "text": "Definitive Feasibility Study on the Northern Coast HRE Project completed in August 2025.",
+    "expected": [
+      "DFS",
+      "August 2025"
+    ]
+  },
+  {
+    "text": "DFS completed in August 2025.",
+    "expected": [
+      "DFS",
+      "August 2025"
+    ]
+  },
+  {
+    "text": "The DFS, completed in August 2025, confirmed the project.",
+    "expected": [
+      "DFS",
+      "August 2025"
+    ]
+  },
+  {
+    "text": "The company completed the DFS in August 2025.",
+    "expected": [
+      "DFS",
+      "August 2025"
+    ]
+  },
+  {
+    "text": "Drilling for the DFS was completed in August 2025.",
+    "expected": null
+  },
+  {
+    "text": "The DFS review commenced in August 2025.",
+    "expected": null
+  },
+  {
+    "text": "The DFS was announced in September 2025.",
+    "expected": null
+  },
+  {
+    "text": "The project completed drilling in August 2025.",
+    "expected": null
+  },
+  {
+    "text": "The DFS is expected to be completed in August 2025.",
+    "expected": null
+  },
+  {
+    "text": "The DFS may have been completed in August 2025.",
+    "expected": null
+  },
+  {
+    "text": "Testwork supporting the Scoping Study was completed in March 2024.",
+    "expected": null
+  },
+  {
+    "text": "The cost estimate for the PFS was finalised in January 2025.",
+    "expected": null
+  },
+  {
+    "text": "Environmental permitting for the DFS was completed in May 2025.",
+    "expected": null
+  },
+  {
+    "text": "The DFS was not completed in May 2025.",
+    "expected": null
+  },
+  {
+    "text": "The DFS was completed on 31 February 2024.",
+    "expected": null
+  },
+  {
+    "text": "The MRE was published in 2020.",
+    "expected": null
+  },
+  {
+    "text": "The revised schedule for construction started in 2025.",
+    "expected": null
+  },
+  {
+    "text": "The review of the PFS was completed in 2026.",
+    "expected": null
+  },
+  {
+    "text": "Commercial production is scheduled to begin in December 2027.",
+    "expected": null
+  },
+  {
+    "text": "Pilot production commenced in April 2024.",
+    "expected": null
+  },
+  {
+    "text": "Construction of the camp started in 2024.",
+    "expected": null
+  },
+  {
+    "text": "The DFS was completed in 2020 and another DFS was completed in 2021.",
+    "expected": null
+  },
+  {
+    "text": "The company completed drilling for the DFS in July 2024.",
+    "expected": null
+  },
+  {
+    "text": "Funding for construction commenced in 2025.",
+    "expected": null
+  },
+  {
+    "text": "The DFS was completed in May 2025.",
+    "expected": [
+      "DFS",
+      "May 2025"
+    ]
+  },
+  {
+    "text": "The PFS was completed on 4 May 2024.",
+    "expected": [
+      "PFS",
+      "4 May 2024"
+    ]
+  },
+  {
+    "text": "The Scoping Study for the River Project was completed in March 2023.",
+    "expected": [
+      "Scoping",
+      "March 2023"
+    ]
+  },
+  {
+    "text": "Construction commenced in May 2025.",
+    "expected": [
+      "Construction",
+      "May 2025"
+    ]
+  },
+  {
+    "text": "The MRE was finalised in March 2020.",
+    "expected": [
+      "MRE",
+      "March 2020"
+    ]
+  },
+  {
+    "text": "Commercial production started in 2024.",
+    "expected": [
+      "Production",
+      "2024"
+    ]
+  },
+  {
+    "text": "The Pre-Feasibility Study (PFS) was completed in May 2021.",
+    "expected": [
+      "PFS",
+      "May 2021"
+    ]
+  },
+  {
+    "text": "The Mineral Resource Estimate for the North deposit was completed in July 2023.",
+    "expected": [
+      "MRE",
+      "July 2023"
+    ]
+  }
+]
