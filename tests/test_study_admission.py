@@ -41,7 +41,7 @@ class StudyControls(unittest.TestCase):
         self.assertIsNone(select_event([original,event("2024-03")]))
         self.assertIs(select_event([original,original]),original)
         updated = event("2025","updated DFS")
-        self.assertIs(select_event([original,updated]),updated)
+        self.assertIsNone(select_event([original,updated]))  # a label cannot prove lineage
 
     def test_receipt_must_be_independent_and_exact(self):
         path = Path(self.enterContext(TemporaryDirectory()))/"issued.json"

@@ -114,6 +114,144 @@ def milestone(quote):
         return stage, tokens[0], "ATTAINED" if started else "COMPLETED"
 
 
+STUDIES = [re.compile(rf"\b(?:{term})\b",re.I) for term in TERMS]
+OTHER = re.compile(r"\b(?:BFS|bankable feasibility study|feasibility study|investment decision|commissioning|"
+                   r"first ore|care and maintenance|Mineral Resources?)\b",re.I)
+ACTION = re.compile(r"\b(?:commenc\w*|complet\w*|achiev\w*|start\w*|began|finishe\w*|finali[sz]\w*|"
+                    r"first|releas\w*|announc\w*|results|maiden|delay\w*|cancel\w*|suspend\w*|operat\w*|"
+                    r"progress\w*|updated?|revised|commission\w*|care and maintenance)\b",re.I)
+DAY = re.compile(r"\b\d{1,2} [A-Za-z]+,? 20\d{2}\b")
+DATES = re.compile(r"\b(?:(?:[0-3]?\d )?(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|"
+                   r"Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),? )?(?:19|20)\d\d\b",re.I)
+
+
+def event_state(text,found):
+    if found:
+        return found[2]
+    for state,regex in (("cancelled","cancel|abandon"),("suspended","suspend|care and maintenance"),
+                        ("delayed","delay|postpone"),("planned","planned|expects?|target|will |scheduled|propos"),
+                        ("revised","revis|update"),("released","results|announc|release|publish"),
+                        ("undated completion","complet|finalised"),("started","commenc|start"),
+                        ("in progress","progress|underway"),("operating","in production|operating")):
+        if re.search(regex,text,re.I):
+            return state
+    return "unknown"
+
+
+def clauses(text):
+    return [t.strip() for t in re.split(r"(?<=[.!?])\s+(?=[A-Z•▪])|[•▪\uf0b7]",text) if t.strip()]
+
+
+def dated_claims(text):
+    for sentence in clauses(text):
+        # Parallel phases may have their own studies and operating leases.
+        sentence = re.split(r" and a [“‘\"]?(?:pre-feasibility|scoping) study",sentence,flags=re.I)[0]
+        sentence = re.split(r"(?<=\d) (?:and a Production Target|,?supporting progression to )",sentence,flags=re.I)[0]
+        sentence = re.split(r"(?<=\d) and [A-Z][a-z]+[’']s Board approved ",sentence)[0]
+        sentence = re.split(r", supporting progression to ",sentence,flags=re.I)[0]
+        if len(sentence)>1800 or not ACTION.search(sentence):
+            continue
+        stages = [s for s,term in zip(STAGES,STUDIES) if term.search(sentence)]
+        if not stages and not OTHER.search(sentence):
+            continue
+        found = milestone(sentence) if len(stages)==1 else None
+        dates = [m[0] for m in DATES.finditer(sentence)]
+        if not dates and not re.search(r"maiden|is pleased to announce|completion|completed|care and maintenance",sentence,re.I):
+            continue
+        yield sentence,found,stages or [OTHER.search(sentence)[0]],dates
+
+
+ASX_EDITION = re.compile(r"https://announcements[.]asx[.]com[.]au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+[.]pdf")
+NOTICE = re.compile(r"\b(?:ASX|RNS) (?:announcement|release)[: -]+$",re.I)
+REFERENCE = re.compile(r"\b(?:see|refer(?: to)?|previous|prior|per|our|from|in|the)\s*$",re.I)
+
+
+def official_day(url):
+    match = ASX_EDITION.fullmatch(url or "")
+    if match:
+        return datetime.strptime(match[1],"%Y%m%d").date().isoformat()
+
+
+def publication(blocks, *, url=None, known=None):
+    """One date role resolver for layout blocks and a single unpositioned cover.
+
+    Return day, block, literal and source excerpt. Never silently choose
+    between conflicting publication records. No action dates are assigned here.
+    """
+    try:
+        path = official_day(url)
+    except ValueError:
+        return
+    if known and path and known != path:
+        return
+    day = path or known
+    headers, other = [], []
+    for i,(y,text) in enumerate(blocks):
+        for match in DAY.finditer(text):
+            date = calendar(match[0])
+            if not date:
+                continue
+            prefix = text[:match.start()]
+            notice = NOTICE.search(prefix)
+            if notice and (REFERENCE.search(prefix[:notice.start()]) or prefix[:notice.start()].rstrip().endswith("(")):
+                continue
+            if day and date!=day:
+                continue
+            if not notice and not day:
+                if (y is None and match.end()>300) or (y is not None and
+                        (y>285 or (len(text)>150 and match.start()>65))):
+                    continue
+                if re.search(r"\b(?:ending|as at|previous|year ended|effective|since|refer)\b",prefix,re.I):
+                    continue
+            start = notice.start() if notice and match.end()>300 else 0
+            target = headers if notice else other
+            target.append((date,i,match[0],text[start:match.end()],y,DAY.fullmatch(text)))
+    options = headers or other
+    if options:
+        first = min(options,key=lambda r:r[4] or 0)
+        if first[4] is None and len(options)!=1:
+            return
+        if len({entry[0] for entry in options})==1 or (not headers and first[5]):
+            return first[:4]
+    if path:
+        return path,None,datetime.fromisoformat(path).strftime("%d %B %Y").lstrip("0"),url
+
+
+def same_study_subject(left,right):
+    return all(left.get(k) and left[k]==right.get(k) for k in ("project_id","stage","scope","state"))
+
+
+def correction_notice(text):
+    return re.search(r"\b(?:correction|corrects?|corrected|erratum|supersed\w+|amends?|amended|reissued|restated|"
+                     r"(?:updated|revised|enhanced)\s+(?:DFS|PFS|MRE|study|scoping|definitive|pre-feasibility))\b",
+                     text,re.I)
+
+
+def separate_study(blocks, stage, previous, announcement):
+    """Demand an explicit dated predecessor and its matching footnote, not an adjective."""
+    term = TERMS[STAGES.index(stage)]
+    current = rf"(?:enhanced|revised|updated) (?:{term})"
+    done = re.compile(rf"\bcompletion of (?:an? |the ){current}\b",re.I)
+    link = re.compile(rf"\b{current} builds (?:on|upon) [^.;]{{0,95}}?from (?:the )?"
+                      rf"({DATE}) (?:{term})(\d+)\b",re.I)
+    for i,text in enumerate(blocks):
+        match = link.search(text)
+        if not match or calendar(match[1])!=previous or UNCERTAIN.search(text[:match.end()]):
+            continue
+        cited = re.compile(rf"^{match[2]} ASX (?:Announcement|Release) ({DAY.pattern}): [^.;]{{0,60}}(?:{term})\b",re.I)
+        for j,footnote in enumerate(blocks):
+            hit = cited.search(footnote)
+            if hit and calendar(hit[1])==announcement:
+                for k,notice in enumerate(blocks):
+                    if done.search(notice) and not UNCERTAIN.search(notice):
+                        return k,i,j
+
+
+def compatible_dates(a,b):
+    """Calendar granularity is a prefix, never evidence of a study revision."""
+    return bool(a and b and (a==b or a.startswith(b+"-") or b.startswith(a+"-")))
+
+
 def valid_event(raw, candidate, data, scope, anchors):
     claim = anchors.get(raw.anchor_id)
     context = anchors.get(data.get("scope_anchor_id"))
@@ -132,10 +270,11 @@ def valid_event(raw, candidate, data, scope, anchors):
                 and published and published in (release.quote or ""))
     official = False
     if release.role=="ASX_DATED_EDITION_PATH" and release.page is None and release.quote:
-        match = re.fullmatch(r"https://announcements[.]asx[.]com[.]au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+[.]pdf",release.quote)
-        official = bool(match and raw.reported_publication_date and
-                        match[1]==raw.reported_publication_date.replace("-","") and
-                        data.get("official_edition")==release.quote and release.source_sha==raw.source_sha)
+        try:
+            official = bool(raw.reported_publication_date and official_day(release.quote)==raw.reported_publication_date
+                            and data.get("official_edition")==release.quote and release.source_sha==raw.source_sha)
+        except ValueError:
+            return False
     return bool(stage and raw.status=="REPORTED" and raw.observation_role=="HISTORICAL_EVENT"
                 and raw.quantity_kind=="DEVELOPMENT_MILESTONE" and raw.variable=="study_maturity_ord"
                 and raw.raw_value==claim.quote and data.get("scope_label")==scope and context.page==claim.page

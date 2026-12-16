@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from au_ree_v3 import candidate_search as indexer, evidence_discovery as discovery
+from au_ree_v3 import candidate_search as indexer, evidence_discovery as discovery, study_admission
 from au_ree_v3.contracts.milestone import calendar, milestone
 
 
@@ -117,7 +117,7 @@ class EventEvidence(unittest.TestCase):
             self.assertEqual(positive["completion"], "2025-03")
             self.assertNotIn("converted", positive["quote"])
             def recheck(item):
-                return discovery.read_binding(item, ids["p"], docs[h], content, "k",
+                return study_admission.read_binding(item, ids["p"], docs[h], content, "k",
                        dict(project_ids=["p"], requested_url=url, final_url=url), "r")
             self.assertEqual(recheck(positive)[2][0], "DFS")
             with self.assertRaises(ValueError):
