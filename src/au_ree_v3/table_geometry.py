@@ -628,6 +628,9 @@ def _query_cell(cell, words, parent, explicit_resource):
     if not unit_parts:
         return cell
     source,unit=unit_parts[-1]
+    if explicit_resource and len(words)==2 and _SCALE.fullmatch(words[0].text) and re.fullmatch("tonnes?",words[1].text,re.I):
+        source = join_positioned_text(words)
+        unit = candidate_header_unit(source.text)
     if any(u not in {unit,"t"} for _,u in unit_parts):
         return cell
     if unit=="t" and source.text.casefold() in {"tonne","tonnes"}:
@@ -650,6 +653,46 @@ def _query_cell(cell, words, parent, explicit_resource):
                         " ".join(w.text for w in labels),_extent(labels),source.text,source.bbox,chemical)
 
 
+def _scope_stub(lines, row):
+    """A vertically centred pair of short labels may straddle a single numeric row."""
+    if row.row_label or not row.cells or row.table_kind!="MINERAL_RESOURCE":
+        return None
+    x,y=row.bbox[:2]
+    height=row.bbox[3]-y
+    nearby=[line for line in lines if abs(line[0].bbox[1]-y)<1.3*height and line[-1].bbox[2]<x]
+    if len(nearby)!=2 or not nearby[0][0].bbox[1]<y<nearby[1][0].bbox[1]:
+        return None
+    first,last=map(join_positioned_text,nearby)
+    if (not re.fullmatch(r"[\w -]{2,30}",first.text) or not first.text[0].isalpha()
+        or not re.fullmatch(r"\d+(?:\s*(?:&|and|-)\s*\d+)+",last.text)
+        or abs(box_midpoint(first.bbox,0,2)-box_midpoint(last.bbox,0,2))>6):
+        return None
+    return [first.text+" "+last.text,_extent([first,last])]
+
+
+def _panel_context(lines, row, header, box):
+    """Recognise repeated grid panels only with a written subset note and shared caption."""
+    if row.table_kind != "MINERAL_RESOURCE" or not row.row_label or not _TOTAL.search(row.row_label):
+        return None
+    y=row.bbox[1]
+    local=[join_positioned_text(l) for l in lines if abs(l[0].bbox[1]-y)<300]
+    boundaries=[t for t in local if re.match(r"^\d+(?:\.\d+)?%\s+\S+\s+cut[ -]?off\b",t.text,re.I)]
+    if len(boundaries)!=2 or not boundaries[0].bbox[1]<y:
+        return None
+    main,subset=boundaries
+    if not re.search(r"\bsubset of\s+"+re.escape(main.text),subset.text,re.I):
+        return None
+    titles=[t for t in local if main.bbox[1]<t.bbox[1] and _NUMBERED_TITLE.match(t.text)]
+    if len(titles)!=1 or titles[0].bbox[1] <= max(y,subset.bbox[1]) or _table_kind(titles[0].text)!="MINERAL_RESOURCE":
+        return None
+    if header and _NUMBERED_TITLE.match(header) and box!=titles[0].bbox:
+        return None
+    partial=y>subset.bbox[1]
+    bound=subset if partial else main
+    return dict(title=titles[0].text,box=titles[0].bbox,label=bound.text,position=bound.bbox,partial=partial)
+
+
+
 def query_geometry(reader,page,rows=None):
     """Expose raw rows, column witnesses and their local context for independent diagnosis."""
     if rows is None:
@@ -657,7 +700,8 @@ def query_geometry(reader,page,rows=None):
     lines=reader.word_lines(page) if hasattr(reader,"word_lines") else ()
     for row in rows:
         cutoff=not row.row_label and row.caption and re.search(r"TREO cut[ -]?off\b",row.caption,re.I)
-        if not row.category and not cutoff and not re.search(r"\btotal\b",row.text,re.I):
+        stub=_scope_stub(lines,row)
+        if not row.category and not cutoff and not stub and not re.search(r"\btotal\b",row.text,re.I):
             continue
         resource=row.table_kind=="MINERAL_RESOURCE" or re.search(r"\bmineral resource\b",row.row_label or "",re.I)
         cells=row.cells
@@ -670,7 +714,12 @@ def query_geometry(reader,page,rows=None):
                 cells=tuple(_query_cell(c,_aligned_header(centres,i,tiers),parent if i>=2 else None,
                                         bool(resource and i==0)) for i,c in enumerate(cells))
         heading, box = _numbered_heading(lines,row) if any(c.role for c in cells) else (None,None)
-        yield row,cells,[[join_positioned_text(t).text,_extent(t)] for t in tiers],bool(cutoff),heading,box
+        panel=_panel_context(lines,row,heading,box)
+        if panel:
+            heading,box=panel["title"],panel["box"]
+        metadata=dict(tiers=[[join_positioned_text(t).text,_extent(t)] for t in tiers],
+                      enclosing=heading, table_box=box, panel=panel, scope_stub=stub)
+        yield row,cells,bool(cutoff),metadata
 
 
 def _numbered_heading(lines,row):

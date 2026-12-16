@@ -12,6 +12,7 @@ from .contracts import EvidenceAnchor
 from .contracts.milestone import (ACTION, DATES, DAY, STAGES, STUDIES, calendar, dated_claims,
                                   event_state, publication, milestone, separate_study, correction_notice)
 from .observations import digest
+from .resource_table_binding import incompatible_total_header
 
 VERSION = "layout-discovery-v3"
 QUESTIONS = {**PURPOSE_QUERIES,
@@ -619,14 +620,14 @@ def _question_pages(index,identities,docs,requests):
 
 def _cells(reader,page,blocks,rows=None):
     from .table_geometry import query_geometry
-    for row,cells,tiers,threshold,title,box in query_geometry(reader,page,rows):
+    for row,cells,threshold,metadata in query_geometry(reader,page,rows):
         for cell in cells:
             if not cell.role:
                 continue
             yield dict(kind="table",role=cell.role,value=cell.text,unit=cell.unit,quote=row.text,
-                       locator=cell.locator,header=cell.header,header_box=cell.header_bbox,tiers=tiers,
+                       locator=cell.locator,header=cell.header,header_box=cell.header_bbox,**metadata,
                        unit_box=cell.unit_bbox,unit_text=cell.unit_text,basis=cell.chemical_basis,
-                       caption=row.caption,enclosing=title,table_box=box,table_kind=row.table_kind,
+                       caption=row.caption,table_kind=row.table_kind,
                        row_label=row.row_label,category=row.category,row_box=row.bbox,
                        threshold=row.cells[0].text if threshold else None)
     yield from _sentences(blocks)
@@ -648,7 +649,7 @@ def _sentences(blocks):
                 continue
             quote=sentence
             for extra in sentences[i+1:i+3]:
-                if not re.match(r"(?:A (?:mineral )?resource cut|The resource (?:has|was) estimated)",extra,re.I):
+                if not re.match(r"(?:A (?:mineral )?resource cut|The resource (?:has been|was) estimated)",extra,re.I):
                     break
                 quote+=" "+extra
             for match in re.finditer(number+grades,sentence,re.I):
@@ -704,9 +705,17 @@ def _compatibility(cell,identity,proofs):
         return "another scope or material"
     if table:
         label=cell.get("row_label") or ""
+        if cell["role"] in {"grade","contained_treo_kt"} and incompatible_total_header(cell.get("header") or ""):
+            return "different denominator or incomplete analyte"
         if len(label.split())>8 or re.match(r"^totals? (?:measured|indicated|inferred)\s*$",label,re.I):
             return "unscoped category or interleaved prose"
-        if cell.get("threshold"):
+        if (cell.get("panel") or {}).get("partial"):
+            return "explicit subset at different cutoff"
+        if stub:=cell.get("scope_stub"):
+            if not identity["limit"] or not pattern(identity["limit"]).search(stub[0]):
+                return "different deposit row"
+            text+=" "+stub[0]
+        elif cell.get("threshold"):
             if not (proof:=_report_match(cell,proofs,identity)):
                 return "no same-edition reported cutoff"
             cell["cutoff_witness"]=proof
@@ -730,7 +739,7 @@ def _recommendations(cells,identity,proofs,doc):
     def panel(cell):
         return cell["sha"],cell["page"],str(cell.get("table_box")),cell.get("caption")
     total_rows={(panel(c),tuple(c["row_box"])) for c in cells
-                if re.search(r"\btotals?\b",c.get("row_label") or "",re.I)}
+                if re.search(r"\btotals?\b",c.get("row_label") or "",re.I) and not (c.get("panel") or {}).get("partial")}
     totals=Counter(k for k,_ in total_rows)
     for rank,cell in enumerate(cells,1):
         cell.update(raw_rank=rank,version_day=doc[cell["sha"]].get("day"),scope_request=identity["name"])

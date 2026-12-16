@@ -10,5 +10,7 @@
   "first_ranker": "620039e240e9f58c3182f11e0ad90250f1d57fda",
   "first_ranks_sha256": "024f91e93b71837631b9647d5ad01501fbf19476dff53647f9ea7e8c40f485c8",
   "reviewed_oracle_sha256": "63381a1213c2ecdf232ee5fd6837ff7695f4e7b222145d592156dd7fc79be6c4",
-  "post_review": "After opening the original review set, use it only for regression. No production adoption on that basis."
+  "post_review": "After opening the original review set, use it only for regression. No production adoption on that basis.",
+  "r369_original_scores_sha256": "a26bca23473b78f99508f1902b8486f86b1aaa27c0049c21c6eaf77911439c28",
+  "r369_before_truncation_sha256": "211cbc76ec7a762ddd4b066f406507be48a27bb94b9a52f220521744a321f4f5"
 }

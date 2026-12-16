@@ -5,6 +5,7 @@ import re
 from .candidate_search import layout_pages, layout_text
 from .documents import pdf_pages
 from .sources import IntegrityError
+from .resource_table_binding import incompatible_total_header
 
 EVENT = "study_maturity_ord"
 LEVELS = ("document", "page", "table", "scope", "row", "column", "unit", "cell", "evidence")
@@ -44,7 +45,7 @@ def _close(a, b):
 def _number_index(target):
     # Store lines are 1-based Poppler offsets. A value may appear in several columns.
     quote = target.get("printed_line",target["quote"])
-    pos = re.search(r"\bcolumns (\d+)-(\d+)", target["source_locator"])
+    pos = re.search(r"\bcolumns (\d+)-(\d+)", target.get("source_locator") or "")
     if pos:
         start, stop = int(pos[1])-1, int(pos[2])
         if tokens(quote[start:stop]) == tokens(target["value"]):
@@ -129,7 +130,7 @@ def locate_originals(references, assets):
                 for t in group:
                     t["unresolved"]="original unavailable"
             continue
-        printed = [p for p, ts in pages.items() if any(", line " in t["source_locator"] for t in ts)]
+        printed = [p for p, ts in pages.items() if any(", line " in (t.get("source_locator") or "") for t in ts)]
         layout = pdf_pages(content,max(printed)) if printed else ()
         with pymupdf.open(stream=content,filetype="pdf") as doc:
             for p, blocks in zip(pages,layout_pages(content,list(pages)),strict=True):
@@ -137,7 +138,7 @@ def locate_originals(references, assets):
                 # words are shared with the ranker, never its rows, roles or labels.
                 lanes = _lanes((*w.bbox,w.text) for w in mupdf_words(doc[p-1]))
                 for t in pages[p]:
-                    if locator := re.search(r", line (\d+), columns ",t["source_locator"]):
+                    if locator := re.search(r", line (\d+), columns ",t.get("source_locator") or ""):
                         lines=layout[p-1].splitlines()
                         pos=int(locator[1])-1
                         if not 0<=pos<len(lines) or tokens(lines[pos])!=tokens(t["quote"]):
@@ -158,6 +159,8 @@ def _column_conflict(a,b):
     if not a.get("header"):
         return False
     if b.get("header") and _conflicts(a,b,"header"):
+        return True
+    if b["role"] in {"grade","contained_treo_kt"} and incompatible_total_header(a["header"]):
         return True
     label="".join(tokens(a["header"]))
     species=set(re.findall(r"nd2o3|pr6o11|dy2o3|tb4o7|treo|mreo",label))
@@ -245,3 +248,48 @@ def matches(candidate,target):
     """Compatibility projection for the three evidence milestones."""
     hits=levels(candidate,target)
     return tuple(key for key in ("row","cell","evidence") if key in hits)
+
+
+def same_position(candidate, target):
+    """Compare an independently reviewed table position even when the role was misread."""
+    if (candidate["sha"],candidate["page"])!=(target["sha"],target["page"]):
+        return False
+    a,b=_box(candidate),_box(target)
+    return bool(a and b and _close(a,b))
+
+
+def attrition(pool, target):
+    """Follow a single witness through the same extraction pool, without intersecting top-k lists."""
+    pages=list(map(tuple,pool["pages"]))
+    key=(target["sha"],target["page"])
+    page=pages.index(key)+1 if key in pages else None
+    kind=target.get("kind","table")
+    trace=pool.get("trace",pool["cells"])
+    if kind=="event":
+        # Event extraction has its own ordered list, not a ten-page resource pool.
+        hit=next((i for i,c in enumerate(trace,1) if "evidence" in levels(c,target)),None)
+        return dict(page_in_ten=page,event_position=hit,stage="event hit" if hit else "event miss")
+    diagnostic=dict(page_in_ten=page,row_parsed=False,column=False,unit=False,
+                    raw_rank=None,compatible_rank=None,returned_rank=None,reason=None)
+    if not page or target.get("unresolved"):
+        return dict(diagnostic,stage="unresolved" if target.get("unresolved") else "outside ten pages")
+    if kind=="table" and "printed" in pool:
+        diagnostic["row_parsed"]=any(
+            tokens(t["quote"])==tokens(target["quote"]) and _close(t["row_box"],target["row_box"])
+            for t in pool["printed"][page-1])
+    for i,c in enumerate(trace,1):
+        hits=levels(c,target)
+        for level,field in (("row","row_parsed"),("column","column"),("unit","unit")):
+            diagnostic[field] |= level in hits
+        if "evidence" in hits:
+            rank=c.get("rank") if "trace" in pool else i
+            diagnostic.update(raw_rank=i,compatible_rank=rank,reason=c.get("reason"),
+                              returned_rank=rank if rank and rank<=5 else None)
+            if rank:
+                break
+    for field,stage in (("row_parsed","no parsed row or passage"),("column","unbound role or column"),
+                        ("unit","unit mismatch"),("raw_rank","different value"),
+                        ("compatible_rank","filtered"),("returned_rank","below five")):
+        if not diagnostic[field]:
+            return dict(diagnostic,stage=stage)
+    return dict(diagnostic,stage="hit")

@@ -121,6 +121,12 @@ def has_non_resource_material_header(text: str) -> bool:
     return any(pattern.search(text) for pattern in (_NON_ORE_DENOMINATOR, _INCOMPATIBLE_PARENT, _NON_ORE_HEADER))
 
 
+def incompatible_total_header(label: str) -> bool:
+    """A split modifier or a composition ratio cannot name whole-ore TREO."""
+    return bool(re.search(r"\b(?:ratios?|perm(?:anent)?[ -]?mag(?:net)?|tb\s*\+\s*dy|dy\s*\+\s*tb)\b"
+                          r"|\bTREO\s*[-−]\s*(?:$|Ce)|\bTREO\s*\+\s*$",normalize_table_label(label),re.I))
+
+
 def has_held_resource_header(text: str) -> bool:
     """Identify physical quantity headers that require a separate evidence route."""
     return any(pattern.search(text) for pattern, _ in _PHYSICAL_HOLDS)

@@ -54,12 +54,12 @@ def resource_row(text,y,caption="Table 2. North Mineral Resource Estimate",page=
 
 
 class CandidateBudget(unittest.TestCase):
-    def search(self,rows):
+    def search(self,rows,lines=()):
         identity=dict(name="Cedar — North scope",limit="North",stem="Cedar",
                       names=[discovery.pattern("Cedar")],match=discovery.pattern("Cedar"))
         question="What is the TREO grade of whole ore in the reported mineral resource total for {scope}?"
         hit={("p","grade"):[(1,1,"a",page) for page in rows]}
-        reader=SimpleNamespace(page=rows.get)
+        reader=SimpleNamespace(page=rows.get,word_lines=lambda p:lines)
         with (patch.object(discovery,"registry",return_value={"p":identity}),
               patch.object(discovery,"editions",return_value={"a":{"routes":{"p":[]}}}),
               patch.object(discovery,"discover",return_value=[]),
@@ -76,6 +76,50 @@ class CandidateBudget(unittest.TestCase):
                 with self.subTest(offset=offset,mode=name):
                     self.assertEqual(pool["cells"][0]["quote"],"Total 10 125")
 
+    def test_subset_does_not_supply_the_unrestricted_total(self):
+        from au_ree_v3.table_geometry import PositionedText
+        rows=[resource_row("Total",y,"North Mineral Resource") for y in (80,160)]
+        lines=[(PositionedText(text,(22,y,310,y+10)),) for y,text in
+               ((40,"0.2% TiO2 cut-off"),(120,"1% TiO2 cut-off (subset of 0.2% TiO2 cut-off)"),
+                (190,"Table 9 North Mineral Resource Estimate"))]
+        for pool in self.search({1:rows},lines).values():
+            hit,=pool["cells"]
+            self.assertEqual(hit["row_box"][1],80)
+            self.assertEqual(hit["table_box"][1],190)
+            self.assertEqual(hit["panel"]["label"],"0.2% TiO2 cut-off")
+
+    def test_mixed_denominators_cannot_displace_a_whole_ore_grade(self):
+        from dataclasses import replace
+        row=resource_row("Total",120)
+        cells=tuple(replace(row.cells[0],header=header,bbox=(x,120,x+15,130))
+                    for x,header in ((18,"TREO-"),(40,"Dy+Tb TREO %"),(61,"Ratio TREO %"),(90,"TREO")))
+        for pool in self.search({1:[replace(row,cells=cells)]}).values():
+            self.assertEqual([c["header"] for c in pool["cells"]],["TREO"])
+
+    def test_vertical_scope_stub_does_not_leak_into_neighbour(self):
+        from au_ree_v3.table_geometry import PositionedText, query_geometry
+        from dataclasses import replace
+        row=replace(resource_row("Total",120),row_label=None,category=None,
+                    text="10 125",bbox=(50,120,110,130))
+        lines=[(PositionedText(term,(4,y,37,y+10)),) for y,term in ((113,"Cedar"),(127,"3&4"))]
+        reader=SimpleNamespace(word_lines=lambda page:lines)
+        result,=query_geometry(reader,1,[row,replace(row,bbox=(50,145,110,155))])
+        self.assertEqual(result[3]["scope_stub"][0],"Cedar 3&4")
+
+    def test_alignment_preserves_scaled_tonnage(self):
+        from au_ree_v3.table_geometry import PositionedText, query_geometry
+        from dataclasses import replace
+        lines=[(PositionedText("Resource",(4,22,30,31)),PositionedText("Million",(46,22,70,31)),
+                PositionedText("TREO",(91,22,110,31))),
+               (PositionedText("Category",(4,32,30,41)),PositionedText("Tonnes",(46,32,70,41)),
+                PositionedText("ppm",(91,32,110,41)))]
+        row=resource_row("Total",120)
+        mass=GeometryCell(1,"10",(49,120,65,130),"10")
+        row=replace(row,caption_bbox=(5,8,120,18),cells=(mass,*row.cells))
+        result,=query_geometry(SimpleNamespace(word_lines=lambda page:lines),1,[row])
+        self.assertEqual((result[1][0].role,result[1][0].unit),("ore_mt","Mt"))
+
+
     def test_two_undifferentiated_totals_are_not_a_project_aggregate(self):
         for labels in (("West Total","East Total"),("East Total","West Total")):
             rows=[resource_row(name,60+i*20) for i,name in enumerate(labels)]
@@ -83,6 +127,20 @@ class CandidateBudget(unittest.TestCase):
                 self.assertEqual(pool["cells"],[])
             for pool in self.search({1:rows+[resource_row("Grand Total",130)]}).values():
                 self.assertEqual([c["row_label"] for c in pool["cells"]],["Grand Total"])
+
+    def test_adjacent_cutoff_and_method_sentences_preserve_narrative(self):
+        raw=("Mineral Resources estimate of 19 Mt at 0.9% TREO. A Mineral Resource cut-off "
+             "grade of 0.4% TREO was applied. The resource has been estimated to JORC standards.")
+        from au_ree_v3.evidence_discovery import rank_pages
+        context=dict(name="Cedar",limit="",names=[discovery.pattern("Cedar")])
+        pool=dict(pages=[("a",1)])
+        with (patch.object(discovery,"layout_at",return_value=[((1,1,2,2),raw,None)]),
+              patch("au_ree_v3.table_geometry.open_table_geometry",
+                    return_value=nullcontext(SimpleNamespace(page=lambda p:[])))):
+            rank_pages({("p","grade"):{"ordered":pool}},{"p":context},{"a":{}},
+                       None,SimpleNamespace(read=lambda h:b""),audit=True)
+        hit,=pool["cells"]
+        self.assertEqual((hit["value"],hit["quote"]),("0.9",raw))
 
     def test_deposit_and_repeated_headers_are_not_interchangeable(self):
         elsewhere=resource_row("Total",60,"Table 1. South Mineral Resource Estimate")
@@ -159,3 +217,27 @@ class IndependentColumnAnchor(unittest.TestCase):
         for other in ("100 ppm TREO+CeO2","100 ppm TREO/CeO2","100 ppm TREO"):
             self.assertNotIn("cell",matches(dict(original,cutoff=other),original))
 
+
+class SameBudget(unittest.TestCase):
+    def test_ninth_page_sixth_candidate_survives_reranking(self):
+        from au_ree_v3.evidence_scoring import attrition
+        ref=EvidenceIdentity.target
+        pages=[("b",p) for p in range(1,9)]+[("a",1)]
+        miss=dict(ref,quote="Inferred 10 125",reason="component")
+        raw=[miss]*5+[dict(ref,rank=1)]
+        original=attrition(dict(cells=raw,pages=pages),ref)
+        after=attrition(dict(trace=raw,cells=[raw[5]],pages=pages),ref)
+        self.assertEqual((original["stage"],original["compatible_rank"]),("below five",6))
+        self.assertEqual(after["stage"],"hit")
+        self.assertEqual((after["page_in_ten"],after["raw_rank"],after["returned_rank"]),(9,6,1))
+        self.assertEqual(attrition(dict(trace=[],cells=[],pages=pages[:5]),ref)["stage"],"outside ten pages")
+
+    def test_same_page_with_missing_column_role_is_not_a_cutoff_loss(self):
+        from au_ree_v3.evidence_scoring import attrition
+        ref=EvidenceIdentity.target
+        pool=dict(trace=[],cells=[],pages=[("a",1)],printed=[[ref]])
+        self.assertEqual(attrition(pool,ref)["stage"],"unbound role or column")
+        pool["trace"]=[dict(ref,reason="scope conflict")]
+        verdict=attrition(pool,ref)
+        self.assertEqual(verdict["stage"],"filtered")
+        self.assertEqual(verdict["reason"],"scope conflict")

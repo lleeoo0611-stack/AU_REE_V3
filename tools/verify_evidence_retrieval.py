@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from hashlib import sha256
 import sys
-from au_ree_v3.evidence_scoring import EVENT, LEVELS, levels, locate_originals, matches
+from au_ree_v3.evidence_scoring import EVENT, LEVELS, attrition, levels, locate_originals, matches, same_position
 from math import log2
 from pathlib import Path
 import json
@@ -202,6 +202,114 @@ def summarize(rows):
     return {"/".join(k):v for k,v in result.items()}
 
 
+def _read_traces(path, expected=None):
+    import gzip
+    raw=path.read_bytes()
+    if path.suffix==".gz":
+        raw=gzip.decompress(raw)
+    if expected and sha256(raw).hexdigest()!=expected:
+        raise ValueError("missing or changed pre-truncation data")
+    return {(pid,goal):m for pid,goal,m in json.loads(raw)}
+
+
+def _packed(traces):
+    return json.dumps([[*k,{name:dict(documents=p["documents"],pages=p["pages"],cells=p["cells"][:5])
+                            for name,p in v.items()}] for k,v in sorted(traces.items())],
+                      ensure_ascii=False,sort_keys=True).encode()
+
+
+def _pair(old, new, ref, original):
+    if old["pages"]!=new["pages"] or old["documents"]!=new["documents"]:
+        raise ValueError("retrieval page budget changed")
+    record=dict(before_count=len(old["cells"]),after_count=len(new["cells"]),
+                before_empty=not old["cells"],after_empty=not new["cells"])
+    if not ref:
+        return record
+    # Only geometry is shared between old and new. The parser's raw page() precedes both
+    # role assignment methods. The earlier method retains its original reading order.
+    left=dict(old,printed=new["printed"]) if "printed" in new else old
+    record.update(before=attrition(left,ref),after=attrition(new,ref))
+    for side,pool in (("old",old),("new",new)):
+        for k in (1,5):
+            record[f"{side}_{k}"]=any("evidence" in levels(c,ref) for c in pool["cells"][:k])
+    if original:
+        for k in (1,5):
+            record[f"previous_{k}"]="evidence" in original["levels"][str(k)]
+    return record
+
+
+def paired_review(old, new, groups, references, original, review, protocol):
+    """The caller must complete blind search and lock the rank files before opening the labels."""
+    if set(old)!=set(new) or sha256(_packed(old)).hexdigest()!=protocol["r369_ranks_sha256"]:
+        raise ValueError("unverified original ranking")
+    previous={(r["project"],r["goal"],r["mode"]):r for r in original}
+    independent={(t["project"],t["role"]):t for t in review["positive"]}
+    if len(independent)!=len(review["positive"]) or not independent.keys()<=old.keys():
+        raise ValueError("invalid supplemental question keys")
+    seen={groups[p][1] for p,g in references if (p,g) in old}
+    if any(groups[p][1] in seen for p,g in independent):
+        raise ValueError("supplemental labels overlap prior families")
+    pairs=[]
+    for key,methods in sorted(new.items()):
+        p,g=key
+        for mode,pool in methods.items():
+            src=previous[p,g,mode]
+            if tuple(groups[p])!=(src["split"],src["component"]) or src["labelled"]!=(key in references):
+                raise ValueError("reference split has changed")
+            ref=references.get(key) or independent.get(key)
+            change=_pair(old[key][mode],pool,ref,src if src["labelled"] else None)
+            pairs.append(dict(project=p,goal=g,component=src["component"],mode=mode,
+                              split="supplemental" if key in independent else src["split"],
+                              labelled=src["labelled"],kind=ref["kind"] if ref else None,**change))
+    negatives=[]
+    for neg in review["negative"]:
+        key=neg["project"],neg["role"]
+        ref=independent[key]
+        if ref.get("unresolved") or neg.get("unresolved") or same_position(neg,ref):
+            raise ValueError("negative location not independently distinguished")
+        for mode in new[key]:
+            entry=dict(project=key[0],goal=key[1],mode=mode,location=neg["observation"],
+                       reason=neg["classification"],credited="evidence" in levels(neg,ref))
+            for stage,pack in (("old",old),("new",new)):
+                entry[stage]=next((i for i,c in enumerate(pack[key][mode]["cells"][:5],1)
+                                   if same_position(c,neg)),None)
+            negatives.append(entry)
+    return dict(pairs=pairs,negative_checks=negatives)
+
+
+def compare(args):
+    protocol=json.loads(Path("tests/fixtures/evidence_review_v1.json").read_bytes())
+    import gzip
+    payload=gzip.decompress(args.review.read_bytes())
+    if sha256(payload).hexdigest()!=protocol["reviewed_oracle_sha256"]:
+        raise ValueError("unverified review")
+    with closing(sqlite3.connect(args.reference.resolve().as_uri()+"?mode=ro",uri=True)) as source:
+        from au_ree_v3.sources import ContentStore
+        refs=selections(source,args.release,ContentStore(args.cas))
+    raw=args.original_scores.read_bytes()
+    if sha256(raw).hexdigest()!=protocol["r369_original_scores_sha256"]:
+        raise ValueError("unverified R369 answer or split")
+    original=json.loads(raw)
+    if original["protocol"]!=protocol["questions_sha256"] or original["ranks"]!=protocol["r369_ranks_sha256"]:
+        raise ValueError("question protocol or control rankings changed")
+    groups={r["project"]:(r["split"],r["component"]) for r in original["rows"]}
+    new=_read_traces(args.new)
+    old=_read_traces(args.old,protocol["r369_before_truncation_sha256"])
+    result=paired_review(old,new,groups,refs,original["rows"],json.loads(payload),protocol)
+    result["ranks"]=sha256(_packed(new)).hexdigest()
+    with args.output.open("xb") as f:
+        f.write(gzip.compress(json.dumps(result,sort_keys=True).encode(),mtime=0))
+
+
+def run_compare(argv):
+    parser=ArgumentParser()
+    for name in ("reference","cas","original_scores","old","new","review","output"):
+        parser.add_argument(name,type=Path)
+    parser.add_argument("release")
+    compare(parser.parse_args(argv))
+
+
+
 def blind(args):
     from au_ree_v3.evidence_discovery import question_search
     from au_ree_v3.sources import ContentStore
@@ -212,11 +320,15 @@ def blind(args):
     with connect(args.database) as source, connect(args.index) as index:
         groups=project_groups(source,index)
         start_search=perf_counter()
-        ranks=question_search(source,index,ContentStore(args.cas),json.loads(spec)["questions"])
+        ranks=question_search(source,index,ContentStore(args.cas),json.loads(spec)["questions"],audit=args.audit)
     elapsed=perf_counter()-start_search
-    data=json.dumps([[*k,v] for k,v in sorted(ranks.items())],ensure_ascii=False,sort_keys=True).encode()
+    data=_packed(ranks)
     args.outputs.mkdir(parents=True,exist_ok=False)
     (args.outputs/"ranks.json").write_bytes(data)
+    if args.audit:
+        import gzip
+        with gzip.open(args.outputs/"trace.json.gz","wt",encoding="utf-8") as f:
+            json.dump([[*k,v] for k,v in sorted(ranks.items())],f,sort_keys=True)
     # Only now access labelled data. Search never receives the target databases.
     with connect(args.reference) as previous, connect(args.current) as new:
         assets=ContentStore(args.cas)
@@ -232,12 +344,15 @@ def run_blind(argv):
     parser=ArgumentParser()
     for name in ("database","index","cas","reference","current","outputs"):
         parser.add_argument(name,type=Path)
+    parser.add_argument("--audit",action="store_true")
     parser.add_argument("previous_release")
     parser.add_argument("release")
     blind(parser.parse_args(argv))
 
 
 if __name__=="__main__":
+    if sys.argv[1:2]==["compare"]:
+        sys.exit(run_compare(sys.argv[2:]))
     if sys.argv[1:2]==["blind"]:
         sys.exit(run_blind(sys.argv[2:]))
     parser = ArgumentParser()
