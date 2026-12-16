@@ -65,6 +65,12 @@ class EventEvidence(unittest.TestCase):
         self.assertIsNone(decide(primary, [[block("Other Minerals Limited Annual Report")], annual[1]]))
         self.assertIsNone(decide(primary, [[block("Elm Minerals Limited amended annual report")], annual[1]]))
 
+    def test_parallel_row_labels_are_not_prose_columns(self):
+        raw="Indicated\n50 60\nInferred\n30 40"
+        words={i:[(x,y,x+60,y+10)] for i,(x,y) in enumerate(((5,0),(130,0),(5,11),(130,11)))}
+        box=[5,0,190,21]
+        self.assertEqual(indexer.split_columns(box,raw,words),[(box,raw)])
+
     def test_local_statement_cannot_cross_table_boundary(self):
         blocks = list(map(block, ["Table 1 Mineral Resource as at 3 May 2023 TREO ≥ 500 ppm",
                                   "West Classification", "Inferred 6.3", "Table 2 Mineral Reserve",

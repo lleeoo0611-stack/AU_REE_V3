@@ -341,11 +341,17 @@ CREATE TABLE IF NOT EXISTS page_map(id INTEGER PRIMARY KEY,sha TEXT NOT NULL, pa
 """
 
 
-LAYOUT_REVISION = "column-v2/"
+LAYOUT_REVISION = "column-v3/"
 
 
 def split_columns(box,raw,lines):
     """Split an alternating stream only across a continuous gutter with overlapping vertical extents."""
+    # A gutter between row labels and numeric cells is not a prose column.
+    # Preserve the original run when the decoder already interleaves the
+    # classes and their measurements. Never reconstruct a row by value.
+    if (len(re.findall(r"\b(?:measured|indicated|inferred|total|subtotal)\s+[0-9]",raw,re.I))>=2
+            and len(re.findall(r"\b\d+(?:[.,]\d+)?\b",raw))>=4):
+        return [(box,raw)]
     parts = raw.splitlines()
     if len(lines)<3 or len(parts)!=len(lines) or set(lines)!=set(range(len(parts))):
         return [(box,raw)]

@@ -13,7 +13,7 @@ from .contracts import EvidenceAnchor
 from .contracts.milestone import STAGES, TERMS, calendar, milestone
 from .observations import digest
 
-VERSION = "layout-discovery-v2"
+VERSION = "layout-discovery-v3"
 QUESTIONS = {**PURPOSE_QUERIES,
     "estimate": '"mineral resource" OR MRE OR "resource statement"',
     "date": '"effective date" OR "as at" OR "as of" OR "date of estimate" OR "date of estimation"',
