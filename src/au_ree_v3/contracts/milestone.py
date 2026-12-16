@@ -9,8 +9,10 @@ EVIDENCE = {"DATED_DFS_REAFFIRMED": "DFS", "ROUTE_SPECIFIC_SCOPING": "Scoping",
             "dated commercial operations":"Production"}
 TERMS = (r"MRE|Mineral Resource Estimate", r"Scoping Study", r"PFS|Pre[- ]?Feasibility Study",
          r"DFS|Definitive Feasibility Study", "Construction", r"Production|Mining operations")
-DATE = r"(?:(?:early |mid[ -]|late )|(?:(?:[0-3]?\d )?[A-Z][a-z]+,? ))?(?:19|20)\d\d"
-UNCERTAIN = re.compile(r"\b(?:not|never|proposed|may|planned|expected|scheduled|if|targeted|will|would|"
+DATE = (r"(?:(?:early |mid[ -]|late )|(?:(?:[0-3]?\d )?(?:January|February|March|April|May|June|"
+        r"July|August|September|October|November|December),? ))?(?:19|20)\d\d")
+DATE_LITERAL = re.compile(rf"\b{DATE}\b(?![-/–]\d)",re.I)
+UNCERTAIN = re.compile(r"\b(?:not|never|proposed|may(?!,?\s+(?:19|20)\d\d\b)|might|should|planned|expected|scheduled|if|targeted|will|would|"
                        r"subject to|could|anticipates?|due|pilot|early works|enabling works|testwork|"
                        r"trial|demonstration|suspended|ceased|care and maintenance)\b",re.I)
 
@@ -28,27 +30,76 @@ def calendar(token):
         return None
 
 
+def dates(text):
+    """Enumerate reported calendar literals without assigning a date role."""
+    return [m[0] for m in DATE_LITERAL.finditer(text) if calendar(m[0])]
+
+
+def dated_claim(text):
+    """Only return source prefixes ending at the one action-bound literal."""
+    for match in DATE_LITERAL.finditer(text):
+        claim = text[:match.end()]
+        event = milestone(claim)
+        if event and event[1]==match[0]:
+            return claim, event[1]
+    raise ValueError("no explicit event date")
+
+
+# Restrict the grammatical slots on either side of the action. In particular a
+# study in "testing for the study" is the object of a preposition, not the subject.
+_AUX = r"(?:,?\s+(?:was|has been|had been|is))?,?\s+"
+_COMPLETION = r"(?:completed|finished|finalised|finalized)"
+_START = r"(?:commenced|began|started|achieved)"
+_QUALIFIER = r"(?:\s*\((?:DFS|PFS|MRE)\))?"
+_NAME = r"[\w&’'%-]+(?:\s+[\w&’'%-]+){0,11}"
+_LOCATION = rf"(?:(?:\s+(?:for|on|at|from)\s+{_NAME}(?:\s+\([A-Z0-9]{{2,10}}\))?)|(?: based on [^,.;]{{1,85}},))?"
+_TASK = re.compile(r"\b(?:drilling|preparation|work|works|review|testing|assessment|design|program|"
+                   r"campaign|estimate of|permit|equipment|funding|construction of|engineering|"
+                   r"study of|upgrade|component|schedule|analysis|update|application|"
+                   r"and|while|but|before|after|when|once|until|announced|released|published)\b",re.I)
+_INDIRECT = re.compile(r"\b(?:for|of|on|towards?|supporting|underlying|into|in|under|during|within|"
+                       r"related to|associated with|contributing to)\s+(?:(?:the|an?|its|our)\s+)?"
+                       r"(?:(?!(?:and|but|while)\b)[\w’-]+\s+){0,4}[“\"]?$",re.I)
+_DATE_LINK = rf"\s+(?:in|on)\s+(?P<date>{DATE})\b(?![-/–]\d)"
+
+
+def _events(quote, term, started):
+    action = _START if started else _COMPLETION
+    noun = rf"(?<![-\w])(?:{term})\b[”\"]?{_QUALIFIER}"
+    # An active verb must govern the milestone itself, not any intervening activity.
+    active = rf"\b{action}\s+(?:(?:an?|the|its|our)\s+)?(?:(?:updated|commercial|comprehensive|revised|maiden)\s+)?[“\"]?{noun}"
+    passive = rf"{noun}(?P<scope>{_LOCATION}){_AUX}{action}\b"
+    link = _DATE_LINK
+    if started:
+        # An explicit time qualifier can also directly follow a production start.
+        link = rf"\s+(?:(?:in|on)\s+|(?=early |mid[ -]|late ))(?P<date>{DATE})\b(?![-/–]\d)"
+        passive += rf"(?: at {_NAME})?"
+    for expression in (active + _LOCATION, passive):
+        for hit in re.finditer(expression + link, quote, re.I):
+            subject = hit.groupdict().get("scope") is not None
+            if subject and _INDIRECT.search(quote[:hit.start()]):
+                continue
+            if _TASK.search(hit[0]) or not calendar(hit["date"]):
+                continue
+            yield hit["date"]
+
+
 def milestone(quote):
-    """Return a unique attained event and verb-bound calendar literal, including reported precision."""
+    """Return one dated achievement. Keep calendar May distinct from modal may."""
     if not quote or UNCERTAIN.search(quote):
         return None
-    matches = [(s,t) for s,t in zip(STAGES,TERMS) if re.search(rf"\b(?:{t})\b",quote,re.I)]
+    heading = re.fullmatch(rf"\s*[•*-]?\s*({DATE})\s+[—–-]\s+([^,.;]+)(?:,.*)?[.]?",quote,re.I)
+    if heading and calendar(heading[1]) and not re.search(r"\b(?:19|20)\d\d\b",heading[2]):
+        # A dated timeline label governs only the immediately following clause.
+        if len(re.findall(rf"\b(?:{_START}|{_COMPLETION})\b",quote,re.I))==1:
+            quote = f"{heading[2]} in {heading[1]}"
+    matches = [(s,t) for s,t in zip(STAGES,TERMS) if re.search(rf"(?<![-\w])(?:{t})\b",quote,re.I)]
     if len(matches)!=1:
         return None
     stage, term = matches[0]
     started = stage in STAGES[4:]
-    verb = r"commenced|began|started|achieved" if started else r"completed|finished|finalised|finalized"
-    action = rf"\b(?:{verb})\b"
-    target = rf"\b(?:{term})\b"
-    # Exclude a date belonging to a different activity or to software mentioned nearby.
-    bridge = r"(?:(?!\b(?:and|but|while|drilling|review|campaign|plan|estimate of|program|update|design|permit|in|on)\b)[^.;:]){0,86}?"
-    dated = rf"\s+(?:in|on)\s+({DATE})\b"
-    after = r"(?: at [A-Z][A-Za-z -]{1,45}?)?" if started else ""
-    pattern = rf"(?:{target}{bridge}{action}{after}|{action}{bridge}{target}[”\"]?){dated}"
-    tokens = [t for t in re.findall(pattern,quote,re.I) if calendar(t)]
-    if not started and re.match(r"(?i)^(?:a |an |the )?(?:"+term+r") based on [^,]{1,85}, was completed in ",quote):
-        tokens = re.findall(rf"was completed{dated}",quote,re.I)
-    if len(tokens)==1:
+    tokens = list(_events(quote,term,started))
+    if len(tokens)==1 and len(re.findall(rf"\b{_START if started else _COMPLETION}\b",quote,re.I))==1:
         return stage, tokens[0], "ATTAINED" if started else "COMPLETED"
 
 

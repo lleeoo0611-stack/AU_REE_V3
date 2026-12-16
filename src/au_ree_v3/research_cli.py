@@ -9,7 +9,7 @@ from .documents import OCRConfig
 from .research_graph import encode, node
 from .store import Store
 
-COMMANDS = ("diagnose", "admit", "init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "coverage", "migrate")
+COMMANDS = ("review", "diagnose", "admit", "init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "coverage", "migrate")
 
 
 def arguments(args):
@@ -46,6 +46,15 @@ def arguments(args):
     cmds["derive"].add_argument("inputs", nargs="*")
     cmds["work"].add_argument("method")
     cmds["work"].add_argument("rule")
+    review = cmds["review"]
+    review.add_argument("--cas",required=True,type=Path)
+    review.add_argument("--sha256",action="append",dest="sha256s",required=True)
+    review.add_argument("--focus",choices=("events","quantities"),default="events")
+    review.add_argument("--offset",type=int,default=0)
+    review.add_argument("--limit",type=int,default=32)
+    mode = review.add_mutually_exclusive_group()
+    mode.add_argument("--approve",help="send this exact public request digest to Nano")
+    mode.add_argument("--receipt",help="replay a private CAS receipt without network")
     read = cmds["ingest"]
     read.add_argument("--cas", required=True, type=Path)
     for option in ("sha256","project-id","cutoff","published-at","acquired-at","dataset","identity","title","url"):
@@ -93,6 +102,13 @@ def run(args):
     op = data.pop("operation")
     if op not in ("init", "migrate") and not path.is_file():
         raise FileNotFoundError(path)
+    if op == "review":
+        import sqlite3
+        from contextlib import closing
+        from .semantic_review import scan
+        with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)) as db:
+            print(encode(scan(db,**data)))
+        return 0
     if op == "admit":
         from .study_admission import admit
         print(encode(admit(path,**data)))
