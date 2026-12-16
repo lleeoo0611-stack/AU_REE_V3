@@ -6,5 +6,9 @@
   "split": "Freeze the 93 project components of R369. Exclude all components with any reference or a source used in the four geometry pools. Reserve the remaining 41 projects in 29 components. Use no answers or rankings of these groups in development.",
   "original_check": "Use separate original PDF readings, without candidate rankings, to identify unambiguous reported whole-ore mineral resource totals for the seven frozen physical questions. Require scoped caption or statement, category, printed row, named column, unit and original physical coordinates. Retain independent wrong categories or subtotals and adjacent quantities as hard negatives. Exclude ambiguous cells from labelled counts and keep all unknowns. A hit is a physical witness, not a new formal selection.",
   "budget": "Same top ten pages and five cell positions per method. Compare on paired project and quantity. Score D1 separately. Frozen archive is a regression set.",
-  "adoption": "Shadow until independent complete evidence at five improves, first position is no worse and false acceptances do not increase. Require both positives and hard negatives. No promotion of observations."
+  "adoption": "Shadow until independent complete evidence at five improves, first position is no worse and false acceptances do not increase. Require both positives and hard negatives. No promotion of observations.",
+  "first_ranker": "620039e240e9f58c3182f11e0ad90250f1d57fda",
+  "first_ranks_sha256": "024f91e93b71837631b9647d5ad01501fbf19476dff53647f9ea7e8c40f485c8",
+  "reviewed_oracle_sha256": "63381a1213c2ecdf232ee5fd6837ff7695f4e7b222145d592156dd7fc79be6c4",
+  "post_review": "After opening the original review set, use it only for regression. No production adoption on that basis."
 }

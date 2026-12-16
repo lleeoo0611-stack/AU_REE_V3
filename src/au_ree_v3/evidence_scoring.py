@@ -117,6 +117,7 @@ def _anchor_text(target, blocks):
 def locate_originals(references, assets):
     """Input comes only from the pinned Store and hash-verified originals, never a ranked cell."""
     import pymupdf
+    from .table_geometry import mupdf_words
     grouped = defaultdict(lambda:defaultdict(list))
     for ref in references.values():
         grouped[ref["sha"]][ref["page"]].append(ref)
@@ -132,7 +133,9 @@ def locate_originals(references, assets):
         layout = pdf_pages(content,max(printed)) if printed else ()
         with pymupdf.open(stream=content,filetype="pdf") as doc:
             for p, blocks in zip(pages,layout_pages(content,list(pages)),strict=True):
-                lanes = _lanes(doc[p-1].get_text("words"))
+                # Keep vertical marginalia out of horizontal lanes. Only unassigned
+                # words are shared with the ranker, never its rows, roles or labels.
+                lanes = _lanes((*w.bbox,w.text) for w in mupdf_words(doc[p-1]))
                 for t in pages[p]:
                     if locator := re.search(r", line (\d+), columns ",t["source_locator"]):
                         lines=layout[p-1].splitlines()
