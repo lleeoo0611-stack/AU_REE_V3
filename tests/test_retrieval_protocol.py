@@ -61,7 +61,8 @@ class RetrievalProtocol(unittest.TestCase):
         self.assertNotEqual(groups["a"][1],groups["f"][1])
 
     def test_value_alone_or_in_another_edition_never_counts(self):
-        ref=dict(sha="a",page=1,role="grade",quote="Total 10 125",value="125",unit="ppm",observation="id")
+        ref=dict(sha="a",page=1,role="grade",quote="Total 10 125",value="125",unit="ppm",observation="id",
+                 row_box=[20,40,100,55],locator="PDF page 1, top-left points [80, 40, 100, 55]")
         self.assertFalse(matches(dict(ref,quote="East 10 125"),ref))
         self.assertEqual(matches(dict(ref,unit="%"),ref),("row",))
         self.assertNotIn("evidence",matches(dict(ref,quote="10 125"),ref))
@@ -72,5 +73,6 @@ class RetrievalProtocol(unittest.TestCase):
         self.assertEqual(result["hits"][1]["page"],1)
         self.assertEqual(result["hits"][1]["cell"],0)
         self.assertEqual(result["hits"][5]["evidence"],1)
-        self.assertEqual(result["hits"][5]["selected"],0)
-        self.assertEqual(result["accepted_mismatch"],0)
+        self.assertEqual(result["hits"][5]["retained_reference"],0)
+        self.assertEqual(result["selection_changed"],1)
+        self.assertEqual(result["new_admissions"],0)

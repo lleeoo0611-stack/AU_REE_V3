@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from hashlib import sha256
 import sys
-import unicodedata
+from au_ree_v3.evidence_scoring import EVENT, LEVELS, levels, locate_originals, matches
 from math import log2
 from pathlib import Path
 import json
@@ -116,7 +116,7 @@ def project_groups(db,index):
     return result
 
 
-def selections(db,release):
+def selections(db,release,assets=None):
     """Use one pinned release, never a mixture of snapshots present in the database."""
     out = {}
     rows = db.execute("""SELECT r.project_id,r.source_sha,r.payload,e.payload
@@ -133,26 +133,15 @@ def selections(db,release):
         value,unit = raw["raw_value"],raw["raw_unit"]
         if raw["variable"]=="study_maturity_ord":
             value,unit = raw["event_date"],json.loads(raw["original_payload"])["stage"]
-        out[key] = dict(sha=h,page=anchor["page"],quote=anchor["quote"],value=value,unit=unit,
+        kind = "event" if raw["variable"]==EVENT else (
+            "prose" if anchor.get("table") in {"Narrative","Issuer summary","ASX report Resource Summary"} else "table")
+        out[key] = dict(kind=kind,source_locator=anchor["locator"],bbox=anchor.get("bbox"),
+                        reported_row=anchor.get("row"),reported_column=anchor.get("column"),
+                        table=anchor.get("table"),scope_id=raw["scope_id"],sha=h,page=anchor["page"],quote=anchor["quote"],value=value,unit=unit,
                         observation=raw["observation_id"],role=raw["variable"])
     if not out:
         raise ValueError("empty release reference")
-    return out
-
-
-def literal(text):
-    return "".join(unicodedata.normalize("NFKC",text or "").casefold().split())
-
-
-def matches(candidate,target):
-    """A correct quantity in a different row cannot receive cell credit."""
-    left,right = literal(candidate["quote"]),literal(target["quote"])
-    if not left or not right or (left not in right and right not in left):
-        return ()
-    if (candidate["role"]!=target["role"] or literal(candidate["unit"])!=literal(target["unit"])
-            or literal(candidate["value"])!=literal(target["value"])):
-        return ("row",)
-    return ("row","cell","evidence") if right in left else ("row","cell")
+    return locate_originals(out,assets) if assets else out
 
 
 def score_retrieval(ranks,groups,references,verified):
@@ -169,21 +158,28 @@ def score_retrieval(ranks,groups,references,verified):
                 continue
             row["reference"] = ref["observation"]
             row["selected"] = current["observation"] if current else None
-            row["levels"] = {}
+            row.update(kind=ref.get("kind","table"),unresolved=ref.get("unresolved"),levels={},
+                       recommendation_submitted=False,new_admission=False,unchanged_selection=current==ref)
+            if not row["unresolved"]:
+                if row["kind"]=="table" and not (ref.get("locator") and ref.get("row_box")):
+                    row["unresolved"]="missing physical table anchor"
+                if row["kind"]!="table" and ref.get("block") is None:
+                    row["unresolved"]="missing unique text block"
             h,p = ref["sha"],ref["page"]
             for k in (1,5):
                 hits = set()
                 if h in pool["documents"][:k]:
                     hits.add("document")
-                if (h,p) in pool["pages"][:k]:
+                if (h,p) in map(tuple,pool["pages"][:k]):
                     hits.add("page")
                 for c in pool["cells"][:k]:
                     if (c["sha"],c["page"])==(h,p):
-                        hits.update(matches(c,ref))
+                        hits.update(levels(c,ref))
                 if "evidence" in hits and current==ref:
-                    hits.add("selected")
+                    hits.add("retained_reference")
                 row["levels"][k]=sorted(hits)
-            row["accepted_mismatch"]=bool(current and current!=ref)
+            row["selection_changed"]=current!=ref
+            row["candidates"]=[sorted(levels(c,ref)) for c in pool["cells"][:5]]
     return details
 
 
@@ -196,9 +192,13 @@ def summarize(rows):
             result[split,mode]=dict(questions=len(group),n=len(labels),unlabelled=len(group)-len(labels),
                 components=len({r["component"] for r in labels}),projects=len({r["project"] for r in labels}),
                 reviewed=sum(bool(r["selected"]) for r in labels),
-                abstain=sum(r["no_candidate"] for r in labels),accepted_mismatch=sum(r["accepted_mismatch"] for r in labels),
+                unresolved=sum(bool(r["unresolved"]) for r in labels),
+                unchanged_selection=sum(r["unchanged_selection"] for r in labels),
+                submitted=sum(r["recommendation_submitted"] for r in labels),
+                new_admissions=sum(r["new_admission"] for r in labels),
+                abstain=sum(r["no_candidate"] for r in labels),selection_changed=sum(r["selection_changed"] for r in labels),
                 hits={k:{level:sum(level in r["levels"][k] for r in labels)
-                      for level in ("document","page","row","cell","evidence","selected")} for k in (1,5)})
+                      for level in (*LEVELS,"retained_reference")} for k in (1,5)})
     return {"/".join(k):v for k,v in result.items()}
 
 
@@ -219,7 +219,9 @@ def blind(args):
     (args.outputs/"ranks.json").write_bytes(data)
     # Only now access labelled data. Search never receives the target databases.
     with connect(args.reference) as previous, connect(args.current) as new:
-        rows=score_retrieval(ranks,groups,selections(previous,args.previous_release),selections(new,args.release))
+        assets=ContentStore(args.cas)
+        rows=score_retrieval(ranks,groups,selections(previous,args.previous_release,assets),
+                             selections(new,args.release,assets))
     receipt=dict(protocol=sha256(spec).hexdigest(),ranks=sha256(data).hexdigest(),search_seconds=elapsed,
                  seconds=perf_counter()-start,summary=summarize(rows),rows=rows)
     (args.outputs/"scores.json").write_text(json.dumps(receipt,sort_keys=True))

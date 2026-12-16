@@ -82,3 +82,32 @@ class CandidateBudget(unittest.TestCase):
         target=resource_row("Total",120,page=2)
         for pool in self.search({1:[elsewhere,subtotal],2:[target,target]}).values():
             self.assertEqual([x["page"] for x in pool["cells"]],[2])
+
+
+class TypedAnchors(unittest.TestCase):
+    def test_same_block_requires_a_complete_statement_and_same_date(self):
+        ref = dict(kind="event", block=4, sha="doc", page=6, original="In 2022, a DFS was completed.",
+                   quote="a DFS was completed", unit="DFS", value="2022", role="study_maturity_ord")
+        hit = dict(ref, locator=4, quote=ref["original"])
+        self.assertIn("evidence", matches(hit,ref))
+        for changes in ({"locator":5},{"unit":"PFS"},{"value":"2021"},{"quote":"DFS"},
+                        {"quote":"a DFS was completed in 2021"},{"kind":"prose"}):
+            self.assertNotIn("evidence",matches(dict(hit,**changes),ref))
+
+    def test_prose_offset_and_unit_scale(self):
+        ref=dict(kind="prose",sha="doc",page=4,block=2,quote="MRE contains 12 tonnes",
+                 original="MRE contains 12 tonnes",role="contained_treo_kt",unit="t",value="12")
+        hit=dict(ref,locator=[2,13],unit="tonnes")
+        self.assertIn("cell",matches(hit,ref))
+        for change in ({"locator":[2,5]},{"unit":"mg/t"},{"unit":"kt"},{"unit":"oz"}):
+            self.assertNotIn("cell",matches(dict(hit,**change),ref))
+
+    def test_absence_of_physical_proof_is_reported(self):
+        ref=dict(EvidenceIdentity.target,locator=None)
+        pool=dict(documents=["a"],pages=[["a",1]],cells=[ref])
+        rows=score_retrieval({("p","grade"):{"structured":pool}},{"p":("held_out","x")},
+                             {("p","grade"):ref},{("p","grade"):ref})
+        self.assertTrue(rows[0]["unresolved"])
+        self.assertEqual(rows[0]["levels"][1],["document","page"])
+        self.assertTrue(rows[0]["unchanged_selection"])
+        self.assertFalse(rows[0]["recommendation_submitted"])
