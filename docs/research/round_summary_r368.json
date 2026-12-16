@@ -1,6 +1,5 @@
 {
   "admission": {
-    "added": 5,
     "baseline": [
       {
         "applicable": 3237,
@@ -73,9 +72,10 @@
         "unknown": 0
       }
     ],
+    "changed_contract_fact_ids": 11,
     "combined": {
       "chosen": 11,
-      "claims": 5704,
+      "claims": 5695,
       "keys": 19,
       "legacy_stage_hits": 69,
       "legacy_stage_selected": 11,
@@ -84,29 +84,30 @@
         "competing project named in same block": 1,
         "conditional scenario": 30,
         "different or unproved tenement": 271,
-        "event subject not bound to project": 2767,
-        "issuer identity or channel unresolved": 1038,
-        "issuer or dated cover missing": 1,
+        "event subject not bound to project": 2760,
+        "issuer identity or channel unresolved": 1037,
+        "issuer or unambiguous dated cover missing": 1,
         "issuer role or project capture not verified": 7,
-        "no binding to registered sub-scope": 7,
-        "no dated attainment verb for this subject": 855,
-        "no explicit completed or attained event with its own date": 6,
-        "no project-specific acquisition proof": 547,
+        "no binding to registered sub-scope": 8,
+        "no dated attainment verb for this subject": 856,
+        "no explicit completed or attained event with its own date": 5,
+        "no explicit event date": 1,
+        "no project-specific acquisition proof": 545,
         "non-REE subject not established": 74,
         "publication day not anchored": 3,
         "selected": 11,
         "site-specific commencement not established": 70,
-        "superseded": 15,
+        "superseded": 14,
         "tenement outside registered project": 1
       },
       "outside_locator": 3,
       "routed": 77,
       "selected": 73,
-      "source_bound": 26,
+      "source_bound": 25,
       "verified": 11
     },
     "derived": 20,
-    "diagnosis_sha256": "40d2b0231875f71f830e9088b57c1794998001d4cc29d5a806310f5ade68a7eb",
+    "diagnosis_sha256": "be3fff594eaaa84fb4e28fbe4b561009f3e14f2a3c4d42a4a77a42ba148adbbc",
     "events": {
       "2": 2,
       "3": 1,
@@ -115,73 +116,73 @@
     },
     "funnel": [
       {
-        "applicable": 3242,
+        "applicable": 3248,
         "not run": 0,
         "outside": 0,
-        "pass": 3128,
+        "pass": 3134,
         "rejected": 0,
         "stage": "source lineage",
-        "total": 3242,
+        "total": 3248,
         "unknown": 114
       },
       {
-        "applicable": 3242,
+        "applicable": 3248,
         "not run": 0,
         "outside": 0,
-        "pass": 2936,
+        "pass": 2942,
         "rejected": 0,
         "stage": "meaning",
-        "total": 3242,
+        "total": 3248,
         "unknown": 306
       },
       {
         "applicable": 1436,
         "not run": 0,
-        "outside": 1806,
+        "outside": 1812,
         "pass": 1073,
         "rejected": 0,
         "stage": "normalization",
-        "total": 3242,
+        "total": 3248,
         "unknown": 363
       },
       {
-        "applicable": 2938,
+        "applicable": 2944,
         "not run": 0,
         "outside": 304,
-        "pass": 2046,
+        "pass": 2052,
         "rejected": 0,
         "stage": "temporal evidence",
-        "total": 3242,
+        "total": 3248,
         "unknown": 892
       },
       {
-        "applicable": 1650,
+        "applicable": 1656,
         "not run": 1551,
         "outside": 1592,
-        "pass": 79,
+        "pass": 85,
         "rejected": 20,
         "stage": "Store validation",
-        "total": 3242,
+        "total": 3248,
         "unknown": 0
       },
       {
-        "applicable": 79,
-        "not run": 6,
+        "applicable": 85,
+        "not run": 12,
         "outside": 3163,
         "pass": 73,
         "rejected": 0,
         "stage": "release selection",
-        "total": 3242,
+        "total": 3248,
         "unknown": 0
       },
       {
         "applicable": 34,
         "not run": 0,
-        "outside": 3208,
+        "outside": 3214,
         "pass": 34,
         "rejected": 0,
         "stage": "matrix input",
-        "total": 3242,
+        "total": 3248,
         "unknown": 0
       }
     ],
@@ -192,7 +193,7 @@
       "F": 372,
       "G": 7,
       "H": 376,
-      "J": 1898,
+      "J": 1904,
       "K": 126
     },
     "locator_control": {
@@ -216,13 +217,14 @@
       "source_bound": 7,
       "verified": 6
     },
+    "new_event_projects": 5,
     "no_d1_locators": {
-      "claims": 5682,
+      "claims": 5673,
       "fixed_checks": {
         "date_compatible": 6,
         "same_ordinal": 6,
-        "same_page": 5,
-        "same_position_in_pool": 6,
+        "same_page": 4,
+        "same_position_in_pool": 5,
         "same_source": 6
       },
       "locator_file_access": "denied via audit hook",
@@ -230,33 +232,34 @@
         "competing project named in same block": 1,
         "conditional scenario": 30,
         "different or unproved tenement": 271,
-        "event subject not bound to project": 2767,
-        "issuer identity or channel unresolved": 1038,
-        "no binding to registered sub-scope": 7,
-        "no dated attainment verb for this subject": 855,
-        "no project-specific acquisition proof": 547,
+        "event subject not bound to project": 2760,
+        "issuer identity or channel unresolved": 1037,
+        "no binding to registered sub-scope": 8,
+        "no dated attainment verb for this subject": 856,
+        "no project-specific acquisition proof": 545,
         "non-REE subject not established": 74,
         "publication day not anchored": 3,
         "selected": 11,
         "site-specific commencement not established": 70,
-        "superseded": 8
+        "superseded": 7
       },
-      "passing": 19,
+      "passing": 18,
       "projects": 77,
       "qualified": 11,
-      "release": "576399ae34b05f590f62185f713f00a9e359ed4dcd7418baaebd2c35bde3ecd1"
+      "release": "8638456946656cd82f43b6b8bfff67e937ec6a5c17763762601bfc22bdb94349"
     },
     "original_facts": {
-      "A": 159,
+      "A": 153,
       "E": 299,
       "F": 372,
       "G": 7,
       "H": 376,
-      "J": 1898,
+      "J": 1904,
       "K": 126
     },
+    "prior_events_revalidated_as_v2": 6,
     "prior_ordinal_and_time_reproduced": 6,
-    "receipt_sha256": "aded25340270c0236788a63d8bbbb369513b6b1ea97acc873d5b485a3d48b7d9",
+    "receipt_sha256": "0a7756d01f2d46f8050e840c5cf5f162c8747639529091c884a3e262873e590a",
     "rechecked": {
       "conflict": {
         "after": 7,
@@ -295,13 +298,13 @@
         "resolved": 0
       },
       "unused": {
-        "after": 6,
+        "after": 12,
         "before": 6,
-        "new": 0,
+        "new": 6,
         "resolved": 0
       }
     },
-    "release": "f0ee677279e60d22cac3b2a74f093fc7ab0ad4e2a44e0da649ca6fcca97161e4",
+    "release": "3453f44c86dff848256c477ef674fd654d517e3bdd420e6887c437f0f1867705",
     "resource_gain": 0,
     "retracted": 0,
     "retrieval": {
@@ -326,18 +329,18 @@
       "page": {
         "hit": {
           "1": 1,
-          "10": 6,
-          "3": 3,
-          "5": 5
+          "10": 5,
+          "3": 2,
+          "5": 4
         },
-        "mrr": 0.4351851851851852,
+        "mrr": 0.35185185185185186,
         "n": 6,
         "ranks": [
-          2,
+          4,
           9,
           2,
           4,
-          4,
+          null,
           1
         ]
       }
@@ -462,10 +465,10 @@
       }
     ]
   },
-  "base_commit": "d6ed66fdd8a7397d997a6eb8618139147abdc699",
+  "base_commit": "bef9f7fb7fbe3d54724879bc880dc51972cdc1fd",
   "baseline": "74d1b74af66fc821ee691817f6501ca360b8be32b31be338cd1461b8841db038",
   "branch": "feat/autonomous-evidence-20261215",
-  "candidate_id": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
+  "candidate_id": "b882c88625d321d5b4ed4623a70af299a3786794f5db66a61fa6c56e89e5983f",
   "candidate_kind": "Internal v6 study with combined selection. No release or public pointer.",
   "ci": {
     "commit": null,
@@ -480,7 +483,7 @@
     "runs": []
   },
   "ci_scope": "Before push. Verify workflow conclusions on both PR and main commits.",
-  "code_commit": "ed0d5e2edc44a3e2bdd5a3bb2517ef8d8d95bfee",
+  "code_commit": "3230b7abb62e6b85591bf94ed05004e57393e522",
   "comparison": {
     "common_three": 1,
     "frozen_s1_trials": [
@@ -703,6 +706,11 @@
       "achieved": false,
       "reason": "Two historical geography assertions and one missing original issuer edition.",
       "status": "FAIL"
+    },
+    "nano_receipts": {
+      "achieved": false,
+      "reason": "Additional main semantic review control requires absent pinned CAS 5cb246b366b9e04fe4ec5837d5b5e0617710bd38b5df6eca0d9f441e64c9515d. No API call or model adoption.",
+      "status": "BLOCKED"
     }
   },
   "controls": {
@@ -762,9 +770,9 @@
       "cross_module_duplicate_groups": 4,
       "cycle_import_sites": 0,
       "dynamic_module_imports": 0,
-      "functions": 4260,
-      "internal_static_edges": 1658,
-      "modules": 262,
+      "functions": 4272,
+      "internal_static_edges": 1664,
+      "modules": 264,
       "private_import_statements": 0,
       "private_reference_sites": 0,
       "static_cycles": 0
@@ -776,9 +784,9 @@
       "cross_module_duplicate_groups": 4,
       "cycle_import_sites": 0,
       "dynamic_module_imports": 0,
-      "functions": 4211,
-      "internal_static_edges": 1647,
-      "modules": 261,
+      "functions": 4223,
+      "internal_static_edges": 1653,
+      "modules": 263,
       "private_import_statements": 0,
       "private_reference_sites": 0,
       "static_cycles": 0
@@ -786,12 +794,12 @@
     "cycles": 0,
     "duplicate_function_groups": 4,
     "max_ast_branch_score": 49,
-    "median_admit_seconds": 40.341049999999996,
-    "median_recheck_seconds": 2.62675,
-    "peak_kib": 470100,
+    "median_admit_seconds": 46.95325,
+    "median_recheck_seconds": 2.8683,
+    "peak_kib": 468800,
     "private_references": 0,
-    "receipt_mb": 0.051448,
-    "src_python_loc": 1104,
+    "receipt_mb": 0.052556,
+    "src_python_loc": 1092,
     "storage_reclaimed_bytes": 65568768,
     "tests_python_loc": 126,
     "tools_python_loc": 86
@@ -803,7 +811,7 @@
         "F4": "BLOCKED",
         "operation": "replay",
         "reason": "REPLAY_OBJECT_UNAVAILABLE",
-        "receipt_directory": "/dev/shm/ree368/check/replay_a",
+        "receipt_directory": "/dev/shm/ree368/i-check/replay_a",
         "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
         "status": "BLOCKED"
       },
@@ -811,7 +819,7 @@
         "F4": "BLOCKED",
         "operation": "replay",
         "reason": "REPLAY_OBJECT_UNAVAILABLE",
-        "receipt_directory": "/dev/shm/ree368/check/replay_b",
+        "receipt_directory": "/dev/shm/ree368/i-check/replay_b",
         "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
         "status": "BLOCKED"
       }
@@ -831,7 +839,7 @@
     "edges": {
       "candidate": 15802,
       "conflict": 62,
-      "verified": 1240
+      "verified": 1258
     },
     "editions": {
       "archived citation": 7,
@@ -914,6 +922,7 @@
     "projects": 8,
     "split": "grouped training cross-validation, not a fresh external test"
   },
+  "historical_commit": "d6ed66fdd8a7397d997a6eb8618139147abdc699",
   "index": {
     "native": {
       "bytes": 385773568,
@@ -947,9 +956,9 @@
       "version": "image-recall-v1/tesseract 5.5.0/7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
     },
     "queries": {
-      "elapsed": 133.64834963599924,
+      "elapsed": 148.45013122200044,
       "empty": 4,
-      "median": 1.4151883429999543,
+      "median": 1.5382237419999,
       "n": 93
     },
     "reopen": {
@@ -967,8 +976,17 @@
       "version": "column-v3/1.26.6"
     }
   },
+  "integration_parent": "bef9f7fb7fbe3d54724879bc880dc51972cdc1fd",
   "objective": "Discover and re-read dated issuer milestones without D1 locator lists. Rebuild fixed and expanded study panels.",
   "parent_receipt_sha256": "b2bec7231772dbbad11547fde6b693908f7b5c645e08e6b05d2a6ed6ed89f0e0",
+  "phase_timing": {
+    "development": 3230.8333237171173,
+    "fetch": 0,
+    "full": 21.249810257999798,
+    "parse": 277.55760986099995,
+    "quick": 13.448870276999969,
+    "reporting": 68.15422582626343
+  },
   "policy_change": {
     "applies_to": "same edition milestone date, not resource date or composition",
     "id": "D1-stage-report-precedence-v2",
@@ -1229,11 +1247,11 @@
   "ranking_protocol": "Project or issuer, unit and category over the original fixed geometry pools. Document order breaks ties. Unspecified physical quantities produce ambiguous sets. No answer-derived feature or change to selection.",
   "replay": {
     "fingerprint": {
-      "sha256": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
+      "sha256": "b882c88625d321d5b4ed4623a70af299a3786794f5db66a61fa6c56e89e5983f",
       "tables": {
         "accepted_values": {
           "rows": 141,
-          "sha256": "03dd2db3e3df99bac0bec029241242459237ec47a8dc7991d00d23427bb28f93"
+          "sha256": "0c2fcf6e9a49facfe48e37967821458ccad64c7d8c988df97a31cb7344775360"
         },
         "anchors": {
           "rows": 128,
@@ -1268,8 +1286,8 @@
           "sha256": "d2158d4c600888f9b9d0962ebed936438a939a6bede6d9a07863cf5cd5866dd3"
         },
         "candidates": {
-          "rows": 99,
-          "sha256": "9928d316f20217e89914ab612777b68db9e6da802a8be98b62a4474d071914d0"
+          "rows": 105,
+          "sha256": "61788399d66ef04c7677da0f3a4a8a60e5c77f0ebb4e024d58c1907cc1061bb6"
         },
         "decision_binding": {
           "rows": 88,
@@ -1285,11 +1303,11 @@
         },
         "decision_lineage": {
           "rows": 40,
-          "sha256": "34da59e9771340e633fe0cab2dac78231b7bf5309d79fab5423dabc48c74e9d7"
+          "sha256": "6c6aeb7bc806e2b162b68e6ecf53afc6b252c372cc4048f78cbf541fc1689b1e"
         },
         "decision_matrix": {
           "rows": 837,
-          "sha256": "8cb29ddb8329698e09351cbc05102b344cf8abb4c24746099fcaab1215cf2aef"
+          "sha256": "a905126c6104163be66bfc8dae23d501aa46f9c31cddc3d2bd28c253a994606b"
         },
         "decision_panel": {
           "rows": 15,
@@ -1309,11 +1327,11 @@
         },
         "derived_inputs": {
           "rows": 112,
-          "sha256": "82d0e0b8b823ce73b0aa92fc4f96710a89000a0fd8f21d73925fb8327065bd58"
+          "sha256": "f1cc3dba54faaedb6856c311fc7df63e7e4e6b93e5a78b4c4fe0677576d8d958"
         },
         "derived_values": {
           "rows": 40,
-          "sha256": "54f338a1664b95e2d886981b1f9123c938939a42fb0aa4953305d7a29f23088a"
+          "sha256": "6b3f5a99ac88d9dbdebcbfa30873f9560e46abe8dac4be862210be39da3ee88e"
         },
         "document_provenance": {
           "rows": 2757,
@@ -1328,12 +1346,12 @@
           "sha256": "edf3c63bbcab2732dbaaaaca16521245663f02f88c4f99d5374dc7f57912968d"
         },
         "edge_evidence": {
-          "rows": 16811,
-          "sha256": "bc22eb13af33b03f27a3637e4493b9bc53722c72b3c1b44fa0cec5442e7432d7"
+          "rows": 16829,
+          "sha256": "99af76a9fb6aad91f9782cfa958bc6756980bfc8458e2a881aeaf25d4fd496e9"
         },
         "edge_validation": {
-          "rows": 34361,
-          "sha256": "2aafbc292462ea9b516790cb0fba7fda02b3f8a009c8dae7ceeb168091ea534f"
+          "rows": 34397,
+          "sha256": "c1639c2d43aeaf959d38059dc87bedc5b105891bc64978f9334cf92a87c383dc"
         },
         "edition_relation": {
           "rows": 153,
@@ -1344,36 +1362,36 @@
           "sha256": "86ff8a73faf290e77eac46647a58626d17be1ee993cc7f00e8c0960ad326498c"
         },
         "event_review": {
-          "rows": 5722,
-          "sha256": "3a96b5e6d8a7b532dfce6f340178751429fa74012eedfa5fb34d858c409d62d9"
+          "rows": 5713,
+          "sha256": "20f201b3a5b820fb625503daf660a921c67d2b7535bcd92083a4cdd8ad978898"
         },
         "evidence_anchor": {
           "rows": 2531,
           "sha256": "2f3ef307787348668a6d6aa25aaec79a62482bc79d933a7281b2ac6c972d840a"
         },
         "fact": {
-          "rows": 3242,
-          "sha256": "ae468d3ee5e57eef9ca188d56f4c3493555417e4f2e59c21d296814728e1a7d6"
+          "rows": 3248,
+          "sha256": "c7c0edca33791795521930de1299bf335bbbb072e7dafe542b7c7656e5932a0f"
         },
         "fact_semantic": {
-          "rows": 3242,
-          "sha256": "47a1c9e1d3069f4407c1ce6d3335b1500561e41cb62e31ed0f65fd045f4f2536"
+          "rows": 3248,
+          "sha256": "5a90244bba694a90fa524fe01f10d849ce1551101cac032082cac34a29a49f37"
         },
         "fact_validation": {
           "rows": 3334,
-          "sha256": "740c4b390e81ad5daf692e40a83524483a9f31d06eaf7fda5fb681eb47c01680"
+          "sha256": "b0fde96f6ad069c5ad864cfdcbde3bbd4d9ca7c3bfe5188267db40f7faa82fd3"
         },
         "feature_model": {
           "rows": 4,
           "sha256": "cee07f5eae4089d15968ff890fd4d3a5ff03fb9fe92c5c4bd7b9e48a211f3bcf"
         },
         "feature_row": {
-          "rows": 6272,
-          "sha256": "b15a2663b1229dfcd47a9305f342efa066d793a2b2cf9b6da7b1127f8972ce58"
+          "rows": 6278,
+          "sha256": "6a2899f352a2dfdbbc35695e0c8bf5f54372615f932b73fd4ba703ab0ee89d1e"
         },
         "feature_set": {
           "rows": 3,
-          "sha256": "24077c40236eb7e89af78fa135b1e2636f3d7ef95fe28b29e864213b88223265"
+          "sha256": "3169fc9f4675f50dd64ef2beccbd44c9665df29b85afbb3106555d76a9362022"
         },
         "flow_applicability": {
           "rows": 3976,
@@ -1400,20 +1418,20 @@
           "sha256": "d5782ab726952f4bf3c99853011b5a4f555dfce2f2e3f51ecdc0564355df0717"
         },
         "graph_edge": {
-          "rows": 17104,
-          "sha256": "49f056f76f7c05cbd6bad30dcb83931d27507caad976b6462c22d652414c5242"
+          "rows": 17122,
+          "sha256": "2c1213707d216d09d1c4493f72a9f0976a0296f3c0b66c632b598ece0ae45a50"
         },
         "graph_node": {
-          "rows": 6286,
-          "sha256": "ed6e81e387d4717e6f10d2066aaf358675071fa28ffe2ac7a710976b16a88265"
+          "rows": 6292,
+          "sha256": "e2949ee6213c70d5320ae454da56ae2a885264d9628ecdee36b6ccb8eb10be16"
         },
         "indicator_definition": {
           "rows": 12,
           "sha256": "975bc2ac0ddb463be81bb59bc7b3df210fc92312109e5dd440998252f6949b88"
         },
         "indicator_result": {
-          "rows": 1536,
-          "sha256": "56c88071c805b1c6c21f4c9e6a7a1f21bf8f626874708500c1c85c22a616654e"
+          "rows": 1542,
+          "sha256": "d2e0bfec49fa0d031b73757e6e33f40b3d4e138639b6de53148c70ee978fd80f"
         },
         "node_alias": {
           "rows": 2,
@@ -1425,15 +1443,15 @@
         },
         "project_group": {
           "rows": 1664,
-          "sha256": "8d9b78642272134b269dd2a1ee67f18e1f0fd61617076e4c77d46ed05740ecc9"
+          "sha256": "53ce551caa79428902760a9476e42b3ca18137144a1a79e1ed17c2a0363d668d"
         },
         "ranking_result": {
           "rows": 45,
           "sha256": "3d56495b2674b9814866a56f214c583852fdf5aee1708ebdfb1094707e288b09"
         },
         "raw_observations": {
-          "rows": 99,
-          "sha256": "8b071e4f0e14088d4b5d727dc1de1964c53a1374cec25c38c437990bfe1c0577"
+          "rows": 105,
+          "sha256": "2879ea88dc12cbcbbd56e5093f3380b9340654f3f5c2791615f927060045e1d9"
         },
         "read_fact": {
           "rows": 122,
@@ -1465,11 +1483,11 @@
         },
         "release_projects": {
           "rows": 186,
-          "sha256": "c02b591da37048e7ac4feba99584a79b928b233466f0dc07dcb296823f37f12e"
+          "sha256": "e1a4f70593db39bcd65f06235dd58a970f141a0d2e13d249cdca376c7dc2a5f9"
         },
         "releases": {
           "rows": 2,
-          "sha256": "f78e3b8e38eff98bdf058260c1450e8ef8d8cbb2c89af1cfed8a566b22234ef8"
+          "sha256": "13b9cf2eb1c81acf66e5f2dcef62b3d67f26ef7f0ae34f7c55fa49ecb40282ad"
         },
         "report_family": {
           "rows": 309,
@@ -1477,11 +1495,11 @@
         },
         "research_task": {
           "rows": 1077,
-          "sha256": "8569607da08f526d823ab93ed7a5609438b0837f7145432edf776bd1d351a6ca"
+          "sha256": "bb0c00e2d80c6a61fade8c6d4c2eb34869800ccd96cb96030b9d8af30f7c7821"
         },
         "scopes": {
-          "rows": 30,
-          "sha256": "49b408afd9dac955071fd4f7fa15e02fc9526e2ae8893d35323ff42a03c46fb0"
+          "rows": 36,
+          "sha256": "39ede7623969fc54cca61dd1094c1b6c7272975a52656df7410d134ab9531801"
         },
         "semantic_assessment_anchors": {
           "rows": 0,
@@ -1521,15 +1539,15 @@
         },
         "temporal_decisions": {
           "rows": 281,
-          "sha256": "6a4e155f7a0c982ace420b710891cad00aaeaa20e276a2f06d8789cf76fc13b8"
+          "sha256": "1d49d6ad79ec0253c82526d127368c9b24ef9b70b84b48486400a3125bf25a16"
         },
         "validation_anchors": {
           "rows": 327,
-          "sha256": "2293c2ecd807e671267a0657d22602332c4cbfe1d3a265b2c3d42fdb8be0484c"
+          "sha256": "25c945d836a3d61b63e647cfc87db77d19fe745a7f9915b187465a67d1dc6644"
         },
         "validations": {
           "rows": 281,
-          "sha256": "8c44e4c809ce67b48d020f5e1448ca4593d6e9c1579fbba3f5e36dc1c3a8eefc"
+          "sha256": "a073f82461cd101c4da0d575a31c624142ae9fbdca09c6a6eb3fa76768067fc3"
         },
         "verified_sources": {
           "rows": 26,
@@ -1541,42 +1559,42 @@
     "previous_admission": "74d1b74af66fc821ee691817f6501ca360b8be32b31be338cd1461b8841db038",
     "previous_control": "75df74a78e2b5c4a9baec569a91e60da416b2c3bef957fb9b4e48a0d1514ad3a",
     "repeated_admission": true,
-    "resume": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
+    "resume": "b882c88625d321d5b4ed4623a70af299a3786794f5db66a61fa6c56e89e5983f",
     "runs": [
       {
-        "admit": 40.3153,
+        "admit": 40.7767,
         "incremental": [
-          2.6637,
-          2.5347,
-          2.5957
+          2.887,
+          2.888,
+          2.9891
         ],
-        "peak_kib": 424240,
-        "resume": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
-        "wall_seconds": 56.635
+        "peak_kib": 422504,
+        "resume": "b882c88625d321d5b4ed4623a70af299a3786794f5db66a61fa6c56e89e5983f",
+        "wall_seconds": 58.486
       },
       {
-        "admit": 40.3668,
+        "admit": 53.1298,
         "incremental": [
-          2.6578,
-          2.7812,
-          2.5917
+          2.8496,
+          2.6957,
+          2.5614
         ],
-        "peak_kib": 470100,
-        "resume": "b04741396d690f86aa8ff094e2f133e90d751b41eecc3a7386edeeb6c6ecaaee",
-        "wall_seconds": 144.004
+        "peak_kib": 468800,
+        "resume": "b882c88625d321d5b4ed4623a70af299a3786794f5db66a61fa6c56e89e5983f",
+        "wall_seconds": 159.899
       }
     ],
     "same_logical_data": true,
     "site": {
-      "edges": 17104,
-      "facts": 3242,
+      "edges": 17122,
+      "facts": 3248,
       "files": {
         "assets/australia.geojson": "45e9b60001a6bbf856a289871de87ca79955038cf53fe7900bf8889dee1da643",
         "assets/explorer.css": "cdfd634a02d842410cc94532168c4641457194a4fdc2edca44f27a1f5c26d737",
         "assets/explorer.mjs": "f9d9e30696bd6f08aba339459e7d4641ad7672b2fcc7f1d2996574ef2233c017",
-        "data/2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5/observations.xlsx": "bb1618e013d4b439289b562fd934025d0c217a18cac25ec9c84746174547e915",
-        "data/2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5/research.json": "2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5",
-        "data/snapshot.json": "409b6f70be7b9ab9640f68d7c72f8044b7be96eccc07554c5cf3faf2eb9dadda",
+        "data/c145e98e99fdd62351dcbca04a1a42b18f24bac3ccedc91445b390705b80dc32/observations.xlsx": "a1c82f06efb07beb0cacffbc24de1be09ca5fcbed99f6608dadd05fd482b46fa",
+        "data/c145e98e99fdd62351dcbca04a1a42b18f24bac3ccedc91445b390705b80dc32/research.json": "c145e98e99fdd62351dcbca04a1a42b18f24bac3ccedc91445b390705b80dc32",
+        "data/snapshot.json": "61f31511f17fc2ac33dd847a82405e9f5b787182848994b4ef905f0eead73431",
         "index.html": "058cad29bc2c9c03d194df2f117b62c985ae13f61d3540efa5d1d0d83f94b2b7"
       },
       "gis_points": 81,
@@ -1584,8 +1602,8 @@
       "projects": 93,
       "ranked_rows": 45,
       "schema": "research-browser-v1",
-      "snapshot_sha256": "2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5",
-      "workbook_sha256": "bb1618e013d4b439289b562fd934025d0c217a18cac25ec9c84746174547e915"
+      "snapshot_sha256": "c145e98e99fdd62351dcbca04a1a42b18f24bac3ccedc91445b390705b80dc32",
+      "workbook_sha256": "a1c82f06efb07beb0cacffbc24de1be09ca5fcbed99f6608dadd05fd482b46fa"
     },
     "with_duplicate_import": true,
     "withdrawal": {
@@ -1601,7 +1619,7 @@
         "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
         "rankings": 45,
         "sensitivities": 60,
-        "source": "8a0d1c0b3eb1bfe00c1d4a61dd2e12d8f4b332f3516caad7f86bcc9f9f4eca68"
+        "source": "3251ab8fa17a26258b0146759b66fd24302ab45b80db90f5e62c7489195b46da"
       },
       "frozen": {
         "comparable": 9,
@@ -1616,7 +1634,7 @@
         "sensitivities": 24,
         "source": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
       },
-      "release": "8a0d1c0b3eb1bfe00c1d4a61dd2e12d8f4b332f3516caad7f86bcc9f9f4eca68",
+      "release": "3251ab8fa17a26258b0146759b66fd24302ab45b80db90f5e62c7489195b46da",
       "restored": {
         "comparable": 19,
         "criteria": {
@@ -1629,10 +1647,10 @@
         "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
         "rankings": 45,
         "sensitivities": 60,
-        "source": "f0ee677279e60d22cac3b2a74f093fc7ab0ad4e2a44e0da649ca6fcca97161e4"
+        "source": "3453f44c86dff848256c477ef674fd654d517e3bdd420e6887c437f0f1867705"
       },
       "withdrawn": [
-        "e807a34f3e48e043587964df77532adf206a72c2fb3414a51881f607dac85f3f"
+        "cf80e93442e179dc009e6528366184252f7e06a7f3fe53f6eb4901db4f6c31ab"
       ]
     }
   },
@@ -1652,16 +1670,16 @@
       "policy": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
       "rankings": 45,
       "sensitivities": 60,
-      "source": "f0ee677279e60d22cac3b2a74f093fc7ab0ad4e2a44e0da649ca6fcca97161e4"
+      "source": "3453f44c86dff848256c477ef674fd654d517e3bdd420e6887c437f0f1867705"
     },
     "eligible_pairs": 243,
     "features": {
-      "holdout": 389,
+      "holdout": 390,
       "overlaps": 0,
-      "quarantine": 164,
-      "rows": 2096,
-      "set_id": "64d1c1fca1b5a1d60750683b41ed7daa448ee929cedd72122df479466037272c",
-      "train": 1543
+      "quarantine": 165,
+      "rows": 2102,
+      "set_id": "681531f4d12b2310e9a12acd400dfeca1bf8c6bb9efe9fee41fe3351c0b15228",
+      "train": 1547
     },
     "fixed_denominator": 1116,
     "foreign_key_check": 0,
@@ -1672,7 +1690,7 @@
       "formal-derived": 8,
       "formal-direct": 31,
       "unknown": 863,
-      "verified": 42
+      "verified": 48
     },
     "integrity_check": "ok",
     "measurements": {
@@ -1697,16 +1715,16 @@
         93
       ],
       "semantics": [
-        2936,
-        3242
+        2942,
+        3248
       ],
       "standardization": [
         45,
         93
       ],
       "traceability": [
-        3128,
-        3242
+        3134,
+        3248
       ]
     },
     "needs": 947,
@@ -1726,13 +1744,14 @@
       "treo_grade": 31
     },
     "semantics": {
-      "complete": 2936,
+      "complete": 2942,
       "normalized": 1378,
-      "total": 3242
+      "total": 3248
     },
     "tasks": 873
   },
   "timezone": "Asia/Taipei",
+  "timing_scope": "Local immutable sources. Development from baseline receipt to integration code commit, parsing overlaps. Reporting from study verification to browser receipt. Quick and full are the governance runner wall times.",
   "transfer": {
     "archive": {
       "acquisition_receipts": 2045,
@@ -1788,7 +1807,7 @@
   "verification": {
     "browser": {
       "browser": "156.0.8078.79",
-      "snapshot": "2f07db594719d0f333ce102883ffcda84ffdb7c6ee7ebed176e1c692a3ee3de5",
+      "snapshot": "c145e98e99fdd62351dcbca04a1a42b18f24bac3ccedc91445b390705b80dc32",
       "source": "sqlite",
       "viewports": [
         {
@@ -1833,17 +1852,23 @@
           "test_real_fixed_project_coordinates_and_candidate_isolation",
           "test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
         ],
-        "n": 1673,
+        "n": 1680,
         "skipped": 107,
-        "wall_seconds": 58.332
+        "wall_seconds": 57.682
       },
       "general": {
         "errors": [],
         "failed": [],
-        "n": 1673,
+        "n": 1680,
         "skipped": 136,
-        "wall_seconds": 33.901
+        "wall_seconds": 38.451
       }
+    },
+    "with_research_store": {
+      "failed": 0,
+      "skipped": 134,
+      "tests": 1680,
+      "wall_seconds": 49.829
     }
   }
 }
