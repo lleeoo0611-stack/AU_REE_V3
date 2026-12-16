@@ -196,6 +196,8 @@ def publication(blocks, *, url=None, known=None):
             if notice and (REFERENCE.search(prefix[:notice.start()]) or prefix[:notice.start()].rstrip().endswith("(")):
                 continue
             if day and date!=day:
+                if notice and not prefix[:notice.start()].strip():
+                    return  # a contradictory release heading is not a publication proof
                 continue
             if not notice and not day:
                 if (y is None and match.end()>300) or (y is not None and
@@ -229,11 +231,14 @@ def correction_notice(text):
 
 def separate_study(blocks, stage, previous, announcement):
     """Demand an explicit dated predecessor and its matching footnote, not an adjective."""
+    if stage not in ("MRE","Scoping","PFS","DFS"):
+        return
     term = TERMS[STAGES.index(stage)]
     current = rf"(?:enhanced|revised|updated) (?:{term})"
     done = re.compile(rf"\bcompletion of (?:an? |the ){current}\b",re.I)
     link = re.compile(rf"\b{current} builds (?:on|upon) [^.;]{{0,95}}?from (?:the )?"
                       rf"({DATE}) (?:{term})(\d+)\b",re.I)
+    witnesses = []
     for i,text in enumerate(blocks):
         match = link.search(text)
         if not match or calendar(match[1])!=previous or UNCERTAIN.search(text[:match.end()]):
@@ -244,7 +249,9 @@ def separate_study(blocks, stage, previous, announcement):
             if hit and calendar(hit[1])==announcement:
                 for k,notice in enumerate(blocks):
                     if done.search(notice) and not UNCERTAIN.search(notice):
-                        return k,i,j
+                        witnesses.append((k,i,j))
+    if len(witnesses)==1:
+        return witnesses[0]
 
 
 def compatible_dates(a,b):

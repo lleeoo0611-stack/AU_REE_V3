@@ -1,6 +1,10 @@
 """Blind cell ranking on the frozen geometry pools. Labels are consulted only by the scorer."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
+from contextlib import closing
+from hashlib import sha256
+import sys
+import unicodedata
 from math import log2
 from pathlib import Path
 import json
@@ -34,12 +38,14 @@ def rank_cells(sources, issuers, structured):
 
 
 def evaluate(answers, pool):
-    counts,ranks,queries = Counter(),{},Counter()
+    counts,ranks,targets = Counter(),{},defaultdict(set)
     for key,lab in answers.items():
         query = lab["issuer"],lab["unit"],(lab.get("category") or "").casefold()
-        queries[query]+=1
         ordered = pool.get(query,[])
         target = tuple(lab[k] for k in ("source","page","line","column"))
+        if target in targets[query]:
+            raise ValueError("duplicate target for the same ranked list")
+        targets[query].add(target)
         rank = ordered.index(target)+1 if target in ordered else None
         ranks[key] = rank
         counts["abstain_if_ambiguous"] += len(ordered)!=1
@@ -50,7 +56,9 @@ def evaluate(answers, pool):
             counts[level+"_retrieved"] += any(item[:i]==target[:i] for item in ordered)
             counts[level+"_first"] += bool(ordered and ordered[0][:i]==target[:i])
     n = len(answers)
-    return dict(n=n,distinct_queries=len(queries),capacities={k:sum(min(v,k) for v in queries.values())
+    sizes = sorted(map(len,targets.values()),reverse=True)
+    return dict(n=n,distinct_queries=len(targets),group_sizes=sizes,
+                capacities={k:sum(min(v,k) for v in sizes)
                   for k in (1,3,5,10)},hits=counts,ranks=ranks,
                 precision_at_one=counts["recall@1"]/n,mrr=sum(1/r for r in ranks.values() if r)/n,
                 ndcg=sum(1/log2(1+r) for r in ranks.values() if r)/n)
@@ -68,7 +76,168 @@ def run(db, results, questions):
     return out
 
 
+
+def project_groups(db,index):
+    """Connected components are assigned as units, before reading reference answers."""
+    from au_ree_v3.research_features import issuer_keys
+    from au_ree_v3.evidence_learning import grouped_folds
+    keys = issuer_keys(db,all_declared=True)
+    docs = defaultdict(set)
+    for h,pid,report in db.execute("""SELECT DISTINCT sha256,project_id,document_id
+                FROM document_provenance JOIN document_version USING(sha256)
+                WHERE project_id IS NOT NULL AND media_type='application/pdf'"""):
+        docs[h].add(pid)
+        if report:
+            keys[pid].add("document:"+report)
+    for pid,h,prior in db.execute("SELECT project_id,report,original FROM edition_relation"):
+        for value in (h,prior):
+            if value:
+                keys[pid].add("sha:"+value)
+    for h,family in db.execute("SELECT sha256,family FROM report_family"):
+        for pid in docs[h]:
+            keys[pid].add("family:"+family)
+    families = {}
+    for h,cover in index.execute("SELECT sha,body FROM page_map JOIN passages ON passages.rowid=page_map.id WHERE page=1"):
+        text = " ".join(cover.lower().split())[:500]
+        if text:
+            families[h] = sha256(text.encode()).hexdigest()
+    records = [dict(pid=pid,sha=h,family=families.get(h,h)) for h in docs for pid in docs[h]]
+    for pid, in db.execute("SELECT id FROM graph_node WHERE kind='Project'"):
+        records.append(dict(pid=pid,sha=pid,family=pid))
+    roots = grouped_folds(records,keys,components=True)
+    components = defaultdict(set)
+    for r in records:
+        components[roots[r["sha"]]].add(r["pid"])
+    result = {}
+    for projects in components.values():
+        key = sha256("|".join(sorted(projects)).encode()).hexdigest()
+        for pid in projects:
+            result[pid] = ("validation" if int(key,16)%2==0 else "held_out",key)
+    return result
+
+
+def selections(db,release):
+    """Use one pinned release, never a mixture of snapshots present in the database."""
+    out = {}
+    rows = db.execute("""SELECT r.project_id,r.source_sha,r.payload,e.payload
+        FROM accepted_values a JOIN validations USING(validation_id) JOIN candidates USING(candidate_id)
+        JOIN raw_observations r USING(raw_record_id) JOIN anchors e USING(anchor_id,source_sha)
+        WHERE a.release_id=? AND json_extract(validations.payload,'$.outcome')='VALIDATED'""",(release,))
+    for pid,h,r,e in rows:
+        raw,anchor = json.loads(r),json.loads(e)
+        if not anchor.get("page") or not anchor.get("quote"):
+            continue
+        key = pid,raw["variable"]
+        if key in out:
+            raise ValueError("ambiguous release reference")
+        value,unit = raw["raw_value"],raw["raw_unit"]
+        if raw["variable"]=="study_maturity_ord":
+            value,unit = raw["event_date"],json.loads(raw["original_payload"])["stage"]
+        out[key] = dict(sha=h,page=anchor["page"],quote=anchor["quote"],value=value,unit=unit,
+                        observation=raw["observation_id"],role=raw["variable"])
+    if not out:
+        raise ValueError("empty release reference")
+    return out
+
+
+def literal(text):
+    return "".join(unicodedata.normalize("NFKC",text or "").casefold().split())
+
+
+def matches(candidate,target):
+    """A correct quantity in a different row cannot receive cell credit."""
+    left,right = literal(candidate["quote"]),literal(target["quote"])
+    if not left or not right or (left not in right and right not in left):
+        return ()
+    if (candidate["role"]!=target["role"] or literal(candidate["unit"])!=literal(target["unit"])
+            or literal(candidate["value"])!=literal(target["value"])):
+        return ("row",)
+    return ("row","cell","evidence") if right in left else ("row","cell")
+
+
+def score_retrieval(ranks,groups,references,verified):
+    details = []
+    for (pid,goal),methods in ranks.items():
+        split,component = groups[pid]
+        ref = references.get((pid,goal))
+        current = verified.get((pid,goal))
+        for mode,pool in methods.items():
+            row = dict(project=pid,component=component,split=split,goal=goal,mode=mode,
+                       labelled=bool(ref),no_candidate=not pool["cells"])
+            details.append(row)
+            if not ref:
+                continue
+            row["reference"] = ref["observation"]
+            row["selected"] = current["observation"] if current else None
+            row["levels"] = {}
+            h,p = ref["sha"],ref["page"]
+            for k in (1,5):
+                hits = set()
+                if h in pool["documents"][:k]:
+                    hits.add("document")
+                if (h,p) in pool["pages"][:k]:
+                    hits.add("page")
+                for c in pool["cells"][:k]:
+                    if (c["sha"],c["page"])==(h,p):
+                        hits.update(matches(c,ref))
+                if "evidence" in hits and current==ref:
+                    hits.add("selected")
+                row["levels"][k]=sorted(hits)
+            row["accepted_mismatch"]=bool(current and current!=ref)
+    return details
+
+
+def summarize(rows):
+    result = {}
+    for split in ("validation","held_out","all"):
+        for mode in ("ordered","structured"):
+            group=[r for r in rows if (split=="all" or r["split"]==split) and r["mode"]==mode]
+            labels=[r for r in group if r["labelled"]]
+            result[split,mode]=dict(questions=len(group),n=len(labels),unlabelled=len(group)-len(labels),
+                components=len({r["component"] for r in labels}),projects=len({r["project"] for r in labels}),
+                reviewed=sum(bool(r["selected"]) for r in labels),
+                abstain=sum(r["no_candidate"] for r in labels),accepted_mismatch=sum(r["accepted_mismatch"] for r in labels),
+                hits={k:{level:sum(level in r["levels"][k] for r in labels)
+                      for level in ("document","page","row","cell","evidence","selected")} for k in (1,5)})
+    return {"/".join(k):v for k,v in result.items()}
+
+
+def blind(args):
+    from au_ree_v3.evidence_discovery import question_search
+    from au_ree_v3.sources import ContentStore
+    def connect(path):
+        return closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True))
+    start=perf_counter()
+    spec=Path("tests/fixtures/issuer_questions_v1.json").read_bytes()
+    with connect(args.database) as source, connect(args.index) as index:
+        groups=project_groups(source,index)
+        start_search=perf_counter()
+        ranks=question_search(source,index,ContentStore(args.cas),json.loads(spec)["questions"])
+    elapsed=perf_counter()-start_search
+    data=json.dumps([[*k,v] for k,v in sorted(ranks.items())],ensure_ascii=False,sort_keys=True).encode()
+    args.outputs.mkdir(parents=True,exist_ok=False)
+    (args.outputs/"ranks.json").write_bytes(data)
+    # Only now access labelled data. Search never receives the target databases.
+    with connect(args.reference) as previous, connect(args.current) as new:
+        rows=score_retrieval(ranks,groups,selections(previous,args.previous_release),selections(new,args.release))
+    receipt=dict(protocol=sha256(spec).hexdigest(),ranks=sha256(data).hexdigest(),search_seconds=elapsed,
+                 seconds=perf_counter()-start,summary=summarize(rows),rows=rows)
+    (args.outputs/"scores.json").write_text(json.dumps(receipt,sort_keys=True))
+    print(json.dumps(receipt["summary"]))
+
+
+def run_blind(argv):
+    parser=ArgumentParser()
+    for name in ("database","index","cas","reference","current","outputs"):
+        parser.add_argument(name,type=Path)
+    parser.add_argument("previous_release")
+    parser.add_argument("release")
+    blind(parser.parse_args(argv))
+
+
 if __name__=="__main__":
+    if sys.argv[1:2]==["blind"]:
+        sys.exit(run_blind(sys.argv[2:]))
     parser = ArgumentParser()
     parser.add_argument("database",type=Path)
     parser.add_argument("outputs",type=Path)

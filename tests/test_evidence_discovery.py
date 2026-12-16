@@ -48,6 +48,11 @@ class EventEvidence(unittest.TestCase):
         self.assertEqual(milestone("Construction at Juniper commenced in May 2025.")[0], "Construction")
         self.assertEqual(milestone("Completed a Mineral Resource Estimate in 2024.")[0], "MRE")
 
+    def test_publication_contradiction_cannot_fall_back_to_url(self):
+        doc = dict(url="https://announcements.asx.com.au/asxpdf/20240506/pdf/edition.pdf",day=None)
+        self.assertIsNone(discovery.cover_date(doc,[block("ASX Release 7 May 2024")]))
+        self.assertEqual(discovery.cover_date(doc,[block("See ASX Release 7 May 2023")])[0],"2024-05-06")
+
     def test_precedence_requires_cited_edition(self):
         title = "Definitive Feasibility Study for the Cedar Lake Project results"
         primary = [[block("Elm Minerals Limited"), block(title)]]
@@ -58,6 +63,9 @@ class EventEvidence(unittest.TestCase):
             return discovery.cited_stage(p, a, identity, "DFS", day)
         self.assertEqual(decide(primary, annual)["page"], 2)
         self.assertIsNone(decide(primary, annual, "2024-07-23"))
+        competing = annual+[[block("See announcement 26 July 2025 "+title)]]
+        self.assertIsNone(decide(primary, competing))
+        self.assertIsNone(decide(primary, [annual[0],*reversed(competing[1:])]))
         self.assertIsNone(decide(primary, primary))
         self.assertIsNone(decide(annual, primary))
         self.assertIsNone(decide(primary, [annual[0], [block("See correction 23 July 2025 " + title)]]))

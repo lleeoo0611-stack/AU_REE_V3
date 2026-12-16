@@ -556,3 +556,139 @@ def statement_links(db,assets,cutoff):
                 inserted.append(edge(db,r["id"],"SUPPORTED_BY",h,anchor_id=ident,metadata=meta,
                                      rule=TABLE_RULE,version=VERSION))
     return sorted(inserted)
+
+
+# Read-only research retrieval. The protocol supplies no coordinates or answer labels.
+def research_intent(question,identity):
+    """Decode a scoped research question before obtaining any observation or reference."""
+    what,separator,scope = question.removesuffix("?").rpartition(" for ")
+    if not separator or scope!=identity["name"]:
+        raise ValueError("question requires the registered project scope")
+    if "dated development milestone" in what:
+        return "study_maturity_ord"
+    if "whole ore" not in what or "mineral resource total" not in what:
+        raise ValueError("unsupported material or resource scope")
+    if match:=re.fullmatch(r"What is the (TREO|Nd2O3|Pr6O11|Dy2O3|Tb4O7) grade of whole ore in the reported mineral resource total",what):
+        return "grade" if match[1]=="TREO" else match[1].lower()+"_ppm"
+    if what=="What is the whole ore mass in the reported mineral resource total":
+        return "ore_mt"
+    if what=="What mass of TREO is contained in the whole ore mineral resource total":
+        return "contained_treo_kt"
+    raise ValueError("unknown physical question")
+
+
+def _resource_hits(index,identities,docs):
+    """Search the entire index once. A registry route or a local project mention permits recall."""
+    query = """SELECT sha,page,bm25(passages),body FROM passages JOIN page_map ON id=passages.rowid
+               WHERE passages MATCH ?"""
+    expression = 'TREO OR "rare earth" OR "rare earths" OR Nd2O3 OR Dy2O3 OR Pr6O11 OR Tb4O7 OR "mineral resource"'
+    stems = defaultdict(set)
+    for pid,entry in identities.items():
+        for alias in entry["names"]:
+            stems[alias.pattern].add(pid)
+    mention = re.compile(r"(?<!\w)(?=\w)(?:"+"|".join(f"(?P<p{i}>{t})" for i,t in enumerate(stems))+")",re.I)
+    lookup = list(stems.values())
+    for h,p,score,text in index.execute(query,(expression,)):
+        if h not in docs:
+            continue
+        local = set()
+        for hit in mention.finditer(text):
+            local.update(lookup[int(hit.lastgroup[1:])])
+        routes = docs[h]["routes"]
+        for pid in (local|routes.keys()) & identities.keys():
+            value = -score+4*(pid in local)+3*(pid in routes)
+            yield pid,h,p,value,text
+
+
+def _question_pages(index,identities,docs,requests):
+    pools = defaultdict(list)
+    for pid,h,page,score,text in _resource_hits(index,identities,docs):
+        if pid not in requests:
+            continue
+        scope = identities[pid]["limit"]
+        total = bool(re.search(r"\b(?:total|overall|combined|inferred)\s+[\d,]",text,re.I))
+        unit = bool(re.search(r"\d\s*(?:%|ppm\b|Mt\b|kt\b|million tonnes)",text,re.I))
+        context = bool(re.search(r"\b(?:mineral resources?|MRE|JORC)\b",text,re.I))
+        base = score+5*total+3*unit+3*context+4*bool(scope and pattern(scope).search(text))
+        compact = re.sub(r"\s+","",text.lower())
+        for goal in requests[pid]-{"study_maturity_ord"}:
+            analyte = goal.split("_")[0] if goal.endswith("_ppm") else "treo"
+            pools[pid,goal].append((score,base+6*(analyte in compact),h,page))
+    return pools
+
+
+def _cells(reader,page,blocks):
+    for row in reader.page(page):
+        if not row.category and not re.search(r"\btotal\b",row.text,re.I):
+            continue
+        for cell in row.cells:
+            if cell.role:
+                yield dict(role=cell.role,value=cell.text,unit=cell.unit,quote=row.text,
+                           locator=cell.locator,header=cell.header)
+    # A stated quantity in prose still needs its literal, local unit and analyte.
+    number = r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*"
+    mass = r"(Mt|million tonnes|kt|tonnes|t)\b"
+    grades = r"(ppm|%|kg/t)\s*(TREO|total rare earth oxides?|Nd2O3|Pr6O11|Dy2O3|Tb4O7)\b"
+    for j,(_,text,_) in enumerate(blocks):
+        for sentence in re.split(r"(?<=[.?!])\s+",layout_text(text)):
+            if not re.search(r"\b(?:mineral resources?|MRE|resource estimate)\b",sentence,re.I):
+                continue
+            for match in re.finditer(number+grades,sentence,re.I):
+                species = match[3].lower()
+                role = "grade" if species.startswith(("treo","total")) else species+"_ppm"
+                yield dict(role=role,value=match[1],unit=match[2],quote=sentence,locator=(j,match.start()))
+            for match in re.finditer(number+mass,sentence,re.I):
+                tail = sentence[match.end():]
+                if re.match(r"\s+(?:of )?(?:contained )?(?:TREO|total rare earth oxide)",tail,re.I):
+                    role = "contained_treo_kt"
+                elif re.match(r"\s+(?:at|@|grading|of ore)\s",tail,re.I):
+                    role = "ore_mt"
+                else:
+                    continue
+                yield dict(role=role,value=match[1],unit=match[2],quote=sentence,locator=(j,match.start()))
+
+
+def _unique(hits,n):
+    return list(dict.fromkeys(hits))[:n]
+
+
+def question_search(db,index,assets,questions):
+    """Two rankings on the same retrieval pool. Neither is a source for Store validation."""
+    from .table_geometry import open_table_geometry
+    identities,docs = registry(db),editions(db)
+    requests = {pid:{research_intent(q.format(scope=v["name"]),v) for q in questions}
+                for pid,v in identities.items()}
+    pools = _question_pages(index,identities,docs,requests)
+    events = defaultdict(list)
+    for e in discover(db,index):
+        score = (not e["reason"],e["explicit"],e["registered"],e["completion"] or "")
+        events[e["project_id"]].append((score,e))
+    result,work = {},defaultdict(set)
+    for pid,goals in requests.items():
+        for goal in sorted(goals):
+            modes = result[pid,goal] = {}
+            for dimension,mode in enumerate(("ordered","structured")):
+                if goal=="study_maturity_ord":
+                    items = sorted(events[pid],key=lambda pair:pair[0],reverse=True) if dimension else events[pid]
+                    pages = [(e["sha256"],e["page"]) for _,e in items]
+                    cells = [dict(sha=e["sha256"],page=e["page"],quote=e["quote"],role=goal,
+                                  value=e["completion"],unit=e["stage"],locator=e["block"])
+                             for _,e in items if e["completion"]][:5]
+                else:
+                    items = sorted(pools[pid,goal],key=lambda r:(-r[dimension],r[2],r[3]))
+                    pages = [(h,p) for _,_,h,p in items]
+                    cells = []
+                    for h,p in pages[:10]:
+                        work[h].add(p)
+                modes[mode] = dict(documents=_unique((h for h,_ in pages),5),pages=pages[:10],cells=cells)
+    evidence = {}
+    for h,pages in sorted(work.items()):
+        with open_table_geometry(assets.read(h),"pymupdf") as reader:
+            for page in sorted(pages):
+                evidence[h,page]=list(_cells(reader,page,layout_at(index,h,page)))
+    for (_,goal),modes in result.items():
+        if goal!="study_maturity_ord":
+            for row in modes.values():
+                row["cells"] = [dict(c,sha=h,page=p) for h,p in row["pages"] for c in evidence[h,p]
+                                if c["role"]==goal][:5]
+    return result

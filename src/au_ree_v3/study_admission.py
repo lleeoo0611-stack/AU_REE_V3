@@ -520,10 +520,9 @@ def admit(database,cas,manifest,code_commit,withdraw=(),*,index=None,mode="fixed
         (cutoff,), = db.execute("SELECT DISTINCT cutoff FROM study_context")
         names = dict(db.execute("SELECT id,name FROM graph_node WHERE kind='Project' ORDER BY id"))
         batch = discovery.event_candidates(db,index) if mode!="fixed" else None
-        registry,docs = (None,None) if batch else (discovery.registry(db),discovery.editions(db))
+        lookup = {} if batch else dict(registry=discovery.registry(db),docs=discovery.editions(db))
     plan,originals,statements,proposal,bindings,reads,pins = _resources(manifest,cas,cutoff,mode)
-    events,cases = _events(bindings,names,ContentStore(cas),cutoff,plan.rules_sha,batch,
-                           registry=registry,docs=docs)
+    events,cases = _events(bindings,names,ContentStore(cas),cutoff,plan.rules_sha,batch,**lookup)
     offers = [(m,proposal.selection_rule(k)) for k,m in proposal.selected.items()]
     offers.extend((e.measurement,RULE) for e in events)
     if set(withdraw)-{m.raw.observation_id for m,_ in offers}:
