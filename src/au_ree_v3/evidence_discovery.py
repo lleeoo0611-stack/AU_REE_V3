@@ -1,16 +1,16 @@
 """Question routing over a disposable layout index. Only re-read evidence can enter the Store."""
 from collections import defaultdict
 from contextlib import closing
-from datetime import datetime
 import json
 from pathlib import Path
 import re
 import sqlite3
 from urllib.parse import urlparse
 
-from .candidate_search import layout_at, layout_text, PURPOSE_QUERIES, LAYOUT_REVISION
+from .candidate_search import layout_at, layout_pages, layout_text, PURPOSE_QUERIES, LAYOUT_REVISION
 from .contracts import EvidenceAnchor
-from .contracts.milestone import STAGES, TERMS, calendar, milestone
+from .contracts.milestone import (ACTION, DATES, DAY, STAGES, STUDIES, calendar, dated_claims,
+                                  event_state, publication, milestone, separate_study, correction_notice)
 from .observations import digest
 
 VERSION = "layout-discovery-v3"
@@ -26,15 +26,6 @@ QUESTIONS = {**PURPOSE_QUERIES,
           'OR "care and maintenance" OR "investment decision"',
     "scope": 'deposit OR tenement OR prospect OR "project area"',
     "version": 'restates OR "prior estimate" OR "previous estimate" OR supersedes OR "original announcement"'}
-STUDIES = [re.compile(rf"\b(?:{term})\b",re.I) for term in TERMS]
-OTHER = re.compile(r"\b(?:BFS|bankable feasibility study|feasibility study|investment decision|commissioning|"
-                   r"first ore|care and maintenance|Mineral Resources?)\b",re.I)
-ACTION = re.compile(r"\b(?:commenc\w*|complet\w*|achiev\w*|start\w*|began|finishe\w*|finali[sz]\w*|"
-                    r"first|releas\w*|announc\w*|results|maiden|delay\w*|cancel\w*|suspend\w*|operat\w*|"
-                    r"progress\w*|updated?|revised|commission\w*|care and maintenance)\b",re.I)
-DAY = re.compile(r"\b\d{1,2} [A-Za-z]+,? 20\d{2}\b")
-DATES = re.compile(r"\b(?:(?:[0-3]?\d )?(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|"
-                   r"Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),? )?(?:19|20)\d\d\b",re.I)
 NOISE = re.compile(r"\b(?:gold|Au|lithium|zinc|oil|graphite|copper|nickel|silver|gas|coal|bauxite)\b",re.I)
 MATERIAL = re.compile(r"\b(?:REEs?|TREO|REO|rare[ -]earths?|mineral sands?|monazite|xenotime)\b",re.I)
 
@@ -100,69 +91,10 @@ def company_on_page(identity,text):
                 return org
 
 
-def _cover(doc,blocks):
-    dates = []
-    match = re.fullmatch(r"https://announcements\.asx\.com\.au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+\.pdf",doc["url"] or "")
-    day = doc["day"]
-    if match:
-        try:
-            path_day = datetime.strptime(match[1],"%Y%m%d").date().isoformat()
-        except ValueError:
-            return None
-        day = path_day
-    for j,(box,raw,_) in enumerate(blocks):
-        text = layout_text(raw)
-        for m in DAY.finditer(text):
-            token = m[0]
-            date = calendar(token)
-            if not date or (day and date!=day):
-                continue
-            if not day and (box[1]>285 or (len(text)>150 and m.start()>65) or
-                            re.search(r"\b(?:ending|as at|previous|year ended|effective|since|refer)\b",text[:m.start()],re.I)):
-                continue
-            dates.append((date,j,token))
-    if dates:
-        first = min(dates,key=lambda item:blocks[item[1]][0][1])
-        if len({d for d,_,_ in dates})==1 or DAY.fullmatch(layout_text(blocks[first[1]][1])):
-            return first
-    if match:
-        return day,None,datetime.fromisoformat(day).strftime("%d %B %Y").lstrip("0")
-
-
-def _label(text,found):
-    if found:
-        return found[2]
-    for state,regex in (("cancelled","cancel|abandon"),("suspended","suspend|care and maintenance"),
-                        ("delayed","delay|postpone"),("planned","planned|expects?|target|will |scheduled|propos"),
-                        ("revised","revis|update"),("released","results|announc|release|publish"),
-                        ("undated completion","complet|finalised"),("started","commenc|start"),
-                        ("in progress","progress|underway"),("operating","in production|operating")):
-        if re.search(regex,text,re.I):
-            return state
-    return "unknown"
-
-
-def clauses(text):
-    return [t.strip() for t in re.split(r"(?<=[.!?])\s+(?=[A-Z•▪])|[•▪\uf0b7]",text) if t.strip()]
-
-
-def dated_claims(text):
-    for sentence in clauses(text):
-        # Parallel phases may have their own studies and operating leases.
-        sentence = re.split(r" and a [“‘\"]?(?:pre-feasibility|scoping) study",sentence,flags=re.I)[0]
-        sentence = re.split(r"(?<=\d) (?:and a Production Target|,?supporting progression to )",sentence,flags=re.I)[0]
-        sentence = re.split(r"(?<=\d) and [A-Z][a-z]+[’']s Board approved ",sentence)[0]
-        sentence = re.split(r", supporting progression to ",sentence,flags=re.I)[0]
-        if len(sentence)>1800 or not ACTION.search(sentence):
-            continue
-        stages = [s for s,term in zip(STAGES,STUDIES) if term.search(sentence)]
-        if not stages and not OTHER.search(sentence):
-            continue
-        found = milestone(sentence) if len(stages)==1 else None
-        dates = [m[0] for m in DATES.finditer(sentence)]
-        if not dates and not re.search(r"maiden|is pleased to announce|completion|completed|care and maintenance",sentence,re.I):
-            continue
-        yield sentence,found,stages or [OTHER.search(sentence)[0]],dates
+def cover_date(doc,blocks):
+    positions = [(box[1],layout_text(raw)) for box,raw,_ in blocks]
+    result = publication(positions,url=doc["url"],known=doc["day"])
+    return result[:3] if result else None
 
 
 def _context(blocks,idx,identity):
@@ -249,10 +181,10 @@ def _local_conditions(event,identity,doc,cover):
     return ""
 
 
-def _event(h,page,j,blocks,claim,pid,identity,doc,intro,day):
+def locate_event(h,page,j,blocks,claim,pid,identity,doc,intro,day):
     text,found,stages,dates = claim
     stage = found[0] if found else stages[0]
-    action = _label(text,found)
+    action = event_state(text,found)
     context = _context(blocks,j,identity)
     explicit = bool(identity["match"].search(text))
     proof = doc["routes"].get(pid,[])
@@ -288,14 +220,14 @@ def discover(db,index):
                 if h not in covers:
                     cover = layout_at(index,h,1)
                     intro = " ".join(layout_text(x[1]) for p in range(1,min(doc["pages"],3)+1) for x in layout_at(index,h,p))
-                    covers[h] = intro,_cover(doc,cover)
+                    covers[h] = intro,cover_date(doc,cover)
                 intro,day = covers[h]
                 related = set(doc["routes"]) & identities.keys()
                 if claim[1] or not related:
                     related.update(p for p,v in identities.items() if any(t.search(claim[0]) for t in v["names"]))
                 for pid in sorted(related):
                     identity=identities[pid]
-                    event=_event(h,page,j,blocks,claim,pid,identity,doc,intro,day)
+                    event=locate_event(h,page,j,blocks,claim,pid,identity,doc,intro,day)
                     if event["completion"] and event["scoped"]:
                         if not event["explicit"] and any(identities[o]["match"].search(layout_text(blocks[j][1]))
                                                         for o in related if o!=pid):
@@ -309,7 +241,7 @@ def discover(db,index):
     return found
 
 
-def _anchor(key,h,page,blocks,j,role,quote=None):
+def anchor(key,h,page,blocks,j,role,quote=None):
     box,raw,indices = blocks[j]
     text = layout_text(raw)
     if quote is not None and text.count(quote)!=1:
@@ -319,50 +251,11 @@ def _anchor(key,h,page,blocks,j,role,quote=None):
               locator=f"PDF p{page} blocks {indices}, bbox {box}",role=role)
 
 
-def _publication(key,h,doc,pages,day):
+def publication_anchor(key,h,doc,pages,day):
     if day[1] is not None:
-        return _anchor(key,h,1,pages[0],day[1],"DEVELOPMENT_PUBLICATION_DATE")
+        return anchor(key,h,1,pages[0],day[1],"DEVELOPMENT_PUBLICATION_DATE")
     return EvidenceAnchor(anchor_id=digest([VERSION,key,h,doc["url"],day]),source_key=key,
            source_sha=h,role="ASX_DATED_EDITION_PATH",locator="official ASX dated edition",quote=doc["url"])
-
-
-def read_binding(row,identity,doc,content,key,capture,receipt):
-    """Never use a cached span, a suggested date or a predicted stage as Store evidence."""
-    from .candidate_search import layout_pages
-    h,page,j,pid = (row[k] for k in ("sha256","page","block","project_id"))
-    if pid not in capture["project_ids"] or capture["requested_url"]!=doc["url"]:
-        raise ValueError("receipt route differs from project or edition")
-    pages = list(layout_pages(content))
-    intro = " ".join(layout_text(b[1]) for blocks in pages[:3] for b in blocks)
-    day = _cover(doc,pages[0])
-    blocks = pages[page-1]
-    claims = [v for v in dated_claims(layout_text(blocks[j][1])) if v[0]==row["quote"] and v[1]]
-    if len(claims)!=1:
-        raise ValueError("autonomous event missing from original")
-    check = _event(h,page,j,blocks,claims[0],pid,identity,doc,intro,day)
-    if check["reason"]:
-        raise ValueError(check["reason"])
-    if any(row.get(k)!=v for k,v in check.items()):
-        raise ValueError("search candidate changed on independent re-read")
-    if day[1] is None and capture["final_url"]!=doc["url"]:
-        raise ValueError("dated publication path not reproduced")
-    where = check["context"]
-    anchors = [_anchor(key,h,page,blocks,j,"DEVELOPMENT_STAGE_CLAIM",check["quote"]),
-               _anchor(key,h,page,blocks,where,"DEVELOPMENT_PROJECT_SCOPE"),
-               _publication(key,h,doc,pages,day)]
-    if identity["limit"] and not row.get("support"):
-        raise ValueError("scope evidence missing")
-    if row.get("support"):
-        p,k = row["support"]
-        extra = _anchor(key,h,p,pages[p-1],k,"scope in same issuer study")
-        if not pattern(identity["limit"] or identity["stem"]).search(extra.quote):
-            raise ValueError("scope evidence changed")
-        anchors.append(extra)
-    if check["stage"]=="Production" and "mining operations" in check["quote"].lower() and not any(
-            re.search(r"mine and concentrator since "+re.escape(check["token"])+r"\b",a.quote,re.I) for a in anchors[3:]):
-        raise ValueError("mining commencement alone is insufficient")
-    binding = dict(project_id=pid,scope=identity["name"],publication={"date_token":day[2]},receipt_sha256=receipt)
-    return binding,tuple(anchors),claims[0][1]
 
 
 def event_candidates(db,cache):
@@ -394,8 +287,9 @@ def cited_stage(primary,annual,identity,stage,published):
             and 38<=len(t)<=300 and identity["match"].search(layout_text(t))]
     if re.search(r"\b(?:correction|erratum|restated|amended|reissued)\b",cover(annual[:1]),re.I):
         return
-    if not titles or re.search(r"\b(?:corrects?|corrected|correction|erratum|supersedes|revised study)\b",first,re.I):
+    if not titles or correction_notice(first) or correction_notice(cover(annual[:1])):
         return
+    citation = None
     for p,blocks in enumerate(annual,1):
         if not identity["match"].search(" ".join(layout_text(t) for b,t,j in blocks)):
             continue
@@ -403,53 +297,70 @@ def cited_stage(primary,annual,identity,stage,published):
             ref=re.sub(r"(?<=\d)(?:st|nd|rd|th)\b","",layout_text(raw),flags=re.I)
             if not re.search(r"\b(?:refer|see|announcement|release)\b",ref,re.I):
                 continue
-            if re.search(r"\b(?:correction|amends?|supersedes|erratum|corrected|reissued)\b",ref,re.I):
+            cited = [title for title in titles if _words(title) in _words(ref)]
+            if not cited:
                 continue
-            if {calendar(t) for t in DAY.findall(ref)}!={published}:
-                continue
-            for title in titles:
-                if _words(title) in _words(ref):
-                    return dict(page=p,block=j,bbox=box,citation=layout_text(raw),title=title)
-
-
-def precedence(winner,opponent,identity,assets):
-    """Resolve only the date of a single attained milestone. Never infer chemical equivalence."""
-    from .candidate_search import layout_pages
-    from .sources import validate_capture_proof,IntegrityError
-    from zoneinfo import ZoneInfo
-    for key in ("project_id","stage","scope","state"):
-        if winner.get(key)!=opponent.get(key):
-            return
-    if re.search(r"\b(?:correction|supersed\w+|revis\w+|updated|amended)\b",opponent["quote"],re.I):
-        return
-    h=opponent["sha256"]
-    for receipt in opponent["receipts"]:
-        try:
-            validate_capture_proof(assets,receipt,h,ZoneInfo("Asia/Taipei"))
-            capture=json.loads(assets.read(receipt))
-            if winner["project_id"] in capture["project_ids"] and capture["acquired_at"][:10]>=winner["publication"]:
-                break
-        except (OSError,IntegrityError,ValueError,KeyError):
-            continue
-    else:
-        return
-    primary,annual=[list(layout_pages(assets.read(row["sha256"]))) for row in (winner,opponent)]
-    ref=cited_stage(primary,annual,identity,winner["stage"],winner["publication"])
-    if not ref:
-        return
-    block=annual[opponent["page"]-1][opponent["block"]]
-    if opponent["quote"] not in layout_text(block[1]) or not identity["match"].search(opponent["quote"]):
-        return
-    if identity["limit"]:
-        for pages in (primary,annual):
-            if not any(pattern(identity["limit"]).search(layout_text(t)) and
-                       re.search(r"based (?:solely )?on|development of|extracted from",layout_text(t),re.I)
-                       for page in pages for _,t,_ in page):
+            if correction_notice(ref) or {calendar(t) for t in DAY.findall(ref)}!={published}:
                 return
-    if re.search(r"\b(?:correction|corrects|amends|supersedes|erratum)\b",ref["citation"],re.I):
+            if len(set(cited))!=1 or (citation and citation["title"]!=cited[0]):
+                return
+            citation = citation or dict(page=p,block=j,bbox=box,citation=layout_text(raw),title=cited[0])
+    return citation
+
+
+def confirm_annual_claim(pages,row,identity):
+    text = row["quote"]
+    if not identity["match"].search(text) or milestone(text)!=(row["stage"],row["token"],row["state"]):
+        return False
+    hits = [j for j,(_,raw,_) in enumerate(pages[row["page"]-1]) if text in layout_text(raw)]
+    return len(hits)==1 and hits[0]==row.get("block",hits[0])
+
+
+def study_scope(pages,identity):
+    limit = pattern(identity["limit"])
+    return any(limit.search(layout_text(t)) and
+               re.search(r"based (?:solely )?on|development of|extracted from",layout_text(t),re.I)
+               for page in pages for _,t,_ in page)
+
+
+def release_citation(content,row,identity):
+    """Locate a direct release citation attached to this completion, on this page."""
+    cover,page = layout_pages(content,[1,row["page"]])
+    issuer = company_on_page(identity," ".join(layout_text(t) for _,t,_ in cover))
+    if not issuer:
         return
-    return dict(**ref,secondary_sha=h,receipt=receipt,secondary_event=opponent["id"],
-                secondary_token=opponent["token"],rule="D1-stage-report-precedence-v2")
+    hits = []
+    for j,(_,raw,_) in enumerate(page):
+        block = layout_text(raw)
+        if row["quote"] not in block or j!=row.get("block",j):
+            continue
+        text = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b","",block,flags=re.I)
+        ref = re.escape(row["token"])+rf"\s*\(ASX release[:,]?\s*({DAY.pattern})\)"
+        dates = re.findall(ref,text,re.I)
+        if len(dates)==1 and (day:=calendar(dates[0])) and day.startswith(row["completion"]) and day<=row["publication"]:
+            hits.append(dict(issuer=issuer,date=day,quote=block,completion=row["completion"],
+                             sha256=row["sha256"],page=row["page"],block=j))
+    if len(hits)==1:
+        return hits[0]
+
+
+def study_history(content,identity,stage,later,earlier):
+    """Locate current announcement, study history and dated original in the issuer release."""
+    first, = layout_pages(content,[1])
+    blocks = [layout_text(raw) for _,raw,_ in first]
+    cover = " ".join(blocks)
+    if company_on_page(identity,cover)!=later["issuer"] or re.search(
+            r"\b(?:correction|erratum|supersedes|corrected|amended|reissued)\b",cover,re.I):
+        return
+    if not any(re.search(r"\bASX (?:Release|Announcement)[: ]+"+DAY.pattern,b,re.I)
+               and {calendar(t) for t in DAY.findall(b)}=={later["date"]} for b in blocks):
+        return
+    link = separate_study(blocks,stage,earlier["completion"],earlier["date"])
+    if link:
+        notice,relation,footnote = [blocks[i] for i in link]
+        title = re.split(r"\s+\d+\s+ASX ",footnote,flags=re.I)[0]
+        if identity["match"].search(notice) and identity["match"].search(title):
+            return dict(page=1,blocks=link,declaration=notice,lineage=relation,citation=title)
 
 
 def _topic(question):
@@ -473,7 +384,7 @@ def event_rank(index,sha,blocks,j,identity,doc,claim):
     score=5 if _context(blocks,j,identity) is not None else 0
     if company_on_page(identity,intro):
         score+=2
-    end=_cover(doc,cover)
+    end=cover_date(doc,cover)
     if end and calendar(claim[1])<=end[0]:
         score+=3
     return score
@@ -645,3 +556,139 @@ def statement_links(db,assets,cutoff):
                 inserted.append(edge(db,r["id"],"SUPPORTED_BY",h,anchor_id=ident,metadata=meta,
                                      rule=TABLE_RULE,version=VERSION))
     return sorted(inserted)
+
+
+# Read-only research retrieval. The protocol supplies no coordinates or answer labels.
+def research_intent(question,identity):
+    """Decode a scoped research question before obtaining any observation or reference."""
+    what,separator,scope = question.removesuffix("?").rpartition(" for ")
+    if not separator or scope!=identity["name"]:
+        raise ValueError("question requires the registered project scope")
+    if "dated development milestone" in what:
+        return "study_maturity_ord"
+    if "whole ore" not in what or "mineral resource total" not in what:
+        raise ValueError("unsupported material or resource scope")
+    if match:=re.fullmatch(r"What is the (TREO|Nd2O3|Pr6O11|Dy2O3|Tb4O7) grade of whole ore in the reported mineral resource total",what):
+        return "grade" if match[1]=="TREO" else match[1].lower()+"_ppm"
+    if what=="What is the whole ore mass in the reported mineral resource total":
+        return "ore_mt"
+    if what=="What mass of TREO is contained in the whole ore mineral resource total":
+        return "contained_treo_kt"
+    raise ValueError("unknown physical question")
+
+
+def _resource_hits(index,identities,docs):
+    """Search the entire index once. A registry route or a local project mention permits recall."""
+    query = """SELECT sha,page,bm25(passages),body FROM passages JOIN page_map ON id=passages.rowid
+               WHERE passages MATCH ?"""
+    expression = 'TREO OR "rare earth" OR "rare earths" OR Nd2O3 OR Dy2O3 OR Pr6O11 OR Tb4O7 OR "mineral resource"'
+    stems = defaultdict(set)
+    for pid,entry in identities.items():
+        for alias in entry["names"]:
+            stems[alias.pattern].add(pid)
+    mention = re.compile(r"(?<!\w)(?=\w)(?:"+"|".join(f"(?P<p{i}>{t})" for i,t in enumerate(stems))+")",re.I)
+    lookup = list(stems.values())
+    for h,p,score,text in index.execute(query,(expression,)):
+        if h not in docs:
+            continue
+        local = set()
+        for hit in mention.finditer(text):
+            local.update(lookup[int(hit.lastgroup[1:])])
+        routes = docs[h]["routes"]
+        for pid in (local|routes.keys()) & identities.keys():
+            value = -score+4*(pid in local)+3*(pid in routes)
+            yield pid,h,p,value,text
+
+
+def _question_pages(index,identities,docs,requests):
+    pools = defaultdict(list)
+    for pid,h,page,score,text in _resource_hits(index,identities,docs):
+        if pid not in requests:
+            continue
+        scope = identities[pid]["limit"]
+        total = bool(re.search(r"\b(?:total|overall|combined|inferred)\s+[\d,]",text,re.I))
+        unit = bool(re.search(r"\d\s*(?:%|ppm\b|Mt\b|kt\b|million tonnes)",text,re.I))
+        context = bool(re.search(r"\b(?:mineral resources?|MRE|JORC)\b",text,re.I))
+        base = score+5*total+3*unit+3*context+4*bool(scope and pattern(scope).search(text))
+        compact = re.sub(r"\s+","",text.lower())
+        for goal in requests[pid]-{"study_maturity_ord"}:
+            analyte = goal.split("_")[0] if goal.endswith("_ppm") else "treo"
+            pools[pid,goal].append((score,base+6*(analyte in compact),h,page))
+    return pools
+
+
+def _cells(reader,page,blocks):
+    for row in reader.page(page):
+        if not row.category and not re.search(r"\btotal\b",row.text,re.I):
+            continue
+        for cell in row.cells:
+            if cell.role:
+                yield dict(role=cell.role,value=cell.text,unit=cell.unit,quote=row.text,
+                           locator=cell.locator,header=cell.header)
+    # A stated quantity in prose still needs its literal, local unit and analyte.
+    number = r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*"
+    mass = r"(Mt|million tonnes|kt|tonnes|t)\b"
+    grades = r"(ppm|%|kg/t)\s*(TREO|total rare earth oxides?|Nd2O3|Pr6O11|Dy2O3|Tb4O7)\b"
+    for j,(_,text,_) in enumerate(blocks):
+        for sentence in re.split(r"(?<=[.?!])\s+",layout_text(text)):
+            if not re.search(r"\b(?:mineral resources?|MRE|resource estimate)\b",sentence,re.I):
+                continue
+            for match in re.finditer(number+grades,sentence,re.I):
+                species = match[3].lower()
+                role = "grade" if species.startswith(("treo","total")) else species+"_ppm"
+                yield dict(role=role,value=match[1],unit=match[2],quote=sentence,locator=(j,match.start()))
+            for match in re.finditer(number+mass,sentence,re.I):
+                tail = sentence[match.end():]
+                if re.match(r"\s+(?:of )?(?:contained )?(?:TREO|total rare earth oxide)",tail,re.I):
+                    role = "contained_treo_kt"
+                elif re.match(r"\s+(?:at|@|grading|of ore)\s",tail,re.I):
+                    role = "ore_mt"
+                else:
+                    continue
+                yield dict(role=role,value=match[1],unit=match[2],quote=sentence,locator=(j,match.start()))
+
+
+def _unique(hits,n):
+    return list(dict.fromkeys(hits))[:n]
+
+
+def question_search(db,index,assets,questions):
+    """Two rankings on the same retrieval pool. Neither is a source for Store validation."""
+    from .table_geometry import open_table_geometry
+    identities,docs = registry(db),editions(db)
+    requests = {pid:{research_intent(q.format(scope=v["name"]),v) for q in questions}
+                for pid,v in identities.items()}
+    pools = _question_pages(index,identities,docs,requests)
+    events = defaultdict(list)
+    for e in discover(db,index):
+        score = (not e["reason"],e["explicit"],e["registered"],e["completion"] or "")
+        events[e["project_id"]].append((score,e))
+    result,work = {},defaultdict(set)
+    for pid,goals in requests.items():
+        for goal in sorted(goals):
+            modes = result[pid,goal] = {}
+            for dimension,mode in enumerate(("ordered","structured")):
+                if goal=="study_maturity_ord":
+                    items = sorted(events[pid],key=lambda pair:pair[0],reverse=True) if dimension else events[pid]
+                    pages = [(e["sha256"],e["page"]) for _,e in items]
+                    cells = [dict(sha=e["sha256"],page=e["page"],quote=e["quote"],role=goal,
+                                  value=e["completion"],unit=e["stage"],locator=e["block"])
+                             for _,e in items if e["completion"]][:5]
+                else:
+                    items = sorted(pools[pid,goal],key=lambda r:(-r[dimension],r[2],r[3]))
+                    pages = [(h,p) for _,_,h,p in items]
+                    cells = []
+                    for h,p in pages[:10]:
+                        work[h].add(p)
+                modes[mode] = dict(documents=_unique((h for h,_ in pages),5),pages=pages[:10],cells=cells)
+    evidence = {}
+    for h,pages in sorted(work.items()):
+        with open_table_geometry(assets.read(h),"pymupdf") as reader:
+            for page in sorted(pages):
+                evidence[h,page]=list(_cells(reader,page,layout_at(index,h,page)))
+    for (_,goal),modes in result.items():
+        if goal!="study_maturity_ord":
+            for row in modes.values():
+                row["cells"] = [dict(c,sha=h,page=p) for h,p in row["pages"] for c in evidence[h,p]
+                                if c["role"]==goal][:5]
+    return result

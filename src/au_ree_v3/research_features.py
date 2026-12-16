@@ -74,11 +74,13 @@ def register_families(db, cas):
     return dict(counts)
 
 
-def _issuer_keys(db):
+def issuer_keys(db, *, all_declared=False):
     keys = defaultdict(set)
     sql = """SELECT project_id,quantity,value FROM observation_evidence
         WHERE quantity IN ('developer','listing') AND subject_id=project_id
           AND integrity='EXACT_SHA' AND status IN ('formal','verified','candidate')"""
+    if all_declared:
+        sql = "SELECT project_id,quantity,value FROM fact WHERE quantity IN ('developer','listing') AND value IS NOT NULL"
     for pid, kind, value in db.execute(sql):
         if kind == "listing":
             match = re.fullmatch(r"(?:(ASX|LSE|TSX|AIM)\s*:\s*)?([A-Z][A-Z0-9]{1,5})", value.strip())
@@ -130,7 +132,7 @@ def pinned_folds(records, aliases, reference):
 
 
 def _rows(db):
-    issuers = _issuer_keys(db)
+    issuers = issuer_keys(db)
     family = dict(db.execute("SELECT sha256,family FROM report_family WHERE version=?", (COVER,)))
     labeled = {row[0] for row in db.execute(
         "SELECT id FROM fact WHERE status='formal' AND origin='FORMAL_SELECTION'")}

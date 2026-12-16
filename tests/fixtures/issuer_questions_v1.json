@@ -1,0 +1,19 @@
+{
+  "protocol": "prospective-project-questions-v1",
+  "cohort": "All registered study projects, including projects without a reference answer",
+  "scope": "The named project and its registered deposit or tenement, as of the study cutoff",
+  "questions": [
+    "What is the whole ore mass in the reported mineral resource total for {scope}?",
+    "What is the TREO grade of whole ore in the reported mineral resource total for {scope}?",
+    "What mass of TREO is contained in the whole ore mineral resource total for {scope}?",
+    "What is the Nd2O3 grade of whole ore in the reported mineral resource total for {scope}?",
+    "What is the Pr6O11 grade of whole ore in the reported mineral resource total for {scope}?",
+    "What is the Dy2O3 grade of whole ore in the reported mineral resource total for {scope}?",
+    "What is the Tb4O7 grade of whole ore in the reported mineral resource total for {scope}?",
+    "Which dated development milestone has actually been attained for {scope}?"
+  ],
+  "split": "Connect project, legal issuer, ticker, shared report, report identity and linked versions before scoring. Hash the sorted component IDs joined by | with SHA-256. Even digest for validation, odd for held-out evaluation. No fitting.",
+  "reference": "Freeze R368 selections independently. Score only direct observations with a resolvable physical anchor for each level. Unlabelled does not mean negative. No test answer is input to retrieval.",
+  "methods": ["existing order", "question and structure"],
+  "promotion": "Shadow only unless independent evidence recall improves without additional wrong acceptances."
+}

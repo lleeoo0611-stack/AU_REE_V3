@@ -12,7 +12,10 @@ from . import evidence_discovery as discovery
 from . import component_derivations as components, oxide_derivations as oxides, derivations
 from .contracts import (AcceptedResearchValue, ContractViolation, Entity, NormalizedObservation, RawObservation,
                         ResearchRelease, ResourceScope, Source, ValidatedObservation)
-from .contracts.milestone import EVIDENCE, STAGES, calendar, dated_claim, milestone
+from .candidate_search import layout_pages, layout_text
+from .contracts.milestone import (EVIDENCE, STAGES, calendar, compatible_dates, dated_claim, milestone,
+                                  dated_claims, correction_notice, same_study_subject, official_day,
+                                  publication as publication_proof)
 from .contracts.temporal import TEMPORAL_POLICY_VERSION, evaluate_temporal
 from .development import bind_native_quote, read_milestone_evidence
 from .documents import DocumentCache, DocumentError
@@ -55,24 +58,10 @@ class Event:
 
 def cover_publication(text, issuer):
     """Prefer a dated exchange heading. A cited notice is not a publication header."""
-    day = r"(\d{1,2} [a-z]+ 20\d\d)\b"
-    headings = list(re.finditer(r"\b(?:ASX|RNS) (?:announcement|release)[: -]+"+day,text,re.I))
-    if not issuer or issuer.casefold() not in text.casefold() or len(headings)>1:
+    result = publication_proof([(None,text)])
+    if not result or not issuer or issuer.casefold() not in text.casefold():
         raise ValueError("issuer or unambiguous dated cover missing")
-    if headings:
-        hit = headings[0]
-        if re.search(r"\b(?:see|refer(?: to)?|previous|prior|per|our|from|in|the)\s*$",
-                     text[:hit.start()],re.I):
-            raise ValueError("cited publication")
-    else:
-        header = list(re.finditer(r"\b"+day,text[:300],re.I))
-        if len(header)!=1:
-            raise ValueError("dated cover missing")
-        hit = header[0]
-    if not calendar(hit[1]):
-        raise ValueError("invalid publication date")
-    quote = text[:hit.end()] if hit.end()<=300 else hit[0]
-    return dict(date_token=hit[1],page=1,quote=quote)
+    return dict(date_token=result[2],page=1,quote=result[3])
 
 
 def _additional(binding, pdf, key, name):
@@ -195,17 +184,57 @@ def _read_event(item, names, assets, cache, cutoff, rules):
     return _typed(item,edition,content,pdf,proof,cutoff,rules,extra)
 
 
+def _reading_key(event):
+    raw = event.measurement.raw
+    return (-len(raw.event_date), getattr(raw,"source_sha",""),
+            getattr(event.measurement.anchor,"page",0), getattr(raw,"observation_id",""))
+
+
 def select_event(events):
-    # An enhancement explicitly revises a previous study. Never choose a date
-    # between competing claims to the same milestone by recency.
-    distinct = {(e.measurement.raw.event_date,e.measurement.candidate.value) for e in events}
-    if len(distinct)==1:
-        return events[0]
-    latest = max(events,key=lambda e:e.measurement.raw.event_date)
-    if len({k for _,k in distinct})==1 and re.search(r"\b(enhanced|revised|updated)\b",
-                                                     latest.measurement.anchor.quote,re.I):
-        return latest
-    return None
+    """Only refine compatible calendar precision. Revision words have no authority."""
+    if not events or len({e.measurement.candidate.value for e in events})!=1:
+        return None
+    best = min(events,key=_reading_key)
+    if all(compatible_dates(e.measurement.raw.event_date,best.measurement.raw.event_date) for e in events):
+        return best
+
+
+def read_binding(row,identity,doc,content,key,capture,receipt):
+    """Never use a cached span, a suggested date or a predicted stage as Store evidence."""
+    h,page,j,pid = (row[k] for k in ("sha256","page","block","project_id"))
+    if pid not in capture["project_ids"] or capture["requested_url"]!=doc["url"]:
+        raise ValueError("receipt route differs from project or edition")
+    pages = list(layout_pages(content))
+    intro = " ".join(layout_text(b[1]) for blocks in pages[:3] for b in blocks)
+    day = discovery.cover_date(doc,pages[0])
+    blocks = pages[page-1]
+    claims = [v for v in dated_claims(layout_text(blocks[j][1])) if v[0]==row["quote"] and v[1]]
+    if len(claims)!=1:
+        raise ValueError("autonomous event missing from original")
+    check = discovery.locate_event(h,page,j,blocks,claims[0],pid,identity,doc,intro,day)
+    if check["reason"]:
+        raise ValueError(check["reason"])
+    if any(row.get(k)!=v for k,v in check.items()):
+        raise ValueError("search candidate changed on independent re-read")
+    if day[1] is None and capture["final_url"]!=doc["url"]:
+        raise ValueError("dated publication path not reproduced")
+    where = check["context"]
+    anchors = [discovery.anchor(key,h,page,blocks,j,"DEVELOPMENT_STAGE_CLAIM",check["quote"]),
+               discovery.anchor(key,h,page,blocks,where,"DEVELOPMENT_PROJECT_SCOPE"),
+               discovery.publication_anchor(key,h,doc,pages,day)]
+    if identity["limit"] and not row.get("support"):
+        raise ValueError("scope evidence missing")
+    if row.get("support"):
+        p,k = row["support"]
+        extra = discovery.anchor(key,h,p,pages[p-1],k,"scope in same issuer study")
+        if not discovery.pattern(identity["limit"] or identity["stem"]).search(extra.quote):
+            raise ValueError("scope evidence changed")
+        anchors.append(extra)
+    if check["stage"]=="Production" and "mining operations" in check["quote"].lower() and not any(
+            re.search(r"mine and concentrator since "+re.escape(check["token"])+r"\b",a.quote,re.I) for a in anchors[3:]):
+        raise ValueError("mining commencement alone is insufficient")
+    binding = dict(project_id=pid,scope=identity["name"],publication={"date_token":day[2]},receipt_sha256=receipt)
+    return binding,tuple(anchors),claims[0][1]
 
 
 def _read_discovery(item,identity,doc,assets,cutoff,rules):
@@ -221,7 +250,7 @@ def _read_discovery(item,identity,doc,assets,cutoff,rules):
         key = "issued-"+receipt
         content = assets.read(sha)
         edition = dict(source_key=key,sha256=sha,url=doc["url"],acquired_at=capture["acquired_at"])
-        binding,anchors,claim = discovery.read_binding(item,identity,doc,content,key,capture,receipt)
+        binding,anchors,claim = read_binding(item,identity,doc,content,key,capture,receipt)
         return _issue_event(binding,edition,content,proof,cutoff,rules,anchors,claim)
     raise ValueError("missing matching issuer capture")
 
@@ -252,60 +281,141 @@ def _discovered(batch,assets,cutoff,rules,groups,cases):
     return opposing
 
 
-def _all_cited(candidate,group,assets,identity):
-    item=next(rec["detail"] for e,rec in group if e is candidate)
-    if not item.get("completion"):
-        return False
-    refs=[]
-    for event,record in group:
-        if event.measurement.candidate.value!=candidate.measurement.candidate.value:
-            continue
-        other=record["detail"]
-        if item["completion"].startswith(other["date"]) or other["date"].startswith(item["completion"]):
-            continue
-        if not other.get("completion") or not (ref:=discovery.precedence(item,other,identity,assets)):
-            return False
-        refs.append(ref)
-    if refs:
-        item.update(precedence=refs,opposing_claim=refs[0]["secondary_event"])
-    return bool(refs)
+def _claim(event, case):
+    """Reconstruct a common evidence view from validated observations, including pinned ones."""
+    raw = event.measurement.raw
+    data = json.loads(raw.original_payload)
+    return dict(case["detail"],id=case["claim"],sha256=raw.source_sha,project_id=raw.project_id,
+                quote=raw.raw_value,scope=event.scope.name,stage=data["stage"],state=data["claim_state"],
+                completion=raw.event_date,publication=raw.reported_publication_date,token=data["event_date_token"],
+                page=case["page"],receipts=[data["receipt"]])
 
 
-def _choice(group,opposing,assets,identity):
-    top = max(int(e.measurement.candidate.value) for e,_ in group)
-    values = [e for e,_ in group if int(e.measurement.candidate.value)==top]
-    dates = [e.measurement.raw.event_date for e in values]
-    precise = [e for e in values if not any(d.startswith(e.measurement.raw.event_date+"-") for d in dates)]
-    # Prefer a geometry-bound reading when resolving a cross-edition disagreement.
-    if opposing.get((values[0].measurement.raw.project_id,STAGES[top-1])):
-        routed = {case["detail"]["oid"] for _,case in group if case["detail"].get("source")=="autonomous"}
-        precise.sort(key=lambda e:e.measurement.raw.observation_id not in routed)
-    choice = select_event(precise)
-    if not choice:
-        # Dated annual reports and primary reports may both pass the temporal gate.
-        # Require the primary to identify every divergent annual independently.
-        for candidate in precise:
-            if _all_cited(candidate,group,assets,identity):
-                choice=candidate
-                break
-        if not choice:
+def _capture(assets, receipts, pid, sha, cutoff, *, url=None):
+    for receipt in sorted(receipts):
+        try:
+            proof = validate_capture_proof(assets,receipt,sha,ZONE)
+            captured = json.loads(assets.read(receipt))
+            if pid not in captured["project_ids"] or proof.public_on>cutoff:
+                continue
+            if url and not (captured["requested_url"]==captured["final_url"]==url):
+                continue
+            return proof,captured
+        except (OSError,IntegrityError,ValueError,KeyError):
+            continue
+
+
+def _annual_reference(item,other,identity,assets,cutoff):
+    """A separately dated annual assertion may only yield to its own primary report."""
+    if not identity or not same_study_subject(item,other):
+        return
+    if correction_notice(other["quote"]) or correction_notice(item["quote"]):
+        return
+    h = other["sha256"]
+    verified = _capture(assets,other["receipts"],other["project_id"],h,cutoff)
+    if not verified or verified[0].public_on<item["publication"]:
+        return
+    primary,annual = [list(layout_pages(assets.read(row["sha256"]))) for row in (item,other)]
+    ref = discovery.cited_stage(primary,annual,identity,item["stage"],item["publication"])
+    if not ref or not discovery.confirm_annual_claim(annual,other,identity):
+        return
+    if identity["limit"] and not all(discovery.study_scope(p,identity) for p in (primary,annual)):
+        return
+    return dict(**ref,secondary_sha=h,receipt=verified[0].reference_sha256,secondary_event=other["id"],
+                secondary_token=other["token"],rule="D1-stage-report-precedence-v2")
+
+
+def _version_link(item,other,identity,assets,docs,cutoff):
+    """Two completed studies, not a correction. Demand the later original's explicit lineage."""
+    if not identity or identity["limit"] or not same_study_subject(item,other):
+        return
+    if not item["completion"]>other["completion"] or item["sha256"]==other["sha256"]:
+        return
+    later,earlier = [discovery.release_citation(assets.read(row["sha256"]),row,identity)
+                     for row in (item,other)]
+    if not later or not earlier or later["issuer"]!=earlier["issuer"]:
+        return
+    candidates = []
+    pid = item["project_id"]
+    for h,doc in docs.items():
+        receipts = doc["routes"].get(pid)
+        if not receipts or doc["day"]!=later["date"]:
+            continue
+        try:
+            if official_day(doc["url"])!=later["date"]:
+                continue
+        except ValueError:
+            continue
+        capture = _capture(assets,receipts,pid,h,cutoff,url=doc["url"])
+        if not capture or capture[0].public_on<later["date"]:
+            continue
+        try:
+            witness = discovery.study_history(assets.read(h),identity,item["stage"],later,earlier)
+        except (OSError,IntegrityError,ValueError):
+            continue
+        if witness:
+            candidates.append(dict(**witness,original=h,receipt=capture[0].reference_sha256,
+                                   later=later,earlier=earlier,earlier_claim=other["id"]))
+    if len(candidates)==1:
+        return candidates[0]
+
+
+def _explain(candidate, claims, identity, assets, docs, cutoff):
+    annual,history = [],[]
+    refinements = {c["completion"] for c in claims if compatible_dates(candidate["completion"],c["completion"])}
+    precise = max(refinements,key=len)
+    if any(not compatible_dates(d,precise) for d in refinements):
+        return None  # a year cannot reconcile two conflicting months
+    for other in claims:
+        if compatible_dates(candidate["completion"],other["completion"]):
+            continue
+        if ref:=_annual_reference(candidate,other,identity,assets,cutoff):
+            annual.append(ref)
+        elif (other.get("oid") and
+              (link:=_version_link(candidate,other,identity,assets,docs,cutoff))):
+            history.append(link)
+        else:
             return None
-    raw = choice.measurement.raw
-    if any(e.measurement.raw.event_date[:4]>raw.event_date[:4] for e,_ in group if e not in values):
+    details = {}
+    if annual:
+        details.update(precedence=annual,opposing_claim=annual[0]["secondary_event"])
+    if history:
+        details["study_history"] = history
+    return details
+
+
+def _choice(group,opposing,assets,identity,docs,cutoff):
+    top = max(int(e.measurement.candidate.value) for e,_ in group)
+    rows = [(e,case) for e,case in group if int(e.measurement.candidate.value)==top]
+    pid = rows[0][0].measurement.raw.project_id
+    challenges = opposing.get((pid,STAGES[top-1]),())
+    # Use the same tie-break for all input permutations. Keep a pinned witness for
+    # equal assertions unless a challenge needs independently re-read geometry.
+    def order(pair):
+        event,case = pair
+        precise,*key = _reading_key(event)
+        routed = case["detail"].get("source")=="autonomous"
+        return precise,routed!=bool(challenges),key,case["claim"]
+    rows.sort(key=order)
+    claims = [_claim(e,c) for e,c in rows]+sorted(challenges,key=lambda c:c["id"])
+    resolved = []
+    for (event,case),claim in zip(rows,claims):
+        if any(c["completion"].startswith(claim["completion"]+"-") for c in claims[:len(rows)]):
+            continue
+        proof = _explain(claim,claims,identity,assets,docs,cutoff)
+        if proof is not None:
+            resolved.append((event,case,proof))
+    if not resolved or not select_event([e for e,_,_ in resolved]):
         return None
-    for other in opposing.get((raw.project_id,STAGES[top-1]),()):
-        date = other["completion"]
-        if not date.startswith(raw.event_date) and not raw.event_date.startswith(date):
-            chosen = next(rec["detail"] for event,rec in group if event is choice)
-            chosen["opposing_claim"]=other["id"]
-            ref = discovery.precedence(chosen,other,identity,assets)
-            if not ref:
-                return None
-            chosen.setdefault("precedence",[]).append(ref)
-    return choice
+    winner,record,proof = resolved[0]
+    if any(int(e.measurement.candidate.value)<top and
+           e.measurement.raw.event_date[:4]>winner.measurement.raw.event_date[:4] for e,_ in group):
+        return None
+    record["detail"].update(proof)
+    return winner
 
 
-def _events(bindings,names,assets,cutoff,rules,batch=None):
+def _events(bindings,names,assets,cutoff,rules,batch=None,*,registry=None,docs=None):
     groups, cases = defaultdict(list), []
     cache = DocumentCache()
     for b in bindings:
@@ -323,8 +433,10 @@ def _events(bindings,names,assets,cutoff,rules,batch=None):
         groups[pid].append((e,case))
     selected = []
     opposing = _discovered(batch,assets,cutoff,rules,groups,cases) if batch else {}
-    for pid,group in groups.items():
-        choice = _choice(group,opposing,assets,batch[1][pid]) if batch else select_event([e for e,_ in group])
+    if batch:
+        registry,docs = batch[1:]
+    for pid,group in sorted(groups.items()):
+        choice = _choice(group,opposing,assets,(registry or {}).get(pid),docs or {},cutoff)
         for event,case in group:
             case["outcome"] = "selected" if choice is event else ("superseded" if choice else "date conflict")
         if choice:
@@ -344,11 +456,9 @@ def _resources(manifest, assets, cutoff, mode="fixed"):
     plan = plan_source_editions(settings,pinned(manifest,sha),sha)
     if settings["resource_method_policy_sha256"] != RESOURCE_POLICY_V4_SHA256:
         raise ContractViolation("resource policy mismatch")
-    rules = digest([plan.rules_sha,RULE,EVENTS,LOCATORS,policy_sha256(POLICY_V4)])
-    if mode!="fixed":
-        pinned(CONFIG/"study_event_policy_v2.json",EVENT_POLICY)
-        rules = digest([plan.rules_sha,RULE,mode,EVENT_POLICY,discovery.VERSION,policy_sha256(POLICY_V4),
-                        None if mode=="auto" else (EVENTS,LOCATORS)])
+    pinned(CONFIG/"study_event_policy_v2.json",EVENT_POLICY)
+    rules = digest([plan.rules_sha,RULE,"edition-resolution-v3",mode,EVENT_POLICY,discovery.VERSION,
+                    policy_sha256(POLICY_V4),None if mode=="auto" else (EVENTS,LOCATORS)])
     plan = replace(plan,spec=dict(settings,cutoff=cutoff),rules_sha=rules)
     pages = {m.REVIEW["source_sha256"]:m.REVIEW["dry_basis"]["physical_page"] for m in (components,oxides)}
     reader = ResourceSourceReader(assets,plan,DocumentCache(),required_pages=pages)
@@ -410,8 +520,9 @@ def admit(database,cas,manifest,code_commit,withdraw=(),*,index=None,mode="fixed
         (cutoff,), = db.execute("SELECT DISTINCT cutoff FROM study_context")
         names = dict(db.execute("SELECT id,name FROM graph_node WHERE kind='Project' ORDER BY id"))
         batch = discovery.event_candidates(db,index) if mode!="fixed" else None
+        lookup = {} if batch else dict(registry=discovery.registry(db),docs=discovery.editions(db))
     plan,originals,statements,proposal,bindings,reads,pins = _resources(manifest,cas,cutoff,mode)
-    events,cases = _events(bindings,names,ContentStore(cas),cutoff,plan.rules_sha,batch)
+    events,cases = _events(bindings,names,ContentStore(cas),cutoff,plan.rules_sha,batch,**lookup)
     offers = [(m,proposal.selection_rule(k)) for k,m in proposal.selected.items()]
     offers.extend((e.measurement,RULE) for e in events)
     if set(withdraw)-{m.raw.observation_id for m,_ in offers}:

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from au_ree_v3 import candidate_search as indexer, evidence_discovery as discovery
+from au_ree_v3 import candidate_search as indexer, evidence_discovery as discovery, study_admission
 from au_ree_v3.contracts.milestone import calendar, milestone
 
 
@@ -48,6 +48,22 @@ class EventEvidence(unittest.TestCase):
         self.assertEqual(milestone("Construction at Juniper commenced in May 2025.")[0], "Construction")
         self.assertEqual(milestone("Completed a Mineral Resource Estimate in 2024.")[0], "MRE")
 
+    def test_publication_excludes_numbered_footnotes_and_possessive_citations(self):
+        doc = dict(url=None,day=None)
+        for citation in ("1 ASX announcement 6 May 2020",
+                         "Other terms. 3 ASX Release: 6 May 2020",
+                         "Scope (refer XYS’s ASX announcement: 6 May 2020)."):
+            footer = [[20,650,400,680],citation,[1]]
+            result = discovery.cover_date(doc,[block("8 May 2024"),footer])
+            self.assertEqual(result[0],"2024-05-08",citation)
+        cover = [block("ASX Media Release 8 May 2024"),block("Reporting period ended 31 March 2024")]
+        self.assertEqual(discovery.cover_date(doc,cover)[0],"2024-05-08")
+
+    def test_publication_contradiction_cannot_fall_back_to_url(self):
+        doc = dict(url="https://announcements.asx.com.au/asxpdf/20240506/pdf/edition.pdf",day=None)
+        self.assertIsNone(discovery.cover_date(doc,[block("ASX Release 7 May 2024")]))
+        self.assertEqual(discovery.cover_date(doc,[block("See ASX Release 7 May 2023")])[0],"2024-05-06")
+
     def test_precedence_requires_cited_edition(self):
         title = "Definitive Feasibility Study for the Cedar Lake Project results"
         primary = [[block("Elm Minerals Limited"), block(title)]]
@@ -58,6 +74,9 @@ class EventEvidence(unittest.TestCase):
             return discovery.cited_stage(p, a, identity, "DFS", day)
         self.assertEqual(decide(primary, annual)["page"], 2)
         self.assertIsNone(decide(primary, annual, "2024-07-23"))
+        competing = annual+[[block("See announcement 26 July 2025 "+title)]]
+        self.assertIsNone(decide(primary, competing))
+        self.assertIsNone(decide(primary, [annual[0],*reversed(competing[1:])]))
         self.assertIsNone(decide(primary, primary))
         self.assertIsNone(decide(annual, primary))
         self.assertIsNone(decide(primary, [annual[0], [block("See correction 23 July 2025 " + title)]]))
@@ -117,7 +136,7 @@ class EventEvidence(unittest.TestCase):
             self.assertEqual(positive["completion"], "2025-03")
             self.assertNotIn("converted", positive["quote"])
             def recheck(item):
-                return discovery.read_binding(item, ids["p"], docs[h], content, "k",
+                return study_admission.read_binding(item, ids["p"], docs[h], content, "k",
                        dict(project_ids=["p"], requested_url=url, final_url=url), "r")
             self.assertEqual(recheck(positive)[2][0], "DFS")
             with self.assertRaises(ValueError):
