@@ -146,6 +146,13 @@ function showFact(f) {
     "材料":f.material,"基準":f.basis,"化學物種":f.species,"原報精度":f.precision,"不確定性":f.uncertainty,
     "觀測編號":f.id,"血緣編號":f.lineage_id,"錨點":f.anchor_id,
     ...(op?{"公式":op.formula_id+" v"+op.version,"算式":op.expression,"下限":op.low,"上限":op.high}:{})});
+  const grant=db.admission?.ledger.find(x=>x.id===f.id && x.selected);
+  if (grant) {
+    box.append(el("h3","正式選值"),el("p","版本 "+db.admission.source),
+      el("p","採納 "+grant.acceptance_id),el("p","驗證 "+grant.validation_id));
+    const e=db.admission.timeline.find(r=>r.fact_id===f.id);
+    if (e) box.append(button("查看開發事件",()=>showEvent(e)));
+  }
   for (const v of db.checksByFact.filter(c=>c.fact_id===f.id)) {
     box.append(el("h3",v.purpose),el("p",join([v.rule,v.version,v.status,v.reason])));
   }
@@ -232,7 +239,29 @@ function goalRow(row) {
     "已取得":join(row.available),"下游指標":join(row.downstream),"計算":row.formula,"觀測編號":join(row.facts)},
     ()=>explainGoal(row));
 }
+function showEvent(e) {
+  const box=details(name(e.project_id)+" · "+(e.stage||"事件線索"),{
+    "查核結果":e.outcome,"狀態":e.action,"事件時間":e.completion,"精度":e.precision,
+    "公告時間":e.publication,"專案範圍":e.scope,"SHA-256":e.sha256,"原件頁碼":e.page,
+    "文字區塊":e.block,"證據編號":e.claim,"異議":e.conflict,"採用依據":join(e.precedence),
+    "原件查核":"使用私人資料庫的事件編號回讀原文。月份與年份保留原報精度。"});
+  if (byId.has(e.fact_id)) box.append(button("查看正式觀測與驗證",()=>showFact(byId.get(e.fact_id))));
+  const other=db.admission.timeline.find(x=>x.claim===e.conflict);
+  if (other) box.append(button("對照異議文件 · 第 "+other.page+" 頁",()=>showEvent(other)));
+}
 function admissionRows(mode, a) {
+  if (mode==="timeline") return (a.timeline||[]).map(e=>{
+    const status=e.outcome==="selected"?"formal":e.conflict||e.outcome==="date conflict"?"conflict":"candidate";
+    return record(e.project_id,{"專案":name(e.project_id),"階段":e.stage,"事件時間":e.completion,
+      "資料資格":status,"狀態":e.action,"公告時間":e.publication,"日期精度":e.precision,
+      "取得方式":e.origin==="auto"?"自主定位":"既有定位","處置":e.outcome,"頁碼":e.page,"區塊":e.block,
+      "SHA-256":e.sha256,"事件編號":e.claim,"時間異議":e.conflict,"適用規則":join(e.precedence)},
+      ()=>showEvent(e),status,e.scope);
+  });
+  if (mode==="context") return (a.context||[]).map(e=>record(e.project_id,{
+    "專案":name(e.project_id),"角色":e.role,"讀值":typeof e.value==="object"?JSON.stringify(e.value):e.value,
+    "分類":e.category,"頁碼":e.page,"位置":e.locator,"估算聲明":e.statement,
+    "SHA-256":e.sha256,"資料資格":"candidate","觀測編號":e.fact_id},()=>showFact(byId.get(e.fact_id)),"candidate"));
   const projects = (title,ids,fields)=>{
     const box=details(title,fields);
     for (const pid of ids) box.append(button(name(pid),()=>showProject(pid)));
@@ -328,8 +357,10 @@ function configureAudit() {
   $("#audit-tools").hidden = !active;
   $("#dimension").disabled = !!global || !db.groups.length;
   $("#group").disabled = !!global || !$("#dimension").value;
-  $("#status").disabled = !!(active ? !["review","ledger"].includes(mode) : ["mcda","flows"].includes(state.tab));
+  $("#status").disabled = !!(active ? !["review","ledger","timeline","context"].includes(mode) : ["mcda","flows"].includes(state.tab));
   $("#audit-hint").textContent = global?"依研究母體計算。點選項目查核分母及逐案證據。":
+    mode==="timeline"?"搜尋專案、階段、日期或文件 SHA。未選用的線索不代表實際達成。":
+    mode==="context"?"以下為原報表題與註腳的候選證據。請核對同版估算的範圍及分類。":
     mode==="predictions"?"模型預測僅供複核，不參與選值或排名。":
     mode==="goals"?"分子含量別符合的候選與試算，正式資格另以模型准入為準。選定分群與群組後顯示該群分母。":
     "依分群、專案或缺失原因篩選。基準值經相同物理量規則重算。";

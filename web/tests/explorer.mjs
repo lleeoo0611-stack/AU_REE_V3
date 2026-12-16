@@ -172,6 +172,21 @@ async function run(width,height) {
       await close();
     }
     if (data.admission) {
+      for (const key of ["timeline","context"]) {
+        if (!data.admission[key]?.length) continue;
+        await select(key);
+        const row=data.admission[key].find(r=>r.conflict)||data.admission[key][0];
+        const query=key==="timeline"?row.claim:row.fact_id;
+        await loc("#search").fill(query);
+        await loc("tbody button").first().waitFor();
+        assert.ok((await inspect()).includes(row.sha256));
+        await close();
+        await loc("#fields summary").click();
+        await loc('#fields input[value="'+(key==="timeline"?"事件編號":"觀測編號")+'"]').check();
+        await loc("#fields summary").click();
+        assert.ok((await download("#csv")).toString().includes(query));
+        await loc("#search").fill("");
+      }
       for (const [key,field] of [["flow","funnel"],["ledger","ledger"],["support","support"],
                                  ["subsets","combinations"],["needs","needs"]]) {
         await select(key);
