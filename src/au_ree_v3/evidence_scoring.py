@@ -8,14 +8,14 @@ from .sources import IntegrityError
 
 EVENT = "study_maturity_ord"
 LEVELS = ("document", "page", "table", "scope", "row", "column", "unit", "cell", "evidence")
-WORD = re.compile(r"[+-]?\d+(?:,\d{3})*(?:\.\d+)?|[^\W\d_]+|[%~±]", re.UNICODE)
+WORD = re.compile(r"[+-]?\d+(?:,\d{3})*(?:\.\d+)?|[^\W\d_]+|[%~±+−/\-]", re.UNICODE)
 BOX = re.compile(r"PDF page (\d+), top-left points \[([0-9., -]+)\]")
 TITLE = re.compile(r"^(table|figure)\s+(\d+)\b", re.I)
 
 
 def tokens(text):
     """Ignore layout and grouping separators, preserving boundaries, signs and precision."""
-    return tuple(t.replace(",", "") for t in WORD.findall(layout_text(text or "").casefold()))
+    return tuple(t.replace(",", "") for t in WORD.findall(layout_text(text or "").casefold().replace("−","-")))
 
 
 def _positions(needle, text):

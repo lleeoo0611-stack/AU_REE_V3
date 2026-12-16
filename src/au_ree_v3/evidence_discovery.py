@@ -1,5 +1,5 @@
 """Question routing over a disposable layout index. Only re-read evidence can enter the Store."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import closing
 import json
 from pathlib import Path
@@ -617,44 +617,186 @@ def _question_pages(index,identities,docs,requests):
     return pools
 
 
-def _cells(reader,page,blocks):
-    for row in reader.page(page):
-        if not row.category and not re.search(r"\btotal\b",row.text,re.I):
-            continue
-        for cell in row.cells:
-            if cell.role:
-                yield dict(role=cell.role,value=cell.text,unit=cell.unit,quote=row.text,
-                           locator=cell.locator,header=cell.header)
-    # A stated quantity in prose still needs its literal, local unit and analyte.
+def _cells(reader,page,blocks,rows=None):
+    from .table_geometry import query_geometry
+    for row,cells,tiers,threshold,title,box in query_geometry(reader,page,rows):
+        for cell in cells:
+            if not cell.role:
+                continue
+            yield dict(kind="table",role=cell.role,value=cell.text,unit=cell.unit,quote=row.text,
+                       locator=cell.locator,header=cell.header,header_box=cell.header_bbox,tiers=tiers,
+                       unit_box=cell.unit_bbox,unit_text=cell.unit_text,basis=cell.chemical_basis,
+                       caption=row.caption,enclosing=title,table_box=box,table_kind=row.table_kind,
+                       row_label=row.row_label,category=row.category,row_box=row.bbox,
+                       threshold=row.cells[0].text if threshold else None)
+    yield from _sentences(blocks)
+
+
+def _sentences(blocks):
     number = r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*"
     mass = r"(Mt|million tonnes|kt|tonnes|t)\b"
     grades = r"(ppm|%|kg/t)\s*(TREO|total rare earth oxides?|Nd2O3|Pr6O11|Dy2O3|Tb4O7)\b"
-    for j,(_,text,_) in enumerate(blocks):
-        for sentence in re.split(r"(?<=[.?!])\s+",layout_text(text)):
-            if not re.search(r"\b(?:mineral resources?|MRE|resource estimate)\b",sentence,re.I):
+    for j,(box,text,_) in enumerate(blocks):
+        raw=layout_text(text)
+        if j+1<len(blocks):
+            b,continuation,_=blocks[j+1]
+            if abs(box[0]-b[0])<4 and -2<=b[1]-box[3]<=6 and not raw.endswith((".","!","?")):
+                raw+=" "+layout_text(continuation)
+        sentences=re.split(r"(?<=[.?!])\s+",raw)
+        for i,sentence in enumerate(sentences):
+            if not re.search(r"\b(?:mineral resources?|MRE|resource estimate|total contained rare earths)\b",sentence,re.I):
                 continue
+            quote=sentence
+            for extra in sentences[i+1:i+3]:
+                if not re.match(r"(?:A (?:mineral )?resource cut|The resource (?:has|was) estimated)",extra,re.I):
+                    break
+                quote+=" "+extra
             for match in re.finditer(number+grades,sentence,re.I):
-                species = match[3].lower()
-                role = "grade" if species.startswith(("treo","total")) else species+"_ppm"
-                yield dict(role=role,value=match[1],unit=match[2],quote=sentence,locator=(j,match.start()))
+                if re.search(r"(?:cut[ -]?off|above|threshold)(?: grade)?(?: of| at| is| was|:)?\s*$",sentence[:match.start()],re.I):
+                    continue
+                species=match[3].lower()
+                role="grade" if species.startswith(("treo","total")) else species+"_ppm"
+                yield dict(kind="prose",role=role,value=match[1],unit=match[2],quote=quote,locator=(j,match.start()))
             for match in re.finditer(number+mass,sentence,re.I):
-                tail = sentence[match.end():]
-                if re.match(r"\s+(?:of )?(?:contained )?(?:TREO|total rare earth oxide)",tail,re.I):
-                    role = "contained_treo_kt"
-                elif re.match(r"\s+(?:at|@|grading|of ore)\s",tail,re.I):
-                    role = "ore_mt"
+                tail=sentence[match.end():]
+                if (re.match(r"\s+(?:of )?(?:contained )?(?:TREO|total rare earth oxide)",tail,re.I)
+                    or (re.search(r"total contained rare earths of\s*$",sentence[:match.start()],re.I)
+                        and re.match(r"\s*\(on a TREO basis\)",tail,re.I))):
+                    role="contained_treo_kt"
+                elif re.match(r"\s*(?:at|@|grading|of ore)\s",tail,re.I):
+                    role="ore_mt"
                 else:
                     continue
-                yield dict(role=role,value=match[1],unit=match[2],quote=sentence,locator=(j,match.start()))
+                yield dict(kind="prose",role=role,value=match[1],unit=match[2],quote=quote,locator=(j,match.start()))
+
+
+def _reports(blocks):
+    for j,(_,text,_) in enumerate(blocks):
+        for sentence in re.split(r"(?<=[.!?])\s+",layout_text(text)):
+            if not re.search(r"\bmineral resources?\b.{0,50}\breported at\b",sentence,re.I):
+                continue
+            values=[v for role,v in table_terms(sentence) if role=="cutoff"]
+            if len(values)!=1:
+                continue
+            for number in re.findall(r"\bTable\s+(\d+)\b",sentence,re.I):
+                yield dict(table=number,quote=sentence,block=j,**values[0])
+
+
+def _report_match(candidate,proofs,identity):
+    heading=candidate["caption"] or ""
+    title=re.match(r"Table\s+(\d+)\b",heading,re.I)
+    if not title or not re.search(r"cut[ -]?off.*TREO\s+ppm", " ".join(t[0] for t in candidate["tiers"]),re.I):
+        return None
+    matches=[w for w in proofs if w["table"]==title[1] and any(p.search(w["quote"]) for p in identity["names"])]
+    if len(matches)!=1:
+        return None
+    proof=matches[0]
+    if (proof.get("unit"),proof.get("analyte"),proof.get("amount"))==("ppm","TREO",candidate["threshold"]):
+        return proof
+
+
+def _compatibility(cell,identity,proofs):
+    """Evaluate the physical question, without using a selected value, date or document."""
+    table=cell["kind"]=="table"
+    text=" ".join((cell.get("enclosing") or "",cell.get("caption") or "",cell["quote"]))
+    if re.search(r"\b(?:ore reserves?|exploration targets?|concentrate|stockpile|sub[ -]?total|"
+                 r"incremental|exchang[e]?able|throughput|annual production|high[- ]grade (?:subset|zone))\b",text,re.I):
+        return "another scope or material"
+    if table:
+        label=cell.get("row_label") or ""
+        if len(label.split())>8 or re.match(r"^totals? (?:measured|indicated|inferred)\s*$",label,re.I):
+            return "unscoped category or interleaved prose"
+        if cell.get("threshold"):
+            if not (proof:=_report_match(cell,proofs,identity)):
+                return "no same-edition reported cutoff"
+            cell["cutoff_witness"]=proof
+            text+=" "+proof["quote"]
+        elif not (re.search(r"\b(?:totals?|overall|combined|global|all)\b",label,re.I)
+                  or cell.get("category")=="MEASURED_INDICATED_INFERRED_TOTAL"):
+            return "component classification"
+        if cell["table_kind"]=="NON_RESOURCE":
+            return "different table purpose"
+        if re.search(r"\b(?:open pit|underground|subtotal)\b",text,re.I):
+            return "partial resource"
+    if identity["limit"] and not pattern(identity["limit"]).search(text):
+        return "registered scope not explicit"
+    if not table and not re.search(r"\b(?:tonnes|Mt|kt|total|estimate|contained)\b",text,re.I):
+        return "no aggregate statement"
+    return None
+
+
+def _recommendations(cells,identity,proofs,doc):
+    ranked,seen=[],set()
+    def panel(cell):
+        return cell["sha"],cell["page"],str(cell.get("table_box")),cell.get("caption")
+    total_rows={(panel(c),tuple(c["row_box"])) for c in cells
+                if re.search(r"\btotals?\b",c.get("row_label") or "",re.I)}
+    totals=Counter(k for k,_ in total_rows)
+    for rank,cell in enumerate(cells,1):
+        cell.update(raw_rank=rank,version_day=doc[cell["sha"]].get("day"),scope_request=identity["name"])
+        reason=_compatibility(cell,identity,proofs[cell["sha"]])
+        key=cell["sha"],cell["page"],str(cell["locator"]),cell["role"]
+        if not reason and cell["kind"]=="table" and totals[panel(cell)]>1:
+            if not re.search(r"\b(?:overall|grand|global|combined|project)\b",cell.get("row_label") or "",re.I):
+                reason="multiple undifferentiated totals"
+        if reason or key in seen:
+            cell["reason"]=reason or "duplicate physical cell"
+            continue
+        seen.add(key)
+        text=(cell.get("caption") or "")+" "+cell["quote"]
+        explicit=any(p.search(text) for p in identity["names"])
+        summary=bool(re.search(r"\b(?:summary|total mineral resource|in[- ]situ)\b",text,re.I))
+        priority=(not bool(cell.get("cutoff_witness")),not explicit,cell["kind"]!="table",not summary,
+                  not bool(re.search(r"\b(?:total|all|global)\b",text,re.I)),cell["page_rank"],
+                  cell["sha"],cell["page"],str(cell["locator"]))
+        ranked.append((priority,cell))
+    for rank,(_,cell) in enumerate(sorted(ranked,key=lambda pair:pair[0]),1):
+        cell["rank"]=rank
+        yield cell
+
+
+def rank_pages(results,identities,docs,index,assets,*,audit=False):
+    """Re-use a frozen page budget. Labels, old ranked cells and selected answers are never inputs."""
+    from .table_geometry import open_table_geometry
+    work=defaultdict(set)
+    for (_,goal),methods in results.items():
+        if goal!="study_maturity_ord":
+            for pool in methods.values():
+                for h,page in pool["pages"][:10]:
+                    work[h].add(page)
+    evidence,reported,printed={},{},{}
+    for h,pages in sorted(work.items()):
+        with open_table_geometry(assets.read(h),"pymupdf") as reader:
+            for page in sorted(pages):
+                blocks=layout_at(index,h,page)
+                local=reader.page(page)
+                if audit:
+                    printed[h,page]=[dict(row_box=t.bbox,quote=t.text) for t in local]
+                evidence[h,page]=list(_cells(reader,page,blocks,local))
+                reported[h,page]=[dict(x,page=page) for x in _reports(blocks)]
+    for (pid,goal),methods in results.items():
+        if goal=="study_maturity_ord":
+            continue
+        for pool in methods.values():
+            proofs=defaultdict(list)
+            cells=[]
+            for i,(h,p) in enumerate(pool["pages"][:10],1):
+                proofs[h].extend(reported[h,p])
+                cells.extend(dict(c,sha=h,page=p,page_rank=i) for c in evidence[h,p] if c["role"]==goal)
+            ranked=list(_recommendations(cells,identities[pid],proofs,docs))
+            pool["cells"]=ranked[:5]
+            if audit:
+                pool["trace"]=cells
+                pool["printed"]=[printed[h,p] for h,p in pool["pages"][:10]]
+    return results
 
 
 def _unique(hits,n):
     return list(dict.fromkeys(hits))[:n]
 
 
-def question_search(db,index,assets,questions):
+def question_search(db,index,assets,questions,*,audit=False):
     """Two rankings on the same retrieval pool. Neither is a source for Store validation."""
-    from .table_geometry import open_table_geometry
     identities,docs = registry(db),editions(db)
     requests = {pid:{research_intent(q.format(scope=v["name"]),v) for q in questions}
                 for pid,v in identities.items()}
@@ -663,7 +805,7 @@ def question_search(db,index,assets,questions):
     for e in discover(db,index):
         score = (not e["reason"],e["explicit"],e["registered"],e["completion"] or "")
         events[e["project_id"]].append((score,e))
-    result,work = {},defaultdict(set)
+    result = {}
     for pid,goals in requests.items():
         for goal in sorted(goals):
             modes = result[pid,goal] = {}
@@ -678,17 +820,5 @@ def question_search(db,index,assets,questions):
                     items = sorted(pools[pid,goal],key=lambda r:(-r[dimension],r[2],r[3]))
                     pages = [(h,p) for _,_,h,p in items]
                     cells = []
-                    for h,p in pages[:10]:
-                        work[h].add(p)
                 modes[mode] = dict(documents=_unique((h for h,_ in pages),5),pages=pages[:10],cells=cells)
-    evidence = {}
-    for h,pages in sorted(work.items()):
-        with open_table_geometry(assets.read(h),"pymupdf") as reader:
-            for page in sorted(pages):
-                evidence[h,page]=list(_cells(reader,page,layout_at(index,h,page)))
-    for (_,goal),modes in result.items():
-        if goal!="study_maturity_ord":
-            for row in modes.values():
-                row["cells"] = [dict(c,sha=h,page=p) for h,p in row["pages"] for c in evidence[h,p]
-                                if c["role"]==goal][:5]
-    return result
+    return rank_pages(result,identities,docs,index,assets,audit=audit)

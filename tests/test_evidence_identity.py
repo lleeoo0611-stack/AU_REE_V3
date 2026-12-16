@@ -76,6 +76,14 @@ class CandidateBudget(unittest.TestCase):
                 with self.subTest(offset=offset,mode=name):
                     self.assertEqual(pool["cells"][0]["quote"],"Total 10 125")
 
+    def test_two_undifferentiated_totals_are_not_a_project_aggregate(self):
+        for labels in (("West Total","East Total"),("East Total","West Total")):
+            rows=[resource_row(name,60+i*20) for i,name in enumerate(labels)]
+            for pool in self.search({1:rows}).values():
+                self.assertEqual(pool["cells"],[])
+            for pool in self.search({1:rows+[resource_row("Grand Total",130)]}).values():
+                self.assertEqual([c["row_label"] for c in pool["cells"]],["Grand Total"])
+
     def test_deposit_and_repeated_headers_are_not_interchangeable(self):
         elsewhere=resource_row("Total",60,"Table 1. South Mineral Resource Estimate")
         subtotal=resource_row("West Subtotal",80)
@@ -111,3 +119,43 @@ class TypedAnchors(unittest.TestCase):
         self.assertEqual(rows[0]["levels"][1],["document","page"])
         self.assertTrue(rows[0]["unchanged_selection"])
         self.assertFalse(rows[0]["recommendation_submitted"])
+
+
+class IndependentColumnAnchor(unittest.TestCase):
+    def test_printed_offsets_distinguish_equal_cells_in_identical_rows(self):
+        from au_ree_v3.documents import pdf_pages
+        from au_ree_v3.evidence_scoring import locate_originals
+        import importlib.util
+        import shutil
+        if not importlib.util.find_spec("pymupdf") or not shutil.which("pdftotext"):
+            self.skipTest("original PDF integration requires PyMuPDF and Poppler")
+        import pymupdf
+        with pymupdf.open() as doc:
+            page=doc.new_page()
+            for i in (0,1):
+                top=60+100*i
+                page.insert_text((35,top),f"Table {i+1}. Mineral Resource Estimate")
+                for x,label,number in ((35,"Class","Total"),(180,"TREO ppm","125"),(330,"Nd2O3 ppm","125")):
+                    page.insert_text((x,top+20),label)
+                    page.insert_text((x,top+40),number)
+            raw=doc.tobytes()
+            wrong=[w[:4] for w in page.get_text("words") if w[4]=="125"]
+        lines=pdf_pages(raw,1)[0].splitlines()
+        line=next(i for i,t in enumerate(lines) if "Total" in t)
+        col=lines[line].index("125")
+        ref=dict(kind="table",sha="h",page=1,role="grade",value="125",unit="ppm",
+                 table="Table 1",quote=lines[line],
+                 source_locator=f"PDF page 1, line {line+1}, columns {col+1}-{col+3}")
+        refs=locate_originals({0:ref,1:dict(ref,table=None)},SimpleNamespace(read=lambda h:raw))
+        self.assertIn("evidence",matches(refs[0],ref))
+        self.assertIn("unresolved",refs[1])
+        for box in wrong[1:]:
+            candidate=dict(ref,locator=f"PDF page 1, top-left points {list(box)}")
+            self.assertNotIn("cell",matches(candidate,ref))
+
+    def test_chemical_denominator_and_signs(self):
+        original=dict(EvidenceIdentity.target,cutoff="100 ppm TREO−CeO₂")
+        self.assertIn("cell",matches(dict(original,cutoff="100 ppm TREO-CeO2"),original))
+        for other in ("100 ppm TREO+CeO2","100 ppm TREO/CeO2","100 ppm TREO"):
+            self.assertNotIn("cell",matches(dict(original,cutoff=other),original))
+

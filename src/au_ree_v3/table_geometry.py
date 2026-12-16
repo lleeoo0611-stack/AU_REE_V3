@@ -542,3 +542,146 @@ _join = join_positioned_text
 _line_groups = group_words_by_line
 _mupdf_fragments = mupdf_words
 _pieces = group_line_cells
+
+# Additional, question-time geometry. No repair here can change a Store measurement.
+def _query_header(lines, row):
+    """Keep the latest uninterrupted header panel before this block of numeric rows."""
+    start = row.caption_bbox[3]-1 if row.caption_bbox else row.bbox[1]-310
+    if row.caption and re.search(r"\btotal mineral resource",row.caption,re.I):
+        start=row.bbox[1]-330
+    tiers = []
+    for line in reversed(lines):
+        y = line[0].bbox[1]
+        if y >= row.bbox[1]-2:
+            continue
+        if y < start:
+            break
+        if len(_numbers(line))>=2:
+            if tiers:
+                break
+            continue
+        text = " ".join(w.text for w in line)
+        if re.search(r"\breported above\b|\bcut[ -]?off on\b|[.;]$",text,re.I):
+            break
+        if _title(join_positioned_text(line)):
+            if _NUMBERED_TITLE.match(text):
+                break
+            continue
+        if re.search(r"\b(?:tonnes?|tonnage|material|grade|TREO\d*|HREO|MREO|ppm|Mt|kt|classification|resource class)\b|%",text,re.I):
+            if len(text)<190 and not _BODY.search(text) and not _NUMBERED_TITLE.match(text):
+                tiers.append(line)
+        elif tiers and len(line)>5 and not re.search(r"\b(?:total|JORC|domain)\b",text,re.I):
+            break
+    return tiers[::-1]
+
+
+def _query_binding(label, unit):
+    if has_non_resource_material_header(label) or "/" in label:
+        return None
+    # Keep the explicit in-situ aggregate's original basis distinct, including yttrium.
+    if re.fullmatch(r"in[- ]situ TREO \+ Y2O3(?: grade(?:\(\d+\))?)?",label,re.I):
+        if unit in {"ppm","%"} and "grade" in label.lower():
+            return "grade", "TREO + Y2O3"
+        if unit in {"t","kt","Mt"} and "grade" not in label.lower():
+            return "contained_treo_kt", "TREO + Y2O3"
+        return None
+    if has_held_resource_header(label):
+        return None
+    if label.lower()=="material" and unit in {"t","kt","Mt"}:
+        return "ore_mt",None
+    return candidate_header_role(label,unit)
+
+
+def _aligned_header(centres,i,tiers):
+    selected=[]
+    for line in tiers:
+        for word in line:
+            x=box_midpoint(word.bbox,0,2)
+            ordered=sorted((abs(x-c),j) for j,c in enumerate(centres))
+            if ordered[0][1]!=i or ordered[0][0]+1>=ordered[1][0]:
+                continue
+            width=min(abs(centres[i]-c) for j,c in enumerate(centres) if i!=j)
+            if ordered[0][0]<min(68,.48*width):
+                selected.append(word)
+    return selected
+
+
+def _group_unit(tiers):
+    # A parent "Grade (ppm)" applies only to a continuous bank of oxide headings.
+    if len(tiers)<2:
+        return None
+    upper=join_positioned_text(tiers[-2])
+    if not re.fullmatch(r"cut[ -]?off (?:tonnes?|tonnage) grades? [(]ppm[)]",upper.text,re.I):
+        return None
+    bank=" ".join(w.text for w in tiers[-1])
+    if not re.fullmatch(r"TREO ppm (?:million|mt) TREO(?: [A-Za-z0-9-]+){3,}",bank,re.I):
+        return None
+    return tiers[-2][-1]
+
+
+def _query_cell(cell, words, parent, explicit_resource):
+    if cell.role or not words:
+        return cell
+    unit_parts = [(w, u) for w in words if (u:=_column_unit(w.text))]
+    if not unit_parts and parent:
+        unit_parts=[(parent,"ppm")]
+    if not unit_parts:
+        return cell
+    source,unit=unit_parts[-1]
+    if any(u not in {unit,"t"} for _,u in unit_parts):
+        return cell
+    if unit=="t" and source.text.casefold() in {"tonne","tonnes"}:
+        return cell  # a bare group name may have a different scale in each cell
+    inline=_number(PositionedText(cell.raw_text,cell.bbox))
+    if inline and (suffix:=inline["unit"] or inline["percent"]) and candidate_header_unit(suffix)!=unit:
+        return cell
+    labels=[w for w in words if not _UNIT_ONLY.fullmatch(w.text)]
+    label=" ".join(w.text for w in labels)
+    if not label and unit=="Mt" and explicit_resource:
+        labels=[source]
+        label="Mineral Resource Mt"
+    if re.fullmatch(r"Total REO TREO\d",label,re.I):
+        label="Total REO TREO"
+    pair=_query_binding(label,unit)
+    if pair is None or not labels:
+        return cell
+    role,chemical=pair
+    return GeometryCell(cell.physical_page,cell.text,cell.bbox,cell.raw_text,role,unit,
+                        " ".join(w.text for w in labels),_extent(labels),source.text,source.bbox,chemical)
+
+
+def query_geometry(reader,page,rows=None):
+    """Expose raw rows, column witnesses and their local context for independent diagnosis."""
+    if rows is None:
+        rows=reader.page(page)
+    lines=reader.word_lines(page) if hasattr(reader,"word_lines") else ()
+    for row in rows:
+        cutoff=not row.row_label and row.caption and re.search(r"TREO cut[ -]?off\b",row.caption,re.I)
+        if not row.category and not cutoff and not re.search(r"\btotal\b",row.text,re.I):
+            continue
+        resource=row.table_kind=="MINERAL_RESOURCE" or re.search(r"\bmineral resource\b",row.row_label or "",re.I)
+        cells=row.cells
+        tiers=[]
+        if (resource or cutoff) and len(cells)>1 and not all(c.role for c in cells):
+            tiers=_query_header(lines,row)
+            centres=[box_midpoint(c.bbox,0,2) for c in cells]
+            parent=_group_unit(tiers)
+            if tiers and len(centres)==len(set(centres)):
+                cells=tuple(_query_cell(c,_aligned_header(centres,i,tiers),parent if i>=2 else None,
+                                        bool(resource and i==0)) for i,c in enumerate(cells))
+        heading, box = _numbered_heading(lines,row) if any(c.role for c in cells) else (None,None)
+        yield row,cells,[[join_positioned_text(t).text,_extent(t)] for t in tiers],bool(cutoff),heading,box
+
+
+def _numbered_heading(lines,row):
+    """Find the enclosing table, even if a closer section caption names a deposit."""
+    if row.caption and _NUMBERED_TITLE.match(row.caption):
+        return row.caption, row.caption_bbox
+    if lines:
+        for words in reversed(lines):
+            if words[0].bbox[1]>=row.bbox[1] or words[0].text.lower() not in {"table","figure"}:
+                continue
+            title=join_positioned_text(words)
+            if re.match(r"^(?:table|figure)\s+\d+",title.text,re.I):
+                return title.text,title.bbox
+    return row.caption,row.caption_bbox
