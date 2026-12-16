@@ -2,12 +2,8 @@
 from argparse import ArgumentParser
 from pathlib import Path
 
-from . import research_coverage, knowledge, material_flow, indicators, research_runtime as runtime
-from .document_intake import ingest_document
-from .explorer import build_site
-from .documents import OCRConfig
+from . import knowledge, material_flow
 from .research_graph import encode, node
-from .store import Store
 
 COMMANDS = ("review", "diagnose", "admit", "init", "project", "ingest", "derive", "build", "query", "site", "work", "check", "coverage", "migrate")
 
@@ -65,6 +61,7 @@ def arguments(args):
 
 
 def dispatch(store, op, data):
+    from . import research_runtime as runtime
     db = store.connection
     if op == "migrate":
         return runtime.migrate(store, **data)
@@ -74,6 +71,8 @@ def dispatch(store, op, data):
         if op == "project":
             return node(db, data["project_id"], "Project", data["name"])
         if op == "ingest":
+            from .document_intake import ingest_document
+            from .documents import OCRConfig
             if model := data.pop("ocr_model", None):
                 data["ocr"] = OCRConfig(model)
             result = ingest_document(db, **data)
@@ -83,14 +82,17 @@ def dispatch(store, op, data):
             from .research_support import diagnose
             return diagnose(db)
         if op == "coverage":
+            from . import research_coverage
             return research_coverage.report(db, **data)
         if op == "query":
             return knowledge.query(db, data["operation_id"], data["key"])
         if op == "work":
+            from . import indicators
             return list(indicators.ready(db, **data))
         if op == "derive":
             return material_flow.calculate(db, data["formula"], data["inputs"])
         if op == "site":
+            from .explorer import build_site
             cutoffs = db.execute("SELECT DISTINCT cutoff FROM study_context").fetchall()
             return build_site(db, cutoff=cutoffs[0][0] if len(cutoffs)==1 else None, **data)
         return runtime.integrity(db) | runtime.fingerprint(db)
@@ -121,6 +123,7 @@ def run(args):
             if not receipt or not expected:
                 raise ValueError("pass both the admission receipt and its independent SHA-256 pin")
             pins = trusted_receipt(receipt,expected,data["release_id"])
+    from .store import Store
     with Store(path,trusted_temporal_evidence_ids=pins) as store:
         print(encode(dispatch(store, op, data)))
     return 0
