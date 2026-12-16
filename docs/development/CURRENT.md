@@ -1,5 +1,11 @@
 # AU_REE_V3 現行研究入口
 
+## R369　開發事件選值與檢索核對
+
+[重播手冊](sqlite_study.md) · [收據](../research/round_summary_r369.json) · [結果](../research/study_event_review_r369.md)
+
+三種模式共用日期與異議裁決。對同一研究的不同月份，必須查證專項原報與年報是否指向同一版本。新舊兩次研究則查核原報的承接證明。正式準則、選值與排名都維持 R368 結果。檢索新排序留在影子評測。歷史重播及正式發布限制仍有效。
+
 ## R368　專項報告、年度報告與自主開發事件
 
 [操作手冊](sqlite_study.md) · [驗收收據](../research/round_summary_r368.json)

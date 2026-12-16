@@ -1,5 +1,44 @@
 # 研究資料庫操作手冊
 
+## R369　日期裁決與盲測重播
+
+以 [R369 收據](../research/round_summary_r369.json) 的 `code_commit` 執行。R368 的同版原報優先規則、SQLite v6、截日和研究方法不變。對同一階段的不同日期，年精度可以與該年某月相容，但不能消除兩個月的衝突。兩份研究若能從發行人專項原報的完成聲明、明文承接關係和指回前次公告的有日期註腳確認為不同研究，保留兩次事件和證明。修訂用字本身無裁決力。未解的異議留在審查紀錄。
+
+在私人目錄準備以下輸入。用下節的指令建立索引，`ORIGINAL_DB` 為 R367 唯讀研究庫，`R368_DB` 是已核對指紋的 R368 合併模式研究庫。每次輸出使用新目錄。下面的 Python 稽核掛鉤只測試 D1 定位檔隔離。
+
+```sh
+umask 077
+export PYTHONPATH=.:src OMP_THREAD_LIMIT=1
+for mode in fixed auto combined; do
+  python - --database "$ORIGINAL_DB" --cas "$CAS" --manifest "$SOURCE_MANIFEST" \
+    --code-commit "$PROGRAM_COMMIT" --index "$EVENT_INDEX" --mode "$mode" \
+    --out "$WORK/$mode" --repeat <<'PY'
+import runpy, sys
+def deny(event, args):
+    if event == 'open' and str(args[0]).endswith(('development_milestone_bindings_v16.json','milestone_locators_v1.json')):
+        raise RuntimeError('D1 locator access forbidden')
+if sys.argv[sys.argv.index('--mode')+1]=='auto':
+    sys.addaudithook(deny)
+sys.path.insert(0,'tools')
+runpy.run_path('tools/verify_study_admission.py',run_name='__main__')
+PY
+done
+```
+
+在合併提交 `de1fe97` 的獨立工作樹以 R368 的 `code_commit` 執行同一流程，前一版結果以 `BEFORE` 指向。這個提交與 R368 科學程式碼相同。請勿在既有資料庫上重發。
+
+```sh
+for mode in fixed auto combined; do
+  python tools/compare_study_events.py "$BEFORE/$mode" "$WORK/$mode" "$WORK/$mode-delta.json"
+done
+prev=$(python -c 'import json; print(json.load(open("docs/research/round_summary_r368.json"))["admission"]["release"])')
+new=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$WORK/combined/admission.json")
+python -m tools.verify_evidence_retrieval blind "$ORIGINAL_DB" "$EVENT_INDEX" "$CAS" \
+  "$R368_DB" "$WORK/combined/research.sqlite" "$WORK/blind" "$prev" "$new"
+```
+
+盲測按 [固定問題](../../tests/fixtures/issuer_questions_v1.json) 查全庫，先寫排名，才讀兩個版本的選值。發行人、專案和報告家族按連通群組隔離，無訓練。文件、頁面和有欄義的原文候選分開排序。列須符合原文，格另核對量別、數字與單位，事件則核對階段與完成日期。完整引文須涵蓋整個參考錨點。選值命中還要求該證據在新版本獨立通過 Store，選值身分與原始證據保持一致。表格檢索限各方法前十頁，無適用候選計棄答。未標註問題不當作反例。結果只供評測，禁止將命中計為新採納。原候選池的題目與分母另行保留。
+
 ## R368　自主查找與開發階段資格
 
 研究庫和原件維持唯讀。請在有權限的私人工作目錄建立獨立輸出。原始 R367 研究庫、取得清冊、CAS 和程式提交必須與收據對應。以專案登錄的身分發問，無須提供原件、頁碼、引文或答案。下方的 `$EVENT_INDEX` 指向可刪除重建的私人索引，請勿放入網站或版本庫。
