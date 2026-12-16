@@ -544,6 +544,12 @@ _mupdf_fragments = mupdf_words
 _pieces = group_line_cells
 
 # Additional, question-time geometry. No repair here can change a Store measurement.
+def incompatible_total_header(label: str) -> bool:
+    """A split modifier or a composition ratio cannot name whole-ore TREO."""
+    return bool(re.search(r"\b(?:ratios?|perm(?:anent)?[ -]?mag(?:net)?|tb\s*\+\s*dy|dy\s*\+\s*tb)\b"
+                          r"|\bTREO\s*[-−]\s*(?:$|Ce)|\bTREO\s*\+\s*$",normalize_table_label(label),re.I))
+
+
 def _query_header(lines, row):
     """Keep the latest uninterrupted header panel before this block of numeric rows."""
     start = row.caption_bbox[3]-1 if row.caption_bbox else row.bbox[1]-310

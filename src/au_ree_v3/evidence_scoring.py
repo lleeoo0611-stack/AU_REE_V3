@@ -5,7 +5,7 @@ import re
 from .candidate_search import layout_pages, layout_text
 from .documents import pdf_pages
 from .sources import IntegrityError
-from .resource_table_binding import incompatible_total_header
+from .table_geometry import incompatible_total_header, mupdf_words
 
 EVENT = "study_maturity_ord"
 LEVELS = ("document", "page", "table", "scope", "row", "column", "unit", "cell", "evidence")
@@ -118,7 +118,6 @@ def _anchor_text(target, blocks):
 def locate_originals(references, assets):
     """Input comes only from the pinned Store and hash-verified originals, never a ranked cell."""
     import pymupdf
-    from .table_geometry import mupdf_words
     grouped = defaultdict(lambda:defaultdict(list))
     for ref in references.values():
         grouped[ref["sha"]][ref["page"]].append(ref)

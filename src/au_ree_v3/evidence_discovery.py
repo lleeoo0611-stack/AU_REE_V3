@@ -12,7 +12,7 @@ from .contracts import EvidenceAnchor
 from .contracts.milestone import (ACTION, DATES, DAY, STAGES, STUDIES, calendar, dated_claims,
                                   event_state, publication, milestone, separate_study, correction_notice)
 from .observations import digest
-from .resource_table_binding import incompatible_total_header
+from .table_geometry import incompatible_total_header
 
 VERSION = "layout-discovery-v3"
 QUESTIONS = {**PURPOSE_QUERIES,
