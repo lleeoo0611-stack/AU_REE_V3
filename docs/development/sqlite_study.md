@@ -1,5 +1,20 @@
 # 研究資料庫操作手冊
 
+## R370　原件錨點評分與候選排序
+
+用 [R370 收據](../research/round_summary_r370.json) 中的 `code_commit` 執行下節的三種模式，並在獨立輸出目錄以 R369 程式與提交指紋重播基準。D1、原始問題、選值與研究規則沿用原版。比對採用 [固定協定](../../tests/fixtures/evidence_review_v1.json)，所有檔案限於私人工作區。舊版排名、原件覆核紀錄與新排名均不得作為查詢特徵。
+
+完成下節的前後版選值後，用以下指令取代單次 blind 指令。`R369_SCORES` 是 R369 保存的 blind-final.json，`RAW_CONTROL` 是本輪私有核對包的 r369-full.json.gz，`ORACLE` 是同一包的 holdout.json.gz。原始長序列由 8620ada 的獨立程式讀取，在資源格套用最後的五筆切片前保存全部候選，D1 維持原序。使用 UTF-8、排序鍵與 JSON 預設分隔符號。工具核對原始長序列、重新截斷後的 R369 排名、舊分數和獨立原件覆核的 SHA-256。缺少原件或定位時保留母體和原因，禁止以其他列代替。
+
+```sh
+python -m tools.verify_evidence_retrieval blind --audit "$ORIGINAL_DB" "$EVENT_INDEX" "$CAS" \
+  "$R368_DB" "$WORK/combined/research.sqlite" "$WORK/shadow" "$prev" "$new"
+python -m tools.verify_evidence_retrieval compare "$R368_DB" "$CAS" "$R369_SCORES" \
+  "$RAW_CONTROL" "$WORK/shadow/trace.json.gz" "$ORACLE" "$WORK/paired.json.gz" "$prev"
+```
+
+評分前先落盤排名。表格核對原件的完整列、欄座標、單位和表題，段落核對原文區塊及數值起點，事件核對原文區塊、完整引文、階段和日期。原序與新序在相同十頁取值，`raw_rank` 是相同角色的讀取序位，`compatible_rank` 是相容性及去重後的序位，`returned_rank` 限前五。D1 單獨統計。配對檔的 `labelled` 指 R369 有參考，`supplemental` 只作另表覆核。未送驗推薦不得取得正式採納分。
+
 ## R369　日期裁決與盲測重播
 
 以 [R369 收據](../research/round_summary_r369.json) 的 `code_commit` 執行。R368 的同版原報優先規則、SQLite v6、截日和研究方法不變。對同一階段的不同日期，年精度可以與該年某月相容，但不能消除兩個月的衝突。兩份研究若能從發行人專項原報的完成聲明、明文承接關係和指回前次公告的有日期註腳確認為不同研究，保留兩次事件和證明。修訂用字本身無裁決力。未解的異議留在審查紀錄。

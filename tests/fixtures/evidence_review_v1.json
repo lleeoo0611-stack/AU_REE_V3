@@ -1,0 +1,16 @@
+{
+  "protocol": "original-anchor-review-v1",
+  "questions_sha256": "326defbb2153f5b4c6e6986f204734debf5a4b75516c51a2125b2cdb656c09c9",
+  "r369_ranks_sha256": "4b9188d43a2aa7a3adf8e73b85d8985dd264b2ee7da283503e41efb3a1dbb3ee",
+  "cohort_sha256": "949290c079931ab1b5aeb4978499b7147ec6bcab9b5de764154a6aa32d7fa628",
+  "split": "Freeze the 93 project components of R369. Exclude all components with any reference or a source used in the four geometry pools. Reserve the remaining 41 projects in 29 components. Use no answers or rankings of these groups in development.",
+  "original_check": "Use separate original PDF readings, without candidate rankings, to identify unambiguous reported whole-ore mineral resource totals for the seven frozen physical questions. Require scoped caption or statement, category, printed row, named column, unit and original physical coordinates. Retain independent wrong categories or subtotals and adjacent quantities as hard negatives. Exclude ambiguous cells from labelled counts and keep all unknowns. A hit is a physical witness, not a new formal selection.",
+  "budget": "Same top ten pages and five cell positions per method. Compare on paired project and quantity. Score D1 separately. Frozen archive is a regression set.",
+  "adoption": "Shadow until independent complete evidence at five improves, first position is no worse and false acceptances do not increase. Require both positives and hard negatives. No promotion of observations.",
+  "first_ranker": "620039e240e9f58c3182f11e0ad90250f1d57fda",
+  "first_ranks_sha256": "024f91e93b71837631b9647d5ad01501fbf19476dff53647f9ea7e8c40f485c8",
+  "reviewed_oracle_sha256": "63381a1213c2ecdf232ee5fd6837ff7695f4e7b222145d592156dd7fc79be6c4",
+  "post_review": "After opening the original review set, use it only for regression. No production adoption on that basis.",
+  "r369_original_scores_sha256": "a26bca23473b78f99508f1902b8486f86b1aaa27c0049c21c6eaf77911439c28",
+  "r369_before_truncation_sha256": "211cbc76ec7a762ddd4b066f406507be48a27bb94b9a52f220521744a321f4f5"
+}
